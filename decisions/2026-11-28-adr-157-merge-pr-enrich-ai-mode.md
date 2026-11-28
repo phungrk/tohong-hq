@@ -24,3 +24,10 @@ Thăng `eval/T-234/bat-bien-cho-merge/inv-014-co-ai-mode-du-lieu-main-hop-le.py`
 - Đã đóng #107, #96, #63, #57, #49 (thay bởi #131) và #106 (đã vào qua #108), mỗi PR có comment lý do.
 - Đã chạy `sync-vendor-pool.yml` (tohong-back) với `tohong_ref` eed652c (main sau #131), nhãn `enrich-vendors/ai-mode-2026-11-28`.
 - Sửa prompt: giao việc T-236 (bậc A).
+
+## Phụ lục: sync đỏ lần 1, T-237/T-238
+
+- Sync run tohong-back 46161543323 (tohong eed652c) đỏ 1/223: `test/test_ai_mode_not_found.js` chỉ nhận null|found|not_found (viết từ T-231). T-237 (eval do adversary viết) sửa test, merge https://github.com/phungrk/tohong-back/pull/82 → 3d624c5.
+- T-238 sửa 13 prompt enrich (5 giá trị + ghi `enrichment_log.changes`), merge https://github.com/phungrk/tohong/pull/137 → 80fa673.
+- Chạy lại sync với tohong_ref 80fa673.
+- Bài học quy trình: checkout chính tohong/tohong-back cũ hoặc thiếu `node_modules` làm gate RED giả; đã fast-forward hai checkout chính; luôn chạy gate trên worktree origin/main có `npm ci`.
