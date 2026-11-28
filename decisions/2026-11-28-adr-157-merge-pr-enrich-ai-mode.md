@@ -1,0 +1,20 @@
+# ADR-157: Merge toàn bộ PR enrich Google AI Mode và PR hợp lý còn lại; thăng inv-014
+
+- Ngày: 2026-11-28
+- Người quyết: Capu ("merge toàn bộ vendor đã được enrich bởi google ai mode; các PR còn lại, nếu hợp lý thì merge luôn"); Chief thực hiện
+
+## Đã merge (phungrk/tohong)
+
+Enrich AI Mode, theo thứ tự (mỗi PR: merge main vào nhánh, gỡ xung đột duy nhất `enrich-report.json` bằng `build_enrich_report.py`, `ai_mode_flags.py check` thoát 0, rồi merge): #120 invitation, #121 wedding_gift, #123 makeup, #125 photography (+makeup, tự gộp sạch), #124 cờ ceremony/flower, #126 wedding_attire, #127 wedding_ring, #128 honeymoon, #129 other, #130 wedding_car, #132 wedding_interior, #133 wedding_planner. Main 999b3c6: báo cáo sinh lại khớp từng byte; check OK 918 bản ghi có cờ; test liên quan ok.
+
+Khác: #119 (log P0 run 45131576443, cần cho check_runs), #131 (PM tuần W48, chỉ docs).
+
+## Chưa xử lý
+
+- #107, #96, #63, #57, #49: PM tuần cũ, đã được #131 thay. #106: cùng nhánh venue đã vào main qua #108, không còn thay đổi. Đóng cần Capu đồng ý (lệnh đóng bị chặn vì chưa được yêu cầu).
+- Sync vendor pool chưa chạy: pool/inv-010 đỏ (291 vendor not_found còn trong pool app), pool/inv-011 đỏ (26 closed) — độ trễ dữ liệu → pool.
+- Prompt enrich `tools/scraper/prompts/`: các prompt mới đã yêu cầu ghi `ai_mode_result` vào `enrichment_log.changes` nhưng chưa có giá trị `closed` (ADR-155); prompt ceremony, flower và prompt chung chưa có cờ.
+
+## Bể
+
+Thăng `eval/T-234/bat-bien-cho-merge/inv-014-co-ai-mode-du-lieu-main-hop-le.py` vào `eval/invariants/planner/vendor/`; PASS trên main 999b3c6 (918 bản ghi). Bản cũ `eval/T-232/bat-bien-cho-merge/inv-014` (4 giá trị) không dùng.
