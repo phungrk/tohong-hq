@@ -18,3 +18,9 @@ Khác: #119 (log P0 run 45131576443, cần cho check_runs), #131 (PM tuần W48,
 ## Bể
 
 Thăng `eval/T-234/bat-bien-cho-merge/inv-014-co-ai-mode-du-lieu-main-hop-le.py` vào `eval/invariants/planner/vendor/`; PASS trên main 999b3c6 (918 bản ghi). Bản cũ `eval/T-232/bat-bien-cho-merge/inv-014` (4 giá trị) không dùng.
+
+## Phụ lục: Capu "Chạy sync, đóng 6 PR và sửa prompt luôn"
+
+- Đã đóng #107, #96, #63, #57, #49 (thay bởi #131) và #106 (đã vào qua #108), mỗi PR có comment lý do.
+- Đã chạy `sync-vendor-pool.yml` (tohong-back) với `tohong_ref` eed652c (main sau #131), nhãn `enrich-vendors/ai-mode-2026-11-28`.
+- Sửa prompt: giao việc T-236 (bậc A).
