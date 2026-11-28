@@ -31,3 +31,9 @@ Thăng `eval/T-234/bat-bien-cho-merge/inv-014-co-ai-mode-du-lieu-main-hop-le.py`
 - T-238 sửa 13 prompt enrich (5 giá trị + ghi `enrichment_log.changes`), merge https://github.com/phungrk/tohong/pull/137 → 80fa673.
 - Chạy lại sync với tohong_ref 80fa673.
 - Bài học quy trình: checkout chính tohong/tohong-back cũ hoặc thiếu `node_modules` làm gate RED giả; đã fast-forward hai checkout chính; luôn chạy gate trên worktree origin/main có `npm ci`.
+
+## Phụ lục: Sync xong (Capu "merge #83 và đóng #73 luôn")
+
+- Sync run 46162221891 (tohong 80fa673) xanh; Chief merge https://github.com/phungrk/tohong-back/pull/83 → 427e1eb, deploy Worker xanh. Pool app 867 → 551 vendor (gỡ vendor `not_found`/`closed`, cập nhật dữ liệu enrich 12 hạng mục).
+- Sau deploy: pool/inv-010, pool/inv-011 PASS (dữ liệu thật: mọi id mang cờ vắng pool); planner/vendor/inv-014 PASS (918 bản ghi).
+- Đóng https://github.com/phungrk/tohong-back/pull/73 (sync cũ 18/11, lỗi thời), có comment lý do.
