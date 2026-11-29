@@ -15,3 +15,7 @@ Hết loại khớp nhầm khác loại hình cùng địa chỉ (eval/T-249/adv
 ## Phụ lục: Spec Gate T-251 qua; không thêm ngoại lệ "chi nhánh + địa danh" lúc này
 
 Spec v4 qua Spec Gate (10/30 trên 30 ca giả, 0 khớp nhầm). Spec-critic đề xuất coi đoạn "chi nhánh/CN/cơ sở/branch + địa danh TP.HCM" là phần dư hợp lệ (lấy lại 1 ca, Hồng Nhung). Chief chưa làm: lợi 1/30, thêm một bảng địa danh và một đường cần kiểm; xét lại sau lần chạy thật nếu log chẩn đoán cho thấy nhiều ca mất vì hậu tố chi nhánh. T-249 cài theo spec v4.
+
+## Phụ lục: T-249 merged (Capu "merge #144")
+
+https://github.com/phungrk/tohong/pull/144 (eccd6ce → 2c288fd). Adversary accept v3 (20 cặp cùng địa chỉ không khớp nhầm), gate GREEN 34/34; 10/30 trên 30 ca giả. Chỉ đổi công cụ `find_place_ids.py`/`place_match.py`, không đổi pool; chưa chạy Google. Việc tiếp T-252: dùng hạng mục để so khớp (tra "tên lõi + hạng mục", phủ quyết theo loại hình Google), kèm xem lại "wedding" trong nhóm áo cưới.
