@@ -1,0 +1,13 @@
+# ADR-166: Luật khớp place_id — phần dư tên Google theo danh sách cho phép
+
+- Ngày: 2026-11-29
+- Người quyết: Capu ("A, giao Product sửa spec"), trả lời `inbox/capu/T-249-luat-khop-cho-phep-hay-cam.md`
+- Việc: T-248/T-250 (spec), T-249 (code, PR https://github.com/phungrk/tohong/pull/144)
+
+## Quyết định
+
+Ở đường khớp tên lõi (`core_name`, kể cả "contain"), phần dư bên tên Google chỉ được **rỗng** hoặc là **từ hạng mục cùng nhóm** với tiền tố hạng mục của vendor (bảng nhóm của spec). Mọi từ khác (Cafe, Quán, Karaoke, Restaurant với vendor không phải venue...) đều không khớp. Kiểm cả đoạn bị bỏ sau dấu phân cách (" - ", "|", "–"...). Thay danh sách cấm ở ADR-165 phụ lục 4.
+
+## Hệ quả
+
+Hết loại khớp nhầm khác loại hình cùng địa chỉ (eval/T-249/adv-03); bỏ sót tăng (ước 9–10/30 trên 30 ca giả). Vendor bỏ sót vẫn hiện minh hoạ. Bảng xem trước Capu duyệt vẫn là lưới cuối.
