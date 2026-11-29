@@ -21,3 +21,7 @@ Adversary T-249 chỉ ra code đúng chữ spec nhưng luật `core_name` nhận
 2. Đường "contain" chỉ khi phần dư của tên dài hơn không vượt 1 từ.
 3. Tiền tố hạng mục bị bỏ ở hai bên phải cùng nhóm hạng mục (hoặc một bên không có tiền tố); hai tiền tố khác hạng mục (vd "áo cưới" vs "nhà hàng") thì không khớp.
 Product sửa spec + eval (spec rework vòng 2 của T-248, ghi rõ); kèm evalplus adv-01 (audit hỏng thì R0b phải an toàn — dừng trước mọi request).
+
+## Phụ lục 4: từ dư hạng mục tiếng Anh (sau Spec Gate T-250)
+
+Spec-critic T-250 chỉ ra lỗ còn lọt: vendor "Áo cưới Hoa Sen" và Google "Hoa Sen Restaurant" cùng địa chỉ — tên Google không có tiền tố tiếng Việt nên luật nhóm tiền tố bị bỏ qua, lõi 2 từ nằm trọn, dư 1 từ → khớp nhầm. Cùng loại rủi ro phụ lục 3. Chief quyết siết thêm: từ dư của đường "contain" không được là từ hạng mục (tiếng Việt hoặc tiếng Anh, vd restaurant, bridal, studio, photo, makeup, florist, jewelry, cards) thuộc nhóm khác với tiền tố hạng mục của vendor. Đưa vào qua evalplus tầng 3 (adversary viết eval) — không tính vòng spec; T-249 cài cùng lượt với v3.
