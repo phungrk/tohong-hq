@@ -23,6 +23,10 @@ CASES = [  # (mã, tên pool, địa chỉ pool, tên Google, địa chỉ Googl
     ("raw_below_floor", "Công ty TNHH MTV Cho thuê áo cưới Lan Phương", A(406), "Lan Phương", G(406), False, False),
     ("core_digits", "Studio 68", A(407), "Studio 86", G(407), False, False),
     ("control_core", "Make up Thư Ngô", A(408), "Thư Ngô Makeup", G(408), False, True),
+    ("prefix_other_group", "Áo cưới Hoa Sen", A(410), "Nhà hàng Hoa Sen", G(410), False, False),
+    ("core_one_word", "Studio Linh", A(411), "Shop Linh", G(411), False, False),
+    ("core_one_word_no_prefix", "Studio Quyên", A(413), "Quyên", G(413), False, False),
+    ("contain_remainder", "Nhẫn cưới Bảo Tín", A(412), "Vàng bạc Bảo Tín Minh Châu", G(412), False, False),
     ("am_core", "Make up Ngọc Diệp", A(409), "Ngọc Diệp", "909 Lý Tự Trọng, Bến Thành, Hồ Chí Minh", False, False),
 ]
 AM = {"am_core": "Google AI Mode: địa chỉ cũ lệch; nay ở 909 Lý Tự Trọng, Q.1 (có ghim Maps)."}

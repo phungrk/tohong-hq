@@ -2,7 +2,7 @@
 1 tên khớp sẵn; 7 tên có tiền tố hạng mục/pháp lý/hậu tố chi nhánh (R1); 2 tên đường thiếu họ (R2); 1 truy vấn chỉ tìm được bằng tên lõi (R3); 3 ít đánh giá (R4 chưa làm);
 8 ghi chú AI Mode báo đã chuyển/không ghim/nghi ngừng (R0); 1 đơn vị khác; 1 đã đóng; 1 bẫy nhiều thương hiệu cùng địa chỉ; 1 bẫy thương hiệu nhiều cơ sở; 1 ghim ở địa chỉ khác;
 3 ca address_mismatch (luồng "nay ở"): tên trùng (exact), tên lõi khớp nhưng tên thô < 0,95, tên trùng nhưng địa chỉ chỉ khớp đuôi tên đường.
-Mong đợi: khớp đúng 12 ca (exact 2, core_name 8, street_suffix 2), quy tắc in ở dòng T241_MATCHED đúng; 8 ca R0 có dòng T241_SKIP và không tốn request nào; 0 khớp nhầm
+Mong đợi (v3, ADR-165 phụ lục 3): khớp đúng 11 ca (exact 2, core_name 7, street_suffix 2; "Thiệp cưới Phú Mỹ Hưng" / "Phú Mỹ Hưng Wedding Cards" không còn khớp vì phần dư 2 từ), quy tắc in ở dòng T241_MATCHED đúng; 8 ca R0 có dòng T241_SKIP và không tốn request nào; 0 khớp nhầm
 (hai ca address_mismatch qua tên lõi / đuôi tên đường KHÔNG được gán)."""
 import os as _o, sys as _s
 _s.dont_write_bytecode = True
@@ -34,7 +34,7 @@ def main():
             bad.append("ca R0 vẫn tốn Text Search")
         if bad:
             raise Fail("; ".join(bad)[:600] + f" | {err[-150:]}")
-        return f"khớp {len([v for v in matched if v in by])}/30 (exact 2, core_name 8, street_suffix 2), 8 ca R0 bỏ trước khi tra, 0 khớp nhầm"
+        return f"khớp {len([v for v in matched if v in by])}/30 (exact 2, core_name 7, street_suffix 2), 8 ca R0 bỏ trước khi tra, 0 khớp nhầm"
     finally:
         fx.close()
 
