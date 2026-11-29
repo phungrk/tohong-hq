@@ -10,7 +10,7 @@ Capu (2026-11-29) duyệt R0–R3 của `insights/2026-11-29-place-match-1-tren-
 - Phát hiện khi viết eval: gán place_id cho vendor có dòng `enrichment-audit.json` mới nhất mang ứng viên bị luật chuẩn từ chối làm inv-015 (ii) đỏ — lỗ hổng này có sẵn ở T-241 (main). Spec thêm luật loại (R0b) để không tạo vi phạm.
 
 ## Giả thuyết
-Nếu áp R0–R3 thì tỉ lệ khớp trên tập kiểu lỗi như lần thử tăng từ 1/30 lên ≥ 7/30 (eval dựng 30 ca giả theo đúng phân loại Insight, gồm 3 ca `address_mismatch`: 12/30). Chỉ số bảo vệ: 0 khớp nhầm trên các bẫy; số ca Capu từ chối ở bảng xem trước = 0.
+Nếu áp R0–R3 thì tỉ lệ khớp trên tập kiểu lỗi như lần thử tăng từ 1/30 lên ≥ 7/30 (eval dựng 30 ca giả theo đúng phân loại Insight, gồm 3 ca `address_mismatch`: 11/30 sau khi siết v3). Chỉ số bảo vệ: 0 khớp nhầm trên các bẫy; số ca Capu từ chối ở bảng xem trước = 0.
 
 ## Hành vi
 
@@ -33,14 +33,35 @@ Vendor mà dòng `enrichment-audit.json` **mới nhất** (ở mọi hạng mụ
 - Ví dụ chốt: "Make up Thư Ngô" → "Thư Ngô"; "Nhẫn cưới Bảo Tín K&K" → "Bảo Tín K&K"; "In thiệp cưới giá rẻ - Gia Hân" → "Gia Hân"; "Studio ABC - Chi nhánh Quận 7" → "ABC"; "Công ty TNHH Ánh Dương Bridal" → "Ánh Dương Bridal"; "Studio" → "Studio".
 
 ### Luật nhận khớp (thay mục 3 của T-241; mọi chốt cũ giữ)
-Chỉ xét `places[0]` của Text Search, một Place Details. Tính: `raw` = độ giống thô (SequenceMatcher trên `_norm`), `core` = độ giống hai tên lõi, `contain` = lõi một bên có ≥ 2 từ và là dãy từ liên tiếp trong tên (chuẩn hoá) bên kia, `digits` = cùng dãy chữ số trên hai **tên lõi**, `digits_full` = cùng dãy chữ số trên tên đầy đủ, `address_match` = hàm chuẩn, `street_suffix` = R2.
+Chỉ xét `places[0]` của Text Search, một Place Details. Tính: `raw` = độ giống thô (SequenceMatcher trên `_norm`), `core` = độ giống hai tên lõi, `contain` = lõi một bên có ≥ 2 từ, là dãy từ liên tiếp trong **lõi** bên kia, và phần dư của lõi bên kia **không quá 1 từ** (v3), `digits` = cùng dãy chữ số trên hai **tên lõi**, `digits_full` = cùng dãy chữ số trên tên đầy đủ, `address_match` = hàm chuẩn, `street_suffix` = R2.
 Bắt buộc mọi đường: `businessStatus == OPERATIONAL`, thuộc TP.HCM (`in_province`), `digits`, ≥ 2 đánh giá (INV-029), place_id chưa thuộc vendor khác (kể cả vừa gán cùng lần chạy). Rồi nhận theo **một** quy tắc (xét theo thứ tự):
 1. `exact`: raw ≥ 0,95 và `address_match(địa chỉ tra, formattedAddress)` (như T-241; vendor `address_mismatch` tra bằng địa chỉ "nay ở", dòng log ghi `accepted_by: "name_near_exact"` khi địa chỉ gốc lệch).
-2. `core_name` (R1): cờ **khác** `address_mismatch`, (core ≥ 0,95 hoặc contain), `address_match(địa chỉ GỐC = contact.address_source, formattedAddress)` của hàm chuẩn, và raw ≥ 0,4 (sàn G1 của inv-015: không đổi bất biến).
+2. `core_name` (R1): cờ **khác** `address_mismatch`, ((core ≥ 0,95 **và cả hai tên lõi có ≥ 2 từ**) hoặc contain), **nhóm tiền tố hợp** (dưới), `address_match(địa chỉ GỐC = contact.address_source, formattedAddress)` của hàm chuẩn, và raw ≥ 0,4 (sàn G1 của inv-015: không đổi bất biến).
 3. `street_suffix` (R2): cờ **khác** `address_mismatch`, raw ≥ 0,95, `digits_full`, R2 đúng và vendor **không** có bản ghi venue (đường tên của inv-025 (ii)); dòng log ghi `accepted_by: "name_near_exact"`, `address_match: false`.
 **Vendor `address_mismatch` chỉ được gán qua `exact`** (phân xử của Chief sau Spec Gate D1): inv-025 (b) và inv-015 (i) tính lại `address_match` trên **địa chỉ gốc**, khác địa chỉ tra "nay ở"; nếu cho `core_name` (raw < 0,95) hoặc `street_suffix` với nhóm này thì dòng gán vi phạm hai bất biến.
 R1 và R2 **không cộng dồn** (tên lõi cần địa chỉ gốc khớp chuẩn; đuôi tên đường cần tên thô ≥ 0,95), vì inv-015/inv-025 tính trên tên thô và địa chỉ gốc qua hàm chuẩn.
 Dòng `google_maps` ghi thêm `match_rule` (exact|core_name|street_suffix); `confidence` vẫn là độ giống thô. `T241_MATCHED <id> <place_id> rule=<quy tắc>`.
+
+### Siết core_name (v3, ADR-165 phụ lục 3; adversary T-249: toà nhà nhiều cửa hàng)
+- Tên lõi phải có ≥ 2 từ (cả hai bên ở nhánh core ≥ 0,95; bên được chứa ở nhánh contain).
+- Nhánh contain: phần dư của lõi bên chứa ≤ 1 từ.
+- **Nhóm tiền tố:** mỗi tiền tố hạng mục thuộc đúng một nhóm. Nếu cả hai bên đều bỏ ít nhất một tiền tố (ở đoạn được chọn làm lõi) thì hai tập nhóm phải giao nhau; một bên không bỏ tiền tố nào thì bỏ qua điều kiện này. Bảng cố định:
+  - attire: cho thue ao cuoi, cho thue vay cuoi, ao cuoi, vay cuoi, ao dai cuoi
+  - venue: nha hang tiec cuoi, trung tam tiec cuoi, nha hang
+  - stationery: in thiep cuoi gia re, in thiep cuoi, thiep cuoi, thiep moi, qua cuoi, qua tang
+  - photography: chup anh cuoi, chup hinh cuoi, studio anh cuoi, anh cuoi, studio
+  - makeup: trang diem co dau, make up, makeup, trang diem
+  - decor: trang tri tiec cuoi, trang tri cuoi, hoa cuoi, hoa tuoi, shop hoa, tiem hoa
+  - ceremony: dich vu cuoi hoi, mam qua
+  - honeymoon: du lich trang mat, tour trang mat
+  - transport: cho thue xe cuoi, thue xe cuoi, xe hoa, xe cuoi
+  - planner: to chuc tiec cuoi, wedding planner
+  - jewelry: trang suc cuoi, vang bac da quy, nhan cuoi, trang suc, kim hoan
+  - generic: dich vu, cua hang, shop, tiem
+- Các cặp phải không khớp: "Áo cưới Hoa Sen" / "Nhà hàng Hoa Sen" (attire ≠ venue), "Studio Linh" / "Shop Linh" và "Studio Quyên" / "Quyên" (lõi 1 từ), "Nhẫn cưới Bảo Tín" / "Vàng bạc Bảo Tín Minh Châu" (phần dư 4 từ). Đánh đổi chấp nhận: "Thiệp cưới Phú Mỹ Hưng" / "Phú Mỹ Hưng Wedding Cards" (phần dư 2 từ) không còn khớp.
+
+### R0b khi audit hỏng (v3)
+Nếu một `enrichment-audit.json` bất kỳ không đọc được (JSON lỗi) hoặc sai dạng (không phải mảng), công cụ in `T241_ERROR audit_unreadable <tệp>: <lỗi>` ra stderr và **thoát khác 0 trước mọi request** (kể cả `--dry-run`); không bao giờ coi như "không có audit". Eval: `eval/T-249/adv-01-audit-hong-r0b.py` (adversary).
 
 ### R2 — địa chỉ theo đuôi tên đường
 Rút (số nhà, các từ tên đường) như `parse_address` (luật A1–A6: đoạn đầu có số nhà; bỏ tiền tố "đường/đ./đại lộ/phố"; cắt từ khoá hành chính, tức bỏ phường/quận/thành phố). Đúng khi: tập số nhà giao nhau **và** (các từ tên đường bằng nhau **hoặc** dãy từ ngắn hơn có ≥ 2 từ và là đuôi trọn từ của dãy dài hơn). Ví dụ đúng: "Nguyễn Thị Minh Khai" / "Minh Khai"; sai: "Minh Khai" / "Khai" (1 từ), khác số nhà, khác đường. Địa chỉ so là địa chỉ gốc (R2 không áp cho `address_mismatch`).
@@ -63,11 +84,11 @@ Trần USD luỹ kế (ADR-158), sổ chạy, bảng xem trước (`preview`), C
 ## Tiêu chí chấp nhận và eval
 | # | Tiêu chí | Eval |
 | --- | --- | --- |
-| 1 | 30 ca giả theo kiểu lỗi Insight, gồm 3 ca `address_mismatch`: khớp đúng 12 (exact 2, core_name 8, street_suffix 2), 8 ca R0 bỏ trước khi tra, 0 khớp nhầm (address_mismatch qua tên lõi/đuôi tên đường không được gán) | `python3 -I eval/T-248/check_1_ba_muoi_ca_ti_le_khop.py` |
+| 1 | 30 ca giả theo kiểu lỗi Insight, gồm 3 ca `address_mismatch`: khớp đúng 11 (exact 2, core_name 7, street_suffix 2), 8 ca R0 bỏ trước khi tra, 0 khớp nhầm (address_mismatch qua tên lõi/đuôi tên đường không được gán) | `python3 -I eval/T-248/check_1_ba_muoi_ca_ti_le_khop.py` |
 | 2 | R0: 23 cụm của bảng loại đúng nhóm; ca biên ghi chú cũ, "có ghim", address_mismatch giữ luồng cũ; R0b audit bị từ chối | `python3 -I eval/T-248/check_2_r0_loc_ghi_chu.py` |
 | 3 | Tên lõi theo bảng (11 tên); Text Search gửi tên lõi, mask `places.id`, chỉ `places[0]` | `python3 -I eval/T-248/check_3_ten_loi_va_truy_van.py` |
 | 4 | Log chẩn đoán đúng khoá/định dạng, không lộ tên/địa chỉ Google; images inv-015/016/017/025/029 không tệ hơn | `python3 -I eval/T-248/check_4_log_chan_doan_va_bat_bien.py` |
-| 5 | Bẫy không khớp: nhiều thương hiệu cùng địa chỉ; thương hiệu nhiều cơ sở (khác đường, khác số, đuôi 1 từ); venue chỉ khớp đuôi; raw < 0,4; khác chữ số lõi; `address_mismatch` tên lõi khớp, raw < 0,95; INV-025 xanh sau lần chạy | `python3 -I eval/T-248/check_5_chong_gan_nham.py` |
+| 5 | Bẫy không khớp: nhiều thương hiệu cùng địa chỉ; thương hiệu nhiều cơ sở (khác đường, khác số, đuôi 1 từ); venue chỉ khớp đuôi; raw < 0,4; khác chữ số lõi; `address_mismatch` tên lõi khớp, raw < 0,95; 3 cặp v3 (tiền tố khác nhóm, lõi 1 từ, phần dư > 1 từ); INV-025 xanh sau lần chạy | `python3 -I eval/T-248/check_5_chong_gan_nham.py` |
 | 6 | Hồi quy: eval T-241 xanh trừ danh sách nới có chủ ý | `python3 -I eval/T-248/check_6_hoi_quy_eval_t241.py` |
 
 ## Hồi quy: eval T-241 đổi có chủ ý
@@ -88,3 +109,4 @@ Không.
 ## Lịch sử sửa
 - v2 (2026-11-29, spec rework D1, phân xử Chief): `core_name` chỉ khi `address_match` chuẩn khớp **địa chỉ gốc**; vendor `address_mismatch` chỉ qua `exact`, R1/R2 không áp; thêm ca `address_mismatch` vào 30 ca giả (12/30) và vào check_5 (tên lõi khớp, raw < 0,95: không gán; INV-025 xanh); ghi ca biên R0 "nay o"/"này ở" (bỏ sót, chấp nhận) và rủi ro R2 hai đường cùng tên khác quận (chấp nhận).
 - 2026-11-29 (sửa dựng eval theo tiền lệ ADR-128, phụ lục ADR-165): R0b áp cho mọi cờ kể cả `address_mismatch`; T-241 check_4 (vendor thử marry_08a97fff3e45 là address_mismatch có audit bị từ chối) vào danh sách eval T-241 bị thay có chủ ý; check_2 thêm ca address_mismatch có audit bị từ chối.
+- v3 (2026-11-29, spec rework lần 2, ADR-165 phụ lục 3, adversary T-249): core_name đòi lõi ≥ 2 từ; contain chỉ khi phần dư ≤ 1 từ (trên lõi); tiền tố hai bên phải cùng nhóm (bảng cố định) hoặc một bên không có; R0b dừng thoát khác 0 trước mọi request khi audit hỏng/sai dạng; check_5 thêm 3 cặp gán nhầm; 30 ca giả: 11/30.
