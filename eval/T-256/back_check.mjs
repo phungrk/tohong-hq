@@ -108,6 +108,10 @@ S[2] = async () => {
       const gg = await W.call('POST', '/api/claim', { token: `guest_${UUID4B}`, body: { guestToken: t } });
       check(`2f: khách (token hợp lệ) gọi claim với guestToken ${JSON.stringify(t)} -> 403 (kiểm người gọi trước thân)`, gg.status === 403, `${gg.status} ${gg.text}`);
     }
+    for (const t of ['guest_fallback', 'guest_abc', `guest_${UUID4.toUpperCase()}`]) {
+      const bc = await W.call('POST', '/api/claim', { token: t, body: { guestToken: VALID } });
+      check(`2f: người gọi token sai dạng "${t.slice(0, 24)}" gọi claim -> 401`, bc.status === 401, `${bc.status} ${bc.text}`);
+    }
     const none = await W.call('POST', '/api/claim', { body: { guestToken: VALID } });
     check('2f: không token -> 401', none.status === 401, `${none.status}`);
     // sai dạng: seed dữ liệu dưới guest_fallback để chắc chắn claim không kéo nó vào tài khoản nào
