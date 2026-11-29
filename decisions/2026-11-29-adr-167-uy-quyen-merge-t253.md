@@ -22,3 +22,7 @@ Capu xác nhận billing của run 46268737733 chỉ có "Place Details Enterpri
 
 Run https://github.com/phungrk/tohong/actions/runs/46269646599: matched=0; lý do: name 16, business_status 5, few_reviews 3, address 2, type_veto 2, digits 1, no_result 1; 184 vendor bị bỏ trước khi tra (R0/R0b). Chi luỹ kế máy tính vẫn 0,014 USD. PR log https://github.com/phungrk/tohong/pull/147.
 Điểm chẩn đoán cho thấy nhiều ca "name" có tên giống cao (raw 0,7–0,86, core đến 0,90) nhưng `address_match=0` (thứ tự kiểm khiến lý do ghi "name"). Giả thuyết (tự tin vừa): khớp địa chỉ là nút thắt — địa chỉ Google sau sắp xếp hành chính 2025 (bỏ cấp quận, đổi tên phường) không khớp địa chỉ nguồn kiểu cũ. Dừng chạy tiếp; cần đối chiếu địa chỉ từ artifact (proxy phiên chặn tải artifact).
+
+## Phụ lục 5 (29/11): merge #147, tạo T-254
+
+Capu: "merge #147, thêm log chuẩn hoá địa chỉ". PR https://github.com/phungrk/tohong/pull/147 (chỉ run log 46269646599 + preview rỗng) đã merge (6dfebf3). Tạo T-254 (bậc C, planner/vendor/images): log chẩn đoán ghi dạng chuẩn hoá các thành phần địa chỉ hai bên và thành phần lệch; không sửa hàm chuẩn address_match, không thêm request Google. Bậc C vì chạm công cụ gọi dịch vụ trả phí; Capu chưa uỷ quyền merge.
