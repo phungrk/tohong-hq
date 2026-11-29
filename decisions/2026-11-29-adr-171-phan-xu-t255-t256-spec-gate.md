@@ -15,3 +15,7 @@ Khi hỏi lại `/api/me` trước khi tạo couple mà thấy couple đã có, 
 ## 3. T-256 lỗi 1: route admin giữ 403
 
 `/api/admin/*` với token khách sai dạng giữ 403 `{"error":"forbidden"}` như bất biến planner/admin INV-001 và planner/admin/members INV-002 bắt. Mục 7 của spec đổi thành "401 ở mọi route cần xác thực, trừ /api/admin/* giữ 403". Không sửa `guest_abc123`/`guest_x` trong `eval/invariants/planner/admin/**`. Ở Code Gate T-256, Chief chạy tay mọi bất biến `planner/admin/**` (gate của vùng planner/front/auth không chạy chúng).
+
+## Phụ lục 1 (29/11): phạm vi T-256 gồm bộ sinh UUID dùng chung
+
+Spec T-256 v3 chốt trang http thiếu `crypto.randomUUID` thì sinh UUID v4 bằng `getRandomValues`. `analytics.js` và `ConnectCtx.jsx` gọi `crypto.randomUUID()` không bảo vệ nên app chết trước khi tới chế độ khách. Chief xác nhận: đưa chúng về cùng bộ sinh UUID là trong phạm vi T-256 (cần để hành vi đã chốt thực hiện được), không phải mở rộng.
