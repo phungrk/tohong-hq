@@ -20,10 +20,10 @@ def main():
     bad = []
     if str((inp.get("max_photos") or {}).get("default")) != "1":
         bad.append(f"max_photos mặc định {(inp.get('max_photos') or {}).get('default')!r}, cần '1'")
-    runs = [str(s.get("run")) for j in (w.get("jobs") or {}).values() for s in j.get("steps") or [] if "refresh_photos.py" in str(s.get("run"))]
+    runs = [l for j in (w.get("jobs") or {}).values() for s in j.get("steps") or [] for l in str(s.get("run") or "").splitlines() if re.search(r"python3?\s+refresh_photos\.py", l)]
     if not runs: bad.append("không có lệnh refresh_photos.py")
     for r in runs:
-        mp = re.findall(r"--max-photos\s+(\S+(?:\s*\|\|\s*'\d+'\s*\}\})?)", r)
+        mp = re.findall(r"--max-photos\s+(\$\{\{[^}]*\}\}|\S+)", r)
         if not mp or any(not (x == "1" or re.fullmatch(r"\$\{\{\s*github\.event\.inputs\.max_photos\s*\|\|\s*'1'\s*\}\}", x)) for x in mp):
             bad.append(f"--max-photos không ra 1 khi chạy theo lịch: {mp}")
         mr = re.findall(r"--max-requests\s+(\d+)", r)
