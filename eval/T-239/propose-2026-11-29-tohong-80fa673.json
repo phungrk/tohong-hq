@@ -1,0 +1,935 @@
+{
+  "schema_version": 1,
+  "moves": [
+    {
+      "id": "marry_19e0eb833c3e",
+      "name": "Tổng cục du lịch Thái Lan TP.HCM",
+      "from": "honeymoon",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_31c042bed539",
+      "name": "TracyMakeup Studio",
+      "from": "invitation",
+      "to": "makeup",
+      "quote": "cần người duyệt chuyển sang nhóm makeup (nếu đúng đơn vị) hoặc gỡ khỏi nhóm thiệp/quà",
+      "confidence": "thấp",
+      "reason": null,
+      "decision": "pending"
+    },
+    {
+      "id": "marry_01d280cec75c",
+      "name": "Dịch vụ cưới hỏi SunMoon",
+      "from": "invitation",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_35b20104f508",
+      "name": "Phụ kiện cưới Tiel",
+      "from": "invitation",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_1692423c3e59",
+      "name": "Triều Bảo",
+      "from": "invitation",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_809a6724224a",
+      "name": "Royal Swans",
+      "from": "invitation",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_86d3cb42fe01",
+      "name": "The Studio by Đông Nhật",
+      "from": "invitation",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_a676abafc081",
+      "name": "Photobook saigon",
+      "from": "invitation",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_34345968690c",
+      "name": "TRUNG VO Studio | Vietnam Wedding Photographer",
+      "from": "makeup",
+      "to": "photography",
+      "quote": "nên xem xét chuyển sang nhóm chụp ảnh (không tự đổi categories)",
+      "confidence": "cao",
+      "reason": null,
+      "decision": "pending"
+    },
+    {
+      "id": "marry_ed3c040233be",
+      "name": "Chi Bridal - Quận Thủ Đức",
+      "from": "makeup",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_2366786375f5",
+      "name": "Tuxedo Studio",
+      "from": "makeup",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_a999190be5fb",
+      "name": "Metropole Studio",
+      "from": "makeup",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_2eed4dc6a8e4",
+      "name": "Nga Dinh Bridal",
+      "from": "makeup",
+      "to": "wedding_attire",
+      "quote": "Cần rà lại hạng mục (nên thuộc wedding_attire)",
+      "confidence": "cao",
+      "reason": null,
+      "decision": "pending"
+    },
+    {
+      "id": "marry_cfdc346745b4",
+      "name": "Yesflowers shop",
+      "from": "makeup",
+      "to": "flower",
+      "quote": "Nên chuyển sang hạng mục hoa (flower)",
+      "confidence": "cao",
+      "reason": null,
+      "decision": "pending"
+    },
+    {
+      "id": "marry_c78f275a9fc8",
+      "name": "Nha Khoa Kim Xuân",
+      "from": "other",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_3cbac3cf9928",
+      "name": "Công Ty TNHH Phát Triển Dự Án Song Nam",
+      "from": "other",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_22f3b70b213e",
+      "name": "CÔNG TY TNHH TRANG TRÍ NỘI THẤT MINH KIỆT",
+      "from": "other",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_ace6a94eab9c",
+      "name": "Showroom Thiết Bị Vệ Sinh Thiên Lộc",
+      "from": "other",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_320c8357d78a",
+      "name": "Sàn Gỗ Mạnh Trí",
+      "from": "other",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_3d7bd598a785",
+      "name": "Kỷ yếu Sài Gòn",
+      "from": "other",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_6d3403d8fbd8",
+      "name": "Công ty TNHH Vietcare Solutions",
+      "from": "other",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_0d5958bf6ea3",
+      "name": "Sự Kiện Trải Nghiệm Máy Ảnh Sony Lớn Nhất Năm 2018",
+      "from": "other",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_49a9e3b1a529",
+      "name": "Mỹ Phẩm Omar Sharif",
+      "from": "other",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_83336a9b6728",
+      "name": "Nha khoa Elite",
+      "from": "other",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_6c34cc050984",
+      "name": "Trung tâm thương mại TAKASHIMAYA",
+      "from": "other",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_8064237b11d9",
+      "name": "Ngân hàng Citibank",
+      "from": "other",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_cabfb4c31aab",
+      "name": "Ducray Keracnyl - Chuyên chăm sóc da nhờn, mụn",
+      "from": "other",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_2aae8da55a9b",
+      "name": "Công ty TNHH Canon Marketing Việt Nam",
+      "from": "other",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_3962eca27fc8",
+      "name": "Ngân Hàng United Overseas Bank Limited (UOB) – Chi nhánh thành phố Hồ Chí Minh",
+      "from": "other",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_8c2feb35a608",
+      "name": "Phạm Sang IND",
+      "from": "other",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_37ef58587df9",
+      "name": "CASIO - Anh Khuê Sài Gòn",
+      "from": "other",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_10a6e94ffc96",
+      "name": "Công ty TNHH Truyền Thông Đại Thành",
+      "from": "other",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_8d5a5ec4d7df",
+      "name": "Juva Media",
+      "from": "photography",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_40917c8745e0",
+      "name": "Nhà hàng tiệc cưới Minh Thùy",
+      "from": "photography",
+      "to": "venue",
+      "quote": "Nên chuyển sang nhóm venue",
+      "confidence": "cao",
+      "reason": null,
+      "decision": "pending"
+    },
+    {
+      "id": "marry_79fc271d70e8",
+      "name": "Villa Song Saigon",
+      "from": "photography",
+      "to": "venue",
+      "quote": "Nên chuyển sang nhóm venue",
+      "confidence": "cao",
+      "reason": null,
+      "decision": "pending"
+    },
+    {
+      "id": "marry_6c3505d6564c",
+      "name": "Tài Nguyễn Makeup Academy",
+      "from": "photography",
+      "to": "makeup",
+      "quote": "Nên chuyển sang nhóm makeup",
+      "confidence": "cao",
+      "reason": null,
+      "decision": "pending"
+    },
+    {
+      "id": "marry_b054bffb1d4d",
+      "name": "Phim trường HeBe Wedding House",
+      "from": "photography",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_3176c64830ae",
+      "name": "1989 Bridal",
+      "from": "photography",
+      "to": "wedding_attire",
+      "quote": "Nên chuyển sang nhóm áo cưới",
+      "confidence": "cao",
+      "reason": null,
+      "decision": "pending"
+    },
+    {
+      "id": "marry_40917c8745e0",
+      "name": "Nhà hàng tiệc cưới Minh Thùy",
+      "from": "wedding_attire",
+      "to": "venue",
+      "quote": "Nên chuyển sang nhóm venue",
+      "confidence": "cao",
+      "reason": null,
+      "decision": "pending"
+    },
+    {
+      "id": "marry_cb950b2b749a",
+      "name": "Min Studio",
+      "from": "wedding_attire",
+      "to": "photography",
+      "quote": "Nên chuyển sang photography hoặc loại",
+      "confidence": "thấp",
+      "reason": null,
+      "decision": "pending"
+    },
+    {
+      "id": "marry_34345968690c",
+      "name": "TRUNG VO Studio | Vietnam Wedding Photographer",
+      "from": "wedding_attire",
+      "to": "photography",
+      "quote": "Nên chuyển sang photography (có thể trùng bản ghi photography)",
+      "confidence": "thấp",
+      "reason": null,
+      "decision": "pending"
+    },
+    {
+      "id": "marry_0ee01ef4fa35",
+      "name": "Marks & Spencer",
+      "from": "wedding_attire",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_9d3419360167",
+      "name": "Louis Wu",
+      "from": "wedding_attire",
+      "to": "photography",
+      "quote": "Nên chuyển sang photography",
+      "confidence": "cao",
+      "reason": null,
+      "decision": "pending"
+    },
+    {
+      "id": "marry_b2f95eecfbc2",
+      "name": "Studio Quốc Huy",
+      "from": "wedding_attire",
+      "to": "photography",
+      "quote": "Nên chuyển sang photography",
+      "confidence": "cao",
+      "reason": null,
+      "decision": "pending"
+    },
+    {
+      "id": "marry_1b43f1b53ae2",
+      "name": "Slow Florist",
+      "from": "wedding_car",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_601fa9283940",
+      "name": "Công ty TNHH Vận Tải Quốc Tế Thái Phát",
+      "from": "wedding_car",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_ec0eb187b3fd",
+      "name": "Công ty cổ phần FIDITOUR",
+      "from": "wedding_car",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_5ad669254d49",
+      "name": "Khải Anh Group",
+      "from": "wedding_car",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_7d37a6407449",
+      "name": "Cty TMDV XD MAI PHƯƠNG",
+      "from": "wedding_car",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_2bb24fed8597",
+      "name": "Hoang Gia Pearl",
+      "from": "wedding_gift",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_11e65eee8fb1",
+      "name": "Selfie Event",
+      "from": "wedding_gift",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_dfd0086a35aa",
+      "name": "Khung Xinh - Nice Frames",
+      "from": "wedding_gift",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_cf181dccb200",
+      "name": "Tiệm Bánh Family",
+      "from": "wedding_gift",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_a15d4adc8fbb",
+      "name": "Vietnam Giclee Lab (VG-Lab)",
+      "from": "wedding_gift",
+      "to": null,
+      "quote": "hiện đã chuyển sang Lô O, KDC Phú Mỹ, Hoàng Quốc Việt, P",
+      "confidence": null,
+      "reason": "câu căn cứ không nêu đúng một hạng mục trong bảng từ: người duyệt tự điền",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_3666f4057c91",
+      "name": "BÁNH RAU CÂU CƯỚI HỎI, KỶ NIỆM NGÀY CƯỚI, ...",
+      "from": "wedding_gift",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_4cdbc1eeee77",
+      "name": "Lynh Kitchen",
+      "from": "wedding_gift",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_e50c66b134c7",
+      "name": "Color life - Tranh ký tên",
+      "from": "wedding_gift",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_66907eaee254",
+      "name": "Nini Nora Shop",
+      "from": "wedding_gift",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_3602b3130d1a",
+      "name": "Phúc Thịnh",
+      "from": "wedding_gift",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_cf2a21f814ce",
+      "name": "SaigonShow - Chụp Ảnh Lấy Liền Tiệc Cưới",
+      "from": "wedding_gift",
+      "to": null,
+      "quote": "nên xem xét chuyển sang nhóm dịch vụ khác (không tự đổi categories)",
+      "confidence": null,
+      "reason": "câu căn cứ không nêu đúng một hạng mục trong bảng từ: người duyệt tự điền",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_1a493f7eb9fa",
+      "name": "Shopnem",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_320c8357d78a",
+      "name": "Sàn Gỗ Mạnh Trí",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_da162fd04b6c",
+      "name": "KenSOFA.vn",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_62587be7151d",
+      "name": "JYSK",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_f9e403999180",
+      "name": "SB Furniture",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_cd41b5b17750",
+      "name": "Hi Furniture",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_92317a159371",
+      "name": "Mền Drap Gối Nệm Vua Nệm - Quận 10",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_d5f4ff04befc",
+      "name": "Chăn drap gói Kha Ly",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_eee61502ec31",
+      "name": "Nội thất Nhà Xinh",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_4b64f33297b8",
+      "name": "KYMDAN",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_1fe3bb1b2f78",
+      "name": "zSOFA.vn",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_21f80020a10b",
+      "name": "edena",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_89290a0240e3",
+      "name": "Nội Thất Ngọc Anh",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_b897b39ca7f3",
+      "name": "Kiến Sơn Thành Halian",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_7968bd9ffa00",
+      "name": "Home's Furni",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_a349d818eb9f",
+      "name": "Nội Thất Hoàng Khang",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_c9553fdbc104",
+      "name": "Chăn Drap Việt Hàn",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_5ab1e709486f",
+      "name": "Noi That Passion",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_5ddeb0dc2498",
+      "name": "Shop drap gối chăn CaTu",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_a8277733eaef",
+      "name": "Nệm Liên Á",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_fd7ff7ed38d2",
+      "name": "Chăn ra gối nệm Edena",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_d7cc4c88def1",
+      "name": "Nội Thất Hưng Phát",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_5d88b5da97fc",
+      "name": "Công Ty TNHH Sản Xuất Thương Mại Thanh Thủy",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_12641b208560",
+      "name": "Haven Decor",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_719f4d2b240c",
+      "name": "CÔNG TY TNHH ĐẦU TƯ ALAN",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_d4c94b933238",
+      "name": "Chăn Drap Gối Nệm cao cấp VIVIAN",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_d1e90a64d242",
+      "name": "Ngọc Hân Bedding-Chăn Drap Hàn Quốc",
+      "from": "wedding_interior",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_d9aa52e65d01",
+      "name": "Dear FlowerS",
+      "from": "wedding_planner",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_1b43f1b53ae2",
+      "name": "Slow Florist",
+      "from": "wedding_planner",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_784fd21e1c26",
+      "name": "Công ty truyền thông Đại Thành",
+      "from": "wedding_planner",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_9fbd6632a981",
+      "name": "Công ty THHH TMDV Thế giới trẻ thơ",
+      "from": "wedding_planner",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    },
+    {
+      "id": "marry_82b4d8ccb33c",
+      "name": "Nhà Hàng Tiệc Cưới Đồi Xanh",
+      "from": "wedding_ring",
+      "to": "venue",
+      "quote": "Nên chuyển sang venue hoặc loại",
+      "confidence": "thấp",
+      "reason": null,
+      "decision": "pending"
+    },
+    {
+      "id": "marry_d8ad8f8fd723",
+      "name": "Win Win Shop88",
+      "from": "wedding_ring",
+      "to": null,
+      "quote": null,
+      "confidence": null,
+      "reason": "không có câu \"chuyển sang\"/\"nên thuộc\" trong ghi chú AI Mode: người duyệt tự điền hạng mục",
+      "decision": "pending"
+    }
+  ]
+}
