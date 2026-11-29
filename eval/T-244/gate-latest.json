@@ -1,0 +1,301 @@
+{
+  "task": "T-244",
+  "at": "2026-11-29T06:40",
+  "verdict": "RED",
+  "tiers": {
+    "1": "hành vi",
+    "2": "bất biến vùng planner/vendor",
+    "3": "đối kháng"
+  },
+  "results": [
+    {
+      "eval": "python3 -I eval/T-241/check_1_dry_run_chon_vendor_va_uoc_chi.py",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 1657,
+      "out": "PASS 181 ứng viên {'found': 92, 'address_mismatch': 6, 'none': 83}; dry-run 0 request; ước chi in đủ",
+      "tier": 1
+    },
+    {
+      "eval": "python3 -I eval/T-241/check_2_chi_xin_places_id.py",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 1510,
+      "out": "PASS 6 request: Text Search chỉ places.id, Place Details mask hẹp",
+      "tier": 1
+    },
+    {
+      "eval": "python3 -I eval/T-241/check_3_chot_khop_ten_dia_chi.py",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 2302,
+      "out": "PASS chỉ ca khớp đủ được gán; 6 ca lệch giữ nguyên; inv-015/016/017/025/029 xanh",
+      "tier": 1
+    },
+    {
+      "eval": "python3 -I eval/T-241/check_4_address_mismatch_dia_chi_moi.py",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 1975,
+      "out": "PASS address_mismatch tra bằng 'nay ở', bỏ ca không rõ và venue; address_source giữ gốc",
+      "tier": 1
+    },
+    {
+      "eval": "python3 -I eval/T-241/check_5_tran_chi_luy_ke.py",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 2424,
+      "out": "PASS trần luỹ kế: 2 Place Details rồi dừng; chạy lại 0; sổ khớp request; cap > 2 bị từ chối",
+      "tier": 1
+    },
+    {
+      "eval": "python3 -I eval/T-241/check_6_anh_google_va_pool_khong_marry.py",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 4951,
+      "out": "PASS ảnh Google cho 2 vendor; preview đủ; pool 0 URL marry.vn (358 vendor photos rỗng); inv-012/013 xanh, inv-014 không tệ hơn nền",
+      "tier": 1
+    },
+    {
+      "eval": "python3 -I eval/T-241/check_7_workflow_dry_run_tran_so_dang_ky.py",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 166,
+      "out": "PASS workflow: dry_run mặc định, trần, cổng SKU + sổ đăng ký trước Google, PR place-photos/; inv-010 xanh",
+      "tier": 1
+    },
+    {
+      "eval": "python3 -I eval/T-241/check_10_trung_place_id_cung_lan_chay.py",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 2140,
+      "out": "PASS trùng place_id trong cùng lần chạy: chỉ vendor đầu được gán",
+      "tier": 1
+    },
+    {
+      "eval": "python3 -I eval/T-241/check_11_lam_moi_hang_thang_1_anh.py",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 54,
+      "out": "PASS làm mới hằng tháng: 1 ảnh/vendor, --max-requests <= 950",
+      "tier": 1
+    },
+    {
+      "eval": "python3 -I eval/T-241/check_8_tran_luy_ke_qua_hai_thang.py",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 3356,
+      "out": "PASS trần luỹ kế qua 11 và 12: còn đúng 0,10 USD; tháng không chắc tính gross",
+      "tier": 1
+    },
+    {
+      "eval": "python3 -I eval/T-241/check_9_buoc_anh_chung_tran_usd.py",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 1677,
+      "out": "PASS bước ảnh dừng ở trần USD chung (4 request), sổ khớp; cap > 2 bị từ chối",
+      "tier": 1
+    },
+    {
+      "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 67,
+      "out": "PASS không có secret trong file git theo dõi",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 213,
+      "out": "PASS sổ cái đọc được",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 29,
+      "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 43,
+      "out": "PASS selftest 3 ca; 37 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/inv-001-vite-dev-chi-qua-helper.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 1355,
+      "out": "PASS mọi eval dựng máy chủ vite đều qua eval/_lib/vite_dev.cjs (vite build vẫn được phép)",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/inv-002-vite-dev-cache-rieng-don-sach.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 45,
+      "out": "PASS chưa áp dụng: không tìm thấy repo tohong-front có node_modules",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/inv-003-helper-dung-config-vite-chon.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 39,
+      "out": "PASS chưa áp dụng: không tìm thấy repo tohong-front có node_modules",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/inv-004-vite-dev-khong-config-van-cache-rieng.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 43,
+      "out": "PASS chưa áp dụng: không tìm thấy repo tohong-front có node_modules (vite + react)",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/inv-005-worker-back-khoi-dong-trong-workerd.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 2487,
+      "out": "PASS Worker khởi động trong workerd (flags=[]), /api/admin 403, export nội bộ ký đúng",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/inv-006-workflow-lenh-qua-tee-phai-pipefail.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 101,
+      "out": "PASS mọi bước có ống sau chương trình của repo đều chạy dưới pipefail",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/inv-007-worker-nen-duoi-1mb.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 1510,
+      "out": "PASS (worker.js nén 776785 byte)",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/vendor/inv-001-pool-gia-co-nguon-va-khung-nhat-quan.py",
+      "kind": "py",
+      "status": "FAIL",
+      "ms": 37,
+      "out": "FAIL marry_0fff143d81d1 (ceremony, 8 mẫu < 10): phải estimate_default (5, 15) (hoặc khung estimate_category nhất quán khi hạng mục có vendor verified), thấy estimate_category 1.8-6.3 (+5 lỗi nữa)",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/vendor/inv-002-gia-hien-ra-luon-co-nhan.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 326,
+      "out": "PASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/vendor/inv-003-uoc-tinh-khong-lam-bang-chung-khang-dinh-ngan-sach.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 1464,
+      "out": "PASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/vendor/inv-004-venue-so-gia-ban-voi-tong-theo-so-ban.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 1371,
+      "out": "PASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/vendor/inv-005-mot-so-khach-hieu-luc-tab-chat-seed.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 465,
+      "out": "PASS\nPASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/vendor/inv-006-uoc-tinh-co-tin-hieu-rieng-trong-prompt-ai.mjs",
+      "kind": "node",
+      "status": "PASS",
+      "ms": 392,
+      "out": "PASS AI luôn nhận tín hiệu riêng cho vendor giá ước tính (chat + câu vì sao hợp)",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/vendor/inv-007-vendor-bi-go-khong-ra-phia-cap-doi.mjs",
+      "kind": "node",
+      "status": "PASS",
+      "ms": 302,
+      "out": "ục giảm đúng 1\n  ok  decor/Ẩn: /status có mục hidden:true (không null)\n  ok  decor/Ẩn: /:id 200, hidden:true, match:null, còn tên\n  ok  decor/Xoá: thao tác admin 200\n  ok  decor/Xoá: không ở ghép theo id, ghép theo hạng mục, ứng viên chat\n  ok  decor/Xoá: đếm hạng mục giảm đúng 1\n  ok  decor/Xoá: /status có mục hidden:true (không null)\n  ok  decor/Xoá: /:id 200, hidden:true, match:null, còn tên\n  ok  decor/Ẩn rồi Xoá: thao tác admin 200\n  ok  decor/Ẩn rồi Xoá: không ở ghép theo id, ghép theo hạng mục, ứng viên chat\n  ok  decor/Ẩn rồi Xoá: đếm hạng mục giảm đúng 1\n  ok  decor/Ẩn rồi Xoá: /status có mục hidden:true (không null)\n  ok  decor/Ẩn rồi Xoá: /:id 200, hidden:true, match:null, còn tên\n  ok  decor: ba cách gỡ cho cùng một kết quả ở mọi bề mặt cặp đôi\n  ok  không request ra ngoài\nPASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/vendor/inv-008-nguon-gia-cap-doi-khop-nhan-xac-minh.mjs",
+      "kind": "node",
+      "status": "PASS",
+      "ms": 205,
+      "out": "PASS 74 vendor x 5 trạng thái overlay: cờ xác minh của cặp đôi khớp nhãn (65 vendor pool verified)",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/vendor/inv-009-lien-he-dia-chi-vendor-khong-doi-mot-byte-phia-cap-doi.mjs",
+      "kind": "node",
+      "status": "PASS",
+      "ms": 226,
+      "out": "  ok  lần sửa 2: admin lưu 200 và đọc lại đúng địa chỉ (đối chứng)\n  ok  sau lần sửa 2 · GET /api/vendors/:id: y hệt từng byte\n  ok  sau lần sửa 2 · GET /api/vendors/match?ids: y hệt từng byte\n  ok  sau lần sửa 2 · GET /api/vendors/match?category: y hệt từng byte\n  ok  sau lần sửa 2 · POST /api/vendors/status: y hệt từng byte\n  ok  sau lần sửa 2 · GET /api/vendors/categories: y hệt từng byte\n  ok  sau lần sửa 2 · ứng viên chat: y hệt từng byte\n  ok  sau lần sửa 2 · khối ứng viên trong prompt AI: y hệt từng byte\n  ok  vendor đang Ẩn: sửa 200; /status, /:id, ứng viên chat y hệt trước khi nhập liên hệ/địa chỉ\n  ok  cặp đôi gửi yêu cầu kết nối: 2xx, phản hồi không chứa địa chỉ/liên hệ vendor\n  ok  cặp đôi xem yêu cầu của mình: không chứa địa chỉ/liên hệ vendor\n  ok  không request ra ngoài\nPASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/vendor/inv-010-workflow-google-trong-so-dang-ky.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 99,
+      "out": "PASS (6 workflow trả tiền đều trong sổ đăng ký)",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/vendor/inv-011-khoa-api-chi-qua-env-secrets.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 152,
+      "out": "PASS khoá chỉ qua env/secrets, không key= trong URL",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/vendor/inv-012-loi-http-p0-khong-lo-khoa.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 4071,
+      "out": "PASS khoá AIza…/key=…/Bearer… bị che ở cả ba loại lời gọi, kể cả khoá giả lạ, trong Content-Type của thân không phải JSON, và sát vị trí cắt; dòng vẫn một dòng",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/vendor/inv-013-loi-http-p0-khong-lo-du-lieu-vendor.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 12321,
+      "out": "T-221/check_: PASS place_id/tên/địa chỉ/website/truy vấn đã gửi bị che ở mọi dạng (hoa/thường, \\uXXXX, thực thể), mọi vendor của lô; JSON có error không message và JSON không error ra rỗng; thân không phải JSON không in nội dung; stdout sạch\nT-222/adv-01: PASS truy vấn/tên/địa chỉ đã gửi bị che cả khi Google nhắc lại ở dạng chuẩn hoá Unicode khác (NFC/NFD)\nT-222/adv-02: PASS website/tên/địa chỉ đã gửi có chứa mẫu khoá (key=, Bearer) không để lộ phần còn lại khi Google nhắc lại\nT-222/adv-04: PASS NFC/NFD + hoa thường bị che; mảnh < 2 ký tự không che thừa; dòng 402 vẫn đọc được với lô có mẫu khoá; không mảnh nào lộ sát mốc 300\nPASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/vendor/inv-014-co-ai-mode-du-lieu-main-hop-le.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 198,
+      "out": "PASS 918 bản ghi có cờ hợp lệ, có dòng log khớp, không verified mà cờ báo vấn đề; công cụ check thoát 0",
+      "tier": 2
+    }
+  ],
+  "hint": "spec"
+}
