@@ -13,3 +13,5 @@ https://github.com/phungrk/tohong/pull/145 (709d36b → 2240b26). Adversary acce
 ## Phụ lục: chạy xác minh SKU limit=1
 
 Run https://github.com/phungrk/tohong/actions/runs/46268737733 (2026-11-29 ~13:41 UTC): 1 Text Search (IDs Only) + 1 Place Details (mask 8 trường gồm primaryType/types); vendor marry_02105b9b1c6a không khớp (tên thô 0,256, địa chỉ không khớp); máy tính net luỹ kế T-241 = 0,014 USD. PR log https://github.com/phungrk/tohong/pull/146 (chỉ run-logs, 0 vendor). Chờ Capu xem Google Cloud Billing (có thể trễ ~24 giờ): chỉ có dòng "Places API Place Details Enterprise" cho lần gọi này thì xác minh xong, mới chạy thử 30 vendor.
+
+Capu "merge #146": PR log xác minh SKU https://github.com/phungrk/tohong/pull/146 đã merge (chỉ run-logs, 0 vendor). Còn chờ Capu xem billing.
