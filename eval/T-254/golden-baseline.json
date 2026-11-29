@@ -1,0 +1,312 @@
+{
+ "code": 0,
+ "meta": "baseline tohong main 2240b26 (T-253 merged), trước T-254",
+ "records": {
+  "abbr_old": "[[\"wedding_attire\", {\"ai_mode_result\": \"found\", \"contact\": {\"address\": \"56 Nguyễn Văn Cừ, P.4, Q.5, TP.HCM\", \"address_source\": \"56 Nguyễn Văn Cừ, P.4, Q.5, TP.HCM\"}, \"google_maps\": [], \"log_len\": 3, \"name\": \"Thanh Hà Bridal\"}]]",
+  "address_mismatch_flag": "[[\"wedding_attire\", {\"ai_mode_result\": \"address_mismatch\", \"contact\": {\"address\": \"27 Lý Tự Trọng, Phường Sài Gòn, Thành phố Hồ Chí Minh\", \"address_source\": \"300 Hai Bà Trưng, Phường 8, Quận 3, Thành phố Hồ Chí Minh\"}, \"google_maps\": [{\"accepted_by\": \"name_near_exact\", \"address_match\": false, \"business_status\": \"OPERATIONAL\", \"changes\": {\"address\": \"27 Lý Tự Trọng, Phường Sài Gòn, Thành phố Hồ Chí Minh\", \"rating\": 4.6, \"review_count\": 30}, \"checked_at\": \"T\", \"confidence\": 1.0, \"formatted_address\": \"27 Lý Tự Trọng, Phường Sài Gòn, Thành phố Hồ Chí Minh\", \"match_rule\": \"exact\", \"matched_name\": \"Gia Bảo Bridal\", \"matched_via\": \"text_search_ids_only\", \"place_id\": \"PID54_10\", \"source\": \"google_maps\", \"timestamp\": \"T\"}], \"log_len\": 4, \"name\": \"Gia Bảo Bridal\"}]]",
+  "closed_old_new": "[[\"wedding_attire\", {\"ai_mode_result\": \"found\", \"contact\": {\"address\": \"31 Lê Văn Việt, Phường Hiệp Phú, Quận 9, Thành phố Hồ Chí Minh\", \"address_source\": \"31 Lê Văn Việt, Phường Hiệp Phú, Quận 9, Thành phố Hồ Chí Minh\"}, \"google_maps\": [], \"log_len\": 3, \"name\": \"Thu Hà Bridal\"}]]",
+  "few_reviews": "[[\"wedding_attire\", {\"ai_mode_result\": \"found\", \"contact\": {\"address\": \"64 Pasteur, Phường Bến Nghé, Quận 1, Thành phố Hồ Chí Minh\", \"address_source\": \"64 Pasteur, Phường Bến Nghé, Quận 1, Thành phố Hồ Chí Minh\"}, \"google_maps\": [], \"log_len\": 3, \"name\": \"Bích Liên Bridal\"}]]",
+  "google_no_address": "[[\"wedding_attire\", {\"ai_mode_result\": \"found\", \"contact\": {\"address\": \"9 Pasteur, Phường Bến Nghé, Quận 1, Thành phố Hồ Chí Minh\", \"address_source\": \"9 Pasteur, Phường Bến Nghé, Quận 1, Thành phố Hồ Chí Minh\"}, \"google_maps\": [], \"log_len\": 3, \"name\": \"Thúy Vy Bridal\"}]]",
+  "hem_leading_zero": "[[\"wedding_attire\", {\"ai_mode_result\": \"found\", \"contact\": {\"address\": \"12/3A Trần Hưng Đạo, Phường 7, Thành phố Hồ Chí Minh\", \"address_source\": \"12/3A Trần Hưng Đạo, Phường 07, Quận 05, Thành phố Hồ Chí Minh\"}, \"google_maps\": [{\"address_match\": true, \"business_status\": \"OPERATIONAL\", \"changes\": {\"address\": \"12/3A Trần Hưng Đạo, Phường 7, Thành phố Hồ Chí Minh\", \"rating\": 4.6, \"review_count\": 30}, \"checked_at\": \"T\", \"confidence\": 1.0, \"formatted_address\": \"12/3A Trần Hưng Đạo, Phường 7, Thành phố Hồ Chí Minh\", \"match_rule\": \"exact\", \"matched_name\": \"Phước Lộc Bridal\", \"matched_via\": \"text_search_ids_only\", \"place_id\": \"PID54_6\", \"source\": \"google_maps\", \"timestamp\": \"T\"}], \"log_len\": 4, \"name\": \"Phước Lộc Bridal\"}]]",
+  "merge_province": "[[\"wedding_attire\", {\"ai_mode_result\": \"found\", \"contact\": {\"address\": \"88 Đại lộ Bình Dương, Phường Phú Lợi, Thành phố Hồ Chí Minh\", \"address_source\": \"88 Đại lộ Bình Dương, Phường Phú Hòa, Thành phố Thủ Dầu Một, Tỉnh Bình Dương\"}, \"google_maps\": [{\"address_match\": true, \"business_status\": \"OPERATIONAL\", \"changes\": {\"address\": \"88 Đại lộ Bình Dương, Phường Phú Lợi, Thành phố Hồ Chí Minh\", \"rating\": 4.6, \"review_count\": 30}, \"checked_at\": \"T\", \"confidence\": 1.0, \"formatted_address\": \"88 Đại lộ Bình Dương, Phường Phú Lợi, Thành phố Hồ Chí Minh\", \"match_rule\": \"exact\", \"matched_name\": \"Kim Ngân Bridal\", \"matched_via\": \"text_search_ids_only\", \"place_id\": \"PID54_1\", \"source\": \"google_maps\", \"timestamp\": \"T\"}], \"log_len\": 4, \"name\": \"Kim Ngân Bridal\"}]]",
+  "merge_ward": "[[\"wedding_attire\", {\"ai_mode_result\": \"found\", \"contact\": {\"address\": \"45 Lê Văn Việt, Phường Tăng Nhơn Phú, Thành phố Hồ Chí Minh\", \"address_source\": \"45 Lê Văn Việt, Phường Hiệp Phú, Quận 9, Thành phố Hồ Chí Minh\"}, \"google_maps\": [{\"address_match\": true, \"business_status\": \"OPERATIONAL\", \"changes\": {\"address\": \"45 Lê Văn Việt, Phường Tăng Nhơn Phú, Thành phố Hồ Chí Minh\", \"rating\": 4.6, \"review_count\": 30}, \"checked_at\": \"T\", \"confidence\": 1.0, \"formatted_address\": \"45 Lê Văn Việt, Phường Tăng Nhơn Phú, Thành phố Hồ Chí Minh\", \"match_rule\": \"exact\", \"matched_name\": \"Hoàng Lan Bridal\", \"matched_via\": \"text_search_ids_only\", \"place_id\": \"PID54_0\", \"source\": \"google_maps\", \"timestamp\": \"T\"}], \"log_len\": 4, \"name\": \"Hoàng Lan Bridal\"}]]",
+  "multi_house": "[[\"wedding_attire\", {\"ai_mode_result\": \"found\", \"contact\": {\"address\": \"14 Lê Lợi, Phường Sài Gòn, Thành phố Hồ Chí Minh\", \"address_source\": \"12-14 Lê Lợi, Phường Bến Nghé, Quận 1, Thành phố Hồ Chí Minh\"}, \"google_maps\": [{\"address_match\": true, \"business_status\": \"OPERATIONAL\", \"changes\": {\"address\": \"14 Lê Lợi, Phường Sài Gòn, Thành phố Hồ Chí Minh\", \"rating\": 4.6, \"review_count\": 30}, \"checked_at\": \"T\", \"confidence\": 1.0, \"formatted_address\": \"14 Lê Lợi, Phường Sài Gòn, Thành phố Hồ Chí Minh\", \"match_rule\": \"exact\", \"matched_name\": \"Bảo Châu Bridal\", \"matched_via\": \"text_search_ids_only\", \"place_id\": \"PID54_7\", \"source\": \"google_maps\", \"timestamp\": \"T\"}], \"log_len\": 4, \"name\": \"Bảo Châu Bridal\"}]]",
+  "no_number_google": "[[\"wedding_attire\", {\"ai_mode_result\": \"found\", \"contact\": {\"address\": \"123 Nguyễn Thị Minh Khai, Phường Bến Thành, Quận 1, Thành phố Hồ Chí Minh\", \"address_source\": \"123 Nguyễn Thị Minh Khai, Phường Bến Thành, Quận 1, Thành phố Hồ Chí Minh\"}, \"google_maps\": [], \"log_len\": 3, \"name\": \"Mỹ Hạnh Bridal\"}]]",
+  "same_old_style": "[[\"wedding_attire\", {\"ai_mode_result\": \"found\", \"contact\": {\"address\": \"100 Lý Tự Trọng, Phường Bến Thành, Quận 1, Thành phố Hồ Chí Minh, Việt Nam\", \"address_source\": \"100 Lý Tự Trọng, Phường Bến Thành, Quận 1, Thành phố Hồ Chí Minh\"}, \"google_maps\": [{\"address_match\": true, \"business_status\": \"OPERATIONAL\", \"changes\": {\"address\": \"100 Lý Tự Trọng, Phường Bến Thành, Quận 1, Thành phố Hồ Chí Minh, Việt Nam\", \"rating\": 4.6, \"review_count\": 30}, \"checked_at\": \"T\", \"confidence\": 1.0, \"formatted_address\": \"100 Lý Tự Trọng, Phường Bến Thành, Quận 1, Thành phố Hồ Chí Minh, Việt Nam\", \"match_rule\": \"exact\", \"matched_name\": \"Hồng Hạnh Bridal\", \"matched_via\": \"text_search_ids_only\", \"place_id\": \"PID54_9\", \"source\": \"google_maps\", \"timestamp\": \"T\"}], \"log_len\": 4, \"name\": \"Hồng Hạnh Bridal\"}]]",
+  "street_renamed": "[[\"wedding_attire\", {\"ai_mode_result\": \"found\", \"contact\": {\"address\": \"10 Đường Nguyễn Thị Nhung, Phường Hiệp Bình Chánh, Thành phố Thủ Đức, Thành phố Hồ Chí Minh\", \"address_source\": \"10 Đường Nguyễn Thị Nhung, Phường Hiệp Bình Chánh, Thành phố Thủ Đức, Thành phố Hồ Chí Minh\"}, \"google_maps\": [], \"log_len\": 3, \"name\": \"Ánh Nguyệt Bridal\"}]]",
+  "unprefixed_ward": "[[\"wedding_attire\", {\"ai_mode_result\": \"found\", \"contact\": {\"address\": \"7 Nguyễn Thị Minh Khai, Bến Thành, Hồ Chí Minh\", \"address_source\": \"7 Nguyễn Thị Minh Khai, Phường Bến Thành, Quận 1, Thành phố Hồ Chí Minh\"}, \"google_maps\": [{\"address_match\": true, \"business_status\": \"OPERATIONAL\", \"changes\": {\"address\": \"7 Nguyễn Thị Minh Khai, Bến Thành, Hồ Chí Minh\", \"rating\": 4.6, \"review_count\": 30}, \"checked_at\": \"T\", \"confidence\": 1.0, \"formatted_address\": \"7 Nguyễn Thị Minh Khai, Bến Thành, Hồ Chí Minh\", \"match_rule\": \"exact\", \"matched_name\": \"Diễm Quyên Bridal\", \"matched_via\": \"text_search_ids_only\", \"place_id\": \"PID54_5\", \"source\": \"google_maps\", \"timestamp\": \"T\"}], \"log_len\": 4, \"name\": \"Diễm Quyên Bridal\"}]]"
+ },
+ "requests": [
+  {
+   "body": {
+    "languageCode": "vi",
+    "regionCode": "VN",
+    "textQuery": "Hoàng Lan Bridal áo cưới, 45 Lê Văn Việt, Phường Hiệp Phú, Quận 9, Thành phố Hồ Chí Minh"
+   },
+   "mask": "places.id",
+   "method": "POST",
+   "params": null,
+   "url": "https://places.googleapis.com/v1/places:searchText"
+  },
+  {
+   "body": null,
+   "mask": "id,displayName,formattedAddress,businessStatus,rating,userRatingCount,primaryType,types",
+   "method": "GET",
+   "params": null,
+   "url": "https://places.googleapis.com/v1/places/PID54_0"
+  },
+  {
+   "body": {
+    "languageCode": "vi",
+    "regionCode": "VN",
+    "textQuery": "Kim Ngân Bridal áo cưới, 88 Đại lộ Bình Dương, Phường Phú Hòa, Thành phố Thủ Dầu Một, Tỉnh Bình Dương"
+   },
+   "mask": "places.id",
+   "method": "POST",
+   "params": null,
+   "url": "https://places.googleapis.com/v1/places:searchText"
+  },
+  {
+   "body": null,
+   "mask": "id,displayName,formattedAddress,businessStatus,rating,userRatingCount,primaryType,types",
+   "method": "GET",
+   "params": null,
+   "url": "https://places.googleapis.com/v1/places/PID54_1"
+  },
+  {
+   "body": {
+    "languageCode": "vi",
+    "regionCode": "VN",
+    "textQuery": "Thanh Hà Bridal áo cưới, 56 Nguyễn Văn Cừ, P.4, Q.5, TP.HCM"
+   },
+   "mask": "places.id",
+   "method": "POST",
+   "params": null,
+   "url": "https://places.googleapis.com/v1/places:searchText"
+  },
+  {
+   "body": null,
+   "mask": "id,displayName,formattedAddress,businessStatus,rating,userRatingCount,primaryType,types",
+   "method": "GET",
+   "params": null,
+   "url": "https://places.googleapis.com/v1/places/PID54_2"
+  },
+  {
+   "body": {
+    "languageCode": "vi",
+    "regionCode": "VN",
+    "textQuery": "Ánh Nguyệt Bridal áo cưới, 10 Đường Nguyễn Thị Nhung, Phường Hiệp Bình Chánh, Thành phố Thủ Đức, Thành phố Hồ Chí Minh"
+   },
+   "mask": "places.id",
+   "method": "POST",
+   "params": null,
+   "url": "https://places.googleapis.com/v1/places:searchText"
+  },
+  {
+   "body": null,
+   "mask": "id,displayName,formattedAddress,businessStatus,rating,userRatingCount,primaryType,types",
+   "method": "GET",
+   "params": null,
+   "url": "https://places.googleapis.com/v1/places/PID54_3"
+  },
+  {
+   "body": {
+    "languageCode": "vi",
+    "regionCode": "VN",
+    "textQuery": "Mỹ Hạnh Bridal áo cưới, 123 Nguyễn Thị Minh Khai, Phường Bến Thành, Quận 1, Thành phố Hồ Chí Minh"
+   },
+   "mask": "places.id",
+   "method": "POST",
+   "params": null,
+   "url": "https://places.googleapis.com/v1/places:searchText"
+  },
+  {
+   "body": null,
+   "mask": "id,displayName,formattedAddress,businessStatus,rating,userRatingCount,primaryType,types",
+   "method": "GET",
+   "params": null,
+   "url": "https://places.googleapis.com/v1/places/PID54_4"
+  },
+  {
+   "body": {
+    "languageCode": "vi",
+    "regionCode": "VN",
+    "textQuery": "Diễm Quyên Bridal áo cưới, 7 Nguyễn Thị Minh Khai, Phường Bến Thành, Quận 1, Thành phố Hồ Chí Minh"
+   },
+   "mask": "places.id",
+   "method": "POST",
+   "params": null,
+   "url": "https://places.googleapis.com/v1/places:searchText"
+  },
+  {
+   "body": null,
+   "mask": "id,displayName,formattedAddress,businessStatus,rating,userRatingCount,primaryType,types",
+   "method": "GET",
+   "params": null,
+   "url": "https://places.googleapis.com/v1/places/PID54_5"
+  },
+  {
+   "body": {
+    "languageCode": "vi",
+    "regionCode": "VN",
+    "textQuery": "Phước Lộc Bridal áo cưới, 12/3A Trần Hưng Đạo, Phường 07, Quận 05, Thành phố Hồ Chí Minh"
+   },
+   "mask": "places.id",
+   "method": "POST",
+   "params": null,
+   "url": "https://places.googleapis.com/v1/places:searchText"
+  },
+  {
+   "body": null,
+   "mask": "id,displayName,formattedAddress,businessStatus,rating,userRatingCount,primaryType,types",
+   "method": "GET",
+   "params": null,
+   "url": "https://places.googleapis.com/v1/places/PID54_6"
+  },
+  {
+   "body": {
+    "languageCode": "vi",
+    "regionCode": "VN",
+    "textQuery": "Bảo Châu Bridal áo cưới, 12-14 Lê Lợi, Phường Bến Nghé, Quận 1, Thành phố Hồ Chí Minh"
+   },
+   "mask": "places.id",
+   "method": "POST",
+   "params": null,
+   "url": "https://places.googleapis.com/v1/places:searchText"
+  },
+  {
+   "body": null,
+   "mask": "id,displayName,formattedAddress,businessStatus,rating,userRatingCount,primaryType,types",
+   "method": "GET",
+   "params": null,
+   "url": "https://places.googleapis.com/v1/places/PID54_7"
+  },
+  {
+   "body": {
+    "languageCode": "vi",
+    "regionCode": "VN",
+    "textQuery": "Thúy Vy Bridal áo cưới, 9 Pasteur, Phường Bến Nghé, Quận 1, Thành phố Hồ Chí Minh"
+   },
+   "mask": "places.id",
+   "method": "POST",
+   "params": null,
+   "url": "https://places.googleapis.com/v1/places:searchText"
+  },
+  {
+   "body": null,
+   "mask": "id,displayName,formattedAddress,businessStatus,rating,userRatingCount,primaryType,types",
+   "method": "GET",
+   "params": null,
+   "url": "https://places.googleapis.com/v1/places/PID54_8"
+  },
+  {
+   "body": {
+    "languageCode": "vi",
+    "regionCode": "VN",
+    "textQuery": "Hồng Hạnh Bridal áo cưới, 100 Lý Tự Trọng, Phường Bến Thành, Quận 1, Thành phố Hồ Chí Minh"
+   },
+   "mask": "places.id",
+   "method": "POST",
+   "params": null,
+   "url": "https://places.googleapis.com/v1/places:searchText"
+  },
+  {
+   "body": null,
+   "mask": "id,displayName,formattedAddress,businessStatus,rating,userRatingCount,primaryType,types",
+   "method": "GET",
+   "params": null,
+   "url": "https://places.googleapis.com/v1/places/PID54_9"
+  },
+  {
+   "body": {
+    "languageCode": "vi",
+    "regionCode": "VN",
+    "textQuery": "Thu Hà Bridal áo cưới, 31 Lê Văn Việt, Phường Hiệp Phú, Quận 9, Thành phố Hồ Chí Minh"
+   },
+   "mask": "places.id",
+   "method": "POST",
+   "params": null,
+   "url": "https://places.googleapis.com/v1/places:searchText"
+  },
+  {
+   "body": null,
+   "mask": "id,displayName,formattedAddress,businessStatus,rating,userRatingCount,primaryType,types",
+   "method": "GET",
+   "params": null,
+   "url": "https://places.googleapis.com/v1/places/PID54_11"
+  },
+  {
+   "body": {
+    "languageCode": "vi",
+    "regionCode": "VN",
+    "textQuery": "Bích Liên Bridal áo cưới, 64 Pasteur, Phường Bến Nghé, Quận 1, Thành phố Hồ Chí Minh"
+   },
+   "mask": "places.id",
+   "method": "POST",
+   "params": null,
+   "url": "https://places.googleapis.com/v1/places:searchText"
+  },
+  {
+   "body": null,
+   "mask": "id,displayName,formattedAddress,businessStatus,rating,userRatingCount,primaryType,types",
+   "method": "GET",
+   "params": null,
+   "url": "https://places.googleapis.com/v1/places/PID54_12"
+  },
+  {
+   "body": {
+    "languageCode": "vi",
+    "regionCode": "VN",
+    "textQuery": "Gia Bảo Bridal áo cưới, 27 Lý Tự Trọng, Q.1"
+   },
+   "mask": "places.id",
+   "method": "POST",
+   "params": null,
+   "url": "https://places.googleapis.com/v1/places:searchText"
+  },
+  {
+   "body": null,
+   "mask": "id,displayName,formattedAddress,businessStatus,rating,userRatingCount,primaryType,types",
+   "method": "GET",
+   "params": null,
+   "url": "https://places.googleapis.com/v1/places/PID54_10"
+  }
+ ],
+ "stderr": "",
+ "stdout": [
+  "T241_CANDIDATE merge_ward found query=Hoàng Lan Bridal áo cưới, 45 Lê Văn Việt, Phường Hiệp Phú, Quận 9, Thành phố Hồ Chí Minh",
+  "T241_CANDIDATE merge_province found query=Kim Ngân Bridal áo cưới, 88 Đại lộ Bình Dương, Phường Phú Hòa, Thành phố Thủ Dầu Một, Tỉnh Bình Dương",
+  "T241_CANDIDATE abbr_old found query=Thanh Hà Bridal áo cưới, 56 Nguyễn Văn Cừ, P.4, Q.5, TP.HCM",
+  "T241_CANDIDATE street_renamed found query=Ánh Nguyệt Bridal áo cưới, 10 Đường Nguyễn Thị Nhung, Phường Hiệp Bình Chánh, Thành phố Thủ Đức, Thành phố Hồ Chí Minh",
+  "T241_CANDIDATE no_number_google found query=Mỹ Hạnh Bridal áo cưới, 123 Nguyễn Thị Minh Khai, Phường Bến Thành, Quận 1, Thành phố Hồ Chí Minh",
+  "T241_CANDIDATE unprefixed_ward found query=Diễm Quyên Bridal áo cưới, 7 Nguyễn Thị Minh Khai, Phường Bến Thành, Quận 1, Thành phố Hồ Chí Minh",
+  "T241_CANDIDATE hem_leading_zero found query=Phước Lộc Bridal áo cưới, 12/3A Trần Hưng Đạo, Phường 07, Quận 05, Thành phố Hồ Chí Minh",
+  "T241_CANDIDATE multi_house found query=Bảo Châu Bridal áo cưới, 12-14 Lê Lợi, Phường Bến Nghé, Quận 1, Thành phố Hồ Chí Minh",
+  "T241_CANDIDATE google_no_address found query=Thúy Vy Bridal áo cưới, 9 Pasteur, Phường Bến Nghé, Quận 1, Thành phố Hồ Chí Minh",
+  "T241_CANDIDATE same_old_style found query=Hồng Hạnh Bridal áo cưới, 100 Lý Tự Trọng, Phường Bến Thành, Quận 1, Thành phố Hồ Chí Minh",
+  "T241_CANDIDATE closed_old_new found query=Thu Hà Bridal áo cưới, 31 Lê Văn Việt, Phường Hiệp Phú, Quận 9, Thành phố Hồ Chí Minh",
+  "T241_CANDIDATE few_reviews found query=Bích Liên Bridal áo cưới, 64 Pasteur, Phường Bến Nghé, Quận 1, Thành phố Hồ Chí Minh",
+  "T241_CANDIDATE address_mismatch_flag address_mismatch query=Gia Bảo Bridal áo cưới, 27 Lý Tự Trọng, Q.1",
+  "T241_ESTIMATE vendors=13 search_ids=13 details=13 photo_requests_max=26 cap_usd=2.0",
+  "T241_REQUEST kind=search_ids",
+  "T241_REQUEST kind=details_count",
+  "T241_MATCHED merge_ward PID54_0 rule=exact",
+  "T241_REQUEST kind=search_ids",
+  "T241_REQUEST kind=details_count",
+  "T241_MATCHED merge_province PID54_1 rule=exact",
+  "T241_REQUEST kind=search_ids",
+  "T241_REQUEST kind=details_count",
+  "T241_NO_MATCH abbr_old address raw=1.000 core=1.000 contain=1 in_province=1 digits=1 digits_full=1 address_match=0 street_suffix=0 parse_q=1 parse_g=1 status=OPERATIONAL reviews=30",
+  "T241_REQUEST kind=search_ids",
+  "T241_REQUEST kind=details_count",
+  "T241_NO_MATCH street_renamed address raw=1.000 core=1.000 contain=1 in_province=1 digits=1 digits_full=1 address_match=0 street_suffix=0 parse_q=1 parse_g=1 status=OPERATIONAL reviews=30",
+  "T241_REQUEST kind=search_ids",
+  "T241_REQUEST kind=details_count",
+  "T241_NO_MATCH no_number_google address raw=1.000 core=1.000 contain=1 in_province=1 digits=1 digits_full=1 address_match=0 street_suffix=0 parse_q=1 parse_g=0 status=OPERATIONAL reviews=30",
+  "T241_REQUEST kind=search_ids",
+  "T241_REQUEST kind=details_count",
+  "T241_MATCHED unprefixed_ward PID54_5 rule=exact",
+  "T241_REQUEST kind=search_ids",
+  "T241_REQUEST kind=details_count",
+  "T241_MATCHED hem_leading_zero PID54_6 rule=exact",
+  "T241_REQUEST kind=search_ids",
+  "T241_REQUEST kind=details_count",
+  "T241_MATCHED multi_house PID54_7 rule=exact",
+  "T241_REQUEST kind=search_ids",
+  "T241_REQUEST kind=details_count",
+  "T241_NO_MATCH google_no_address province raw=1.000 core=1.000 contain=1 in_province=0 digits=1 digits_full=1 address_match=0 street_suffix=0 parse_q=1 parse_g=0 status=OPERATIONAL reviews=30",
+  "T241_REQUEST kind=search_ids",
+  "T241_REQUEST kind=details_count",
+  "T241_MATCHED same_old_style PID54_9 rule=exact",
+  "T241_REQUEST kind=search_ids",
+  "T241_REQUEST kind=details_count",
+  "T241_NO_MATCH closed_old_new business_status raw=1.000 core=1.000 contain=1 in_province=1 digits=1 digits_full=1 address_match=1 street_suffix=1 parse_q=1 parse_g=1 status=CLOSED_PERMANENTLY reviews=30",
+  "T241_REQUEST kind=search_ids",
+  "T241_REQUEST kind=details_count",
+  "T241_NO_MATCH few_reviews few_reviews raw=1.000 core=1.000 contain=1 in_province=1 digits=1 digits_full=1 address_match=1 street_suffix=1 parse_q=1 parse_g=1 status=OPERATIONAL reviews=1",
+  "T241_REQUEST kind=search_ids",
+  "T241_REQUEST kind=details_count",
+  "T241_MATCHED address_mismatch_flag PID54_10 rule=exact",
+  "T241_RESULT matched=7 address=3 business_status=1 exact=7 few_reviews=1 province=1 stopped=no"
+ ]
+}
