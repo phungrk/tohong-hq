@@ -1,0 +1,83 @@
+# Spec T-248: nới luật khớp place_id (R0–R3) không tăng gán nhầm; log chẩn đoán số
+
+## Ý định
+Capu (2026-11-29) duyệt R0–R3 của `insights/2026-11-29-place-match-1-tren-30.md`, chưa làm R4 (INV-029 ≥ 2 đánh giá giữ nguyên). Mục tiêu: lần chạy thử 30 vendor khớp ~7–13/30 thay vì 1/30, không tăng gán nhầm; mỗi ca không khớp có điểm chẩn đoán dạng số. Bản sửa nối tiếp spec `products/T-241-anh-google-cho-vendor-chi-co-anh-marry.md` mục 1–3. Bậc C (dịch vụ trả phí, ADR-158/164).
+
+## Bằng chứng
+- Run 46249299122: 1/30 khớp; lý do: tên/tỉnh 16, địa chỉ 4, trạng thái 4, ít đánh giá 3, không kết quả 2 (Insight; phân loại tự tin ~60%).
+- `tools/scraper/find_place_ids.py` (tohong d20326b): truy vấn `"<tên>, <địa chỉ>"`, chỉ `places[0]`, `verdict()` kiểm trạng thái → luật tên T-120 (độ giống thô ≥ 0,95) → `address_match` → ≥ 2 đánh giá → place_id.
+- Các bất biến nhận khớp vùng `planner/vendor/images` dùng **hàm chuẩn** và trường đã ghi: inv-015 (i) `confidence` ghi ≥ 0,6 hoặc (≥ 0,4 và address_match chuẩn); (ii) dòng audit mới nhất có ứng viên bị luật chuẩn từ chối thì vendor không được có place_id; inv-025 (b) address_match chuẩn sai thì phải qua luật tên đường 2 (độ giống thô ≥ 0,95, TP.HCM, cùng dãy chữ số, không venue); inv-018 khoá `address_match.py` bằng hàm chuẩn. Vì vậy **không được sửa** `address_match`/`name_match` dùng chung; luật nới nằm trong mô-đun riêng của công cụ này và bị chặn đủ để mọi dòng gán vẫn thoả inv-015/025 mà không đổi bất biến.
+- Phát hiện khi viết eval: gán place_id cho vendor có dòng `enrichment-audit.json` mới nhất mang ứng viên bị luật chuẩn từ chối làm inv-015 (ii) đỏ — lỗ hổng này có sẵn ở T-241 (main). Spec thêm luật loại (R0b) để không tạo vi phạm.
+
+## Giả thuyết
+Nếu áp R0–R3 thì tỉ lệ khớp trên tập kiểu lỗi như lần thử tăng từ 1/30 lên ≥ 7/30 (eval dựng 30 ca giả theo đúng phân loại Insight: 11/30). Chỉ số bảo vệ: 0 khớp nhầm trên các bẫy; số ca Capu từ chối ở bảng xem trước = 0.
+
+## Hành vi
+
+### R0 — lọc ứng viên theo ghi chú AI Mode (chỉ cờ `found` hoặc chưa cờ)
+Ghi chú = `verification_notes` của mọi bản ghi của vendor và `changes.verification_notes` của mọi dòng `enrichment_log` `source: google_ai_mode`. Chuẩn hoá: bỏ dấu (đ→d), chữ thường, gộp khoảng trắng (như `address_match._fold`). Vendor bị loại nếu chứa **một cụm** sau (khớp chuỗi con):
+- `moved`: "da chuyen", "da doi dia chi", "dia chi cu", "co so cu", "nay o", "khong con o", "ghim maps o dia chi khac", "ghim o dia chi khac".
+- `no_pin`: "khong co ghim", "chua co ghim", "khong tim thay ghim", "khong co tren google maps", "khong co tren maps", "chua co tren maps", "chi co fanpage".
+- `suspect`: "nghi ngung", "co the da ngung", "nghi da dong", "ngung hoat dong", "khong con hoat dong", "da dong cua", "dong cua vinh vien", "tam dong cua".
+Thứ tự xét nhóm: moved, no_pin, suspect (in nhóm đầu khớp). In `T241_SKIP <id> r0=<nhóm>`; không tra Google.
+Ca biên (chốt): cụm trong ghi chú cũ hơn vẫn tính; "có ghim Maps" không có "không/chưa" không bị loại; phủ định khác ("không ngừng hoạt động") **vẫn bị loại** (chấp nhận bỏ sót, không tốn tiền, không gán nhầm); cờ `address_mismatch` **không** qua R0 — giữ luồng địa chỉ mới "nay ở" như T-241.
+
+### R0b — an toàn bất biến (thêm, không nới)
+Vendor mà dòng `enrichment-audit.json` **mới nhất** (ở mọi hạng mục có vendor) có ứng viên Google (`matched_name` hoặc `confidence` > 0, trạng thái khác `no_match`) bị luật chuẩn từ chối (`accept_match(confidence, address_match(địa chỉ gốc, formatted_address))` sai) thì không là ứng viên: `T241_SKIP <id> audit_rejected`.
+
+### R1 — tên lõi
+`lõi(tên)`: tách tên theo " - ", " – ", " — ", " | "; với từng đoạn theo thứ tự, bỏ đoạn (không phải đoạn đầu) bắt đầu bằng từ chi nhánh; trong đoạn: bỏ **hình thức pháp lý** ở mọi vị trí (lặp), rồi bỏ **tiền tố hạng mục** ở đầu (lặp, cụm dài trước); đoạn đầu tiên còn chữ là lõi. Không còn gì: lõi = tên đầy đủ. So khớp trên dạng chuẩn hoá của `name_match._norm`; truy vấn giữ chữ gốc có dấu.
+- Hình thức pháp lý: "cong ty tnhh mtv", "cong ty tnhh", "cong ty co phan", "cong ty cp", "cong ty", "tnhh mtv", "tnhh", "ctcp", "cty", "dntn", "ho kinh doanh", "hkd".
+- Tiền tố hạng mục: "cho thue ao cuoi", "cho thue vay cuoi", "nha hang tiec cuoi", "trung tam tiec cuoi", "in thiep cuoi gia re", "in thiep cuoi", "chup anh cuoi", "chup hinh cuoi", "studio anh cuoi", "trang diem co dau", "trang tri tiec cuoi", "trang tri cuoi", "dich vu cuoi hoi", "du lich trang mat", "tour trang mat", "cho thue xe cuoi", "thue xe cuoi", "to chuc tiec cuoi", "trang suc cuoi", "vang bac da quy", "wedding planner", "make up", "makeup", "trang diem", "nhan cuoi", "trang suc", "kim hoan", "thiep cuoi", "thiep moi", "qua cuoi", "qua tang", "anh cuoi", "ao cuoi", "vay cuoi", "ao dai cuoi", "hoa cuoi", "hoa tuoi", "shop hoa", "tiem hoa", "nha hang", "mam qua", "xe hoa", "xe cuoi", "dich vu", "cua hang", "shop", "tiem", "studio".
+- Từ chi nhánh (đầu đoạn): "chi nhanh", "cn", "co so", "cs", "branch", "showroom".
+- Ví dụ chốt: "Make up Thư Ngô" → "Thư Ngô"; "Nhẫn cưới Bảo Tín K&K" → "Bảo Tín K&K"; "In thiệp cưới giá rẻ - Gia Hân" → "Gia Hân"; "Studio ABC - Chi nhánh Quận 7" → "ABC"; "Công ty TNHH Ánh Dương Bridal" → "Ánh Dương Bridal"; "Studio" → "Studio".
+
+### Luật nhận khớp (thay mục 3 của T-241; mọi chốt cũ giữ)
+Chỉ xét `places[0]` của Text Search, một Place Details. Tính: `raw` = độ giống thô (SequenceMatcher trên `_norm`), `core` = độ giống hai tên lõi, `contain` = lõi một bên có ≥ 2 từ và là dãy từ liên tiếp trong tên (chuẩn hoá) bên kia, `digits` = cùng dãy chữ số trên hai **tên lõi**, `digits_full` = cùng dãy chữ số trên tên đầy đủ, `address_match` = hàm chuẩn, `street_suffix` = R2.
+Bắt buộc mọi đường: `businessStatus == OPERATIONAL`, thuộc TP.HCM (`in_province`), `digits`, ≥ 2 đánh giá (INV-029), place_id chưa thuộc vendor khác (kể cả vừa gán cùng lần chạy). Rồi nhận theo **một** quy tắc (xét theo thứ tự):
+1. `exact`: raw ≥ 0,95 và address_match.
+2. `core_name` (R1): (core ≥ 0,95 hoặc contain) và address_match **chuẩn** và raw ≥ 0,4 (sàn G1 của inv-015: không đổi bất biến).
+3. `street_suffix` (R2): raw ≥ 0,95 và `digits_full` và R2 đúng và vendor **không** có bản ghi venue (đường tên của inv-025 (ii)); dòng log ghi `accepted_by: "name_near_exact"`, `address_match: false`.
+R1 và R2 **không cộng dồn** (tên lõi cần địa chỉ chuẩn; đuôi tên đường cần tên thô ≥ 0,95), vì inv-015/inv-025 tính trên tên thô và địa chỉ chuẩn.
+Dòng `google_maps` ghi thêm `match_rule` (exact|core_name|street_suffix); `confidence` vẫn là độ giống thô. `T241_MATCHED <id> <place_id> rule=<quy tắc>`.
+
+### R2 — địa chỉ theo đuôi tên đường
+Rút (số nhà, các từ tên đường) như `parse_address` (luật A1–A6: đoạn đầu có số nhà; bỏ tiền tố "đường/đ./đại lộ/phố"; cắt từ khoá hành chính, tức bỏ phường/quận/thành phố). Đúng khi: tập số nhà giao nhau **và** (các từ tên đường bằng nhau **hoặc** dãy từ ngắn hơn có ≥ 2 từ và là đuôi trọn từ của dãy dài hơn). Ví dụ đúng: "Nguyễn Thị Minh Khai" / "Minh Khai"; sai: "Minh Khai" / "Khai" (1 từ), khác số nhà, khác đường.
+
+### R3 — truy vấn tên lõi
+`textQuery = "<lõi gốc có dấu>, <địa chỉ tra>"`; dòng dry-run `T241_CANDIDATE <id> <cờ> query=<đúng chuỗi gửi>`. Field mask vẫn `places.id`; vẫn chỉ `places[0]`.
+
+### Log chẩn đoán
+Mỗi `T241_NO_MATCH <id> <lý do>` (trừ `no_result`, `details_http_*`) in đúng các khoá theo thứ tự: `raw= core= contain= in_province= digits= digits_full= address_match= street_suffix= parse_q= parse_g= status= reviews=` (độ giống 3 chữ số; cờ 0/1; `parse_q/parse_g` = rút được số nhà + đường ở địa chỉ tra / địa chỉ Google; `status` = enum Google hoặc `NONE`; `reviews` = số nguyên). Lý do: business_status, province, digits, name, address, few_reviews, place_id_taken. **Không in tên hay địa chỉ Google** (log Actions công khai trong repo).
+
+### Giữ nguyên
+Trần USD luỹ kế (ADR-158), sổ chạy, bảng xem trước (`preview`), Capu duyệt PR bậc C trước khi chạy tiếp 151 vendor; không xét kết quả Text Search thứ 2; R4 chưa làm.
+
+## Ràng buộc (vòi)
+- Repo `phungrk/tohong`: `tools/scraper/find_place_ids.py` và một mô-đun mới (vd `enrichment/place_match.py`); **không sửa** `enrichment/address_match.py`, `enrichment/name_match.py` (inv-018, T-120). Vùng `planner/vendor`, bậc C.
+- Bất biến: không đổi. inv-015/016/017/025/029 (vùng images) không tệ hơn sau lần chạy 30 ca giả (check_4).
+- Eval: `TOHONG_REPO=<clone git nhánh> TOHONG_BACK_REPO=<back có node_modules> python3 -I eval/T-248/check_N_*.py`; Google giả `eval/T-248/lib/sitecustomize.py`, không dữ liệu Google thật.
+
+## Tiêu chí chấp nhận và eval
+| # | Tiêu chí | Eval |
+| --- | --- | --- |
+| 1 | 30 ca giả theo kiểu lỗi Insight: khớp đúng 11 (exact 1, core_name 8, street_suffix 2), 8 ca R0 bỏ trước khi tra, 0 khớp nhầm | `python3 -I eval/T-248/check_1_ba_muoi_ca_ti_le_khop.py` |
+| 2 | R0: 23 cụm của bảng loại đúng nhóm; ca biên ghi chú cũ, "có ghim", address_mismatch giữ luồng cũ; R0b audit bị từ chối | `python3 -I eval/T-248/check_2_r0_loc_ghi_chu.py` |
+| 3 | Tên lõi theo bảng (11 tên); Text Search gửi tên lõi, mask `places.id`, chỉ `places[0]` | `python3 -I eval/T-248/check_3_ten_loi_va_truy_van.py` |
+| 4 | Log chẩn đoán đúng khoá/định dạng, không lộ tên/địa chỉ Google; images inv-015/016/017/025/029 không tệ hơn | `python3 -I eval/T-248/check_4_log_chan_doan_va_bat_bien.py` |
+| 5 | Bẫy không khớp: nhiều thương hiệu cùng địa chỉ; thương hiệu nhiều cơ sở (khác đường, khác số, đuôi 1 từ); venue chỉ khớp đuôi; raw < 0,4; khác chữ số lõi | `python3 -I eval/T-248/check_5_chong_gan_nham.py` |
+| 6 | Hồi quy: eval T-241 xanh trừ danh sách nới có chủ ý | `python3 -I eval/T-248/check_6_hoi_quy_eval_t241.py` |
+
+## Hồi quy: eval T-241 đổi có chủ ý
+- `eval/T-241/check_2`: đòi `textQuery` chứa tên đầy đủ → nay R3 gửi tên lõi (T-248 check_3 thay).
+- `eval/T-241/check_3`, `check_6`, `check_8`, `check_10`: máy chủ giả khoá Text Search theo tên đầy đủ; vendor thật có tiền tố hạng mục (vd marry_02105b9b1c6a) nay được tra bằng tên lõi nên giả không trả kết quả (check_8 vì thế đếm 4 Place Details thay vì 5). Hành vi đo lại ở T-248 check_1/check_5 (luật khớp, place_id duy nhất), check_3 (truy vấn); trần luỹ kế vẫn do T-241 check_5, check_9 đo.
+Chief: đề nghị giữ năm eval này trong board T-241 như lịch sử, không chạy cho việc sau T-248 (hoặc sửa giả khoá theo tên lõi). Các eval T-241 khác phải xanh (check_6 của T-248).
+
+## Bất biến đề xuất (tầng 2)
+`planner/vendor/images`: "Dòng `T241_NO_MATCH` trong log run không chứa tên/địa chỉ Google" khó đo trên dữ liệu; không đề xuất. Đề xuất cho Chief: một bất biến dữ liệu "vendor có place_id thì dòng audit mới nhất có ứng viên không bị luật chuẩn từ chối" đã là inv-015 (ii); R0b giữ nó.
+
+## Không làm
+R4; xét kết quả thứ 2+; gọi Google; sửa hàm chuẩn; chạy tiếp 151 vendor (chờ Capu xem bảng sau lần thử mới).
+
+## Câu hỏi mở
+Không.
