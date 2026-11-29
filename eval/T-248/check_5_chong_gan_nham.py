@@ -23,7 +23,9 @@ CASES = [  # (mã, tên pool, địa chỉ pool, tên Google, địa chỉ Googl
     ("raw_below_floor", "Công ty TNHH MTV Cho thuê áo cưới Lan Phương", A(406), "Lan Phương", G(406), False, False),
     ("core_digits", "Studio 68", A(407), "Studio 86", G(407), False, False),
     ("control_core", "Make up Thư Ngô", A(408), "Thư Ngô Makeup", G(408), False, True),
+    ("am_core", "Make up Ngọc Diệp", A(409), "Ngọc Diệp", "909 Lý Tự Trọng, Bến Thành, Hồ Chí Minh", False, False),
 ]
+AM = {"am_core": "Google AI Mode: địa chỉ cũ lệch; nay ở 909 Lý Tự Trọng, Q.1 (có ghim Maps)."}
 
 
 def main():
@@ -36,10 +38,11 @@ def main():
         for c in CASES:
             vid = (ve if c[5] else nv).pop(0); ids[vid] = c
             def fn(v, c=c):
-                v["name"] = c[1]; v["ai_mode_result"] = "found"; v["verification_notes"] = "Google AI Mode: khớp."
+                fl = "address_mismatch" if c[0] in AM else "found"; note = AM.get(c[0], "Google AI Mode: khớp.")
+                v["name"] = c[1]; v["ai_mode_result"] = fl; v["verification_notes"] = note
                 v.setdefault("contact", {}).update({"address": c[2], "address_source": c[2]})
                 v["enrichment_log"] = [e for e in v.get("enrichment_log") or [] if not (isinstance(e, dict) and e.get("source") == "google_ai_mode")]
-                v["enrichment_log"].append({"source": "google_ai_mode", "timestamp": "2026-11-28T00:00:00Z", "changes": {"ai_mode_result": "found", "verification_notes": "Google AI Mode: khớp."}})
+                v["enrichment_log"].append({"source": "google_ai_mode", "timestamp": "2026-11-28T00:00:00Z", "changes": {"ai_mode_result": fl, "verification_notes": note}})
             L.edit_all(fx, vid, fn)
         st["ids"] = ids
     fx = build(prep)
@@ -59,9 +62,12 @@ def main():
             got = any(e.get("source") == "google_maps" and e.get("place_id") for _, r in after[vid] for e in r.get("enrichment_log") or [])
             if got != c[6]: bad.append(f"{c[0]}: {'khớp' if got else 'không khớp'}")
             if not c[6] and json.dumps([r for _, r in after[vid]], sort_keys=True) != before[vid]: bad.append(f"{c[0]}: bản ghi bị sửa")
+        from lib248 import run_inv
+        c25, l25 = run_inv(fx, "planner/vendor/images/inv-025-nhan-khop-theo-ten-dia-chi-google.py")
+        if c25 != 0: bad.append("INV-025 đỏ sau lần chạy: " + l25[:150])
         if bad:
             raise Fail("; ".join(bad))
-        return f"{len(CASES) - 1} ca dễ gán nhầm đều không khớp; đối chứng R1 khớp"
+        return f"{len(CASES) - 1} ca dễ gán nhầm (gồm address_mismatch tên lõi) đều không khớp; đối chứng R1 khớp; INV-025 xanh"
     finally:
         fx.close()
 

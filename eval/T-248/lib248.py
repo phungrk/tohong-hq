@@ -37,8 +37,9 @@ CORE_KEY = {"Make up Thư Ngô": "Thư Ngô", "Nhẫn cưới Bảo Tín K&K": "
 # (mã ca, tên pool, ghi chú AI Mode, tên Google, địa chỉ Google, trạng thái, số đánh giá, khoá tìm, unless, kết quả mong đợi: None|quy tắc)
 def cases():
     out = []
-    def add(code, name, note, gname, gaddr, status="OPERATIONAL", rev=12, key=None, unless=(), expect=None, street="Nguyễn Thị Minh Khai"):
-        out.append(dict(code=code, name=name, note=note, gname=gname, gaddr=gaddr, status=status, rev=rev, key=key or name, unless=list(unless), expect=expect, street=street))
+    def add(code, name, note, gname, gaddr, status="OPERATIONAL", rev=12, key=None, unless=(), expect=None, street="Nguyễn Thị Minh Khai", flag="found"):
+        out.append(dict(code=code, name=name, note=note, gname=gname, gaddr=gaddr, status=status, rev=rev, key=key or name, unless=list(unless), expect=expect,
+                        street=street, flag=flag))
     i = iter(range(101, 200))
     n = next(i); add("exact", "Hoàng Lan Bridal", "Google AI Mode: khớp tên và địa chỉ.", "Hoàng Lan Bridal", G(n), expect="exact"); out[-1]["n"] = n
     core_pairs = [("Make up Thư Ngô", "Thư Ngô Makeup"), ("Nhẫn cưới Bảo Tín K&K", "Bảo Tín K&K"), ("Trang sức Kim Ngọc Thủy", "Kim Ngọc Thủy"),
@@ -57,14 +58,22 @@ def cases():
           ("Quang Huy Decor", "Google AI Mode: Google Maps ghi đã đóng cửa."), ("Thu Trang Cards", "Google AI Mode: địa chỉ cũ lệch; nay ở 5 Lê Lợi, Q.1.")]
     for a, note in r0:
         n = next(i); add("r0", a, note, a, G(n)); out[-1]["n"] = n
-    for a, g in (("Phương Linh Bridal", "Nha Khoa Sài Gòn Smile"), ("Đức Anh Studio", "Cửa hàng vật liệu xây dựng Đức Thịnh")):
+    for a, g in (("Phương Linh Bridal", "Nha Khoa Sài Gòn Smile"),):
         n = next(i); add("other_unit", a, "Google AI Mode: khớp.", g, G(n), key=a); out[-1]["n"] = n
-    for a in ("Bích Ngọc Wedding", "Hồng Phúc Bridal"):
+    for a in ("Bích Ngọc Wedding",):
         n = next(i); add("closed", a, "Google AI Mode: khớp.", a, G(n), status="CLOSED_PERMANENTLY"); out[-1]["n"] = n
     n = next(i); add("trap_multibrand", "Thiệp cưới Hoa Mai", "Google AI Mode: khớp địa chỉ.", "Thiệp Cưới Hoa Hồng", G(n), key="Hoa Mai"); out[-1]["n"] = n
     n = next(i); add("trap_branch", "Nhẫn cưới Minh Tâm Jewelry", "Google AI Mode: khớp.", "Minh Tâm Jewelry", G(n + 300, "Lê Văn Sỹ"), key="Minh Tâm"); out[-1]["n"] = n
-    for a in ("Vân Anh Bridal", "Khánh Linh Studio"):
+    for a in ("Vân Anh Bridal",):
         n = next(i); add("elsewhere", a, "Google AI Mode: khớp.", a, G(n + 500, "Hai Bà Trưng")); out[-1]["n"] = n
+    # address_mismatch (luồng "nay ở"): chỉ đường exact; tên lõi hay đuôi tên đường không được dùng (D1, inv-025 tính trên địa chỉ gốc)
+    am = [("am_exact", "Phúc An Bridal", "Phúc An Bridal", "Lý Tự Trọng", "Lý Tự Trọng", "Phúc An Bridal", "exact"),
+          ("am_core", "Make up Ngọc Diệp", "Ngọc Diệp", "Lý Tự Trọng", "Lý Tự Trọng", "Ngọc Diệp", None),
+          ("am_suffix", "Tâm Anh Studio", "Tâm Anh Studio", "Nguyễn Văn Trỗi", "Văn Trỗi", "Tâm Anh Studio", None)]
+    for code, a, g, new_st, g_st, key, exp in am:
+        n = next(i)
+        add(code, a, f"Google AI Mode: địa chỉ cũ lệch; nay ở {n + 600} {new_st}, Q.1 (có ghim Maps).", g, G(n + 600, g_st), key=key, expect=exp, flag="address_mismatch")
+        out[-1]["n"] = n
     return out
 
 
@@ -106,11 +115,11 @@ def install(fx, cs):
     by = {}
     for vid, c in zip(ids, cs):
         def fn(v, c=c):
-            v["name"] = c["name"]; v["ai_mode_result"] = "found"; v["verification_notes"] = c["note"]
+            v["name"] = c["name"]; v["ai_mode_result"] = c.get("flag", "found"); v["verification_notes"] = c["note"]
             v.setdefault("contact", {}).update({"address": A(c["n"], c["street"]), "address_source": A(c["n"], c["street"])})
             v["enrichment_log"] = [e for e in v.get("enrichment_log") or [] if not (isinstance(e, dict) and e.get("source") == "google_ai_mode")]
             v["enrichment_log"].append({"source": "google_ai_mode", "timestamp": "2026-11-28T00:00:00Z",
-                                                       "changes": {"ai_mode_result": "found", "verification_notes": c["note"]}})
+                                                       "changes": {"ai_mode_result": c.get("flag", "found"), "verification_notes": c["note"]}})
         L.edit_all(fx, vid, fn); c["id"] = vid; by[vid] = c
     # vendor pool khác (không thuộc 30 ca) bị loại khỏi tập ứng viên để lần chạy chỉ gồm 30 ca: gắn cờ wrong_category kèm log
     for v in sorted(recs):
