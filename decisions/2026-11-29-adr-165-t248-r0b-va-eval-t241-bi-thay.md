@@ -9,3 +9,7 @@
 ## Phụ lục: R0b áp cho mọi cờ; T-241 check_4 bị thay (T-249)
 
 Engineering T-249 phát hiện spec T-248 tự mâu thuẫn: R0b (audit mới nhất bị luật chuẩn từ chối → không là ứng viên) không loại trừ cờ nào, nhưng T-248 check_6 đòi T-241 check_4 xanh, mà vendor thử của check_4 (`marry_08a97fff3e45`, cờ address_mismatch) có audit bị từ chối. Chief phân xử: **R0b áp cho mọi cờ, kể cả address_mismatch** — miễn R0b sẽ gán place_id cho vendor có audit bị từ chối, vi phạm inv-015 (ii) (bất biến pool thắng eval của việc). T-241 check_4 thêm vào danh sách eval bị thay có chủ ý; product sửa danh sách trong T-248 check_6 và một câu spec (sửa dựng eval, tiền lệ ADR-128, không tính spec rework).
+
+## Phụ lục 2: T-241 check_5, check_9 phụ thuộc sổ chi thật (sửa dựng eval)
+
+Sau khi merge PR #143, `run-logs/T-241/` có log chạy thật (run 46249299122) nên chi luỹ kế T-241 thật đã > 0; T-241 `check_5`/`check_9` dựng tình huống trần 0,05 USD trên sổ thật nên đỏ cả trên main (code đúng: trần luỹ kế trên sổ thật đúng spec T-241 mục 4, ADR-158). Đây là lỗi dựng eval phụ thuộc dữ liệu (tiền lệ ADR-128/131), không phải sửa eval cho khớp code: product cho hai eval dùng bản sao sổ đã bỏ log T-241 thật (hoặc `--usage-root` tạm), giữ nguyên điều chúng đo.
