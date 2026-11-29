@@ -1,7 +1,7 @@
 """T-241 tiêu chí 6: sau khi gán place_id cho 2 vendor:
-- `refresh_photos.py --all --ids-file F --min-age-days 0` chỉ gọi Place Details (mask photos) / media cho place_id của vendor trong F; vendor khác không đổi;
+- `refresh_photos.py --all --ids-file F --min-age-days 0 --max-photos 1` (ADR-159: 1 ảnh/vendor) chỉ gọi Place Details (mask photos) / media cho place_id của vendor trong F; vendor khác không đổi;
 - `find_place_ids.py preview --ids-file F --out M` ghi bảng Markdown có mỗi id một dòng, link Google Maps theo place_id và URL ảnh lh3.googleusercontent.com;
-- sau bước 6 (Sync): hai vendor có ảnh source google kèm attribution; KHÔNG ảnh nào trong pool trỏ marry.vn; vendor không có ảnh Google có photos rỗng
+- sau bước 6 (Sync): hai vendor có đúng 1 ảnh source google kèm attribution; KHÔNG ảnh nào trong pool trỏ marry.vn; vendor không có ảnh Google có photos rỗng
   (front T-066 hiện minh hoạ theo hạng mục); bất biến images inv-012, inv-013 xanh; inv-014 không tệ hơn so với Sync cùng dữ liệu trước khi chạy T-241
   (inv-014 đang đỏ sẵn trên dữ liệu main vì marry_14b4d1b1b7f0, không do việc này)."""
 import os as _o, sys as _s
@@ -32,7 +32,7 @@ def main():
             raise Fail(f"--ids-out = {got}, cần {[c[0] for c in cs]}")
         snap = {v: json.dumps([r for _, r in rs], sort_keys=True) for v, rs in records(fx).items() if v not in got}
         open(fx.reqlog, "w").close()
-        code, o, e = py(fx, "refresh_photos.py", "--all", "--ids-file", ids, "--min-age-days", "0", "--max-requests", "20")
+        code, o, e = py(fx, "refresh_photos.py", "--all", "--ids-file", ids, "--min-age-days", "0", "--max-photos", "1", "--max-requests", "20")
         pids = [r["url"].split("/v1/places/")[1].split("/")[0].split("?")[0] for r in reqs(fx)]
         if not pids or set(pids) - {"PIDP0", "PIDP1"}:
             raise Fail(f"refresh gọi place_id ngoài danh sách: {sorted(set(pids))[:5]} ({(e or o)[-150:]})")
@@ -49,7 +49,7 @@ def main():
         fx.regen(); pool = fx.pool()
         for vid in got:
             ph = pool.get(vid, {}).get("photos") or []
-            if not ph or any(p.get("source") != "google" or not (p.get("attribution") or "").strip() for p in ph):
+            if len(ph) != 1 or any(p.get("source") != "google" or not (p.get("attribution") or "").strip() for p in ph):
                 raise Fail(f"{vid}: ảnh pool {ph[:2]}")
         marry = [i for i, v in pool.items() if any("marry.vn" in (p.get("url") or "") for p in v.get("photos") or [])]
         if marry:

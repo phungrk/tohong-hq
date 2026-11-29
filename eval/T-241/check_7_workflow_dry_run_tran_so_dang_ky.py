@@ -1,6 +1,6 @@
 """T-241 tiêu chí 7: workflow .github/workflows/find-place-photos.yml của TOHONG_REPO: workflow_dispatch có input dry_run mặc định "true", limit mặc định "30",
 cap_usd mặc định là số <= 2, sku_verified mặc định "false"; mọi bước có GOOGLE_MAPS_API_KEY đều chỉ chạy khi dry_run != 'true' và đứng SAU một bước chạy check_runs.py
-và SAU một bước kiểm sku_verified; bước tìm place_id truyền --cap-usd; PR mở ở nhánh tiền tố place-photos/ và thêm run-logs/T-241; bất biến planner/vendor/inv-010
+và SAU một bước kiểm sku_verified; bước tìm place_id truyền --cap-usd; bước ảnh (refresh_photos.py) truyền --cap-usd, --batch T-241 và --max-photos 1; PR mở ở nhánh tiền tố place-photos/ và thêm run-logs/T-241; bất biến planner/vendor/inv-010
 (workflow Google trong sổ đăng ký) xanh."""
 import os as _o, sys as _s
 _s.dont_write_bytecode = True
@@ -41,6 +41,9 @@ def main():
         if sku is None or sku > i: bad.append(f"bước {s.get('name')} không đứng sau cổng sku_verified")
     if not any("find_place_ids.py" in str(steps[i].get("run")) and "--cap-usd" in str(steps[i].get("run")) for i in goog):
         bad.append("bước tìm place_id không truyền --cap-usd")
+    ph = [steps[i] for i in goog if "refresh_photos.py" in str(steps[i].get("run"))]
+    if not ph or any("--cap-usd" not in str(s.get("run")) or "--batch T-241" not in str(s.get("run")) or "--max-photos 1" not in str(s.get("run")) for s in ph):
+        bad.append("bước ảnh không chịu cùng trần USD T-241 (--cap-usd, --batch T-241) hoặc không --max-photos 1")
     pr = [s for s in steps if "create-pull-request" in str(s.get("uses"))]
     if not pr or not str((pr[0].get("with") or {}).get("branch", "")).startswith("place-photos/") or "run-logs/T-241" not in str((pr[0].get("with") or {}).get("add-paths")):
         bad.append("PR không ở nhánh place-photos/ hoặc không thêm run-logs/T-241")
