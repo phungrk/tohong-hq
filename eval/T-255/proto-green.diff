@@ -1,0 +1,143 @@
+diff -u -r front0/src/App.jsx front/src/App.jsx
+--- front0/src/App.jsx	2026-11-29 13:45:50.000000000 +0000
++++ front/src/App.jsx	2026-11-29 14:22:25.564790418 +0000
+@@ -139,8 +139,10 @@
+   const [aiOpen, setAiOpen] = useState(false);
+   const [aiCtx, setAiCtx] = useState('home');
+ 
+-  const hasLocalProfile = (() => { try { return !!localStorage.getItem('th_user'); } catch { return false; } })();
+-  const [obOpen, setObOpen] = useState(!hasLocalProfile);
++  const localUser = (() => { try { const u = JSON.parse(localStorage.getItem('th_user')); return u && typeof u.brideName === 'string' && u.brideName.trim() && typeof u.groomName === 'string' && u.groomName.trim() ? u : null; } catch { return null; } })();
++  const [obOpen, setObOpen] = useState(false);
++  const [obStart, setObStart] = useState({ step: 'welcome', seed: null });
++  const obExplicit = useRef(false);
+ 
+   // Cuộn cấp document (T-054): nhớ vị trí theo trang, khoá nền khi có lớp (Onboarding cũng là lớp), khối gợi ý ẩn/hiện theo hướng cuộn.
+   const layerCount = useLayerCount();
+@@ -219,7 +221,7 @@
+ 
+   useEffect(() => {
+     if (new URLSearchParams(window.location.search).get('ob') === '1') {
+-      setObOpen(true);
++      obExplicit.current = true; setObOpen(true);
+     }
+   }, []);
+ 
+@@ -238,11 +240,13 @@
+           // session_resumed chờ summary tối đa 3 giây để mang đủ nhóm (hết hạn thì bắn với 'unknown').
+           const synced = Promise.race([syncJourney(cid, 'initial'), new Promise((r) => setTimeout(r, 3000))]);
+           synced.then(() => track('session_resumed', { couple_id: cid }));
++          if (!obExplicit.current) setObOpen(false);
+           return loadConversations(cid);
+         }
+         setMeStatus('ok');
++        if (!obExplicit.current) { setObStart(localUser ? { step: 'grid', seed: localUser } : { step: 'welcome', seed: null }); setObOpen(true); }
+       })
+-      .catch(() => { setMeStatus('error'); });
++      .catch(() => { setMeStatus('error'); if (!localUser && !obExplicit.current) { setObStart({ step: 'welcome', seed: null }); setObOpen(true); } });
+   }, [syncJourney]);
+ 
+   useEffect(() => {
+@@ -252,7 +256,6 @@
+   const me = { status: meStatus, retry: loadMe };
+ 
+   const handleObDone = async (data, styleProfile) => {
+-    setObOpen(false);
+     track('onboarding_completed', { journey: 'onboarding', duration_ms: endJourney('onboarding'), city: data.city });
+ 
+     // Derive vùng miền từ thành phố tổ chức cưới
+@@ -277,6 +280,10 @@
+       // ngân sách 200tr) bị mồ côi, app hiển thị couple cũ. Chỉ tạo khi chưa có.
+       let cid = coupleId;
+       if (!cid) {
++        const meNow = await api.getMe();
++        if (meNow.couples?.length) { cid = meNow.couples[0].couple_id; setRole(meNow.couples[0].role || null); }
++      }
++      if (!cid) {
+         const { couple } = await api.createCouple({
+           bride_name: data.brideName,
+           groom_name: data.groomName,
+@@ -295,13 +302,15 @@
+         guest_count: data.guests,
+         budget: data.budget,  // đơn vị triệu
+       });
+-      setCoupleId(cid);
++      setCoupleId(cid); setMeStatus('ok'); setObOpen(false);
++      setRefreshKeys((prev) => ({ budget: prev.budget + 1, guests: prev.guests + 1, timeline: prev.timeline + 1 }));
+       loadConversations(cid);
+       applyProfile(cid, {
+         wedding_date: weddingDate, budget: data.budget, guest_count: data.guests, city: data.city, style: styleTags,
+       }, 'onboarding');
+-    } catch {
+-      // API unavailable — local profile in localStorage đủ để vào app
++    } catch (e) {
++      // coupleId đã tạo thì giữ để thử lại không tạo couple thứ hai
++      throw e;
+     }
+   };
+ 
+@@ -428,7 +437,7 @@
+           onOpenConversation={openConversation}
+         />
+ 
+-        <Onboarding open={obOpen} onDone={handleObDone} />
++        <Onboarding open={obOpen} start={obStart} onDone={handleObDone} />
+       </ConnectProvider>
+       </div>
+     </div>
+diff -u -r front0/src/screens/Onboarding.jsx front/src/screens/Onboarding.jsx
+--- front0/src/screens/Onboarding.jsx	2026-11-29 13:45:50.000000000 +0000
++++ front/src/screens/Onboarding.jsx	2026-11-29 14:24:32.043281821 +0000
+@@ -5,7 +5,7 @@
+    Step 3a · Khám phá phong cách (grid)
+    Step 3b · Kết quả */
+ 
+-import { useState, useEffect, useMemo } from 'react';
++import { useState, useEffect, useMemo, useRef } from 'react';
+ import { Icon } from '../ui/Icon.jsx';
+ import { ThreadMark } from '../ui/atoms.jsx';
+ 
+@@ -705,7 +705,10 @@
+ /* ══════════════════════════════════════════
+    MAIN OVERLAY
+ ═══════════════════════════════════════════ */
+-export function Onboarding({ open, onDone }) {
++export function Onboarding({ open, onDone, start }) {
++  const [saving, setSaving] = useState(false);
++  const [saveErr, setSaveErr] = useState(false);
++  const lastP = useRef(null);
+   const [step, setStep] = useState('welcome');
+   const [data, setData] = useState({ ...OB_DEFAULTS });
+   const [likes, setLikes] = useState(new Set());
+@@ -722,7 +725,7 @@
+   }, [open]);
+ 
+   useEffect(() => {
+-    if (open) { setStep('welcome'); setData({ ...OB_DEFAULTS }); setLikes(new Set()); }
++    if (open) { setStep(start?.step || 'welcome'); setData({ ...OB_DEFAULTS, ...(start?.seed || {}) }); setLikes(new Set()); setSaveErr(false); }
+   }, [open]);
+ 
+   const goToStyle = () => {
+@@ -738,9 +741,11 @@
+     return Object.keys(acc).map(k => ({ key:k, pct:Math.round((acc[k]/total)*100) })).sort((a,b)=>b.pct-a.pct);
+   }, [likes]);
+ 
+-  const finish = p => {
++  const finish = async p => {
++    if (saving) return;
+     try { localStorage.setItem('th_style', JSON.stringify(p)); } catch(_) {}
+-    onDone(data, p);
++    lastP.current = p; setSaving(true); setSaveErr(false);
++    try { await onDone(data, p); } catch { setSaveErr(true); } finally { setSaving(false); }
+   };
+ 
+   return (
+@@ -761,6 +766,8 @@
+           {step!=='welcome' && <OBProgress step={step}/>}
+         </div>
+ 
++        {saveErr && <div style={{ padding:'8px 20px', color:'var(--son-600)', display:'flex', gap:8 }}><span>Chưa lưu được hồ sơ của bạn.</span><button onClick={() => finish(lastP.current)}>Thử lại</button></div>}
++        {saving && <div style={{ padding:'8px 20px' }}>Đang lưu…</div>}
+         {step==='welcome' && <OBWelcome onStart={() => setStep(1)}/>}
+         {step===1 && <OBStep1 data={data} set={set} onNext={() => setStep(2)}/>}
+         {step===2 && <OBStep2 data={data} set={set} onBack={() => setStep(1)} onNext={goToStyle}/>}
