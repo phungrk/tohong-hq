@@ -10,3 +10,7 @@
    - 79 mục không có hạng mục đích chuyển sang `other` (ADR-158).
    Chief ghi tệp quyết định và chạy `apply` trong PR dữ liệu sau khi T-240 merge; nếu dữ liệu nguồn đổi trước lúc đó, chạy lại `propose` và chỉ áp các mục khớp đúng danh sách này (id + from + to), mục mới phát sinh hỏi lại Capu.
 2. T-241: phương án (b) — workflow làm mới ảnh hằng tháng giữ 1 ảnh/vendor (~740 request/tháng, trong hạn mức miễn phí), không tăng trần.
+
+## Phụ lục: trần làm mới ảnh (Chief phân xử, T-241 v2)
+
+Giữ `--max-requests 700`/tháng cho `refresh-vendor-photos.yml` đúng chữ "không tăng trần". Với ~370 place_id × 2 request ≈ 740, mỗi lần chạy có thể bỏ sót ~20 vendor; workflow làm mới theo thứ tự tuổi ảnh (`--min-age-days`), nên vendor bị sót được làm mới ở lần sau. Không lấn phần chừa cho enrich hằng tuần. Xét lại nếu ảnh hết hạn thực tế làm rơi về minh hoạ.
