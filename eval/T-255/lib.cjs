@@ -125,10 +125,14 @@ async function backFromGrid(page) {
       const d = Math.hypot(l.left - q.right, (q.top + q.bottom) / 2 - (l.top + l.bottom) / 2); if (!best || d < best.d) best = { x, y, d }; } return best; });
   if (!pt) return false; await page.mouse.click(pt.x, pt.y); return true;
 }
-/** Tích n ảnh ở màn gu (ảnh nằm trong thư mục /onboarding/gu/ của app) rồi bấm "Xem Gu của tôi". */
+/** Tích n ảnh ở màn gu theo thứ người dùng thấy: các ảnh nhìn thấy nằm dưới nhãn "BƯỚC 3 / 3", từ trên xuống, trái sang phải; rồi bấm "Xem Gu của tôi". */
 async function likePhotos(page, n = 4) {
-  const imgs = page.locator('img[src*="/onboarding/gu/"]');
-  for (let i = 0; i < n; i++) { await imgs.nth(i).scrollIntoViewIfNeeded(); await imgs.nth(i).click(); }
+  const pts = await page.evaluate((n) => { const lab = [...document.querySelectorAll('*')].find((e) => e.children.length === 0 && /^BƯỚC 3 \/ 3/.test(e.textContent.trim())); if (!lab) return [];
+    const lb = lab.getBoundingClientRect(); const out = [];
+    for (const im of document.querySelectorAll('img')) { const r = im.getBoundingClientRect(); if (r.width < 60 || r.height < 40 || r.top < lb.bottom || r.bottom > innerHeight - 100 || r.left < 0) continue; out.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, top: Math.round(r.top), left: r.left }); }
+    return out.sort((a, b) => a.top - b.top || a.left - b.left).slice(0, n); }, n);
+  if (pts.length < n) return false;
+  for (const q of pts) await page.mouse.click(q.x, q.y);
   return clickTop(page, /^Xem Gu/);
 }
 const goTab = async (page, hash) => { await page.evaluate((h) => { location.hash = '#/' + h; }, hash); await page.waitForTimeout(300); };

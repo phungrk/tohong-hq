@@ -50,7 +50,7 @@ Thuật ngữ: **th_user dùng được** = `th_user` trong localStorage là JSO
 - Kiến trúc: giữ nguyên các thành phần được bảo vệ ở `/home/user/tohong/CLAUDE.md`: `BotMarkdown`, import `react-markdown`, `remark-gfm` trong `AppChat.jsx`, khối CSS `.md`, hai dep trong `package.json`. Việc này không đụng tới chat, nhưng không được xoá.
 - Không đổi API back (`GET /api/me`, `POST /api/couples`, `PATCH /api/couples/:id` giữ nguyên hợp đồng). Không đổi luật ghép gu, không thêm gu mặc định.
 - Không chạm: payment, auth, schema DB. Có chạm dữ liệu người dùng ở mức localStorage `th_user` (đọc, không đổi định dạng) và luồng tạo couple (không đổi); không thêm trường dữ liệu mới.
-- Bậc lưới lọc đề xuất: B (đã đặt) — logic luồng tạo couple, eval tự động phủ cả bảy tiêu chí; không sửa schema hay API. Nếu Engineering thấy phải đổi định dạng `th_user` hay API: dừng, báo lại (nâng bậc C).
+- Bậc lưới lọc đề xuất: B (đã đặt) — logic luồng tạo couple, 9 eval tự động và 1 checklist tay (tiêu chí 10) phủ cả mười tiêu chí; không sửa schema hay API. Nếu Engineering thấy phải đổi định dạng `th_user` hay API: dừng, báo lại (nâng bậc C).
 
 ## Tiêu chí chấp nhận và eval
 Chạy: `python3 scripts/gate.py T-255 --cwd /home/user/tohong-front` (lệnh eval có tiền tố `cd /home/user/tohong-hq &&`; cần `npm ci` trong repo front vì eval build bằng vite và dùng playwright). Mỗi lệnh in `PASS` hoặc `FAIL <lý do>`. API giả có trạng thái (tạo couple, ghi hồ sơ, đọc ngân sách theo hồ sơ vừa ghi), Chromium 390x844; eval chỉ đo chữ nhìn thấy và yêu cầu HTTP, không đọc mã, không bám class.
@@ -62,7 +62,7 @@ Chạy: `python3 scripts/gate.py T-255 --cwd /home/user/tohong-front` (lệnh ev
 | 3 | `/api/me` lỗi (HTTP 500 và lỗi mạng) khi có `th_user`: onboarding không hiện, có "Thử lại", không tạo couple/ghi hồ sơ; thử lại ra có couple thì thấy dữ liệu và không mở onboarding; thử lại ra chưa có couple thì mở màn gu | `… --only 3` |
 | 4 | Đã có couple trên server (có `th_user`, không có, hoặc hỏng; `/api/me` trễ 700 ms): onboarding không hiện lúc nào trong 2,5 giây, không tạo couple, thấy dữ liệu ngân sách | `… --only 4` |
 | 5 | Lưu lỗi: (a) ghi hồ sơ lỗi -> "Chưa lưu được hồ sơ" + "Thử lại", onboarding còn mở, thử lại dùng lại couple (1 POST, 2 PATCH); (b) tạo couple lỗi -> thử lại thành công, đúng 1 couple; (c) bấm đôi: 1 POST + 1 PATCH, thấy "Đang lưu…" lúc đang lưu; (d) lỗi rồi reload -> mở lại ở màn gu | `… --only 5` |
-| 6 | Không tạo couple mù: không có `th_user`, `/api/me` lỗi -> onboarding mở màn chào; hoàn tất khi `/api/me` còn lỗi -> báo lỗi + "Thử lại", 0 POST; `/api/me` hồi phục trả couple có sẵn -> ghi vào couple đó, 0 POST | `… --only 6` |
+| 6 | Không tạo couple mù: không có `th_user`, `/api/me` lỗi -> onboarding mở màn chào; hoàn tất khi `/api/me` còn lỗi -> báo lỗi + "Thử lại", 0 POST; `/api/me` hồi phục trả couple có sẵn -> không tạo, không ghi (0 POST, 0 PATCH), đóng onboarding và hiện hồ sơ có sẵn (700, không phải 300) | `… --only 6` |
 | 7 | `?ob=1` khi đã có couple: mở ở màn chào; lưu xong ghi vào couple có sẵn (0 POST) và Ngân sách (500 -> 300), Trang chủ (500tr -> 300tr), Khách mời (sức chứa 150 -> 200) đổi không cần reload | `… --only 7` |
 | 8 | Lưới an toàn cho khách đăng nhập: `/api/me` lần đầu rỗng, lần sau trả couple đã gộp -> hoàn tất onboarding cho 0 POST, 0 PATCH, thấy hồ sơ đã gộp | `… --only 8` |
 | 9 | `/api/me` treo (có và không có `th_user`): onboarding không hiện trong 3 giây, 0 POST/PATCH, không chữ rỗng giả | `… --only 9` |
@@ -88,6 +88,8 @@ Mỗi tiêu chí đúng một eval (cùng `check.cjs`, chọn bằng `--only N`;
 - L3: eval 1b chờ sheet đứng yên, kiểm từng bước, không ném ngoại lệ ăn mất 1c-1f.
 - L4: mục 6 nhánh (ii) theo ADR-171 §2: không PATCH, đóng onboarding; eval 6 đổi theo; `?ob=1` vẫn ghi.
 - L5: thêm eval cho "Đang lưu…" (5c), reload ở màn kết quả gu (1f), Trang chủ và Khách mời đổi không reload (7); chốt `/api/me` treo (mục 1, eval 9).
+
+- Vòng 3 (D2/M1): sửa hàng 6 bảng tiêu chí cho khớp mục 6 (ii); sửa số eval ở Ràng buộc; eval 1f nhận ảnh theo vị trí người dùng thấy (dưới nhãn "BƯỚC 3 / 3"), không theo đường dẫn tài sản.
 
 ## Câu hỏi mở
 Khi máy không có `th_user` dùng được mà `/api/me` lỗi (không biết là tài khoản mới hay đã có couple), spec chọn vẫn mở onboarding ở màn chào (để không phá các bất biến layout đang mở onboarding khi API không trả lời) và chặn tạo couple mù và ghi đè bằng mục 6 (ADR-171 §2 đã chốt phần ghi đè). Capu có muốn khác không (vd hiện lỗi tải + "Thử lại" thay vì onboarding)? Mặc định nếu không trả lời: giữ như spec.
