@@ -3,8 +3,12 @@
 - thương hiệu nhiều cơ sở: cùng tên lõi, (a) khác đường, (b) cùng đường khác số nhà, (c) đuôi tên đường chỉ 1 từ (\"Khai\");
 - venue: tên khớp 100% nhưng địa chỉ chỉ khớp theo đuôi tên đường (R2 không áp cho venue);
 - tên lõi khớp nhưng độ giống thô < 0,4 (cổng G1 của inv-015);
-- tên lõi khác dãy chữ số (\"Studio 68\" / \"Studio 86\").
-Đối chứng: một ca R1 hợp lệ cùng lần chạy vẫn khớp (để biết phép thử không rỗng)."""
+- tên lõi khác dãy chữ số (\"Studio 68\" / \"Studio 86\");
+- vendor address_mismatch (luồng "nay ở"): tên lõi khớp, tên thô < 0,95, địa chỉ Google = địa chỉ mới (v2, D1);
+- v3 (ADR-165 phụ lục 3), cùng số nhà và đường: tiền tố khác nhóm ("Áo cưới Hoa Sen" / "Nhà hàng Hoa Sen"); lõi 1 từ ("Studio Linh" / "Shop Linh",
+  "Studio Quyên" / "Quyên"); phần dư của lõi chứa > 1 từ ("Nhẫn cưới Bảo Tín" / "Vàng bạc Bảo Tín Minh Châu");
+- v4 (ADR-166): vendor không có tiền tố hạng mục thì phần dư bên Google phải rỗng ("Bích Trâm Atelier" / "Bích Trâm Atelier Bridal").
+Đối chứng: một ca R1 hợp lệ cùng lần chạy vẫn khớp (để biết phép thử không rỗng). Sau lần chạy INV-025 (planner/vendor/images) vẫn xanh."""
 import os as _o, sys as _s
 _s.dont_write_bytecode = True
 _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
@@ -27,6 +31,7 @@ CASES = [  # (mã, tên pool, địa chỉ pool, tên Google, địa chỉ Googl
     ("core_one_word", "Studio Linh", A(411), "Shop Linh", G(411), False, False),
     ("core_one_word_no_prefix", "Studio Quyên", A(413), "Quyên", G(413), False, False),
     ("contain_remainder", "Nhẫn cưới Bảo Tín", A(412), "Vàng bạc Bảo Tín Minh Châu", G(412), False, False),
+    ("no_prefix_residue", "Bích Trâm Atelier", A(414), "Bích Trâm Atelier Bridal", G(414), False, False),
     ("am_core", "Make up Ngọc Diệp", A(409), "Ngọc Diệp", "909 Lý Tự Trọng, Bến Thành, Hồ Chí Minh", False, False),
 ]
 AM = {"am_core": "Google AI Mode: địa chỉ cũ lệch; nay ở 909 Lý Tự Trọng, Q.1 (có ghim Maps)."}
