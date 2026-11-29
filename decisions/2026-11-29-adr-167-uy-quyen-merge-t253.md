@@ -17,3 +17,8 @@ Run https://github.com/phungrk/tohong/actions/runs/46268737733 (2026-11-29 ~13:4
 Capu "merge #146": PR log xác minh SKU https://github.com/phungrk/tohong/pull/146 đã merge (chỉ run-logs, 0 vendor). Còn chờ Capu xem billing.
 
 Capu xác nhận billing của run 46268737733 chỉ có "Place Details Enterprise" → xác minh SKU xong (primaryType/types không đổi SKU). Capu: "chạy thử 30 vendor".
+
+## Phụ lục: thử 30 vendor bằng luật T-253 — 0/30
+
+Run https://github.com/phungrk/tohong/actions/runs/46269646599: matched=0; lý do: name 16, business_status 5, few_reviews 3, address 2, type_veto 2, digits 1, no_result 1; 184 vendor bị bỏ trước khi tra (R0/R0b). Chi luỹ kế máy tính vẫn 0,014 USD. PR log https://github.com/phungrk/tohong/pull/147.
+Điểm chẩn đoán cho thấy nhiều ca "name" có tên giống cao (raw 0,7–0,86, core đến 0,90) nhưng `address_match=0` (thứ tự kiểm khiến lý do ghi "name"). Giả thuyết (tự tin vừa): khớp địa chỉ là nút thắt — địa chỉ Google sau sắp xếp hành chính 2025 (bỏ cấp quận, đổi tên phường) không khớp địa chỉ nguồn kiểu cũ. Dừng chạy tiếp; cần đối chiếu địa chỉ từ artifact (proxy phiên chặn tải artifact).
