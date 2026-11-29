@@ -1,7 +1,7 @@
 {
   "task": "T-258",
-  "at": "2026-11-29T15:17",
-  "verdict": "RED",
+  "at": "2026-11-29T15:25",
+  "verdict": "GREEN",
   "tiers": {
     "1": "hành vi",
     "2": "bất biến vùng planner/front/auth",
@@ -11,17 +11,17 @@
     {
       "eval": "cd /home/user/tohong-hq && node eval/T-256/front_check.cjs --repo /home/user/tohong-front --only 1",
       "kind": "cmd",
-      "status": "FAIL",
-      "ms": 33764,
-      "out": "defined\n  ok  1g [không có cả randomUUID lẫn getRandomValues]: không yêu cầu API nào mang token khách sai dạng hay guest_fallback (hoặc không gửi gì, hoặc chỉ mang token hợp lệ)\n  XX  1e [throws]: 5 trình duyệt khác nhau -> 5 token khác nhau, đều đúng dạng  :: [\"guest_fallback\",\"guest_fallback\",\"guest_fallback\",\"guest_fallback\",\"guest_fallback\"]\nFAIL 1b [throws]: token đúng dạng guest_<uuid v4>, không phải guest_fallback [Bearer guest_fallback / Bearer guest_fallback] | 1c [throws]: tải lại trang (phiên mới) -> token khác [Bearer guest_fallback / Bearer guest_fallback] | 1b [absent]: token đúng dạng guest_<uuid v4>, không phải guest_fallback [Bearer guest_fallback / Bearer guest_fallback] | 1c [absent]: tải lại trang (phiên mới) -> token khác [Bearer guest_fallback / Bearer guest_fallback]",
+      "status": "PASS",
+      "ms": 20280,
+      "out": "g guest_<uuid v4>, không phải guest_fallback\n  ok  1c [absent]: tải lại trang (phiên mới) -> token khác\n  ok  1d [absent]: phiên 2 cũng chỉ dùng một token\n  ok  1a [setThrows]: phiên 1 có yêu cầu API (>=1) và mọi yêu cầu mang cùng một token\n  ok  1b [setThrows]: token đúng dạng guest_<uuid v4>, không phải guest_fallback\n  ok  1c [setThrows]: tải lại trang (phiên mới) -> token khác\n  ok  1d [setThrows]: phiên 2 cũng chỉ dùng một token\n  ok  1f [http: không có randomUUID, có getRandomValues]: app vẫn chạy, token đúng dạng v4, khác sau tải lại\n  ok  1g [không có cả randomUUID lẫn getRandomValues]: không yêu cầu API nào mang token khách sai dạng hay guest_fallback (hoặc không gửi gì, hoặc chỉ mang token hợp lệ)\n  ok  1e [throws]: 5 trình duyệt khác nhau -> 5 token khác nhau, đều đúng dạng\nPASS",
       "tier": 1
     },
     {
       "eval": "cd /home/user/tohong-hq && node eval/T-256/front_check.cjs --repo /home/user/tohong-front --only 2",
       "kind": "cmd",
-      "status": "FAIL",
-      "ms": 22781,
-      "out": " XX  2d: giá trị lưu sai dạng \"guest_f47ac10b-58cc-4372-a567-0e02b2c3d479 \" -> dùng token mới đúng dạng, khác giá trị cũ, lưu lại  :: Bearer guest_f47ac10b-58cc-4372-a567-0e02b2c3d479 / guest_f47ac10b-58cc-4372-a567-0e02b2c3d479 \n  ok  2d: \"guest_f47ac10b-58cc-4372-a567-0e02b2c3d479 \" -> tải lại vẫn token mới đó\nFAIL 2d: giá trị lưu sai dạng \"guest_fallback\" -> dùng token mới đúng dạng, khác giá trị cũ, lưu lại [Bearer guest_fallback / guest_fallback] | 2d: giá trị lưu sai dạng \"abc\" -> dùng token mới đúng dạng, khác giá trị cũ, lưu lại [Bearer abc / abc] | 2d: giá trị lưu sai dạng \"guest_\" -> dùng token mới đúng dạng, khác giá trị cũ, lưu lại [Bearer guest_ / guest_] | 2d: giá trị lưu sai dạng \"guest_abc\" -> dùng token mới đúng dạng, khác giá trị cũ, lưu lại [Bearer guest_abc / guest_abc]",
+      "status": "PASS",
+      "ms": 20938,
+      "out": "ại vẫn token mới đó\n  ok  2d: giá trị lưu sai dạng \"guest_A3BB189E-8BF9-4888-9912-ACE4E6543002\" -> dùng token mới đúng dạng, khác giá trị cũ, lưu lại\n  ok  2d: \"guest_A3BB189E-8BF9-4888-9912-ACE4E6543002\" -> tải lại vẫn token mới đó\n  ok  2d: giá trị lưu sai dạng \"guest_a3bb189e-8bf9-1888-9912-ace4e6543002\" -> dùng token mới đúng dạng, khác giá trị cũ, lưu lại\n  ok  2d: \"guest_a3bb189e-8bf9-1888-9912-ace4e6543002\" -> tải lại vẫn token mới đó\n  ok  2d: giá trị lưu sai dạng \"dev\" -> dùng token mới đúng dạng, khác giá trị cũ, lưu lại\n  ok  2d: \"dev\" -> tải lại vẫn token mới đó\n  ok  2d: giá trị lưu sai dạng \"guest_f47ac10b-58cc-4372-a567-0e02b2c3d479 \" -> dùng token mới đúng dạng, khác giá trị cũ, lưu lại\n  ok  2d: \"guest_f47ac10b-58cc-4372-a567-0e02b2c3d479 \" -> tải lại vẫn token mới đó\nPASS",
       "tier": 1
     },
     {
@@ -35,17 +35,17 @@
     {
       "eval": "cd /home/user/tohong-hq && node eval/T-256/back_check.mjs --repo /home/user/tohong-back --only 1",
       "kind": "cmd",
-      "status": "FAIL",
-      "ms": 460,
-      "out": "_a3bb189e-8bf9-4888\" -> đúng 403 {\"error\":\"forbidden\"}\n  ok  1f (DEV_AUTH_BYPASS bật): POST /api/admin/members-list với token \"guest_a3bb189e-8bf9-4888\" -> đúng 403 {\"error\":\"forbidden\"}\n  ok  1f (DEV_AUTH_BYPASS bật): từ chối admin với \"guest_a3bb189e-8bf9-4888\" không ghi kho, không gọi mạng\n  XX  1e (DEV_AUTH_BYPASS bật): guest_fallback không bao giờ nhận được danh sách couple  :: {\"user\":{\"id\":\"guest_fallback\",\"email\":null},\"couples\":[{\"couple_id\":\"couple_20261129_1pb49e\",\"role\":\"owner\"}]}\nFAIL 1b: token \"guest_fallback\" -> 401 ở /api/me, POST /api/couples, GET couple [200/201/404] | 1c: token \"guest_fallback\" -> không ghi gì vào kho [ghi thêm 12] | 1b: token \"guest_\" -> 401 ở /api/me, POST /api/couples, GET couple [200/201/404] | 1c: token \"guest_\" -> không ghi gì vào kho [ghi thêm 12]",
+      "status": "PASS",
+      "ms": 159,
+      "out": " bật): POST /api/admin/members-list với token \"xguest_a3bb189e-8bf9-488\" -> đúng 403 {\"error\":\"forbidden\"}\n  ok  1f (DEV_AUTH_BYPASS bật): từ chối admin với \"xguest_a3bb189e-8bf9-488\" không ghi kho, không gọi mạng\n  ok  1f (DEV_AUTH_BYPASS bật): GET /api/admin/me với token \"guest_a3bb189e-8bf9-4888\" -> đúng 403 {\"error\":\"forbidden\"}\n  ok  1f (DEV_AUTH_BYPASS bật): GET /api/admin/members-summary với token \"guest_a3bb189e-8bf9-4888\" -> đúng 403 {\"error\":\"forbidden\"}\n  ok  1f (DEV_AUTH_BYPASS bật): POST /api/admin/members-list với token \"guest_a3bb189e-8bf9-4888\" -> đúng 403 {\"error\":\"forbidden\"}\n  ok  1f (DEV_AUTH_BYPASS bật): từ chối admin với \"guest_a3bb189e-8bf9-4888\" không ghi kho, không gọi mạng\n  ok  1e (DEV_AUTH_BYPASS bật): guest_fallback không bao giờ nhận được danh sách couple\nPASS",
       "tier": 1
     },
     {
       "eval": "cd /home/user/tohong-hq && node eval/T-256/back_check.mjs --repo /home/user/tohong-back --only 2",
       "kind": "cmd",
-      "status": "FAIL",
-      "ms": 444,
-      "out": "Token\":123} -> 400  :: 500 {\"error\":\"guestToken.startsWith is not a function\"}\n  ok  2g: claim thân {\"guestToken\":\"\"} -> 400\n  XX  2h: claim sai dạng không ghi gì, dữ liệu guest_fallback còn nguyên, user Clerk mới không có couple  :: kho bị thay đổi\n  XX  2h: user Clerk thứ hai không thấy couple nào  :: {\"user\":{\"id\":\"user_clerk2\",\"email\":\"m2@x.com\"},\"couples\":[{\"couple_id\":\"couple_20261001_cccccc\",\"role\":\"owner\"}]}\nFAIL 2f: người gọi token sai dạng \"guest_fallback\" gọi claim -> 401 [403 {\"error\":\"guest cannot claim\"}] | 2f: người gọi token sai dạng \"guest_abc\" gọi claim -> 401 [403 {\"error\":\"guest cannot claim\"}] | 2f: người gọi token sai dạng \"guest_A3BB189E-8BF9-4888\" gọi claim -> 401 [403 {\"error\":\"guest cannot claim\"}] | 2g: claim guestToken \"guest_fallback\" -> 400 [200 {\"claimed\":1}]",
+      "status": "PASS",
+      "ms": 146,
+      "out": "k  2g: claim guestToken \"guest_x\" -> 400\n  ok  2g: claim guestToken \"guest_A3BB189E-8BF9-4888\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e-8bf9-1888\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e-8bf9-4888\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e8bf9488899\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e-8bf9-4888\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e-8bf9-4888\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e-8bf9-4888\" -> 400\n  ok  2g: claim thân {} -> 400\n  ok  2g: claim thân {\"guestToken\":null} -> 400\n  ok  2g: claim thân {\"guestToken\":123} -> 400\n  ok  2g: claim thân {\"guestToken\":\"\"} -> 400\n  ok  2h: claim sai dạng không ghi gì, dữ liệu guest_fallback còn nguyên, user Clerk mới không có couple\n  ok  2h: user Clerk thứ hai không thấy couple nào\nPASS",
       "tier": 1
     },
     {
@@ -68,7 +68,7 @@
       "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 114,
+      "ms": 61,
       "out": "PASS không có secret trong file git theo dõi",
       "tier": 2
     },
@@ -76,7 +76,7 @@
       "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 471,
+      "ms": 201,
       "out": "PASS sổ cái đọc được",
       "tier": 2
     },
@@ -84,7 +84,7 @@
       "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 65,
+      "ms": 27,
       "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
       "tier": 2
     },
@@ -92,7 +92,7 @@
       "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 57,
+      "ms": 43,
       "out": "PASS selftest 3 ca; 37 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
       "tier": 2
     },
@@ -100,7 +100,7 @@
       "eval": "eval/invariants/planner/inv-001-vite-dev-chi-qua-helper.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1635,
+      "ms": 1222,
       "out": "PASS mọi eval dựng máy chủ vite đều qua eval/_lib/vite_dev.cjs (vite build vẫn được phép)",
       "tier": 2
     },
@@ -108,15 +108,15 @@
       "eval": "eval/invariants/planner/inv-002-vite-dev-cache-rieng-don-sach.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 3825,
-      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-VawFLR/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
+      "ms": 3170,
+      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-a04kRj/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-003-helper-dung-config-vite-chon.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2552,
+      "ms": 1699,
       "out": "PASS helper bọc đúng file cấu hình vite tự chọn: (a) chỉ .cts -> vite chọn vite.config.cts; (b) .cjs + .mts -> vite chọn vite.config.cjs; (c) .js + .ts (đối chứng) -> vite chọn vite.config.js; (d) vite khác thứ tự (.cts đầu), .js + .cts -> vite chọn vite.config.cts",
       "tier": 2
     },
@@ -124,15 +124,15 @@
       "eval": "eval/invariants/planner/inv-004-vite-dev-khong-config-van-cache-rieng.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1235,
-      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-rcUjMP/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
+      "ms": 941,
+      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-thBrmL/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-005-worker-back-khoi-dong-trong-workerd.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 3481,
+      "ms": 2578,
       "out": "PASS Worker khởi động trong workerd (flags=[]), /api/admin 403, export nội bộ ký đúng",
       "tier": 2
     },
@@ -140,7 +140,7 @@
       "eval": "eval/invariants/planner/inv-006-workflow-lenh-qua-tee-phai-pipefail.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 110,
+      "ms": 93,
       "out": "PASS mọi bước có ống sau chương trình của repo đều chạy dưới pipefail",
       "tier": 2
     },
@@ -148,10 +148,10 @@
       "eval": "eval/invariants/planner/inv-007-worker-nen-duoi-1mb.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1918,
-      "out": "PASS (worker.js nén 726608 byte)",
+      "ms": 1462,
+      "out": "PASS (worker.js nén 726384 byte)",
       "tier": 2
     }
   ],
-  "hint": "code"
+  "hint": ""
 }
