@@ -1,6 +1,6 @@
-"""T-254 tiêu chí 2: giá trị chuẩn hoá ĐÚNG trên 13 ca giả (bảng CASES của lib254.py, mỗi ca một cặp địa chỉ tra / địa chỉ Google), gồm cặp cũ/mới sau sáp nhập 2025
+"""T-254 tiêu chí 2: giá trị chuẩn hoá ĐÚNG trên 19 ca giả (bảng CASES của lib254.py, mỗi ca một cặp địa chỉ tra / địa chỉ Google), gồm cặp cũ/mới sau sáp nhập 2025
 (merge_ward: bỏ cấp quận + đổi tên phường; merge_province: Bình Dương cũ thành TP.HCM), viết tắt P.4/Q.5/TP.HCM, số 0 đầu, hẻm, dải số nhà, phường không tiền tố,
-Google không có số nhà, Google không có formattedAddress, cờ address_mismatch (địa chỉ tra = địa chỉ "nay ở"). Với mỗi ca: 5 giá trị của địa chỉ tra, 5 giá trị của địa chỉ Google,
+Google không có số nhà, Google không có formattedAddress, cờ address_mismatch, `P.Tên`/`P. Tên`/`P Tên`/`H.Tên`/`Q. Tên`, đoạn loại B trước loại A, đoạn 0 dạng "Xa Lộ …", g_digit (Google có chữ số mà không rút được số nhà) (địa chỉ tra = địa chỉ "nay ở"). Với mỗi ca: 5 giá trị của địa chỉ tra, 5 giá trị của địa chỉ Google,
 addr_diff, và kết quả (MATCHED exact | NO_MATCH <lý do>) đúng bảng; trường mới có ở cả lý do không phải địa chỉ (business_status, few_reviews, province)."""
 import os as _o, sys as _s
 _s.dont_write_bytecode = True
@@ -27,11 +27,13 @@ def main():
                 got = tuple(d.get(f"{side}_{p}") for p in PARTS)
                 if got != want:
                     bad.append(f"{c['code']}: {side}={got} cần {want}")
+            if d.get("g_digit") != c["gd"]:
+                bad.append(f"{c['code']}: g_digit={d.get('g_digit')!r} cần {c['gd']!r}")
             if d.get("addr_diff") != c["diff"]:
                 bad.append(f"{c['code']}: addr_diff={d.get('addr_diff')!r} cần {c['diff']!r}")
         if bad:
             raise Fail("; ".join(bad)[:900])
-        return f"{len(by)} ca đúng 10 giá trị chuẩn hoá + addr_diff + kết quả (gồm 2 cặp cũ/mới sau sáp nhập 2025)"
+        return f"{len(by)} ca đúng 10 giá trị chuẩn hoá + addr_diff + kết quả (gồm 2 cặp cũ/mới sau sáp nhập 2025, các dạng viết tắt, g_digit)"
     finally:
         fx.close()
 

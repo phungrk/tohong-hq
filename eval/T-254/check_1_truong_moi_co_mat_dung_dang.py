@@ -1,7 +1,7 @@
-"""T-254 tiêu chí 1: trên 13 ca giả (Google giả, không mạng), mọi dòng kết quả có chi tiết Google mang ĐỦ và ĐÚNG THỨ TỰ các trường chuẩn hoá mới.
-  T241_NO_MATCH <id> <lý do> <12 khoá chẩn đoán cũ> q_house q_street q_ward q_district q_province g_house g_street g_ward g_district g_province addr_diff
+"""T-254 tiêu chí 1: trên 19 ca giả (Google giả, không mạng), mọi dòng kết quả có chi tiết Google mang ĐỦ và ĐÚNG THỨ TỰ 12 trường chuẩn hoá mới.
+  T241_NO_MATCH <id> <lý do> <12 khoá chẩn đoán cũ> q_house q_street q_ward q_district q_province g_house g_street g_ward g_district g_province g_digit addr_diff
   T241_MATCHED <id> <place_id> rule=<quy tắc> q_house … addr_diff
-Giá trị: '-' hoặc chuỗi [a-z0-9_/|]+ (đã bỏ dấu, chữ thường, không dấu cách); addr_diff = 'none' hoặc danh sách house,street,ward,district,province
+Giá trị: g_digit là 0 hoặc 1; còn lại '-' hoặc chuỗi [a-z0-9_/|]+ (đã bỏ dấu, chữ thường, không dấu cách); addr_diff = 'none' hoặc danh sách house,street,ward,district,province
 (đúng thứ tự này, không lặp, ngăn bằng dấu phẩy). Mỗi vendor đúng MỘT dòng kết quả. Chỉ kiểm có mặt/dạng/thứ tự; giá trị đúng ở check_2."""
 import os as _o, sys as _s
 _s.dont_write_bytecode = True
@@ -33,7 +33,9 @@ def main():
             d = kv(rest)
             if list(d) != want:
                 bad.append(f"{code_}: khoá {list(d)} thay vì {want}"); continue
-            for k in NEW_KEYS[:-1]:
+            if d.get("g_digit") not in ("0", "1"):
+                bad.append(f"{code_}: g_digit={d.get('g_digit')!r} không phải 0/1")
+            for k in [x for x in NEW_KEYS[:-1] if x != "g_digit"]:
                 if not VAL.fullmatch(d[k]):
                     bad.append(f"{code_}: {k}={d[k]!r} sai dạng")
             df = d["addr_diff"]
@@ -43,7 +45,7 @@ def main():
                     bad.append(f"{code_}: addr_diff={df!r} sai dạng/thứ tự")
         if bad:
             raise Fail("; ".join(bad)[:800])
-        return f"{len(res)} dòng (NO_MATCH {sum(1 for t in res.values() if t[0] == 'T241_NO_MATCH')}, MATCHED {sum(1 for t in res.values() if t[0] == 'T241_MATCHED')}) đủ 11 trường mới đúng thứ tự, đúng dạng"
+        return f"{len(res)} dòng (NO_MATCH {sum(1 for t in res.values() if t[0] == 'T241_NO_MATCH')}, MATCHED {sum(1 for t in res.values() if t[0] == 'T241_MATCHED')}) đủ 12 trường mới đúng thứ tự, đúng dạng"
     finally:
         fx.close()
 

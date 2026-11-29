@@ -1,4 +1,4 @@
-"""T-254 tiêu chí 3: addr_diff nhất quán trên 13 ca với CHÍNH các giá trị đã ghi và với hàm chuẩn address_match:
+"""T-254 tiêu chí 3: addr_diff nhất quán trên 19 ca với CHÍNH các giá trị đã ghi và với hàm chuẩn address_match:
 (a) 'house' và 'street' đều KHÔNG nằm trong addr_diff khi và chỉ khi address_match(địa chỉ tra, địa chỉ Google) của hàm chuẩn là đúng (tính độc lập trên chuỗi địa chỉ của ca);
 (b) 'ward', 'district', 'province' nằm trong addr_diff khi và chỉ khi giá trị hai bên khác nhau (kể cả một bên là '-');
 (c) 'house' lệch khi hai tập số nhà không giao nhau (dải 12|14 so với 14: không lệch); 'street' lệch khi khoá tên đường khác nhau; một bên '-' thì lệch;
