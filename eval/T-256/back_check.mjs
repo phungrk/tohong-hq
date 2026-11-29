@@ -67,6 +67,17 @@ S[1] = async () => {
         check(`1c${tag}: token "${t.slice(0, 24)}" -> không ghi gì vào kho`, writes(W.bucket) === before, `ghi thêm ${writes(W.bucket) - before}`);
       }
       check(`1d${tag}: từ chối token sai dạng không gọi mạng (không tải JWKS)`, W.fetched.length === 0, W.fetched.join(','));
+      // /api/admin/*: token khách sai dạng giữ đúng 403 {"error":"forbidden"} như bất biến planner/admin (ADR-171 §3), không phải 401; kể cả khi id đó nằm trong ADMIN_USER_IDS.
+      for (const t of [...INVALID, VALID]) {
+        const WA = await world({ ...bypass, ADMIN_USER_IDS: t });
+        try {
+          for (const [m, p, b] of [['GET', '/api/admin/me'], ['GET', '/api/admin/members-summary'], ['POST', '/api/admin/members-list', {}]]) {
+            const r = await WA.call(m, p, { token: t, body: b });
+            check(`1f${tag}: ${m} ${p} với token "${t.slice(0, 24)}" -> đúng 403 {"error":"forbidden"}`, r.status === 403 && r.text === '{"error":"forbidden"}', `${r.status} ${r.text}`);
+          }
+          check(`1f${tag}: từ chối admin với "${t.slice(0, 24)}" không ghi kho, không gọi mạng`, writes(WA.bucket) === 0 && WA.fetched.length === 0, `ghi ${writes(WA.bucket)}, mạng ${WA.fetched.length}`);
+        } finally { WA.restore(); }
+      }
       // dữ liệu của guest_fallback nếu đã có thì không bị token sai dạng chạm tới, và không thành "danh tính" mới được tạo ra
       const me = await W.call('GET', '/api/me', { token: 'guest_fallback' });
       check(`1e${tag}: guest_fallback không bao giờ nhận được danh sách couple`, me.status === 401 && !/couple_/.test(me.text), me.text);
@@ -93,6 +104,10 @@ S[2] = async () => {
     check('2e: claim lại cùng token không lỗi', again.status === 200, `${again.status} ${again.text}`);
     const g = await W.call('POST', '/api/claim', { token: `guest_${UUID4B}`, body: { guestToken: VALID } });
     check('2f: khách không được claim (403)', g.status === 403, `${g.status} ${g.text}`);
+    for (const t of ['guest_fallback', 'guest_abc', 123, null]) {
+      const gg = await W.call('POST', '/api/claim', { token: `guest_${UUID4B}`, body: { guestToken: t } });
+      check(`2f: khách (token hợp lệ) gọi claim với guestToken ${JSON.stringify(t)} -> 403 (kiểm người gọi trước thân)`, gg.status === 403, `${gg.status} ${gg.text}`);
+    }
     const none = await W.call('POST', '/api/claim', { body: { guestToken: VALID } });
     check('2f: không token -> 401', none.status === 401, `${none.status}`);
     // sai dạng: seed dữ liệu dưới guest_fallback để chắc chắn claim không kéo nó vào tài khoản nào

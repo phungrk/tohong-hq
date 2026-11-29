@@ -11,7 +11,7 @@ const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers
  *  couples: [{id, profile?}] couple đã có trên server (me trả về); me: 'ok' | 'http500' | 'abort' (đổi được lúc chạy qua S.api.me)
  *  failPost / failPatch: số lần đầu tiên bị trả 500; delaySave: ms trễ của POST/PATCH hồ sơ */
 function mockApi(opts = {}) {
-  const A = { me: opts.me || 'ok', couples: (opts.couples || []).map((c) => ({ ...c })), failPost: opts.failPost || 0, failPatch: opts.failPatch || 0, delaySave: opts.delaySave || 0, meDelay: opts.meDelay || 0, reqs: [], created: 0 };
+  const A = { me: opts.me || 'ok', couples: (opts.couples || []).map((c) => ({ ...c })), failPost: opts.failPost || 0, failPatch: opts.failPatch || 0, delaySave: opts.delaySave || 0, meDelay: opts.meDelay || 0, lateCouples: opts.lateCouples || null, reqs: [], created: 0 };
   A.count = (re) => A.reqs.filter((k) => re.test(k.key)).length;
   A.posts = () => A.reqs.filter((k) => k.key === 'POST /api/couples');
   A.patches = () => A.reqs.filter((k) => /^PATCH \/api\/couples\/[^/]+$/.test(k.key));
@@ -23,6 +23,8 @@ function mockApi(opts = {}) {
     A.reqs.push({ t: Date.now(), key: `${m} ${p}`, body });
     if (p === '/api/me') {
       if (A.meDelay) await new Promise((r) => setTimeout(r, A.meDelay));
+      if (A.me === 'hang') return new Promise(() => {});
+      if (A.lateCouples && A.count(/^GET \/api\/me$/) >= 2) { for (const c of A.lateCouples) if (!A.couples.find((x) => x.id === c.id)) A.couples.push({ ...c }); }
       if (A.me === 'abort') return route.abort('connectionrefused');
       if (A.me === 'http500') return json({ error: 'boom' }, 500);
       return json({ couples: A.couples.map((c) => ({ couple_id: c.id, role: 'owner' })) });
@@ -112,14 +114,27 @@ async function toGrid(page, { budget = '300 tr' } = {}) {
 }
 /** Bấm nút quay lại không có chữ ở màn gu: nút nằm bên trái và cùng hàng với chữ "BƯỚC 3 / 3". */
 async function backFromGrid(page) {
-  const pt = await page.evaluate(() => { const lab = [...document.querySelectorAll('*')].find((e) => e.children.length === 0 && /^BƯỚC 3 \/ 3/.test(e.textContent.trim())); if (!lab) return null;
-    const l = lab.getBoundingClientRect(); for (const b of document.querySelectorAll('button')) { const q = b.getBoundingClientRect(); if (q.width > 0 && q.right <= l.left + 4 && Math.abs((q.top + q.bottom) / 2 - (l.top + l.bottom) / 2) < 80) return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; } return null; });
+  const lab = () => page.evaluate(() => { const e = [...document.querySelectorAll('*')].find((x) => x.children.length === 0 && /^BƯỚC 3 \/ 3/.test(x.textContent.trim())); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)].join(','); });
+  // chờ sheet đứng yên: vị trí nhãn giống nhau qua 3 lần đo cách 120 ms (sheet trượt .32s lúc mở)
+  let prev = null, same = 0; for (let i = 0; i < 40 && same < 3; i++) { const p = await lab(); same = p && p === prev ? same + 1 : 0; prev = p; await page.waitForTimeout(120); }
+  if (same < 3) return false;
+  const pt = await page.evaluate(() => { const lab = [...document.querySelectorAll('*')].find((e) => e.children.length === 0 && /^BƯỚC 3 \/ 3/.test(e.textContent.trim()));
+    const l = lab.getBoundingClientRect(); let best = null;
+    for (const b of document.querySelectorAll('button')) { const q = b.getBoundingClientRect(); if (q.width <= 0 || q.right > l.left + 4 || Math.abs((q.top + q.bottom) / 2 - (l.top + l.bottom) / 2) >= 80) continue;
+      const x = q.left + q.width / 2, y = q.top + q.height / 2, t = document.elementFromPoint(x, y); if (!(t && (t === b || b.contains(t)))) continue;
+      const d = Math.hypot(l.left - q.right, (q.top + q.bottom) / 2 - (l.top + l.bottom) / 2); if (!best || d < best.d) best = { x, y, d }; } return best; });
   if (!pt) return false; await page.mouse.click(pt.x, pt.y); return true;
 }
+/** Tích n ảnh ở màn gu (ảnh nằm trong thư mục /onboarding/gu/ của app) rồi bấm "Xem Gu của tôi". */
+async function likePhotos(page, n = 4) {
+  const imgs = page.locator('img[src*="/onboarding/gu/"]');
+  for (let i = 0; i < n; i++) { await imgs.nth(i).scrollIntoViewIfNeeded(); await imgs.nth(i).click(); }
+  return clickTop(page, /^Xem Gu/);
+}
 const goTab = async (page, hash) => { await page.evaluate((h) => { location.hash = '#/' + h; }, hash); await page.waitForTimeout(300); };
-const TAB = { budget: { hash: 'ngan-sach', at: /Đã phân bổ/i }, plan: { hash: 'ke-hoach', at: /trong giai đoạn hiện tại/ } };
+const TAB = { home: { hash: 'trang-chu' }, guests: { hash: 'khach-moi' }, budget: { hash: 'ngan-sach', at: /Đã phân bổ/i }, plan: { hash: 'ke-hoach', at: /trong giai đoạn hiện tại/ } };
 
 const fails = [];
 const check = (name, ok, extra) => { console.log(`  ${ok ? 'ok' : 'XX'}  ${name}${!ok && extra ? '  :: ' + String(extra).slice(0, 200) : ''}`); if (!ok) fails.push(name + (extra ? ' [' + String(extra).slice(0, 140) + ']' : '')); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-module.exports = { L, mockApi, open, seen, waitSeen, onboardingShown, clickTop, toGrid, backFromGrid, goTab, TAB, check, fails, sleep, STEP };
+module.exports = { L, mockApi, open, seen, waitSeen, onboardingShown, clickTop, toGrid, backFromGrid, likePhotos, goTab, TAB, check, fails, sleep, STEP };
