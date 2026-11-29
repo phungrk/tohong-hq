@@ -85,7 +85,9 @@ async function mockApi(route, log, flags = {}) {
   const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
   const json = (o) => route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(o) });
   if (m === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
-  if (p === '/api/me') return json({ couples: [{ couple_id: 'cpl_test1', role: 'owner' }] });
+  // ADR-171: kịch bản người mới = tài khoản chưa có couple trên server cho tới khi Onboarding tạo couple.
+  if (flags.noCouple && p === '/api/couples' && m === 'POST') { flags.noCouple = false; return json({ couple: { couple_id: 'cpl_test1', role: 'owner' } }); }
+  if (p === '/api/me') return json({ couples: flags.noCouple ? [] : [{ couple_id: 'cpl_test1', role: 'owner' }] });
   if (p.endsWith('/summary')) return json(summary());
   if (p.endsWith('/conversations')) return json({ conversations: [] });
   if (p.endsWith('/budget') && m === 'GET') return json({ total_tr: 300, guests: 200, mung_tr: 0, categories: [
@@ -204,7 +206,7 @@ async function newCtx(browser, W, opts = {}) {
 }
 async function openPage(ctx, hash = '', opts = {}) {
   const page = await ctx.newPage(); page.setDefaultTimeout(5000);
-  const net = { posthog: [], api: [], errs: [], flags: { chat402: !!opts.chat402 } };
+  const net = { posthog: [], api: [], errs: [], flags: { chat402: !!opts.chat402, noCouple: !!opts.noCouple } };
   await page.route('**/*', (route) => {
     const u = route.request().url();
     if (u.startsWith(BASE_URL)) return route.continue();
@@ -780,7 +782,7 @@ async function scn(fn) {
     });
     await scn(async () => {
       let ctx, page;
-      ctx = await newCtx(browser, W, { ua: ANDROID_UA, mobile: true, init: FIRE, profile: false }); page = await openPage(ctx, '', { waitApp: false });
+      ctx = await newCtx(browser, W, { ua: ANDROID_UA, mobile: true, init: FIRE, profile: false }); page = await openPage(ctx, '', { waitApp: false, noCouple: true });
       await page.waitForTimeout(1500);
       await page.evaluate(() => window.__fireInstall('accepted'));
       check('Onboarding đang mở (người mới): chưa hiện gợi ý', !(await bannerOn(page, 1500)));
