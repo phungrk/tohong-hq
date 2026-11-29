@@ -23,7 +23,7 @@ Thứ tự xét nhóm: moved, no_pin, suspect (in nhóm đầu khớp). In `T241
 Ca biên (chốt): cụm trong ghi chú cũ hơn vẫn tính; "có ghim Maps" không có "không/chưa" không bị loại; phủ định khác ("không ngừng hoạt động") **vẫn bị loại**; khớp chuỗi con nên "nay o" cũng khớp "cơ sở **này ở** quận 3" và "da chuyen" khớp "đã chuyên …": các ca này **bị loại**, chỉ là bỏ sót (không tốn tiền, không gán nhầm), chấp nhận; cờ `address_mismatch` **không** qua R0 — giữ luồng địa chỉ mới "nay ở" như T-241.
 
 ### R0b — an toàn bất biến (thêm, không nới)
-Vendor mà dòng `enrichment-audit.json` **mới nhất** (ở mọi hạng mục có vendor) có ứng viên Google (`matched_name` hoặc `confidence` > 0, trạng thái khác `no_match`) bị luật chuẩn từ chối (`accept_match(confidence, address_match(địa chỉ gốc, formatted_address))` sai) thì không là ứng viên: `T241_SKIP <id> audit_rejected`.
+Vendor mà dòng `enrichment-audit.json` **mới nhất** (ở mọi hạng mục có vendor) có ứng viên Google (`matched_name` hoặc `confidence` > 0, trạng thái khác `no_match`) bị luật chuẩn từ chối (`accept_match(confidence, address_match(địa chỉ gốc, formatted_address))` sai) thì không là ứng viên: `T241_SKIP <id> audit_rejected`. R0b áp cho **mọi cờ**, kể cả `address_mismatch` (phụ lục ADR-165: inv-015 (ii) thắng).
 
 ### R1 — tên lõi
 `lõi(tên)`: tách tên theo " - ", " – ", " — ", " | "; với từng đoạn theo thứ tự, bỏ đoạn (không phải đoạn đầu) bắt đầu bằng từ chi nhánh; trong đoạn: bỏ **hình thức pháp lý** ở mọi vị trí (lặp), rồi bỏ **tiền tố hạng mục** ở đầu (lặp, cụm dài trước); đoạn đầu tiên còn chữ là lõi. Không còn gì: lõi = tên đầy đủ. So khớp trên dạng chuẩn hoá của `name_match._norm`; truy vấn giữ chữ gốc có dấu.
@@ -71,6 +71,7 @@ Trần USD luỹ kế (ADR-158), sổ chạy, bảng xem trước (`preview`), C
 | 6 | Hồi quy: eval T-241 xanh trừ danh sách nới có chủ ý | `python3 -I eval/T-248/check_6_hoi_quy_eval_t241.py` |
 
 ## Hồi quy: eval T-241 đổi có chủ ý
+- `eval/T-241/check_4`: vendor thử address_mismatch (marry_08a97fff3e45) có audit mới nhất bị từ chối, nay bị R0b loại (phụ lục ADR-165).
 - `eval/T-241/check_2`: đòi `textQuery` chứa tên đầy đủ → nay R3 gửi tên lõi (T-248 check_3 thay).
 - `eval/T-241/check_3`, `check_6`, `check_8`, `check_10`: máy chủ giả khoá Text Search theo tên đầy đủ; vendor thật có tiền tố hạng mục (vd marry_02105b9b1c6a) nay được tra bằng tên lõi nên giả không trả kết quả (check_8 vì thế đếm 4 Place Details thay vì 5). Hành vi đo lại ở T-248 check_1/check_5 (luật khớp, place_id duy nhất), check_3 (truy vấn); trần luỹ kế vẫn do T-241 check_5, check_9 đo.
 Chief: đề nghị giữ năm eval này trong board T-241 như lịch sử, không chạy cho việc sau T-248 (hoặc sửa giả khoá theo tên lõi). Các eval T-241 khác phải xanh (check_6 của T-248).
@@ -86,3 +87,4 @@ Không.
 
 ## Lịch sử sửa
 - v2 (2026-11-29, spec rework D1, phân xử Chief): `core_name` chỉ khi `address_match` chuẩn khớp **địa chỉ gốc**; vendor `address_mismatch` chỉ qua `exact`, R1/R2 không áp; thêm ca `address_mismatch` vào 30 ca giả (12/30) và vào check_5 (tên lõi khớp, raw < 0,95: không gán; INV-025 xanh); ghi ca biên R0 "nay o"/"này ở" (bỏ sót, chấp nhận) và rủi ro R2 hai đường cùng tên khác quận (chấp nhận).
+- 2026-11-29 (sửa dựng eval theo tiền lệ ADR-128, phụ lục ADR-165): R0b áp cho mọi cờ kể cả `address_mismatch`; T-241 check_4 (vendor thử marry_08a97fff3e45 là address_mismatch có audit bị từ chối) vào danh sách eval T-241 bị thay có chủ ý; check_2 thêm ca address_mismatch có audit bị từ chối.
