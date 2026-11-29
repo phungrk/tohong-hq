@@ -2,20 +2,40 @@
 
 Ngày: 2026-11-29 · Nguồn: PostHog project 469478 qua MCP, chỉ số tổng hợp · Người làm: insight
 
-## Kết luận ngắn
+## Kết luận ngắn (bản v2, sửa sau adversary reject)
 
-- PostHog KHÔNG thể trả lời câu hỏi này. Token khách không bao giờ được gửi sang PostHog (đọc code, tự tin cao). Đếm được 0 sự kiện gắn `guest_fallback` (tự tin cao rằng 0 là do thiết kế, không phải do chưa ai dính lỗi).
-- Phần server (có couple nào của userId `guest_fallback` không): CHƯA KIỂM. Không gọi API production bằng token này.
+- Token `guest_fallback` không vào PostHog trực tiếp (0 sự kiện chứa chuỗi này), NHƯNG có đường gián tiếp qua `couple_id` (xem dưới). Câu "PostHog không thể nhận diện" ở v1 là sai và đã bỏ.
+- Đo đường gián tiếp: 31 couple_id trong toàn bộ dữ liệu, mọi couple_id chỉ có đúng 1 distinct_id (không couple nào có >= 2). Số couple ứng viên guest_fallback (nhiều distinct_id, 0 identify) = 0. Dấu hiệu "dính guest_fallback" không xuất hiện trong dữ liệu hiện có. Tự tin: trung bình (xem hạn chế).
+- Phần server (có couple của userId guest_fallback không): vẫn CHƯA KIỂM. Không gọi API production.
 
 ## Đọc code (tohong-front, origin/main)
 
-- `src/analytics.js:33`: `distinct_id` = `th_anon_id` (UUID ngẫu nhiên trong localStorage, hoặc UUID mới mỗi lần nếu localStorage lỗi, dòng 17-24), sau `identify(user.id)` (AuthGate.jsx:86) mới đổi sang Clerk user id. Không dùng `th_guest_token`.
-- `$identify` chỉ gửi `$anon_distinct_id` = UUID anon; không có token.
-- `buildCommonProps` (journey.js:45) chỉ gửi nhóm: couple_id, months_to_wedding, budget_bucket, guests_bucket, platform, app_version. Không có field nào mang token.
-- `src/api.js:20` trả `guest_fallback` khi localStorage lỗi; token chỉ đi trong header Authorization tới backend, không qua analytics. Hệ quả: người dính lỗi này có distinct_id PostHog là UUID ngẫu nhiên, không phân biệt được với người khác.
-- Capture gọi thẳng `/capture/` (không posthog-js), nên không có `$device_id`, `$session_id` (xác nhận: 0/4120 sự kiện có hai thuộc tính này). Không đếm được thiết bị/phiên theo cách yêu cầu.
+- Trực tiếp: `analytics.js:33` distinct_id là `th_anon_id` (UUID trong localStorage), sau `identify(user.id)` (AuthGate.jsx:86) thành Clerk id. `$identify` chỉ mang `$anon_distinct_id`. Token không nằm trong properties. `api.js:20` chỉ dùng cho header Authorization.
+- Gián tiếp (adversary chỉ ra): `App.jsx:230-236` lấy `couples[0].couple_id` từ `/api/me`, `setJourneyContext({coupleId})`, `journey.js:47` gắn `couple_id` vào mọi sự kiện. Mọi người dính `guest_fallback` dùng chung userId nên (nếu userId đó có couple) cùng một couple_id.
+- localStorage hỏng thì `analytics.js:21-23` sinh distinct_id UUID mới mỗi lần tải trang và không có `$identify` cho UUID đó. Dấu hiệu đo được: một couple_id có nhiều distinct_id chưa từng identify (couple khách bình thường: 1).
+- Capture tự viết, không có `$device_id`, `$session_id` (0/4120), nên thiết bị/phiên chỉ xấp xỉ bằng distinct_id.
 
-## Số liệu (365 ngày, chưa lọc test account vì kết quả đều 0)
+## Kết quả đường gián tiếp (toàn bộ dữ liệu, 2026-06-21 đến 2026-11-29)
+
+| Phép đếm | Kết quả |
+| --- | --- |
+| Tổng sự kiện / distinct_id | 4120 / 223 |
+| Sự kiện có couple_id / không có | 837 / 3283 |
+| Số couple_id khác nhau | 31 |
+| Phân bố distinct_id mỗi couple_id | 1 distinct_id: 31 couple; >= 2: 0 couple |
+| Couple có distinct_id chưa identify (không phải `user_*`, không nằm trong `$anon_distinct_id`) | 26 couple, 187 sự kiện, đều 1 distinct_id/couple |
+| Couple ứng viên (>= 2 distinct_id chưa identify) | 0 |
+| `$anon_distinct_id` khác nhau trong `$identify` | 6 (trên 108 sự kiện `$identify`) |
+
+Chỉ ghi số đếm, không chép couple_id.
+
+## Hạn chế (vì sao tự tin chỉ trung bình)
+
+- Dữ liệu nhỏ: 31 couple; 3283/4120 sự kiện không có couple_id (chưa tải xong `/api/me`, hoặc chưa có couple). Người dính lỗi mà userId `guest_fallback` chưa có couple thì không có couple_id, nên không thấy được.
+- Người dính lỗi mà localStorage hỏng cũng có thể chặn `th_anon_id`; mỗi lần tải sinh UUID mới, nhưng các UUID đó nếu chưa kịp có couple_id thì chỉ tăng số distinct_id không couple (không đo được là ai).
+- 0 ứng viên nghĩa là không có bằng chứng; không chứng minh server sạch.
+
+## Số liệu đường trực tiếp (365 ngày, chưa lọc test account vì kết quả đều 0)
 
 | Phép đếm | Kết quả |
 | --- | --- |
@@ -45,6 +65,16 @@ SELECT countIf(position(toString(properties),'guest_')>0), countIf(position(toSt
 
 SELECT event, count() FROM events WHERE timestamp > now() - INTERVAL 365 DAY
  AND position(toString(properties),'guest_')>0 GROUP BY event
+
+-- Đường gián tiếp (v2): phân bố distinct_id chưa identify trên mỗi couple_id
+SELECT d, count() AS couples, sum(n) AS events, min(first_ts), max(last_ts) FROM (
+ SELECT properties.couple_id AS c, count(DISTINCT distinct_id) AS d, count() AS n, min(timestamp) AS first_ts, max(timestamp) AS last_ts
+ FROM events WHERE properties.couple_id IS NOT NULL
+ AND distinct_id NOT IN (SELECT properties.$anon_distinct_id FROM events WHERE event='$identify')
+ AND position(distinct_id,'user_')!=1 GROUP BY c) GROUP BY d ORDER BY d
+-- Cùng cấu trúc, không lọc identify: 31 couple, tất cả d=1.
+-- Tổng: count(), count(DISTINCT distinct_id), count(DISTINCT properties.couple_id), countIf(properties.couple_id IS NULL),
+--   count(DISTINCT properties.$anon_distinct_id) trên $identify  -> 4120, 223, 31, 3283, 6
 ```
 Lưu ý skill: tổng hợp đơn giản nên chạy bằng SQL thô, chưa đối chiếu bằng query-trends; vì mọi số đều 0 nên lọc test account không đổi kết luận.
 </details>
@@ -59,4 +89,4 @@ Câu hỏi thật là: trên server có dữ liệu (couple, ngân sách, danh s
 
 ## Đề xuất đo thêm
 
-Thêm cờ boolean `guest_token_fallback` (không gửi token) vào `app_loaded` khi `getGuestToken` rơi vào nhánh catch, để đo tần suất về sau. Mức tự tin về kết luận PostHog: cao; về tần suất lỗi trên thực tế: chưa đo được.
+Thêm cờ boolean `guest_token_fallback` (không gửi token) vào `app_loaded` khi `getGuestToken` rơi vào nhánh catch, để đo tần suất về sau. Mức tự tin: đường trực tiếp cao; đường gián tiếp trung bình (dữ liệu nhỏ, 31 couple); tần suất lỗi thực tế và phía server: chưa đo được.
