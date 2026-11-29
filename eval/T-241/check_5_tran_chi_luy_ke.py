@@ -11,6 +11,9 @@ from lib241 import build, find, candidates, records, set_fake, reqs, good_detail
 
 def main():
     def prep(fx):
+        # Phụ lục 2 ADR-165: bản sao sổ bỏ log T-241 thật (sổ thật đã có chi của run 46249299122); phép đo trần dựng trên sổ sạch, không chạm repo thật.
+        import shutil as _sh
+        _sh.rmtree(os.path.join(fx.tohong, "tools/scraper/run-logs/T-241"), ignore_errors=True)
         d = os.path.join(fx.tohong, "tools/scraper/run-logs/T-219"); os.makedirs(d, exist_ok=True)
         open(os.path.join(d, f"{month()}01T000000-run-1-gia.log"), "w").write("".join("GOOGLE_REQUEST run=rgia kind=details_count\n" for _ in range(1000)))
     fx = build(prep)
