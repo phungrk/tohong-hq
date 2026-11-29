@@ -19,3 +19,7 @@ Spec v4 qua Spec Gate (10/30 trên 30 ca giả, 0 khớp nhầm). Spec-critic đ
 ## Phụ lục: T-249 merged (Capu "merge #144")
 
 https://github.com/phungrk/tohong/pull/144 (eccd6ce → 2c288fd). Adversary accept v3 (20 cặp cùng địa chỉ không khớp nhầm), gate GREEN 34/34; 10/30 trên 30 ca giả. Chỉ đổi công cụ `find_place_ids.py`/`place_match.py`, không đổi pool; chưa chạy Google. Việc tiếp T-252: dùng hạng mục để so khớp (tra "tên lõi + hạng mục", phủ quyết theo loại hình Google), kèm xem lại "wedding" trong nhóm áo cưới.
+
+## Phụ lục: T-252 thay hai eval T-248
+
+Spec T-252 (truy vấn "tên lõi + từ hạng mục", phủ quyết loại hình Google, nới contain có danh sách cho phép, bỏ "wedding" đứng riêng khỏi nhóm áo cưới) làm T-248 `check_1` (tỉ lệ 10/30) và `check_3` (truy vấn không có từ hạng mục) đỏ có chủ ý; thay bằng T-252 `check_4` và `check_1`. Giữ hai eval cũ làm lịch sử, không sửa cho khớp code (cách ADR-126/137/155/165).
