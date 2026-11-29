@@ -47,8 +47,9 @@ def cases():
                   ("Áo cưới Ngọc Trinh House", "Ngọc Trinh House"), ("Hoa cưới Hồng Nhung Florist", "Hồng Nhung Florist - Chi nhánh Quận 1")]
     for a, b in core_pairs:
         # v3 (ADR-165 phụ lục 3): "Phú Mỹ Hưng" chỉ nằm trong "Phú Mỹ Hưng Wedding Cards" với phần dư 2 từ -> không còn khớp (đánh đổi có chủ ý)
+        # v4 (ADR-166): "Hồng Nhung Florist - Chi nhánh Quận 1" có phần dư "chi nhánh quận 1" ngoài danh sách cho phép -> không còn khớp
         n = next(i); add("core", a, "Google AI Mode: khớp địa chỉ, có ghim Maps.", b, G(n), key=CORE_KEY[a],
-                         expect=None if a == "Thiệp cưới Phú Mỹ Hưng" else "core_name"); out[-1]["n"] = n
+                         expect=None if a in ("Thiệp cưới Phú Mỹ Hưng", "Hoa cưới Hồng Nhung Florist") else "core_name"); out[-1]["n"] = n
     for a, st, gst in (("Lan Anh Studio", "Nguyễn Thị Minh Khai", "Minh Khai"), ("Duy Khánh Photo", "Nguyễn Văn Trỗi", "Văn Trỗi")):
         n = next(i); add("street_suffix", a, "Google AI Mode: khớp, có ghim Maps.", a, G(n, gst), street=st, expect="street_suffix"); out[-1]["n"] = n
     n = next(i); add("r3", "In thiệp cưới giá rẻ - Gia Hân", "Google AI Mode: địa chỉ khớp Maps.", "Thiệp cưới Gia Hân", G(n), key="Gia Hân", unless=["In thiệp", "giá rẻ"], expect="core_name"); out[-1]["n"] = n

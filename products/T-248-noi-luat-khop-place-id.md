@@ -10,7 +10,7 @@ Capu (2026-11-29) duyệt R0–R3 của `insights/2026-11-29-place-match-1-tren-
 - Phát hiện khi viết eval: gán place_id cho vendor có dòng `enrichment-audit.json` mới nhất mang ứng viên bị luật chuẩn từ chối làm inv-015 (ii) đỏ — lỗ hổng này có sẵn ở T-241 (main). Spec thêm luật loại (R0b) để không tạo vi phạm.
 
 ## Giả thuyết
-Nếu áp R0–R3 thì tỉ lệ khớp trên tập kiểu lỗi như lần thử tăng từ 1/30 lên ≥ 7/30 (eval dựng 30 ca giả theo đúng phân loại Insight, gồm 3 ca `address_mismatch`: 11/30 sau khi siết v3). Chỉ số bảo vệ: 0 khớp nhầm trên các bẫy; số ca Capu từ chối ở bảng xem trước = 0.
+Nếu áp R0–R3 thì tỉ lệ khớp trên tập kiểu lỗi như lần thử tăng từ 1/30 lên ≥ 7/30 (eval dựng 30 ca giả theo đúng phân loại Insight, gồm 3 ca `address_mismatch`: 10/30 sau v4). Chỉ số bảo vệ: 0 khớp nhầm trên các bẫy; số ca Capu từ chối ở bảng xem trước = 0.
 
 ## Hành vi
 
@@ -60,6 +60,27 @@ Dòng `google_maps` ghi thêm `match_rule` (exact|core_name|street_suffix); `con
   - generic: dich vu, cua hang, shop, tiem
 - Các cặp phải không khớp: "Áo cưới Hoa Sen" / "Nhà hàng Hoa Sen" (attire ≠ venue), "Studio Linh" / "Shop Linh" và "Studio Quyên" / "Quyên" (lõi 1 từ), "Nhẫn cưới Bảo Tín" / "Vàng bạc Bảo Tín Minh Châu" (phần dư 4 từ). Đánh đổi chấp nhận: "Thiệp cưới Phú Mỹ Hưng" / "Phú Mỹ Hưng Wedding Cards" (phần dư 2 từ) không còn khớp.
 
+### Phần dư tên Google theo danh sách cho phép (v4, ADR-166; thay danh sách cấm của ADR-165 phụ lục 4)
+Áp cho đường `core_name` (cả nhánh lõi ≥ 0,95 lẫn contain), thêm vào mọi điều kiện v3:
+- **Phần dư** = mọi từ (chuẩn hoá `_norm`) của **toàn bộ** tên Google — gồm cả đoạn sau dấu phân cách " - ", " | ", " – ", " — " và chữ trong ngoặc "(...)" — bỏ một lần dãy từ lõi của vendor (nếu không có dãy liên tiếp thì bỏ từng từ lõi một lần), bỏ hình thức pháp lý (bảng R1).
+- **Nhóm của vendor** = nhóm của mọi tiền tố hạng mục ở đầu **mọi đoạn** của tên vendor (kể cả đoạn bị bỏ khi chọn lõi, vd "In thiệp cưới giá rẻ - Gia Hân" thuộc stationery).
+- Nhận chỉ khi phần dư **rỗng**, hoặc gỡ hết được bằng các cụm cho phép của nhóm vendor (cụm dài trước): các **tiền tố hạng mục của chính nhóm** (bảng nhóm v3) cộng danh sách sau. Vendor **không có tiền tố**: phần dư phải rỗng.
+  - attire: bridal, bride, wedding dress, wedding, dress, gown, couture
+  - venue: restaurant, palace, convention center, convention, center, hall, wedding, tiec cuoi
+  - stationery: wedding cards, cards, card, invitation, invitations, printing, thiep
+  - photography: photography, photographer, photo, studio, media, film, wedding
+  - makeup: makeup artist, makeup, make up, beauty, bridal, artist
+  - decor: florist, flowers, flower, floral, decoration, decor, hoa
+  - ceremony: wedding, cuoi hoi
+  - honeymoon: travel, tours, tour
+  - transport: wedding car, car, cars, limousine, rental
+  - planner: wedding planner, planner, planning, events, wedding
+  - jewelry: jewellery, jewelry, gold, diamond
+  - generic: shop, store
+  (ví dụ nhóm áo cưới: tiền tố "ao cuoi", "vay cuoi", ... cộng "bridal", "wedding dress"; từ tiếng Việt đã bỏ dấu.)
+- Phải không khớp: "Áo cưới Hoa Sen" / "Hoa Sen - Restaurant", "Hoa Sen Cafe", "Hoa Sen Quán", "Hoa Sen Karaoke", "Hoa Sen (Karaoke)"; "Bích Trâm Atelier" (không tiền tố) / "Bích Trâm Atelier Bridal". Phải khớp: "Áo cưới Hoa Sen" / "Hoa Sen Bridal"; "Studio Hoa Sen" / "Hoa Sen Photo". Đánh đổi chấp nhận: "Hoa cưới Hồng Nhung Florist" / "Hồng Nhung Florist - Chi nhánh Quận 1" không còn khớp (phần dư "chi nhánh quận 1").
+- Eval: `eval/T-249/adv-03-phan-du-khac-loai-hinh.py` (4 ca khớp nhầm + 2 đối chứng), `eval/T-249/adv-02-tu-du-hang-muc.py`, `eval/T-248/check_5` (ca không tiền tố), `eval/T-248/check_1` (30 ca giả).
+
 ### R0b khi audit hỏng (v3)
 Nếu một `enrichment-audit.json` bất kỳ không đọc được (JSON lỗi) hoặc sai dạng (không phải mảng), công cụ in `T241_ERROR audit_unreadable <tệp>: <lỗi>` ra stderr và **thoát khác 0 trước mọi request** (kể cả `--dry-run`); không bao giờ coi như "không có audit". Eval: `eval/T-249/adv-01-audit-hong-r0b.py` (adversary).
 
@@ -84,12 +105,13 @@ Trần USD luỹ kế (ADR-158), sổ chạy, bảng xem trước (`preview`), C
 ## Tiêu chí chấp nhận và eval
 | # | Tiêu chí | Eval |
 | --- | --- | --- |
-| 1 | 30 ca giả theo kiểu lỗi Insight, gồm 3 ca `address_mismatch`: khớp đúng 11 (exact 2, core_name 7, street_suffix 2), 8 ca R0 bỏ trước khi tra, 0 khớp nhầm (address_mismatch qua tên lõi/đuôi tên đường không được gán) | `python3 -I eval/T-248/check_1_ba_muoi_ca_ti_le_khop.py` |
+| 1 | 30 ca giả theo kiểu lỗi Insight, gồm 3 ca `address_mismatch`: khớp đúng 10 (exact 2, core_name 6, street_suffix 2), 8 ca R0 bỏ trước khi tra, 0 khớp nhầm (address_mismatch qua tên lõi/đuôi tên đường không được gán) | `python3 -I eval/T-248/check_1_ba_muoi_ca_ti_le_khop.py` |
 | 2 | R0: 23 cụm của bảng loại đúng nhóm; ca biên ghi chú cũ, "có ghim", address_mismatch giữ luồng cũ; R0b audit bị từ chối | `python3 -I eval/T-248/check_2_r0_loc_ghi_chu.py` |
 | 3 | Tên lõi theo bảng (11 tên); Text Search gửi tên lõi, mask `places.id`, chỉ `places[0]` | `python3 -I eval/T-248/check_3_ten_loi_va_truy_van.py` |
 | 4 | Log chẩn đoán đúng khoá/định dạng, không lộ tên/địa chỉ Google; images inv-015/016/017/025/029 không tệ hơn | `python3 -I eval/T-248/check_4_log_chan_doan_va_bat_bien.py` |
-| 5 | Bẫy không khớp: nhiều thương hiệu cùng địa chỉ; thương hiệu nhiều cơ sở (khác đường, khác số, đuôi 1 từ); venue chỉ khớp đuôi; raw < 0,4; khác chữ số lõi; `address_mismatch` tên lõi khớp, raw < 0,95; 3 cặp v3 (tiền tố khác nhóm, lõi 1 từ, phần dư > 1 từ); INV-025 xanh sau lần chạy | `python3 -I eval/T-248/check_5_chong_gan_nham.py` |
+| 5 | Bẫy không khớp: nhiều thương hiệu cùng địa chỉ; thương hiệu nhiều cơ sở (khác đường, khác số, đuôi 1 từ); venue chỉ khớp đuôi; raw < 0,4; khác chữ số lõi; `address_mismatch` tên lõi khớp, raw < 0,95; 3 cặp v3 (tiền tố khác nhóm, lõi 1 từ, phần dư > 1 từ); ca v4 vendor không tiền tố, phần dư khác rỗng; INV-025 xanh sau lần chạy | `python3 -I eval/T-248/check_5_chong_gan_nham.py` |
 | 6 | Hồi quy: eval T-241 xanh trừ danh sách nới có chủ ý | `python3 -I eval/T-248/check_6_hoi_quy_eval_t241.py` |
+| 7 | Eval đối kháng T-249 vẫn xanh: adv-01 (audit hỏng), adv-02 (từ dư hạng mục), adv-03 (phần dư khác loại hình: 4 ca không khớp, 2 đối chứng khớp) | `python3 -I eval/T-249/adv-01-audit-hong-r0b.py`; `python3 -I eval/T-249/adv-02-tu-du-hang-muc.py`; `python3 -I eval/T-249/adv-03-phan-du-khac-loai-hinh.py` |
 
 ## Hồi quy: eval T-241 đổi có chủ ý
 - `eval/T-241/check_4`: vendor thử address_mismatch (marry_08a97fff3e45) có audit mới nhất bị từ chối, nay bị R0b loại (phụ lục ADR-165).
@@ -110,3 +132,4 @@ Không.
 - v2 (2026-11-29, spec rework D1, phân xử Chief): `core_name` chỉ khi `address_match` chuẩn khớp **địa chỉ gốc**; vendor `address_mismatch` chỉ qua `exact`, R1/R2 không áp; thêm ca `address_mismatch` vào 30 ca giả (12/30) và vào check_5 (tên lõi khớp, raw < 0,95: không gán; INV-025 xanh); ghi ca biên R0 "nay o"/"này ở" (bỏ sót, chấp nhận) và rủi ro R2 hai đường cùng tên khác quận (chấp nhận).
 - 2026-11-29 (sửa dựng eval theo tiền lệ ADR-128, phụ lục ADR-165): R0b áp cho mọi cờ kể cả `address_mismatch`; T-241 check_4 (vendor thử marry_08a97fff3e45 là address_mismatch có audit bị từ chối) vào danh sách eval T-241 bị thay có chủ ý; check_2 thêm ca address_mismatch có audit bị từ chối.
 - v3 (2026-11-29, spec rework lần 2, ADR-165 phụ lục 3, adversary T-249): core_name đòi lõi ≥ 2 từ; contain chỉ khi phần dư ≤ 1 từ (trên lõi); tiền tố hai bên phải cùng nhóm (bảng cố định) hoặc một bên không có; R0b dừng thoát khác 0 trước mọi request khi audit hỏng/sai dạng; check_5 thêm 3 cặp gán nhầm; 30 ca giả: 11/30.
+- v4 (2026-11-29, T-251, ADR-166, Capu chọn A): đường core_name chỉ nhận khi phần dư toàn bộ tên Google (kể cả sau dấu phân cách và trong ngoặc) rỗng hoặc gồm cụm cho phép của nhóm tiền tố vendor (bảng cố định); vendor không tiền tố: phần dư rỗng; thay danh sách cấm phụ lục 4 ADR-165; 30 ca giả: 10/30, 0 khớp nhầm.
