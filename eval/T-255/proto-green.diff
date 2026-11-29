@@ -1,7 +1,7 @@
-diff -u -r front0/src/App.jsx front/src/App.jsx
---- front0/src/App.jsx	2026-11-29 13:45:50.000000000 +0000
-+++ front/src/App.jsx	2026-11-29 14:22:25.564790418 +0000
-@@ -139,8 +139,10 @@
+diff -u -r main0/src/App.jsx proto/src/App.jsx
+--- main0/src/App.jsx	2026-11-29 14:58:53.985603724 +0000
++++ proto/src/App.jsx	2026-11-29 14:58:54.784278748 +0000
+@@ -139,8 +139,11 @@
    const [aiOpen, setAiOpen] = useState(false);
    const [aiCtx, setAiCtx] = useState('home');
  
@@ -11,10 +11,11 @@ diff -u -r front0/src/App.jsx front/src/App.jsx
 +  const [obOpen, setObOpen] = useState(false);
 +  const [obStart, setObStart] = useState({ step: 'welcome', seed: null });
 +  const obExplicit = useRef(false);
++  const createdCid = useRef(null);
  
    // Cuộn cấp document (T-054): nhớ vị trí theo trang, khoá nền khi có lớp (Onboarding cũng là lớp), khối gợi ý ẩn/hiện theo hướng cuộn.
    const layerCount = useLayerCount();
-@@ -219,7 +221,7 @@
+@@ -219,7 +222,7 @@
  
    useEffect(() => {
      if (new URLSearchParams(window.location.search).get('ob') === '1') {
@@ -23,7 +24,7 @@ diff -u -r front0/src/App.jsx front/src/App.jsx
      }
    }, []);
  
-@@ -238,11 +240,13 @@
+@@ -238,11 +241,13 @@
            // session_resumed chờ summary tối đa 3 giây để mang đủ nhóm (hết hạn thì bắn với 'unknown').
            const synced = Promise.race([syncJourney(cid, 'initial'), new Promise((r) => setTimeout(r, 3000))]);
            synced.then(() => track('session_resumed', { couple_id: cid }));
@@ -38,7 +39,7 @@ diff -u -r front0/src/App.jsx front/src/App.jsx
    }, [syncJourney]);
  
    useEffect(() => {
-@@ -252,7 +256,6 @@
+@@ -252,7 +257,6 @@
    const me = { status: meStatus, retry: loadMe };
  
    const handleObDone = async (data, styleProfile) => {
@@ -46,24 +47,42 @@ diff -u -r front0/src/App.jsx front/src/App.jsx
      track('onboarding_completed', { journey: 'onboarding', duration_ms: endJourney('onboarding'), city: data.city });
  
      // Derive vùng miền từ thành phố tổ chức cưới
-@@ -277,6 +280,10 @@
+@@ -275,16 +279,24 @@
+       // mới mỗi lần onboarding, couple mới bị append vào cuối user.couples nhưng
+       // reload app lại lấy couples[0] (couple cũ nhất) → lựa chọn onboarding (vd
        // ngân sách 200tr) bị mồ côi, app hiển thị couple cũ. Chỉ tạo khi chưa có.
-       let cid = coupleId;
+-      let cid = coupleId;
++      let cid = coupleId || createdCid.current;
        if (!cid) {
 +        const meNow = await api.getMe();
-+        if (meNow.couples?.length) { cid = meNow.couples[0].couple_id; setRole(meNow.couples[0].role || null); }
-+      }
-+      if (!cid) {
++        if (meNow.couples?.length) {
++          // đã có couple (vd claim vừa xong, /api/me lỗi lúc vào app): không ghi đè, tải couple có sẵn
++          cid = meNow.couples[0].couple_id;
++          setRole(meNow.couples[0].role || null); setCoupleId(cid); setMeStatus('ok'); setObOpen(false);
++          setRefreshKeys((prev) => ({ home: (prev.home || 0) + 1, budget: prev.budget + 1, guests: prev.guests + 1, timeline: prev.timeline + 1 }));
++          loadConversations(cid);
++          return;
++        }
          const { couple } = await api.createCouple({
            bride_name: data.brideName,
            groom_name: data.groomName,
-@@ -295,13 +302,15 @@
+           wedding_date: weddingDate,
+-          wedding_role: data.userRole,   // 'bride' | 'groom' — stored in member record
++          wedding_role: data.userRole,
+         });
+-        cid = couple.couple_id;
+-        // Người vừa tạo couple là owner; getMe chỉ chạy lúc mount nên phải đặt role ngay
++        cid = couple.couple_id; createdCid.current = cid;
+         setRole(couple.role || 'owner');
+       }
+       await api.updateProfile(cid, {
+@@ -295,13 +307,15 @@
          guest_count: data.guests,
          budget: data.budget,  // đơn vị triệu
        });
 -      setCoupleId(cid);
 +      setCoupleId(cid); setMeStatus('ok'); setObOpen(false);
-+      setRefreshKeys((prev) => ({ budget: prev.budget + 1, guests: prev.guests + 1, timeline: prev.timeline + 1 }));
++      setRefreshKeys((prev) => ({ home: (prev.home || 0) + 1, budget: prev.budget + 1, guests: prev.guests + 1, timeline: prev.timeline + 1 }));
        loadConversations(cid);
        applyProfile(cid, {
          wedding_date: weddingDate, budget: data.budget, guest_count: data.guests, city: data.city, style: styleTags,
@@ -76,7 +95,16 @@ diff -u -r front0/src/App.jsx front/src/App.jsx
      }
    };
  
-@@ -428,7 +437,7 @@
+@@ -378,7 +392,7 @@
+   const handleProfileEdited = useCallback(() => syncJourney(coupleId, 'profile_edit'), [syncJourney, coupleId]);
+ 
+   const screens = [
+-    <ScreenDashboard me={me} coupleId={coupleId} role={role} onProfileChanged={handleProfileEdited} navigate={navigate} onMenuOpen={() => setDrawer(true)} onOpenAI={() => openAI()} />,
++    <ScreenDashboard key={`home-${refreshKeys.home || 0}`} me={me} coupleId={coupleId} role={role} onProfileChanged={handleProfileEdited} navigate={navigate} onMenuOpen={() => setDrawer(true)} onOpenAI={() => openAI()} />,
+     null, // chat is now the AI modal — not a screen
+     <ScreenTimeline key={`timeline-${refreshKeys.timeline}`} me={me} coupleId={coupleId} navigate={navigate} onMenuOpen={() => setDrawer(true)} onOpenAI={() => openAI()} />,
+     <ScreenBudget me={me} coupleId={coupleId} onMenuOpen={() => setDrawer(true)} onOpenAI={() => openAI()} refreshKey={refreshKeys.budget} openCatId={budgetOpenCatId} onOpenCat={(id) => { remember(); if (!id) { closeSubpage(); return; } startFresh(buildHash(3, id)); openCategory(id); }} onCatMissing={dropMissingCategory} onOpenVendorChat={openAIVendor} />,
+@@ -428,7 +442,7 @@
            onOpenConversation={openConversation}
          />
  
@@ -85,9 +113,9 @@ diff -u -r front0/src/App.jsx front/src/App.jsx
        </ConnectProvider>
        </div>
      </div>
-diff -u -r front0/src/screens/Onboarding.jsx front/src/screens/Onboarding.jsx
---- front0/src/screens/Onboarding.jsx	2026-11-29 13:45:50.000000000 +0000
-+++ front/src/screens/Onboarding.jsx	2026-11-29 14:24:32.043281821 +0000
+diff -u -r main0/src/screens/Onboarding.jsx proto/src/screens/Onboarding.jsx
+--- main0/src/screens/Onboarding.jsx	2026-11-29 14:58:53.988388075 +0000
++++ proto/src/screens/Onboarding.jsx	2026-11-29 14:58:54.767470216 +0000
 @@ -5,7 +5,7 @@
     Step 3a · Khám phá phong cách (grid)
     Step 3b · Kết quả */
