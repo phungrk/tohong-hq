@@ -1,0 +1,149 @@
+{
+  "task": "T-262",
+  "at": "2026-11-30T08:49",
+  "verdict": "RED",
+  "tiers": {
+    "1": "hành vi",
+    "2": "bất biến vùng hq/sns",
+    "3": "đối kháng"
+  },
+  "results": [
+    {
+      "eval": "eval/T-262/check_1_them_bai.py",
+      "kind": "py",
+      "status": "FAIL",
+      "ms": 87,
+      "out": "FAIL chưa có bin/sns trong /home/claude/tohong-hq (chạy: python3 scripts/gate.py T-262 --cwd <thư mục code>, hoặc đặt SNS_CLI)",
+      "tier": 1
+    },
+    {
+      "eval": "eval/T-262/check_2_chua_duyet_khong_dang.py",
+      "kind": "py",
+      "status": "FAIL",
+      "ms": 87,
+      "out": "FAIL chưa có bin/sns trong /home/claude/tohong-hq (chạy: python3 scripts/gate.py T-262 --cwd <thư mục code>, hoặc đặt SNS_CLI)",
+      "tier": 1
+    },
+    {
+      "eval": "eval/T-262/check_3_dung_gio_mot_lan.py",
+      "kind": "py",
+      "status": "FAIL",
+      "ms": 87,
+      "out": "FAIL chưa có bin/sns trong /home/claude/tohong-hq (chạy: python3 scripts/gate.py T-262 --cwd <thư mục code>, hoặc đặt SNS_CLI)",
+      "tier": 1
+    },
+    {
+      "eval": "eval/T-262/check_4_thu_lai_va_that_bai.py",
+      "kind": "py",
+      "status": "FAIL",
+      "ms": 82,
+      "out": "FAIL chưa có bin/sns trong /home/claude/tohong-hq (chạy: python3 scripts/gate.py T-262 --cwd <thư mục code>, hoặc đặt SNS_CLI)",
+      "tier": 1
+    },
+    {
+      "eval": "eval/T-262/check_5_anh.py",
+      "kind": "py",
+      "status": "FAIL",
+      "ms": 57,
+      "out": "FAIL chưa có bin/sns trong /home/claude/tohong-hq (chạy: python3 scripts/gate.py T-262 --cwd <thư mục code>, hoặc đặt SNS_CLI)",
+      "tier": 1
+    },
+    {
+      "eval": "eval/T-262/check_6_bai_lap.py",
+      "kind": "py",
+      "status": "FAIL",
+      "ms": 58,
+      "out": "FAIL chưa có bin/sns trong /home/claude/tohong-hq (chạy: python3 scripts/gate.py T-262 --cwd <thư mục code>, hoặc đặt SNS_CLI)",
+      "tier": 1
+    },
+    {
+      "eval": "eval/T-262/check_7_so_lieu.py",
+      "kind": "py",
+      "status": "FAIL",
+      "ms": 56,
+      "out": "FAIL chưa có bin/sns trong /home/claude/tohong-hq (chạy: python3 scripts/gate.py T-262 --cwd <thư mục code>, hoặc đặt SNS_CLI)",
+      "tier": 1
+    },
+    {
+      "eval": "eval/T-262/check_8_trang_lich.py",
+      "kind": "py",
+      "status": "FAIL",
+      "ms": 60,
+      "out": "FAIL chưa có bin/sns trong /home/claude/tohong-hq (chạy: python3 scripts/gate.py T-262 --cwd <thư mục code>, hoặc đặt SNS_CLI)",
+      "tier": 1
+    },
+    {
+      "eval": "eval/T-262/check_9_slack.py",
+      "kind": "py",
+      "status": "FAIL",
+      "ms": 57,
+      "out": "FAIL chưa có bin/sns trong /home/claude/tohong-hq (chạy: python3 scripts/gate.py T-262 --cwd <thư mục code>, hoặc đặt SNS_CLI)",
+      "tier": 1
+    },
+    {
+      "eval": "eval/T-262/check_10_token.py",
+      "kind": "py",
+      "status": "FAIL",
+      "ms": 60,
+      "out": "FAIL chưa có bin/sns trong /home/claude/tohong-hq (chạy: python3 scripts/gate.py T-262 --cwd <thư mục code>, hoặc đặt SNS_CLI)",
+      "tier": 1
+    },
+    {
+      "eval": "eval/T-262/check_11_nen_tang_khac.py",
+      "kind": "py",
+      "status": "FAIL",
+      "ms": 56,
+      "out": "FAIL chưa có bin/sns trong /home/claude/tohong-hq (chạy: python3 scripts/gate.py T-262 --cwd <thư mục code>, hoặc đặt SNS_CLI)",
+      "tier": 1
+    },
+    {
+      "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 65,
+      "out": "PASS không có secret trong file git theo dõi",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 231,
+      "out": "PASS sổ cái đọc được",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 35,
+      "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 57,
+      "out": "PASS selftest 3 ca; 37 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/hq/inv-001-lenh-merged-khong-doi-trang-thai.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 1298,
+      "out": "_state': '\"\"'}\nPASS T-944 (escalated): merged không đổi state/holder/owner/tier/rounds/version/prev_state; {'state': 'escalated', 'holder': 'chief-of-staff', 'owner': 'product', 'rounds': '0', 'version': '2', 'tier': 'B', 'prev_state': '\"\"'} -> {'state': 'escalated', 'holder': 'chief-of-staff', 'owner': 'product', 'rounds': '0', 'version': '2', 'tier': 'B', 'prev_state': '\"\"'}\nPASS mỗi PR tối đa một sự kiện merged sau khi ghi lặp: {'https://github.com/phungrk/tohong-front/pull/901': 1, 'https://github.com/phungrk/tohong-back/pull/911': 1, 'https://github.com/phungrk/tohong-back/pull/912': 1, 'https://github.com/phungrk/tohong-back/pull/913': 1, 'https://github.com/phungrk/tohong-back/pull/914': 1}\nPASS lệnh merged chỉ ghi sự kiện merged, không ghi sự kiện chuyển trạng thái: ['merged']\nPASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/hq/inv-002-workflow-context-hop-le.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 74,
+      "out": "PASS 6 workflow: không secrets/env sai chỗ trong if, inputs đều khai, không in env khi có secret cấp job",
+      "tier": 2
+    }
+  ],
+  "hint": "code"
+}
