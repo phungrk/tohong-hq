@@ -11,3 +11,7 @@ Capu: "T-254 cũng merge luôn khi xong". Uỷ quyền rõ ràng cho việc bậ
 ## Giới hạn
 
 Uỷ quyền chỉ cho merge. Không kèm quyền chạy find-place-photos thật (gọi Google trả phí): lần chạy sau vẫn cần Capu duyệt riêng.
+
+## Phụ lục 1 (30/11): merged
+
+Hiện thực T-254 là T-259. Adversary accept (82 eval, 3 adv xanh). Chief merge https://github.com/phungrk/tohong/pull/148 (bcb8cb0) theo uỷ quyền này. Bất biến chờ merge vào bể: `eval/invariants/planner/vendor/images/inv-049-addr-diff-nhat-quan-address-match.py`. Chưa chạy find-place-photos thật (cần Capu duyệt riêng).
