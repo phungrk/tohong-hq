@@ -19,3 +19,7 @@ Hiện thực T-254 là T-259. Adversary accept (82 eval, 3 adv xanh). Chief mer
 ## Phụ lục 2 (30/11): Capu duyệt chạy thử 30 vendor
 
 Capu: "đồng ý, chạy thử 30 vendor". Chief dispatch find-place-photos.yml trên tohong main (bcb8cb0, có log chuẩn hoá địa chỉ T-259): dry_run=false, limit=30, cap_usd=2, sku_verified=true. Trần luỹ kế 2 USD vẫn áp (task_budget.py).
+
+## Phụ lục 3 (30/11): run 7, merge #150, Sync
+
+Run https://github.com/phungrk/tohong/actions/runs/46427306032: khớp 1/30 (marry_682d18c5ffc5), search_ids=30, details_count=29, 1 ảnh. Phân tích: insights/2026-11-30-place-match-log-dia-chi-run7.md. Capu merge PR https://github.com/phungrk/tohong/pull/150 (bf33cac) và đồng ý hướng nới luật tên (T-263). Chief chạy Sync (run 46444261442) → https://github.com/phungrk/tohong-back/pull/91: 497→497 vendor, chỉ photos của marry_682d18c5ffc5 đổi; Chief merge. inv-014, inv-048 PASS sau Sync.
