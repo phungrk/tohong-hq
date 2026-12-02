@@ -1,0 +1,133 @@
+{
+ "requests": 0,
+ "dry_run": true,
+ "results": [
+  {
+   "id": "marry_02105b9b1c6a",
+   "name": "Make up Thư Ngô",
+   "flag": "found",
+   "query": "Thư Ngô trang điểm cô dâu, 463B/53D/19A Cách Mạng Tháng 8, p13.HCM, Quận 10, Thành phố Hồ Chí Minh",
+   "query_addr": "463B/53D/19A Cách Mạng Tháng 8, p13.HCM, Quận 10, Thành phố Hồ Chí Minh",
+   "source_addr": "463B/53D/19A Cách Mạng Tháng 8, p13.HCM, Quận 10, Thành phố Hồ Chí Minh",
+   "vendor_phones": [
+    "0363474489"
+   ],
+   "candidates": []
+  },
+  {
+   "id": "marry_1428e94d76ce",
+   "name": "In Thiệp Cưới Giá Rẻ - Quang Minh",
+   "flag": "found",
+   "query": "Quang Minh thiệp cưới, 8 B Nguyễn Hữu Tiến, P.Tây Thạnh, Quận Tân Phú, Thành phố Hồ Chí Minh",
+   "query_addr": "8 B Nguyễn Hữu Tiến, P.Tây Thạnh, Quận Tân Phú, Thành phố Hồ Chí Minh",
+   "source_addr": "8 B Nguyễn Hữu Tiến, P.Tây Thạnh, Quận Tân Phú, Thành phố Hồ Chí Minh",
+   "vendor_phones": [
+    "02871065357",
+    "0911838851"
+   ],
+   "candidates": []
+  },
+  {
+   "id": "marry_278d1172a122",
+   "name": "WEDDINGBOOK Saigon",
+   "flag": "found",
+   "query": "WEDDINGBOOK Saigon áo cưới, 583 Sư Vạn Hạnh, Phường 13, Quận 10, Quận 10, Thành phố Hồ Chí Minh",
+   "query_addr": "583 Sư Vạn Hạnh, Phường 13, Quận 10, Quận 10, Thành phố Hồ Chí Minh",
+   "source_addr": "583 Sư Vạn Hạnh, Phường 13, Quận 10, Quận 10, Thành phố Hồ Chí Minh",
+   "vendor_phones": [
+    "02873073065",
+    "02873073066"
+   ],
+   "candidates": []
+  },
+  {
+   "id": "marry_39c9df30ce25",
+   "name": "Cho thuê xe Thành Nhân",
+   "flag": "found",
+   "query": "Cho thuê xe Thành Nhân xe cưới, 107B Trần Hưng Đạo, P.6, Quận 5, Thành phố Hồ Chí Minh",
+   "query_addr": "107B Trần Hưng Đạo, P.6, Quận 5, Thành phố Hồ Chí Minh",
+   "source_addr": "107B Trần Hưng Đạo, P.6, Quận 5, Thành phố Hồ Chí Minh",
+   "vendor_phones": [],
+   "candidates": []
+  },
+  {
+   "id": "marry_63b238fca544",
+   "name": "Studio Nguyên Hồng",
+   "flag": "found",
+   "query": "Nguyên Hồng trang điểm cô dâu, 351, Lê Quang Định, P.5, Quận Bình Thạnh, Thành phố Hồ Chí Minh",
+   "query_addr": "351, Lê Quang Định, P.5, Quận Bình Thạnh, Thành phố Hồ Chí Minh",
+   "source_addr": "351, Lê Quang Định, P.5, Quận Bình Thạnh, Thành phố Hồ Chí Minh",
+   "vendor_phones": [
+    "0934919577",
+    "0937166898"
+   ],
+   "candidates": []
+  },
+  {
+   "id": "marry_72a8f0da4bdc",
+   "name": "Thiệp cưới Loan Phụng",
+   "flag": "found",
+   "query": "Loan Phụng thiệp cưới, 244A2 Nguyễn Văn Đậu, P.11, Quận Bình Thạnh, Thành phố Hồ Chí Minh",
+   "query_addr": "244A2 Nguyễn Văn Đậu, P.11, Quận Bình Thạnh, Thành phố Hồ Chí Minh",
+   "source_addr": "244A2 Nguyễn Văn Đậu, P.11, Quận Bình Thạnh, Thành phố Hồ Chí Minh",
+   "vendor_phones": [
+    "0933237557"
+   ],
+   "candidates": []
+  },
+  {
+   "id": "marry_893b821db892",
+   "name": "Công ty TNHH KPrint",
+   "flag": "found",
+   "query": "KPrint thiệp cưới, 449/3 Sư Vạn Hạnh,P.12, Quận 10, Thành phố Hồ Chí Minh",
+   "query_addr": "449/3 Sư Vạn Hạnh,P.12, Quận 10, Thành phố Hồ Chí Minh",
+   "source_addr": "449/3 Sư Vạn Hạnh,P.12, Quận 10, Thành phố Hồ Chí Minh",
+   "vendor_phones": [
+    "02838683757",
+    "0903035084",
+    "0903167138",
+    "0903917047",
+    "0914566238"
+   ],
+   "candidates": []
+  },
+  {
+   "id": "marry_ad3973d42e4a",
+   "name": "Thiệp cưới The Simple",
+   "flag": "found",
+   "query": "The Simple thiệp cưới, 193/1 Điện Biên Phủ, Phường 15, Quận Bình Thạnh, Thành phố Hồ Chí Minh",
+   "query_addr": "193/1 Điện Biên Phủ, Phường 15, Quận Bình Thạnh, Thành phố Hồ Chí Minh",
+   "source_addr": "193/1 Điện Biên Phủ, Phường 15, Quận Bình Thạnh, Thành phố Hồ Chí Minh",
+   "vendor_phones": [
+    "0902595993",
+    "0903696946"
+   ],
+   "candidates": []
+  },
+  {
+   "id": "marry_ae0f1462abce",
+   "name": "D'art chocolate",
+   "flag": "found",
+   "query": "D'art chocolate quà cưới, 184 Trần Hưng Đạo, Phường Nguyễn Cư Trinh., Quận 1, Thành phố Hồ Chí Minh",
+   "query_addr": "184 Trần Hưng Đạo, Phường Nguyễn Cư Trinh., Quận 1, Thành phố Hồ Chí Minh",
+   "source_addr": "184 Trần Hưng Đạo, Phường Nguyễn Cư Trinh., Quận 1, Thành phố Hồ Chí Minh",
+   "vendor_phones": [
+    "02862693333",
+    "0969123220"
+   ],
+   "candidates": []
+  },
+  {
+   "id": "marry_df2047b7e3e9",
+   "name": "Rocketto Dessert",
+   "flag": "found",
+   "query": "Rocketto Dessert quà cưới, 210/2A Cách Mạng Tháng 8, Phường 10, Quận 3, Quận 3, Thành phố Hồ Chí Minh",
+   "query_addr": "210/2A Cách Mạng Tháng 8, Phường 10, Quận 3, Quận 3, Thành phố Hồ Chí Minh",
+   "source_addr": "210/2A Cách Mạng Tháng 8, Phường 10, Quận 3, Quận 3, Thành phố Hồ Chí Minh",
+   "vendor_phones": [
+    "0367728954"
+   ],
+   "candidates": []
+  }
+ ]
+}
