@@ -1,0 +1,9 @@
+{"Rocketto Dessert quà cưới": [
+  {"id":"P1","displayName":{"text":"Bánh Ngọt ABC"},"formattedAddress":"200 Cách Mạng Tháng 8, Phường Xuân Hòa, Hồ Chí Minh, Việt Nam","businessStatus":"OPERATIONAL","userRatingCount":50,"primaryType":"bakery","types":["bakery"]},
+  {"id":"P2","displayName":{"text":"Rocketto Dessert"},"formattedAddress":"99 Lê Lợi, Bến Thành, Hồ Chí Minh, Việt Nam","businessStatus":"OPERATIONAL","userRatingCount":40,"primaryType":"bakery","types":["bakery"]},
+  {"id":"P3","displayName":{"text":"Rocketto Dessert"},"formattedAddress":"210/2A Cách Mạng Tháng 8, Phường Xuân Hòa, Hồ Chí Minh, Việt Nam","businessStatus":"OPERATIONAL","userRatingCount":12,"nationalPhoneNumber":"036 772 8954","primaryType":"bakery","types":["bakery"]}],
+ "Loan Phụng thiệp cưới": [
+  {"id":"Q1","displayName":{"text":"Thiệp Cưới Loan Phụng Mới"},"formattedAddress":"12 Phan Đăng Lưu, Gia Định, Hồ Chí Minh, Việt Nam","businessStatus":"OPERATIONAL","userRatingCount":8,"nationalPhoneNumber":"0933 237 557","primaryType":"store","types":["store"]}],
+ "KPrint thiệp cưới": [
+  {"id":"K1","displayName":{"text":"Tiệm Sửa Xe Hùng"},"formattedAddress":"5 Nguyễn Tri Phương, Hồ Chí Minh, Việt Nam","businessStatus":"OPERATIONAL","userRatingCount":8,"nationalPhoneNumber":"0903917047","primaryType":"car_repair","types":["car_repair"]}]
+}
