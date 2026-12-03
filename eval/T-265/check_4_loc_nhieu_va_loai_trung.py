@@ -9,7 +9,7 @@ bad = []
 r, _, _ = std_run()
 rep = r.public()
 if r.rc != 0 or not rep: fail("chạy thế giới chuẩn lỗi: rc=%s %s" % (r.rc, r.out[-200:]))
-if rep["unique_results"] != 22: bad.append("22 place_id khác nhau (PID_A, P_NEW1, P_V2, P_V4, P_V10 lặp giữa truy vấn), có %s" % rep["unique_results"])
+if rep["unique_results"] != 23: bad.append("23 place_id khác nhau (PID_A, P_NEW1, P_V2, P_V4, P_V10 lặp giữa truy vấn), có %s" % rep["unique_results"])
 if rep["classes"]["nhieu"] != 8: bad.append("nhiễu phải 8, có %s" % rep["classes"]["nhieu"])
 if set(rep["noise_reasons"]) != {"khong_hcm", "trang_thai", "it_danh_gia", "loai_hinh"}: bad.append("noise_reasons phải đủ 4 khoá (kể cả 0): %s" % sorted(rep["noise_reasons"]))
 if rep["noise_reasons"] != {"khong_hcm": 2, "trang_thai": 3, "it_danh_gia": 1, "loai_hinh": 2}: bad.append("noise_reasons sai: %s" % rep["noise_reasons"])
@@ -29,7 +29,7 @@ cases = [
     (P("O7", "Tiệm Bảy", "7 Đường Số, Phường 5, Quận 3" + HCM, primary="wedding_service", types=["wedding_service"]), None),
     (P("O8", "Tiệm Tám", "8 Đường Số, Phường 5, Quận 3" + HCM, primary="beauty_salon", status="OPERATIONAL", reviews=None), "it_danh_gia"),
 ]
-base, pool = write_world(old=[])
+base, pool = write_world(old=[], scope=EMPTY_SCOPE)
 f = {"queries": {QUERIES[0]: [[c[0] for c in cases]]}}
 r = run_tool([], fake=f, base=base, pool=pool)
 rep = r.public()
@@ -40,4 +40,4 @@ for p, reason in cases:
 got = {k: v for k, v in rep["noise_reasons"].items() if v}
 if got != want_noise: bad.append("thứ tự/biên luật lọc sai: có %s, cần %s" % (got, want_noise))
 if sorted(rep["new_place_ids"]) != sorted(c[0]["id"] for c in cases if not c[1]): bad.append("new_place_ids sai ở ca lọc: %s" % rep["new_place_ids"])
-done(bad, "4 luật lọc đúng thứ tự và ca biên, 22 place_id duy nhất, nhiễu khớp vendor cũ vẫn là nhiễu và được đếm riêng")
+done(bad, "4 luật lọc đúng thứ tự và ca biên, 23 place_id duy nhất, nhiễu khớp vendor cũ vẫn là nhiễu và được đếm riêng")

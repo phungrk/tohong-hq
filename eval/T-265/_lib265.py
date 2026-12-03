@@ -111,13 +111,16 @@ OLD = [
     ("makeup", vend("old_v10", "Ngọc Trâm Bridal", "88 Hoàng Văn Thụ, Phường 9, Quận Phú Nhuận" + HCM), "makeup"),
     ("makeup", vend("old_v11", "Hạ Vy Studio", "5 Trần Quang Diệu, Phường 14, Quận 3" + HCM), "makeup"),
     ("makeup", vend("old_v12", "Yến Nhi Makeup", "40 Nguyễn Thị Minh Khai, Phường 6, Quận 3" + HCM, pid="PID_B"), "makeup"),
+    ("makeup", vend("old_v13", "Thanh Tâm Makeup", "3 Cao Thắng, Phường 2, Quận 3" + HCM, pid="PID_C"), "makeup"),
 ]
+# Phạm vi đo của fixture (tương ứng 11 vendor chưa ảnh + 6 vendor mẫu kiểm của spec); old_v10, old_v11 (không place_id) và old_v13 (có place_id) CỐ Ý nằm ngoài phạm vi.
+SCOPE = {"in_scope_without_place_id": ["old_v2", "old_v3", "old_v4", "old_v6", "old_v8"], "control": ["old_v1", "old_v9", "old_v12"]}
 ADDR3 = "%s, Phường 5, Quận 3" + HCM
 ADDR10 = "%s, Phường 9, Quận 10" + HCM
 
 
 def world_results():
-    """Kết quả Google giả của thế giới chuẩn: (place, lớp kỳ vọng, lý do nhiễu | bằng chứng | None). 22 place_id khác nhau."""
+    """Kết quả Google giả của thế giới chuẩn: (place, lớp kỳ vọng, lý do nhiễu | bằng chứng | None). 23 place_id khác nhau."""
     P = place
     return [
         (P("PID_A", "Lan Anh Makeup Artist", "7 Nguyễn Đình Chiểu, Phường Võ Thị Sáu, Quận 3" + HCM, "makeup_artist", reviews=120), "cu_co_place_id", "place_id"),
@@ -127,7 +130,7 @@ def world_results():
         (P("P_V4X", "Thu Hà Studio", "2A Hẻm 211 Cách Mạng Tháng Tám, Phường 10, Quận 3" + HCM), "moi", None),
         (P("P_V5", "Bảo Anh Wedding & Makeup", "5 Đường Mới, Phường 2, Quận Phú Nhuận" + HCM, intl="+84 912 000 111"), "cu_chua_place_id", "phone"),
         (P("P_V6", "Mai Phương Makeup", "3 Lê Văn Sỹ, Phường 13, Quận 3" + HCM, nat="0933 222 111"), "moi", None),
-        (P("P_V8", "Tiệm Sửa Xe Hai Bánh", "20 Đường Lạ, Phường 4, Quận 10" + HCM, nat="0977 000 222"), "moi", None),
+        (P("P_V8", "Tiệm Sửa Xe Hai Bánh", "20 Đường Lạ, Phường 4, Quận 10" + HCM, nat="0977 000 222"), "cu_sdt_ten_khac", "phone"),
         (P("PID_Z2", "Diễm Quyên Makeup", "60 Đường Khác, Phường 8, Quận 3" + HCM, nat="0944 555 666"), "cu_co_place_id", "phone"),
         (P("P_V10", "Ngọc Trâm Bridal", "90 Hoàng Văn Thụ, Phường 9, Quận Phú Nhuận" + HCM), "moi", None),
         (P("P_V11", "Hạ Vy Makeup Studio", "5 Trần Quang Diệu, Phường 14, Quận 3" + HCM), "cu_chua_place_id", "address_name"),
@@ -140,6 +143,7 @@ def world_results():
         (P("P_N4", "Hanoi Makeup", "5 Phố Huế, Hai Bà Trưng, Hà Nội", status="OPERATIONAL"), "nhieu", "khong_hcm"),
         (P("P_N5", "Night Bar", ADDR10 % "6 Ba Tháng Hai", primary="bar", types=["bar", "point_of_interest"]), "nhieu", "loai_hinh"),
         (P("P_N6", "Bếp Và Makeup", ADDR10 % "7 Ba Tháng Hai", primary="beauty_salon", types=["beauty_salon", "restaurant"]), "nhieu", "loai_hinh"),
+        (P("PID_C", "Thanh Tâm Makeup", "3 Cao Thắng, Phường 2, Quận 3" + HCM), "cu_co_place_id", "place_id"),
         (P("PID_B", "Yến Nhi Makeup", "40 Nguyễn Thị Minh Khai, Phường 6, Quận 3" + HCM, status="CLOSED_PERMANENTLY"), "nhieu", "trang_thai"),
         (P("P_N7", "Closed Hanoi Makeup", "8 Phố Cũ, Đống Đa, Hà Nội", status="CLOSED_PERMANENTLY"), "nhieu", "khong_hcm"),
     ]
@@ -154,7 +158,7 @@ def world_fake():
         Q[(k1, "Quận 3")]: [g("PID_A", "P_V4", "P_V4X", "P_NEW1", "P_N1", "P_N3"), g("P_V11", "PID_B", "P_N2")],
         Q[(k1, "Quận 10")]: [g("P_V3", "P_V2", "P_NEW2", "P_N5"), g("P_V6", "P_V8", "P_N6"), g("P_NEW3", "P_N4")],
         Q[(k1, "Phú Nhuận")]: [g("P_V5", "P_V10", "P_NEW1")],
-        Q[(k2, "Quận 3")]: [g("PID_Z2", "P_V4", "P_N7")],
+        Q[(k2, "Quận 3")]: [g("PID_Z2", "P_V4", "P_N7", "PID_C")],
         Q[(k2, "Quận 10")]: [g("PID_A", "P_NEW1"), g("P_V2")],
         Q[(k2, "Phú Nhuận")]: [g("P_V10")],
     }}
@@ -163,7 +167,7 @@ def world_fake():
 WORLD_REQ = 10
 
 
-def write_world(root=None, old=None):
+def write_world(root=None, old=None, scope=None):
     """base/<thư mục>/vendors.json + pool.js dưới root. Trả (base, pool)."""
     root = root or tmp()
     base = os.path.join(root, "base")
@@ -174,6 +178,8 @@ def write_world(root=None, old=None):
         os.makedirs(os.path.join(base, folder), exist_ok=True)
         with open(os.path.join(base, folder, "vendors.json"), "w", encoding="utf-8") as f:
             json.dump({"vendors": recs}, f, ensure_ascii=False, indent=1)
+    with open(os.path.join(root, "scope.json"), "w", encoding="utf-8") as f:
+        json.dump(SCOPE if scope is None else scope, f)
     pool = os.path.join(root, "pool.js")
     items = [{"id": r["id"], "name": r["name"], "category": cat, "photos": []} for _, r, cat in (old or OLD)]
     with open(pool, "w", encoding="utf-8") as f:
@@ -228,7 +234,7 @@ def run_tool(args, fake=None, base=None, pool=None, outdir=None, env_extra=None,
     env.update(env_extra or {})
     cmd = [sys.executable, os.path.join(r, TOOL_REL), "--category", "makeup"]
     if with_io:
-        cmd += ["--base", base, "--pool", pool, "--out", outdir]
+        cmd += ["--base", base, "--pool", pool, "--out", outdir, "--scope", os.path.join(os.path.dirname(base), "scope.json")]
     cmd += list(args)
     try:
         p = subprocess.run(cmd, cwd=root, env=env, capture_output=True, text=True, timeout=timeout)
@@ -243,4 +249,5 @@ def std_run(extra=(), fake=None, env_extra=None):
     return run_tool(list(extra), fake=fake if fake is not None else world_fake(), base=base, pool=pool, env_extra=env_extra), base, pool
 
 
+EMPTY_SCOPE = {"in_scope_without_place_id": [], "control": []}
 SENTINELS = ["Lan Anh Makeup Artist", "Aurora Bridal Makeup", "0901 234 567", "0933 222 111", "+84 912 000 111", "Phố Huế", "Sư Vạn Hạnh", "Nguyễn Đình Chiểu"]
