@@ -41,7 +41,15 @@ if requests is not None and os.environ.get("T265_FAKE"):
             out["nextPageToken"] = "tok:%d" % (idx + 1)
         return _resp(200, out)
 
-    def post(url, **kw): return _fake("POST", url, kw.get("headers"), kw.get("json"), kw.get("params"))
-    def get(url, **kw): return _fake("GET", url, kw.get("headers"), kw.get("json"), kw.get("params"))
-    def _sreq(self, method, url, **kw): return _fake(method, url, kw.get("headers"), kw.get("json"), kw.get("params"))
+    def _body(kw):
+        b = kw.get("json")
+        if b is None and kw.get("data") is not None:      # công cụ gửi data=json.dumps(...) cũng được: cùng hành vi gửi đi
+            d = kw["data"]
+            try: b = json.loads(d.decode("utf-8") if isinstance(d, (bytes, bytearray)) else d)
+            except Exception: b = {}
+        return b
+
+    def post(url, **kw): return _fake("POST", url, kw.get("headers"), _body(kw), kw.get("params"))
+    def get(url, **kw): return _fake("GET", url, kw.get("headers"), _body(kw), kw.get("params"))
+    def _sreq(self, method, url, **kw): return _fake(method, url, kw.get("headers"), _body(kw), kw.get("params"))
     requests.post = post; requests.get = get; requests.sessions.Session.request = _sreq

@@ -19,7 +19,7 @@ rows = [
 ]
 old = [("makeup", vend("h%d" % i, r[0], r[1]), "makeup") for i, r in enumerate(rows)]
 res = [P("G%d" % i, r[2], r[3]) for i, r in enumerate(rows)]
-base, pool = write_world(old=old)
+base, pool = write_world(old=old, scope=EMPTY_SCOPE)
 r = run_tool([], fake={"queries": {QUERIES[0]: [res]}}, base=base, pool=pool)
 rep = r.public()
 if not rep: fail("không có báo cáo: rc=%s %s" % (r.rc, r.out[-200:]))
