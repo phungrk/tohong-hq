@@ -18,3 +18,7 @@
 ## Quyết định
 
 Capu: "đồng ý, giao Product viết spec thử 1 hạng mục". Thử 1 hạng mục, 2–3 quận, công cụ chỉ đo, trần ≤ 1 USD. Chưa quyết ẩn/xoá vendor và chưa duyệt ngân sách chạy toàn bộ.
+
+## Phụ lục 1 (03/12): uỷ quyền chạy thật
+
+Capu: "ok, chạy luôn khi xong". Khi spec T-265 qua Spec Gate, công cụ qua Code Gate (máy + adversary), Chief chạy thật một lần theo spec (trang điểm; Quận 3, Quận 10, Phú Nhuận; ≤ 18 lượt, trần cứng ≤ 1 USD), không cần hỏi lại. Uỷ quyền chỉ cho lần chạy đo này; không gồm merge code (bậc C — Capu merge, trừ khi Capu nói khác), không ghi dữ liệu vendor, không ẩn/xoá vendor.
