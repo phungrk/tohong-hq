@@ -36,3 +36,23 @@ Capu: "dùng gemini chấm luôn 50 dòng đó đi". File mẫu thực có 49 d�
 - Cả 9 dòng bị luật lọc coi là nhiễu (ít đánh giá / sai loại hình) Gemini đều chấm yes → luật lọc có thể đang loại oan vendor thật; cần nhãn của Capu để xác nhận.
 - Rủi ro thấy được: 5 dòng cùng tên "Trang Beauty Nail, Nối Mi, Gội Đầu, M…" ở 5 place_id khác nhau (có dấu hiệu ghim trùng/spam) — Gemini chấm yes 4/5, không tự phát hiện trùng. Một tiệm áo dài được chấm yes (đáng ngờ).
 - **Chưa đo được độ đúng của Gemini**: cần nhãn của Capu chấm độc lập (không xem nhãn Gemini) rồi so.
+
+## Google AI Mode chấm 49 dòng, so với Gemini (04/12)
+
+Capu chạy một session khác dùng Google AI Mode (qua trình duyệt) chấm 49 dòng, có nguồn dẫn (website, fanpage, Maps). Lưu ý: session đó dùng file đã có cột nhãn Gemini — câu hỏi gửi AI Mode không chứa nhãn Gemini, nhưng người chấm có thể bị ảnh hưởng (tự tin vừa về tính độc lập). Chi tiết (tên, nguồn) ngoài repo.
+
+| | AI Mode yes | AI Mode no | AI Mode unsure |
+| --- | --- | --- | --- |
+| Gemini yes (40) | 37 | **0** | 3 |
+| Gemini no (5) | 0 | 4 | 1 |
+| Gemini unsure (4) | 3 | 0 | 1 |
+
+- Đồng thuận 42/49 (86%); **không có ca nào trái ngược yes↔no** — mọi bất đồng đều liên quan "unsure".
+- Theo AI Mode: vendor mới **23/30 yes (77%)**, 4 no, 3 unsure; vendor cũ 10/10 yes; **nhóm bị luật lọc loại 7/9 yes** → luật lọc (≥ 2 đánh giá, loại hình) đang loại oan thợ trang điểm thật.
+- AI Mode phát hiện trùng: 2 ghim cùng một doanh nghiệp (Trâm Huỳnh Wedding / Trâm Makeup, 491 Lạc Long Quân); 5 dòng "Trang Beauty…" là 5 chi nhánh của một chuỗi (không phải spam). Tiệm áo dài bị nghi ngờ thực ra có trang điểm cô dâu (website có trang riêng).
+
+## Kết luận (Chief)
+
+1. Tìm theo hạng mục cho nguồn vendor mới chất lượng khá: ~3/4 kết quả mới là đúng thợ trang điểm cưới.
+2. Gemini đủ tin làm bộ lọc vòng 1: khi Gemini nói yes, AI Mode không lần nào nói no (0/40); dòng unsure/no mới cần AI Mode hoặc người xem.
+3. Cần thêm: gộp trùng (cùng SĐT/địa chỉ, chuỗi chi nhánh), nới luật lọc số đánh giá cho hạng mục trang điểm, và kế hoạch giá/gu cho vendor mới (câu hỏi mở ADR-175).
