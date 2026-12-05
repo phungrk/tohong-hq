@@ -6,6 +6,7 @@ Vendor có nguồn `google_places` (vendor mới từ tìm theo hạng mục, AD
  (3) có đúng 1 dòng enrichment_log[source=google_places] với decision thuộc {gemini_yes, capu_yes, ai_mode_yes} và place_id trùng;
  (4) gu để trống (style_tags rỗng), không price_range (giá luôn là khung ước tính của hạng mục), ai_mode_result null/vắng, verification_status != verified (chỉ Capu duyệt tay mới đổi, việc khác);
  (5) số đánh giá Google ghi trong reviews[google_maps].count >= 2; có đúng 1 ảnh google_photos với uri https *.googleusercontent.com, không places.googleapis.com, và tên tác giả khác rỗng.
+Ngoại lệ có chủ đích (v2): vendor mà luật đánh giá (review_rule, INV-029) đã gỡ place_id và ảnh vì số đánh giá Google tụt dưới 2 — id nằm trong `<hạng mục>/low-review-demoted.csv` — được bỏ qua; đó là hành vi mong muốn (nơi đó không còn đáng tin để hiện), không phải vi phạm. Vendor ở trạng thái đó mà KHÔNG có dòng báo cáo thì đỏ (gỡ mà không ai thấy).
 Lý do: vendor sinh bằng máy từ Google không được mang gu/giá/xác minh không có bằng chứng, và không được trùng/gán nhầm place_id. Không mạng, chỉ đọc. Repo: TOHONG_REPO hoặc ../tohong cạnh tohong-hq.
 Không thấy dữ liệu hoặc chưa có vendor google_places: PASS 'chưa áp dụng'. Chạy: python3 -I <file>. In PASS hoặc FAIL <lý do>. Thoát 0/1."""
 import glob, hashlib, json, os, re, sys
@@ -15,7 +16,11 @@ while d != os.path.dirname(d) and not os.path.isfile(os.path.join(d, "scripts", 
 repo = next((c for c in (os.environ.get("TOHONG_REPO"), os.path.join(d, "..", "tohong")) if c and os.path.isdir(os.path.join(c, "tools", "scraper", "output"))), None)
 if not repo:
     print("PASS chưa áp dụng (không thấy dữ liệu repo tohong)"); sys.exit(0)
-recs, by_pid = {}, {}
+recs, by_pid, demoted = {}, {}, set()
+import csv
+for f in glob.glob(os.path.join(repo, "tools", "scraper", "output", "*", "*", "low-review-demoted.csv")):
+    with open(f, encoding="utf-8-sig", newline="") as fh:
+        demoted |= {r.get("id") for r in csv.DictReader(fh)}
 for f in sorted(glob.glob(os.path.join(repo, "tools", "scraper", "output", "*", "*", "vendors.json"))):
     doc = json.load(open(f, encoding="utf-8"))
     for v in (doc.get("vendors", []) if isinstance(doc, dict) else doc):
@@ -27,6 +32,8 @@ bad, n = [], 0
 for vid, rs in recs.items():
     for v in rs:
         if v.get("source") != "google_places":
+            continue
+        if vid in demoted and not any(e.get("source") == "google_maps" and e.get("place_id") for e in v.get("enrichment_log") or []) and not v.get("google_photos"):
             continue
         n += 1
         gm = [e for e in v.get("enrichment_log") or [] if e.get("source") == "google_maps" and e.get("place_id")]

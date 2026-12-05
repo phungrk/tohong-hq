@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Tiêu chí 13: workflow `.github/workflows/find-new-vendors.yml` (repo tohong), kiểm TĨNH: dispatch tay, mặc định dry_run=true, trần cap_usd_google <= 10 và cap_usd_gemini <= 1 bị cổng chặn khi vượt, cổng không Re-run, chung nhóm
-concurrency `google-places`, khoá chỉ qua env từ secrets, PR dữ liệu bậc C nhánh `new-vendors/run-<n>` chỉ add-paths trong danh sách cho phép (makeup/vendors.json, run-logs/T-268/*), artifact chứa private/ có retention <= 14 ngày và
-không nằm trong add-paths, bước PR chỉ khi dry_run != true và stage = add, khai báo trong sổ đăng ký chạy của tools/scraper/check_runs.py (vòng `for wf in` của mọi bước check_runs và DATA_PR_PREFIXES chứa `new-vendors/`);
+concurrency `google-places`, khoá chỉ qua env từ secrets, hai PR bậc C: PR chỉ-sổ của discover (nhánh `new-vendors/discover-run-<n>`, add-paths chỉ run-logs/T-268/*) và PR dữ liệu của add (nhánh `new-vendors/run-<n>`, add-paths trong danh sách cho phép); artifact chứa private/ (nội dung Google) retention <= 14 ngày, không trộn với run-logs, bước PR chỉ khi dry_run != true và stage = add, khai báo trong sổ đăng ký chạy của tools/scraper/check_runs.py (vòng `for wf in` của mọi bước check_runs và DATA_PR_PREFIXES chứa `new-vendors/`);
 đồng thời các bất biến vendor/inv-010 và inv-011 PASS với repo thật (inv-016 không áp dụng: workflow này không chạy find_place_ids; main đang đỏ inv-016 do việc khác). Không gọi mạng. Thoát 0 = đạt."""
 import sys as _s, os as _o, re, subprocess
 _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
@@ -37,22 +36,39 @@ if not any("cap_usd_google" in str(s.get("run", "")) and "cap_usd_gemini" in str
 if not any("check_runs.py" in str(s.get("run", "")) for s in steps): bad.append("thiếu bước sổ đăng ký chạy (check_runs.py)")
 if any(re.search(r"discover_category\.py\s+(discover|add)", str(s.get("run", ""))) and "--max-usd-google" not in str(s.get("run", "")) for s in steps): bad.append("mọi lệnh discover_category.py phải truyền --max-usd-google (và --max-usd-gemini)")
 prs = [s for s in steps if str(s.get("uses", "")).startswith("peter-evans/create-pull-request")]
-if len(prs) != 1: bad.append("cần đúng một bước mở PR dữ liệu")
-else:
-    pr = prs[0]; wi = pr.get("with") or {}
-    if not str(wi.get("branch", "")).startswith("new-vendors/run-"): bad.append("nhánh PR phải bắt đầu new-vendors/run-: %s" % wi.get("branch"))
-    if "bậc C" not in str(wi.get("title", "")): bad.append("tiêu đề PR phải nêu 'bậc C'")
-    cond = str(pr.get("if", ""))
-    if "dry_run" not in cond or "add" not in cond: bad.append("bước PR chỉ chạy khi dry_run != true và stage = add: if=%r" % cond)
+if len(prs) != 2: bad.append("cần đúng hai bước mở PR: PR chỉ-sổ của discover và PR dữ liệu của add")
+LEDGER = "tools/scraper/run-logs/T-268/*"
+DATA = {"tools/scraper/output/HCMC/makeup/vendors.json", "tools/scraper/output/HCMC/makeup/name-match-accepted.csv", "tools/scraper/output/HCMC/makeup/low-review-demoted.csv",
+        "tools/scraper/output/HCMC/enrich-report.json", LEDGER}
+allp = []
+kinds = {}
+for pr in prs:
+    wi = pr.get("with") or {}
     paths = [x.strip() for x in str(wi.get("add-paths", "")).splitlines() if x.strip()]
-    ALLOWED = {"tools/scraper/output/HCMC/makeup/vendors.json", "tools/scraper/output/HCMC/makeup/name-match-accepted.csv", "tools/scraper/output/HCMC/makeup/low-review-demoted.csv", "tools/scraper/output/HCMC/enrich-report.json", "tools/scraper/run-logs/T-268/*"}
-    if not paths or set(paths) - ALLOWED: bad.append("add-paths ngoài danh sách cho phép: %s" % sorted(set(paths) - ALLOWED))
-    arts = [s for s in steps if str(s.get("uses", "")).startswith("actions/upload-artifact")]
-    if not arts: bad.append("thiếu upload-artifact cho private/ (để người duyệt và lần add sau dùng)")
-    for a in arts:
-        aw = a.get("with") or {}
-        if int(aw.get("retention-days", 99)) > 14: bad.append("retention-days artifact phải <= 14")
-        if any(p.rstrip("*").rstrip("/") in str(aw.get("path", "")) for p in paths): bad.append("artifact không được chứa đường dẫn nằm trong add-paths")
+    allp += paths
+    br, cond = str(wi.get("branch", "")), str(pr.get("if", ""))
+    if "bậc C" not in str(wi.get("title", "")): bad.append("tiêu đề PR %s phải nêu 'bậc C'" % br)
+    if "dry_run" not in cond: bad.append("bước PR %s phải chạy chỉ khi dry_run != true: if=%r" % (br, cond))
+    if br.startswith("new-vendors/discover-run-"):
+        kinds["discover"] = 1
+        if paths != [LEDGER]: bad.append("PR sổ của discover chỉ được add-paths = %s: %s" % (LEDGER, paths))
+        if "discover" not in cond: bad.append("PR sổ chỉ khi stage = discover: if=%r" % cond)
+    elif br.startswith("new-vendors/run-"):
+        kinds["add"] = 1
+        if not paths or set(paths) - DATA: bad.append("add-paths PR add ngoài danh sách cho phép: %s" % sorted(set(paths) - DATA))
+        if "add" not in cond: bad.append("PR add chỉ khi stage = add: if=%r" % cond)
+    else:
+        bad.append("nhánh PR phải new-vendors/discover-run-<n> hoặc new-vendors/run-<n>: %s" % br)
+if set(kinds) != {"discover", "add"}: bad.append("thiếu một trong hai PR (discover-run / run)")
+arts = [s for s in steps if str(s.get("uses", "")).startswith("actions/upload-artifact")]
+if not arts: bad.append("thiếu upload-artifact cho private/ (để người duyệt và lần add sau dùng)")
+for a_ in arts:
+    aw = a_.get("with") or {}
+    if int(aw.get("retention-days", 99)) > 14: bad.append("retention-days artifact phải <= 14")
+    ap = str(aw.get("path", ""))
+    if "run-logs" in ap and "private" in ap: bad.append("artifact không trộn private/ với run-logs")
+    if "private" not in ap: bad.append("artifact phải chứa private/ (nội dung Google, ngoài git): path=%r" % ap)
+    if any(p.rstrip("*").rstrip("/") in ap for p in allp if "run-logs" not in p): bad.append("artifact không được chứa đường dẫn dữ liệu nằm trong add-paths")
 # sổ đăng ký chạy
 cr = open(os.path.join(R, "tools", "scraper", "check_runs.py"), encoding="utf-8").read()
 m = re.search(r"DATA_PR_PREFIXES\s*=\s*\(([^)]*)\)", cr)
