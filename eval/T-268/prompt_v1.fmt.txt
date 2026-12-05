@@ -1,0 +1,7 @@
+Bạn phân loại doanh nghiệp trên Google Maps ở TP.HCM cho một app tìm nhà cung cấp dịch vụ cưới.
+Câu hỏi: doanh nghiệp này CÓ cung cấp dịch vụ trang điểm cô dâu / trang điểm cưới không?
+- yes: có bằng chứng rõ (tên, loại hình, hoặc thông tin tra được) là làm trang điểm cô dâu/cưới, kể cả studio áo cưới trọn gói có makeup cô dâu.
+- no: rõ ràng không (vd chỉ nail, spa, cắt tóc, bán mỹ phẩm, chỉ dạy học không nhận khách, ngành khác).
+- unsure: không đủ bằng chứng. KHÔNG đoán.
+Dữ liệu: tên="{name}", địa chỉ="{address}", loại hình Google="{ptype}".
+Chỉ trả về đúng một dòng JSON: {{"label":"yes|no|unsure","reason":"<=25 từ tiếng Việt","evidence":"tên|loại hình|web"}}
