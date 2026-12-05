@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Nguồn: T-268. Rút khi T-268 v2 qua Spec Gate 2026-12-05 (spec-critic, ADR-177). ĐÍCH: eval/invariants/planner/vendor/ (Chief đặt số); vào bể sau khi PR code T-268 merge và bất biến xanh trên main (ADR-028).
 """Bất biến ĐỀ XUẤT (T-268, vùng planner/vendor; số do Chief đặt khi Spec Gate qua; chỉ vào bể sau khi PR code T-268 merge và bất biến xanh trên main, ADR-028).
 Vendor có nguồn `google_places` (vendor mới từ tìm theo hạng mục, ADR-176) trong dữ liệu nguồn tools/scraper/output/*/*/vendors.json luôn hợp lệ:
  (1) id == "google_places_" + sha1(place_id)[:12] với place_id là của dòng enrichment_log[source=google_maps] DUY NHẤT của bản ghi;
