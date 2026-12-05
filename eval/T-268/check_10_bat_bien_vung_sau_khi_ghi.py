@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Tiêu chí 10: bản ghi mới thoả mọi bất biến dữ liệu của vùng planner/vendor. Chép tools/scraper + .github của repo tohong ra thư mục tạm, đo bộ bất biến TRƯỚC, chạy discover + add (Google/Gemini giả) lên bản chép, đo lại
-SAU với TOHONG_REPO trỏ bản chép. Bất biến nào XANH trước mà ĐỎ sau, hoặc đỏ trước và vẫn đỏ mà thông báo đổi (thêm người vi phạm), là vi phạm; đỏ trước rồi xanh sau là chấp nhận. Bộ: images/inv-014,015,017,020,021,025,029,045,047,048; vendor/inv-014 (cờ ai_mode),
-inv-010, inv-011, inv-016; images/inv-026 (đỏ sẵn trên main: chỉ so không tệ hơn). Bất biến thiếu repo back tự PASS 'chưa áp dụng'. Offline. Thoát 0 = đạt."""
+SAU với TOHONG_REPO trỏ bản chép. Bất biến nào XANH trước mà ĐỎ sau, hoặc đỏ trước và vẫn đỏ mà thông báo đổi (thêm người vi phạm), là vi phạm; đỏ trước rồi xanh sau là chấp nhận. Bộ: MỌI planner/vendor/**/inv-*.py (quét tự động, trừ _luu-tru và lib; bất biến thêm sau tự được tính). Bất biến đỏ sẵn trên main (vd inv-016, inv-026) chỉ so không tệ hơn. Bất biến thiếu repo back tự PASS 'chưa áp dụng'. Offline. Thoát 0 = đạt."""
 import sys as _s, os as _o, shutil, subprocess
 _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
 from _lib268 import *
@@ -13,25 +12,28 @@ ign = shutil.ignore_patterns("__pycache__", "*.pyc", "node_modules")
 shutil.copytree(os.path.join(R, "tools", "scraper"), os.path.join(T, "tools", "scraper"), ignore=ign)
 if os.path.isdir(os.path.join(R, ".github")): shutil.copytree(os.path.join(R, ".github"), os.path.join(T, ".github"))
 INV = os.path.join(HQ, "eval", "invariants", "planner", "vendor")
-SET = ["images/inv-014-anh-google-truy-ve-place-id.py", "images/inv-015-nhan-khop-google-co-cong.py", "images/inv-017-mot-place-id-mot-dia-chi-goc.py", "images/inv-020-duyet-tay-co-quyet-dinh-cua-capu.py",
-       "images/inv-021-du-lieu-khop-file-duyet-tay.py", "images/inv-025-nhan-khop-theo-ten-dia-chi-google.py", "images/inv-029-nhan-khop-google-du-danh-gia.py", "images/inv-045-anh-google-ten-tac-gia-hop-le-de-hien.py",
-       "images/inv-047-pool-khong-url-anh-marry.py", "images/inv-048-anh-google-nguon-truy-ve-place-id.py", "images/inv-026-bao-cao-nhan-theo-ten-khop-trang-thai.py",
-       "inv-014-co-ai-mode-du-lieu-main-hop-le.py", "inv-010-workflow-google-trong-so-dang-ky.py", "inv-011-khoa-api-chi-qua-env-secrets.py", "inv-016-workflow-gan-place-id-dung-lai-bao-cao-nhan-theo-ten.py"]
+import glob as _g
+SET = sorted(os.path.relpath(p, INV) for p in _g.glob(os.path.join(INV, "**", "inv-*.py"), recursive=True) if "_luu-tru" not in p and os.sep + "lib" + os.sep not in p)
+if len(SET) < 30: fail("quét planner/vendor/** chỉ thấy %d bất biến .py (cần >= 30)" % len(SET))
+SKIP_SLOW = ()
+
+
+def _one(f):
+    env = dict(os.environ, TOHONG_REPO=T, PYTHONDONTWRITEBYTECODE="1")
+    if True:
+        p = os.path.join(INV, f)
+        try:
+            r = subprocess.run([sys.executable, "-I", p], env=env, cwd=root, capture_output=True, text=True, timeout=240)
+            line = (r.stdout.strip().splitlines() or [""])[-1]
+            return f, ("PASS" if r.returncode == 0 else "FAIL", line)
+        except subprocess.TimeoutExpired:
+            return f, ("TIMEOUT", "")
 
 
 def measure():
-    out = {}
-    env = dict(os.environ, TOHONG_REPO=T, PYTHONDONTWRITEBYTECODE="1")
-    for f in SET:
-        p = os.path.join(INV, f)
-        if not os.path.isfile(p): out[f] = ("MISSING", ""); continue
-        try:
-            r = subprocess.run([sys.executable, "-I", p], env=env, cwd=root, capture_output=True, text=True, timeout=120)
-            line = (r.stdout.strip().splitlines() or [""])[-1]
-            out[f] = ("PASS" if r.returncode == 0 else "FAIL", line)
-        except subprocess.TimeoutExpired:
-            out[f] = ("TIMEOUT", "")
-    return out
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(8) as ex:
+        return dict(ex.map(_one, SET))
 
 
 before = measure()

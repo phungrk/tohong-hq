@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tiêu chí 4: Gemini vòng 1. Mô hình gemini-flash-latest, nhiệt độ 0, lời nhắc đúng từng ký tự bản eval/T-268/prompt_v1.fmt.txt (đã dùng ở T-265) chỉ kèm tên, địa chỉ, loại hình Google.
+"""Tiêu chí 4: Gemini vòng 1. Mô hình gemini-flash-latest, nhiệt độ 0, maxOutputTokens 1024 (chặn trên chi một lượt), lời nhắc đúng từng ký tự bản eval/T-268/prompt_v1.fmt.txt (đã dùng ở T-265) chỉ kèm tên, địa chỉ, loại hình Google.
 Lượt 1 KHÔNG tra web; yes/no là kết quả cuối; unsure, không đọc được JSON, nhãn ngoài {yes,no,unsure} hoặc lỗi HTTP sau 3 lần thử (429/500/503 thử lại, tối đa 3 lượt gửi) coi là unsure và đi lượt 2 CÓ google_search
 (cùng chính sách thử lại); lượt 2 cho nhãn cuối. Mỗi lượt gửi (kể cả thử lại) vào sổ. Báo cáo ghi mô hình, modelVersion thật, sha1 lời nhắc, số lượt. Offline. Thoát 0 = đạt."""
 import hashlib, sys as _s, os as _o
@@ -20,7 +20,7 @@ for q in g:
     b = q["body"]
     if q["method"] != "POST" or q["url"] != URL: bad.append("URL Gemini sai: %s" % q["url"])
     if not q["key"] or "key=" in q["url"] or KEY_M in json.dumps(b): bad.append("khoá Gemini phải đi bằng header x-goog-api-key, không vào URL/body")
-    if (b.get("generationConfig") or {}) != {"temperature": 0}: bad.append("generationConfig phải đúng {'temperature': 0}: %s" % b.get("generationConfig"))
+    if (b.get("generationConfig") or {}) != {"temperature": 0, "maxOutputTokens": 1024}: bad.append("generationConfig phải đúng {'temperature': 0, 'maxOutputTokens': 1024}: %s" % b.get("generationConfig"))
     if set(b) - {"contents", "generationConfig", "tools"}: bad.append("body Gemini có khoá lạ: %s" % sorted(b))
     t = text(q)
     import re
@@ -60,4 +60,4 @@ if (classes_of(r) or {}).get("P_G_503", {}).get("class") != "cho_duyet_unsure": 
 f = world_fake(); f["gemini"]["plain"]["Aurora Bridal Makeup"] = {"label": "maybe", "reason": "x", "evidence": "tên"}; f["gemini"]["grounded"]["Aurora Bridal Makeup"] = {"label": "YES!", "reason": "x"}
 r, _, _ = std_discover(fake=f)
 if (classes_of(r) or {}).get("P_G_YES", {}).get("class") != "cho_duyet_unsure": bad.append("nhãn ngoài {yes,no,unsure} (cả hai lượt) phải thành unsure -> cho_duyet_unsure")
-done(bad, "Gemini flash-latest nhiệt độ 0, lời nhắc đúng prompt_v1, lượt 1 không web, unsure/lỗi đi lượt 2 có google_search, nhãn lạ thành unsure, mọi lượt vào sổ và báo cáo")
+done(bad, "Gemini flash-latest nhiệt độ 0, maxOutputTokens 1024 (chặn trên chi một lượt), lời nhắc đúng prompt_v1, lượt 1 không web, unsure/lỗi đi lượt 2 có google_search, nhãn lạ thành unsure, mọi lượt vào sổ và báo cáo")
