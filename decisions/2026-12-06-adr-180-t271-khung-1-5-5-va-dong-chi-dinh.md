@@ -15,3 +15,7 @@ Capu: "merge #166 rồi chạy sync". Chief merge https://github.com/phungrk/toh
 ## Phụ lục 2 (06/12): eval T-271 check_1 phụ thuộc dữ liệu
 
 Gate T-272 đỏ chỉ vì check_1 đòi ">= 196 vendor google_places" — viết trước khi Capu cho gỡ Chi Đinh (#166), pool còn 195. Lỗi dựng eval phụ thuộc dữ liệu, không phải lỗi code và không phải eval bị sửa cho khớp code: Product đổi sang đếm động (mọi vendor google_places sẽ vào pool phải mang khung mới, số đó ≥ 1). Không tính vòng rework (tiền lệ T-232/T-248).
+
+## Phụ lục 3 (06/12): tách việc sửa formatPrice ở back (T-273)
+
+Adversary T-272 (evalplus adv-01): tohong-back lib/matchFormatter.js formatPrice() làm tròn triệu về số nguyên → prompt chat ghi "2-5tr" thay vì "1,5-5tr" khi PR #167 merge; lỗi có sẵn với giá lẻ legacy (1,7; 16,6…). Phân xử: không mở rộng T-272 (tiêu chí một dòng); tách việc T-273 (back, bậc B) sửa formatPrice giữ một chữ số thập phân, merge TRƯỚC PR #167. T-272 chờ T-273; adv-01 xanh khi back đã sửa.
