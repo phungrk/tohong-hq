@@ -1,6 +1,6 @@
 {
   "task": "T-274",
-  "at": "2026-12-06T16:17",
+  "at": "2026-12-06T16:23",
   "verdict": "GREEN",
   "tiers": {
     "1": "hành vi",
@@ -12,7 +12,7 @@
       "eval": "node eval/T-273/check_1_gia_le_mot_chu_so_dau_phay_moi_hang_muc.mjs",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 47,
+      "ms": 33,
       "out": "PASS",
       "tier": 1
     },
@@ -20,7 +20,7 @@
       "eval": "node eval/T-273/check_2_so_nguyen_khong_them_phay_khong.mjs",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 45,
+      "ms": 37,
       "out": "PASS",
       "tier": 1
     },
@@ -28,7 +28,7 @@
       "eval": "node eval/T-273/check_3_dong_theo_so_ban_cung_dinh_dang.mjs",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 39,
+      "ms": 34,
       "out": "PASS",
       "tier": 1
     },
@@ -36,7 +36,7 @@
       "eval": "node eval/T-273/check_4_khong_doi_prompt_ngoai_chuoi_gia.mjs",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 41,
+      "ms": 44,
       "out": "PASS",
       "tier": 1
     },
@@ -44,7 +44,7 @@
       "eval": "node eval/T-273/check_5_duong_chat_tron_ven_gia_le.mjs",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 122,
+      "ms": 127,
       "out": "PASS",
       "tier": 1
     },
@@ -52,7 +52,7 @@
       "eval": "node eval/T-273/check_6_khop_the_front_fmttr.mjs",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 91,
+      "ms": 95,
       "out": "(8000 giá, so với hàm front thật)\nPASS",
       "tier": 1
     },
@@ -60,15 +60,15 @@
       "eval": "cd /home/user/tohong-back && npm test",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 4416,
-      "out": "n priceAsOf, basis source_verified, bỏ qua priceAsOf nếu có\nok 225 - T-217 pool verified: hợp lệ không cần priceAsOf, basis source_verified, bỏ qua priceAsOf nếu có\n  ---\n  duration_ms: 0.231373\n  type: 'test'\n  ...\n# Subtest: T-217 pool verified: overlay vẫn thắng; overlay price_verified=false không đổi nguồn\nok 226 - T-217 pool verified: overlay vẫn thắng; overlay price_verified=false không đổi nguồn\n  ---\n  duration_ms: 0.154447\n  type: 'test'\n  ...\n# Subtest: T-217 admin thấy nhãn có '(nguồn)'; chỉ nguồn pool verified, overlay giữ nhãn cũ\nok 227 - T-217 admin thấy nhãn có '(nguồn)'; chỉ nguồn pool verified, overlay giữ nhãn cũ\n  ---\n  duration_ms: 0.304232\n  type: 'test'\n  ...\n1..227\n# tests 227\n# suites 0\n# pass 227\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 4238.614319",
+      "ms": 4241,
+      "out": "n priceAsOf, basis source_verified, bỏ qua priceAsOf nếu có\nok 225 - T-217 pool verified: hợp lệ không cần priceAsOf, basis source_verified, bỏ qua priceAsOf nếu có\n  ---\n  duration_ms: 0.200708\n  type: 'test'\n  ...\n# Subtest: T-217 pool verified: overlay vẫn thắng; overlay price_verified=false không đổi nguồn\nok 226 - T-217 pool verified: overlay vẫn thắng; overlay price_verified=false không đổi nguồn\n  ---\n  duration_ms: 0.182838\n  type: 'test'\n  ...\n# Subtest: T-217 admin thấy nhãn có '(nguồn)'; chỉ nguồn pool verified, overlay giữ nhãn cũ\nok 227 - T-217 admin thấy nhãn có '(nguồn)'; chỉ nguồn pool verified, overlay giữ nhãn cũ\n  ---\n  duration_ms: 0.334105\n  type: 'test'\n  ...\n1..227\n# tests 227\n# suites 0\n# pass 227\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 4068.225833",
       "tier": 1
     },
     {
       "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 69,
+      "ms": 76,
       "out": "PASS không có secret trong file git theo dõi",
       "tier": 2
     },
@@ -76,7 +76,7 @@
       "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 276,
+      "ms": 259,
       "out": "PASS sổ cái đọc được",
       "tier": 2
     },
@@ -84,7 +84,7 @@
       "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 34,
+      "ms": 49,
       "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
       "tier": 2
     },
@@ -92,7 +92,7 @@
       "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 52,
+      "ms": 67,
       "out": "PASS selftest 3 ca; 37 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
       "tier": 2
     },
@@ -100,7 +100,7 @@
       "eval": "eval/invariants/planner/inv-001-vite-dev-chi-qua-helper.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1486,
+      "ms": 1963,
       "out": "PASS mọi eval dựng máy chủ vite đều qua eval/_lib/vite_dev.cjs (vite build vẫn được phép)",
       "tier": 2
     },
@@ -108,15 +108,15 @@
       "eval": "eval/invariants/planner/inv-002-vite-dev-cache-rieng-don-sach.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 3251,
-      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-7uduia/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
+      "ms": 3048,
+      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-smUb45/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-003-helper-dung-config-vite-chon.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1748,
+      "ms": 1666,
       "out": "PASS helper bọc đúng file cấu hình vite tự chọn: (a) chỉ .cts -> vite chọn vite.config.cts; (b) .cjs + .mts -> vite chọn vite.config.cjs; (c) .js + .ts (đối chứng) -> vite chọn vite.config.js; (d) vite khác thứ tự (.cts đầu), .js + .cts -> vite chọn vite.config.cts",
       "tier": 2
     },
@@ -124,15 +124,15 @@
       "eval": "eval/invariants/planner/inv-004-vite-dev-khong-config-van-cache-rieng.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 950,
-      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-tvXd8H/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
+      "ms": 1194,
+      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-moaJER/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-005-worker-back-khoi-dong-trong-workerd.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2983,
+      "ms": 2672,
       "out": "PASS Worker khởi động trong workerd (flags=[]), /api/admin 403, export nội bộ ký đúng",
       "tier": 2
     },
@@ -140,7 +140,7 @@
       "eval": "eval/invariants/planner/inv-006-workflow-lenh-qua-tee-phai-pipefail.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 129,
+      "ms": 115,
       "out": "PASS mọi bước có ống sau chương trình của repo đều chạy dưới pipefail",
       "tier": 2
     },
@@ -148,7 +148,7 @@
       "eval": "eval/invariants/planner/inv-007-worker-nen-duoi-1mb.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1595,
+      "ms": 1524,
       "out": "PASS (worker.js nén 812299 byte)",
       "tier": 2
     },
@@ -156,7 +156,7 @@
       "eval": "eval/invariants/planner/back/chat/inv-001-loi-402-provider-co-nhan-rieng-khong-thu-lai.mjs",
       "kind": "node",
       "status": "PASS",
-      "ms": 74,
+      "ms": 73,
       "out": "ok  HTTP 402: sự kiện lỗi mang nhãn riêng (nhận billing)\n  ok  HTTP 402: gọi provider đúng 1 lần, không thử lại (nhận 1 lần)\n  ok  HTTP 401: sự kiện lỗi mang nhãn riêng (nhận auth)\n  ok  HTTP 401: gọi provider đúng 1 lần, không thử lại (nhận 1 lần)\n  ok  HTTP 403: sự kiện lỗi mang nhãn riêng (nhận auth)\n  ok  HTTP 403: gọi provider đúng 1 lần, không thử lại (nhận 1 lần)\nPASS",
       "tier": 2
     },
@@ -164,7 +164,7 @@
       "eval": "eval/invariants/planner/back/chat/inv-002-loi-truoc-noi-dung-khong-tang-luot-dung-thu.mjs",
       "kind": "node",
       "status": "PASS",
-      "ms": 970,
+      "ms": 964,
       "out": ":null,\"attempt\":1}\n{\"event\":\"llm_provider_error\",\"provider\":\"gemini\",\"model\":\"gemini-3.1-pro\",\"category\":\"network\",\"http_status\":null,\"attempt\":2}\n{\"event\":\"chat_llm_result\",\"ok\":false,\"provider\":\"gemini\",\"attempts\":2,\"error_category\":\"network\",\"http_status\":null}\n  ok  lỗi mạng: lượt lúc nhận error = 1, sau cùng = 1 (trước tin = 1)\n{\"event\":\"llm_provider_error\",\"provider\":\"gemini\",\"model\":\"gemini-3.1-pro\",\"category\":\"network\",\"http_status\":null,\"attempt\":1}\n{\"event\":\"llm_provider_error\",\"provider\":\"gemini\",\"model\":\"gemini-3.1-pro\",\"category\":\"network\",\"http_status\":null,\"attempt\":2}\n{\"event\":\"chat_llm_result\",\"ok\":false,\"provider\":\"gemini\",\"attempts\":2,\"error_category\":\"network\",\"http_status\":null}\n  ok  200 rồi đứt trước chữ đầu: lượt lúc nhận error = 1, sau cùng = 1 (trước tin = 1)\nPASS",
       "tier": 2
     },
@@ -172,7 +172,7 @@
       "eval": "eval/invariants/planner/back/chat/inv-003-luong-loi-chat-khong-lo-ma-http-ten-provider.mjs",
       "kind": "node",
       "status": "PASS",
-      "ms": 292,
+      "ms": 287,
       "out": "_llm_result\",\"ok\":false,\"provider\":\"gemini\",\"attempts\":1,\"error_category\":\"rate_limit\",\"http_status\":429}\n  ok  qua relay 429: không lộ; error = [[\"message\",\"recoverable\"]]\n{\"event\":\"llm_provider_error\",\"provider\":\"gemini\",\"model\":\"gemini-3.1-pro\",\"category\":\"server\",\"http_status\":500,\"attempt\":1}\n{\"event\":\"chat_llm_result\",\"ok\":false,\"provider\":\"gemini\",\"attempts\":1,\"error_category\":\"server\",\"http_status\":500}\n  ok  qua relay 500: không lộ; error = [[\"message\",\"recoverable\"]]\n{\"event\":\"llm_provider_error\",\"provider\":\"gemini\",\"model\":\"gemini-3.1-pro\",\"category\":\"network\",\"http_status\":null,\"attempt\":1}\n{\"event\":\"chat_llm_result\",\"ok\":false,\"provider\":\"gemini\",\"attempts\":1,\"error_category\":\"network\",\"http_status\":null}\n  ok  qua relay mạng: không lộ; error = [[\"message\",\"recoverable\"]]\nPASS",
       "tier": 2
     },
@@ -180,7 +180,7 @@
       "eval": "eval/invariants/planner/back/chat/inv-004-tin-hieu-suc-khoe-khong-ro-du-lieu.mjs",
       "kind": "node",
       "status": "PASS",
-      "ms": 6549,
+      "ms": 6536,
       "out": "ông rò []\n  ok thẳng tin #4 (LLM=402): không rò []\n  ok thẳng tin #5 (LLM=500): không rò []\n  ok thẳng tin #6 (LLM=402): không rò []\n  ok thẳng tin #7 (LLM=throw): không rò []\n  ok thẳng tin #8 (LLM=429): không rò []\n  ok thẳng tin #9 (LLM=ok): không rò []\n  ok thẳng tin #10 (LLM=402): không rò []\n  ok relay tin #1 (LLM=500): không rò []\n  ok relay tin #2 (LLM=402): không rò []\n  ok relay tin #3 (LLM=500): không rò []\n  ok relay tin #4 (LLM=402): không rò []\n  ok relay tin #5 (LLM=500): không rò []\n  ok relay tin #6 (LLM=402): không rò []\n  ok relay tin #7 (LLM=throw): không rò []\n  ok relay tin #8 (LLM=429): không rò []\n  ok relay tin #9 (LLM=ok): không rò []\n  ok relay tin #10 (LLM=402): không rò []\n  ok có tín hiệu để kiểm (log=48, PostHog=20, Slack=2); thiếu thì phép kiểm vô nghĩa\nPASS",
       "tier": 2
     },
@@ -188,7 +188,7 @@
       "eval": "eval/invariants/planner/back/chat/inv-005-kenh-quan-sat-hong-khong-doi-sse.mjs",
       "kind": "node",
       "status": "PASS",
-      "ms": 20853,
+      "ms": 20976,
       "out": "ok không cấu hình gì, lỗi LLM: 200 và kết bằng error (conversation,intent,error)\n  ok không cấu hình gì, LLM tốt: kết bằng done (conversation,intent,chunk,meta,done)\n  ok chỉ webhook, không KV: giữ nguyên hành vi chat \n  ok KV hỏng: giữ nguyên hành vi chat \n  ok Slack 500: giữ nguyên hành vi chat \n  ok Slack lỗi mạng: giữ nguyên hành vi chat \n  ok PostHog 500: giữ nguyên hành vi chat \n  ok PostHog lỗi mạng: giữ nguyên hành vi chat \n  ok biến rỗng: giữ nguyên hành vi chat \nPASS",
       "tier": 2
     },
@@ -196,7 +196,7 @@
       "eval": "eval/invariants/planner/back/chat/inv-006-chat-khong-tieu-han-muc-ghi-kv.mjs",
       "kind": "node",
       "status": "PASS",
-      "ms": 17222,
+      "ms": 17374,
       "out": "ok webhook+PostHog: hạn mức ghi KV ngoài rl:* \n  ok không webhook: hạn mức ghi KV ngoài rl:* \nPASS",
       "tier": 2
     },
@@ -204,17 +204,41 @@
       "eval": "eval/invariants/planner/back/chat/inv-007-kenh-quan-sat-treo-khong-cham-sse.mjs",
       "kind": "node",
       "status": "PASS",
-      "ms": 22450,
-      "out": "ok Slack treo 30s qua chuỗi 8 tin lỗi: mọi tin kết thúc < 3000ms \n  ok PostHog treo 30s, LLM=500: 291ms / đóng 291ms\n  ok KV ngoài rl:* chậm 30s, LLM=500: 299ms / đóng 299ms\n  ok PostHog treo 30s, LLM=ok: 45ms / đóng 45ms\n  ok KV ngoài rl:* chậm 30s, LLM=ok: 42ms / đóng 42ms\nPASS",
+      "ms": 22463,
+      "out": "ok Slack treo 30s qua chuỗi 8 tin lỗi: mọi tin kết thúc < 3000ms \n  ok PostHog treo 30s, LLM=500: 295ms / đóng 295ms\n  ok KV ngoài rl:* chậm 30s, LLM=500: 286ms / đóng 287ms\n  ok PostHog treo 30s, LLM=ok: 38ms / đóng 38ms\n  ok KV ngoài rl:* chậm 30s, LLM=ok: 49ms / đóng 49ms\nPASS",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/back/chat/inv-008-canh-bao-chi-khoa-khi-slack-2xx.mjs",
       "kind": "node",
       "status": "PASS",
-      "ms": 15971,
+      "ms": 16117,
       "out": "ok Slack 500 ở lần cảnh báo đầu: tin lỗi kế tiếp POST lại đúng 1 lần (nhận 1)\n  ok Slack 429 ở lần cảnh báo đầu: tin lỗi kế tiếp POST lại đúng 1 lần (nhận 1)\n  ok Slack 404 ở lần cảnh báo đầu: tin lỗi kế tiếp POST lại đúng 1 lần (nhận 1)\n  ok Slack throw ở lần cảnh báo đầu: tin lỗi kế tiếp POST lại đúng 1 lần (nhận 1)\n  ok đối chứng Slack 200: tin lỗi kế tiếp im lặng (nhận 0)\n  ok đối chứng Slack 204: tin lỗi kế tiếp im lặng (nhận 0)\nPASS",
       "tier": 2
+    },
+    {
+      "eval": "eval/T-274/adv-01-quet-min-3-chu-so-toi-3000tr-venue-theo-ban.mjs",
+      "kind": "node",
+      "status": "PASS",
+      "ms": 10066,
+      "out": "PASS 3000000 giá 0,001..3000 tr khớp fmtTr front (gồm ≥ 1000 tr, /bàn, Theo số bàn)",
+      "tier": 3
+    },
+    {
+      "eval": "eval/T-274/adv-02-gia-bien-null-0-nan-chuoi-mot-dau.mjs",
+      "kind": "node",
+      "status": "PASS",
+      "ms": 38,
+      "out": "PASS 17 ca biên + 4 ca venue",
+      "tier": 3
+    },
+    {
+      "eval": "eval/T-274/adv-03-gia-am-giu-dau-nhu-the.mjs",
+      "kind": "node",
+      "status": "PASS",
+      "ms": 35,
+      "out": "WARN giá âm: thẻ \"-1,5-5tr\" prompt \"1,5-5tr\" (ngoài miền dữ liệu, minor)",
+      "tier": 3
     }
   ],
   "hint": ""
