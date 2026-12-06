@@ -1,3 +1,4 @@
+# ĐỀ XUẤT T-271 (ADR-028: chờ trong bat-bien-cho-merge/): INV-A v3 = inv-001 hiện hành, DUY NHẤT đổi DEFAULTS makeup (3, 8) -> (1.5, 5) (ADR-180 mục 1). Mốc thay vào eval/invariants/planner/vendor/inv-001: lúc Sync tohong-back chạy sau merge PR tohong (Chief làm), không phải lúc merge PR: inv-001 đọc pool back main, chỉ đổi khi Sync xong.
 #!/usr/bin/env python3
 # Rút khi T-217 v2 qua Spec Gate 2026-11-20 (spec-critic), nguồn: T-217 (products/T-217-venue-ai-mode-verified.md v2, mục Bất biến đề xuất). Bản gốc: eval/T-217/inv-proposed-001-v2-pool-gia-co-nguon-va-khung-nhat-quan.py
 # ĐÍCH: THAY eval/invariants/planner/vendor/inv-001 (INV-A v2, ADR-139). Chief đổi ngay trước lần chạy gate cuối, khi PR back T-217 merge (ADR-139: v1 hết hiệu lực khi PR back merge).
@@ -27,7 +28,7 @@ if not HQ: print("FAIL không dò được gốc tohong-hq (scripts/gate.py) t�
 B = next((os.path.abspath(p) for p in (os.environ.get("TOHONG_BACK_REPO"), os.path.join(HQ, "..", "tohong-back")) if p and os.path.isfile(os.path.join(p, "lib", "vendorPool.generated.js"))), None)
 if not B: print("PASS chưa áp dụng (không thấy tohong-back)"); sys.exit(0)
 BANDS = {"attire": (0.3, 60), "ceremony": (0.5, 100), "decor": (0.5, 300), "honeymoon": (1, 200), "jewelry": (0.5, 150), "makeup": (1, 100), "photography": (0.5, 150), "stationery": (0.3, 50), "transport": (0.5, 60), "venue": (2, 20)}
-DEFAULTS = {"photography": (15, 30), "venue": (5, 15), "decor": (10, 50), "attire": (8, 25), "makeup": (3, 8), "ceremony": (5, 15), "jewelry": (10, 40), "transport": (3, 8), "stationery": (2, 6), "honeymoon": (20, 60)}
+DEFAULTS = {"photography": (15, 30), "venue": (5, 15), "decor": (10, 50), "attire": (8, 25), "makeup": (1.5, 5), "ceremony": (5, 15), "jewelry": (10, 40), "transport": (3, 8), "stationery": (2, 6), "honeymoon": (20, 60)}
 r1 = lambda x: math.floor(x * 10 + 0.5) / 10
 def pct(a, p):
     a = sorted(a); k = (len(a) - 1) * p; f = math.floor(k); c = min(f + 1, len(a) - 1); return a[f] + (a[c] - a[f]) * (k - f)

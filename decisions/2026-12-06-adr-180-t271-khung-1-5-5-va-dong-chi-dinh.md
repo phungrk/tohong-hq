@@ -23,3 +23,7 @@ Adversary T-272 (evalplus adv-01): tohong-back lib/matchFormatter.js formatPrice
 ## Phụ lục 4 (06/12): Capu "T-274 và T-272 merge luôn"
 
 Uỷ quyền merge không chờ 48 giờ cho hai việc bậc B. T-274 merge https://github.com/phungrk/tohong-back/pull/100; inv-009 (giá prompt chat = giá thẻ) vào bể planner/back/chat. T-272 chạy lại gate (adv-01 giờ phải xanh vì back đã sửa) + adversary rồi merge PR https://github.com/phungrk/tohong/pull/167, Sync, thay inv-001 bằng bản v3 (DEFAULTS makeup 1.5, 5) lúc Sync.
+
+## Phụ lục 5 (06/12): T-272 lên app
+
+Chief merge https://github.com/phungrk/tohong/pull/167 (22e6bd9); Sync → https://github.com/phungrk/tohong-back/pull/101: đúng 224 vendor makeup đổi priceMin/priceMax 3–8 → 1,5–5 (estimate_default), không vendor/hạng mục nào khác đổi; Chief merge (f5daa18). inv-001 (planner/vendor) thay bằng bản v3 (DEFAULTS makeup 1.5, 5) đúng lúc Sync xong; PASS 692 vendor trên back main.
