@@ -33,7 +33,7 @@ def main():
                 raise Fail(f"{i}: đổi trường ngoài giá")
             if J(a) != J(b):
                 if not (a["priceSource"] == "estimate_default" and (a["priceMin"], a["priceMax"]) == OLD_MAKEUP_DEFAULT and (b["priceMin"], b["priceMax"]) == MAKEUP_DEFAULT):
-                    raise Fail(f"{i}: giá đổi ngoài 3-8 -> 13,5-20 estimate_default: {a['priceSource']} {a['priceMin']}-{a['priceMax']} -> {b['priceSource']} {b['priceMin']}-{b['priceMax']}")
+                    raise Fail(f"{i}: giá đổi ngoài 3-8 -> 1,5-5 estimate_default: {a['priceSource']} {a['priceMin']}-{a['priceMax']} -> {b['priceSource']} {b['priceMin']}-{b['priceMax']}")
                 n += 1
         return f"{len(own)} vendor giá riêng và mọi vendor hạng mục khác giữ nguyên; {n} vendor makeup nền đổi 3-8 -> {MAKEUP_DEFAULT[0]}-{MAKEUP_DEFAULT[1]}"
     finally:

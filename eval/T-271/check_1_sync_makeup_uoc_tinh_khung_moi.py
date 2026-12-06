@@ -1,4 +1,4 @@
-"""T-271 tiêu chí 1: sau Sync (đường production --styles-only --prune) trên dữ liệu hiện hành, MỌI vendor makeup mang estimate_default có priceMin/priceMax = 13,5-20 (không còn 3-8),
+"""T-271 tiêu chí 1: sau Sync (đường production --styles-only --prune) trên dữ liệu hiện hành, MỌI vendor makeup mang estimate_default có priceMin/priceMax = 1,5-5 (không còn 3-8),
 không có priceAsOf; gồm cả vendor google_places mới thêm (id không có tiền tố marry_). Phải có ít nhất 196 vendor google_places trong số đó."""
 import os as _o, sys as _s
 _s.dont_write_bytecode = True

@@ -1,5 +1,5 @@
 """T-271 tiêu chí 5: khung mặc định mới áp ở mọi đường của generator, không chỉ Sync: (a) sinh đầy đủ (--in pool-vendors.json), (b) --prices-only --base.
-Vendor makeup không có giá riêng và hạng mục chưa đủ 10 mẫu: 13,5-20 estimate_default, không còn 3-8."""
+Vendor makeup không có giá riêng và hạng mục chưa đủ 10 mẫu: 1,5-5 estimate_default, không còn 3-8."""
 import os as _o, sys as _s
 _s.dont_write_bytecode = True
 _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
