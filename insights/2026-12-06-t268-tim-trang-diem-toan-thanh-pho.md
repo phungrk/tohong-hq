@@ -39,3 +39,8 @@ Vòng tự động theo ADR-176 phụ lục 1 (script của Chief, dừng khi l�
 - inv-017 trên tohong main: 196 vendor google_places hợp lệ.
 - Request luỹ kế T-268: search 73, details 204, media 196 → Google ≈ 5,72 USD (đơn giá giả định spec) trên trần 10; Gemini ≈ 0,68 USD trên trần 1.
 - Chưa làm: 80 tiệm chờ duyệt (Gemini no/unsure), 46 trùng/nghi trùng vendor cũ (đề xuất nhận lại place_id) — nằm trong artifact private của run 47586181795 (hết hạn ~20/12).
+
+## Artifact private (Capu gửi 06/12)
+
+- de_xuat_nhan_lai_place_id = 0; nghi_trung_vendor_cu = 24 (5 phone_only, 19 name_only). Chief đọc: ~6 có thể đúng là vendor cũ chưa có place_id (Hanah Bridal, Đẹpp Studio, Makeup mimi ↔ Mimi Beauty, Áo Dài Cưới Tài Lộc Gò Vấp — trùng SĐT; Makeup Myka ↔ Myka Makeup Academy, MyMy Makeup ↔ MyMy Makeup Academy & Studio — tên); phần lớn name_only là doanh nghiệp khác (vd TWedding ↔ Qwedding, Minh Khoa ↔ Hoàng Linh) — có thể là vendor mới bị chặn oan.
+- 80 dòng chờ duyệt (Gemini no 47 / unsure 33; 18 makeup_artist) gửi Capu để chấm bằng AI Mode.
