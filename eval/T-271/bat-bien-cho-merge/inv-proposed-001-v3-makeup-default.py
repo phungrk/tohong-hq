@@ -1,4 +1,4 @@
-# ĐỀ XUẤT T-271 (product, cập nhật theo ADR-180): bản INV-A v3 = inv-001 hiện hành, DUY NHẤT thay đổi bảng DEFAULTS makeup (3, 8) -> (1.5, 5). Chief thay vào eval/invariants/planner/vendor/inv-001 cùng lúc PR tohong T-271 merge (ADR-180 mục 1). Product không tự sửa bể.
+# ĐỀ XUẤT T-271 (ADR-028: chờ trong bat-bien-cho-merge/): INV-A v3 = inv-001 hiện hành, DUY NHẤT đổi DEFAULTS makeup (3, 8) -> (1.5, 5) (ADR-180 mục 1). Mốc thay vào eval/invariants/planner/vendor/inv-001: lúc Sync tohong-back chạy sau merge PR tohong (Chief làm), không phải lúc merge PR: inv-001 đọc pool back main, chỉ đổi khi Sync xong.
 #!/usr/bin/env python3
 # Rút khi T-217 v2 qua Spec Gate 2026-11-20 (spec-critic), nguồn: T-217 (products/T-217-venue-ai-mode-verified.md v2, mục Bất biến đề xuất). Bản gốc: eval/T-217/inv-proposed-001-v2-pool-gia-co-nguon-va-khung-nhat-quan.py
 # ĐÍCH: THAY eval/invariants/planner/vendor/inv-001 (INV-A v2, ADR-139). Chief đổi ngay trước lần chạy gate cuối, khi PR back T-217 merge (ADR-139: v1 hết hiệu lực khi PR back merge).
