@@ -1,5 +1,5 @@
 // T-273 tiêu chí 4: ngoài chuỗi giá, prompt chat không đổi một ký tự. So khối prompt (che hai dòng "   Giá: …" và "   Theo số bàn: …") với bản chụp golden-ngoai-gia.json
-// chụp trên tohong-back main trước T-273. Ca: makeup ước tính (cờ ngân sách + nới lỏng), venue có nguồn giá, photo giá lẻ, không vendor, mọi vendor ngoài pool.
+// chụp trên tohong-back main trước T-273. Bốn ca: makeup ước tính (có cờ ngân sách), venue có nguồn giá (có dòng Theo số bàn), photo giá lẻ, mc số nguyên. Khối nới lỏng, khối không vendor và khối mọi vendor ngoài pool không nằm trong bản chụp.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
