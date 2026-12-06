@@ -19,3 +19,7 @@ Gate T-272 đỏ chỉ vì check_1 đòi ">= 196 vendor google_places" — viế
 ## Phụ lục 3 (06/12): tách việc sửa formatPrice ở back (T-273)
 
 Adversary T-272 (evalplus adv-01): tohong-back lib/matchFormatter.js formatPrice() làm tròn triệu về số nguyên → prompt chat ghi "2-5tr" thay vì "1,5-5tr" khi PR #167 merge; lỗi có sẵn với giá lẻ legacy (1,7; 16,6…). Phân xử: không mở rộng T-272 (tiêu chí một dòng); tách việc T-273 (back, bậc B) sửa formatPrice giữ một chữ số thập phân, merge TRƯỚC PR #167. T-272 chờ T-273; adv-01 xanh khi back đã sửa.
+
+## Phụ lục 4 (06/12): Capu "T-274 và T-272 merge luôn"
+
+Uỷ quyền merge không chờ 48 giờ cho hai việc bậc B. T-274 merge https://github.com/phungrk/tohong-back/pull/100; inv-009 (giá prompt chat = giá thẻ) vào bể planner/back/chat. T-272 chạy lại gate (adv-01 giờ phải xanh vì back đã sửa) + adversary rồi merge PR https://github.com/phungrk/tohong/pull/167, Sync, thay inv-001 bằng bản v3 (DEFAULTS makeup 1.5, 5) lúc Sync.
