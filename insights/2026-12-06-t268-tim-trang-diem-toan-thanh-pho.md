@@ -26,3 +26,7 @@
 ## Lô add 1 (06/12)
 
 Capu: "merge #157 rồi chạy add lô đầu". Chief merge https://github.com/phungrk/tohong/pull/157 (05545b8), chạy add https://github.com/phungrk/tohong/actions/runs/47607243724 (limit 30): P268_ADDED n=30, 60 request ảnh (details + media). PR dữ liệu https://github.com/phungrk/tohong/pull/158 (bậc C — Capu xem ảnh rồi merge). Chief chạy 75 bất biến planner/vendor/** trên nhánh PR: 75/75 PASS (inv-017: 30 vendor google_places hợp lệ; inv-026: báo cáo nhận theo tên dựng lại đúng).
+
+## Lô 1 lên app, lô 2 (06/12)
+
+Capu: "merge #158 rồi chạy sync và lô tiếp". Chief merge https://github.com/phungrk/tohong/pull/158 (cef56ef); Sync → https://github.com/phungrk/tohong-back/pull/92: pool 497 → 527, chỉ thêm 30 vendor google_places (hạng mục makeup, có ảnh, giá estimate_default 3–8 triệu, gu trống), không vendor cũ nào đổi; Chief merge (e877dcd). Lô 2: run https://github.com/phungrk/tohong/actions/runs/47608181934, P268_ADDED n=30, PR https://github.com/phungrk/tohong/pull/159; 75/75 bất biến planner/vendor/** PASS trên nhánh PR.
