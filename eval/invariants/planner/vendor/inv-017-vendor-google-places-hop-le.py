@@ -5,7 +5,7 @@ Vendor có nguồn `google_places` (vendor mới từ tìm theo hạng mục, AD
  (1) id == "google_places_" + sha1(place_id)[:12] với place_id là của dòng enrichment_log[source=google_maps] DUY NHẤT của bản ghi;
  (2) place_id đó không thuộc bản ghi có id khác (một place_id, một vendor; bản ghi cùng id ở nhiều thư mục hạng mục là một vendor);
  (3) có đúng 1 dòng enrichment_log[source=google_places] với decision thuộc {gemini_yes, capu_yes, ai_mode_yes} và place_id trùng;
- (4) gu để trống (style_tags rỗng), không price_range (giá luôn là khung ước tính của hạng mục), ai_mode_result null/vắng, verification_status != verified (chỉ Capu duyệt tay mới đổi, việc khác);
+ (4) gu để trống (style_tags rỗng), không price_range (giá luôn là khung ước tính của hạng mục), ai_mode_result null/vắng (ADR-180: hoặc closed/not_found kèm dòng google_ai_mode cùng cờ), verification_status != verified (chỉ Capu duyệt tay mới đổi, việc khác);
  (5) số đánh giá Google ghi trong reviews[google_maps].count >= 2; có đúng 1 ảnh google_photos với uri https *.googleusercontent.com, không places.googleapis.com, và tên tác giả khác rỗng.
 Ngoại lệ có chủ đích (v2): vendor mà luật đánh giá (review_rule, INV-029) đã gỡ place_id và ảnh vì số đánh giá Google tụt dưới 2 — id nằm trong `<hạng mục>/low-review-demoted.csv` — được bỏ qua; đó là hành vi mong muốn (nơi đó không còn đáng tin để hiện), không phải vi phạm. Vendor ở trạng thái đó mà KHÔNG có dòng báo cáo thì đỏ (gỡ mà không ai thấy).
 Lý do: vendor sinh bằng máy từ Google không được mang gu/giá/xác minh không có bằng chứng, và không được trùng/gán nhầm place_id. Không mạng, chỉ đọc. Repo: TOHONG_REPO hoặc ../tohong cạnh tohong-hq.
@@ -47,7 +47,12 @@ for vid, rs in recs.items():
         if len(gp) != 1 or gp[0].get("place_id") != pid or gp[0].get("decision") not in ("gemini_yes", "capu_yes", "ai_mode_yes"): bad.append("%s: thiếu/ sai dòng google_places (place_id, decision)" % vid)
         if v.get("style_tags"): bad.append("%s: gu phải trống" % vid)
         if v.get("price_range"): bad.append("%s: không được có price_range" % vid)
-        if v.get("ai_mode_result") is not None: bad.append("%s: ai_mode_result phải null/vắng" % vid)
+        # ADR-180: cờ gỡ (closed/not_found) chỉ được có khi kèm dòng google_ai_mode ghi đúng cờ đó (vendor bị gỡ khỏi pool, có bằng chứng).
+        amr = v.get("ai_mode_result")
+        if amr is not None:
+            ai = [e for e in v.get("enrichment_log") or [] if e.get("source") == "google_ai_mode"]
+            if amr not in ("closed", "not_found") or not ai or (ai[-1].get("changes") or {}).get("ai_mode_result") != amr:
+                bad.append("%s: ai_mode_result phải null/vắng (hoặc closed/not_found kèm dòng google_ai_mode)" % vid)
         if v.get("verification_status") == "verified": bad.append("%s: không được tự verified" % vid)
         rv = [r for r in v.get("reviews") or [] if r.get("source") == "google_maps"]
         if not rv or (rv[0].get("count") or 0) < 2: bad.append("%s: dưới 2 đánh giá Google" % vid)
