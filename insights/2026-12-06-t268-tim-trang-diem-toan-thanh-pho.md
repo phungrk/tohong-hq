@@ -30,3 +30,12 @@ Capu: "merge #157 rồi chạy add lô đầu". Chief merge https://github.com/p
 ## Lô 1 lên app, lô 2 (06/12)
 
 Capu: "merge #158 rồi chạy sync và lô tiếp". Chief merge https://github.com/phungrk/tohong/pull/158 (cef56ef); Sync → https://github.com/phungrk/tohong-back/pull/92: pool 497 → 527, chỉ thêm 30 vendor google_places (hạng mục makeup, có ảnh, giá estimate_default 3–8 triệu, gu trống), không vendor cũ nào đổi; Chief merge (e877dcd). Lô 2: run https://github.com/phungrk/tohong/actions/runs/47608181934, P268_ADDED n=30, PR https://github.com/phungrk/tohong/pull/159; 75/75 bất biến planner/vendor/** PASS trên nhánh PR.
+
+## Hoàn tất (06/12)
+
+Vòng tự động theo ADR-176 phụ lục 1 (script của Chief, dừng khi lệch điều kiện): 6 vòng, mỗi vòng 75/75 bất biến PASS trên PR dữ liệu và pool chỉ thêm vendor google_places_. PR dữ liệu đã merge: tohong #158, #159–#164, #165 (chỉ sổ của lần add cuối, n=0). PR pool đã merge: tohong-back #92–#98.
+
+- **Pool: 497 → 693 vendor (+196 trang điểm có ảnh thật).** 4/200 bỏ qua vì Google không có ảnh (no_photo).
+- inv-017 trên tohong main: 196 vendor google_places hợp lệ.
+- Request luỹ kế T-268: search 73, details 204, media 196 → Google ≈ 5,72 USD (đơn giá giả định spec) trên trần 10; Gemini ≈ 0,68 USD trên trần 1.
+- Chưa làm: 80 tiệm chờ duyệt (Gemini no/unsure), 46 trùng/nghi trùng vendor cũ (đề xuất nhận lại place_id) — nằm trong artifact private của run 47586181795 (hết hạn ~20/12).
