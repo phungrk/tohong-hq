@@ -22,3 +22,7 @@
 1. Merge PR sổ #157 (bước add đọc chi luỹ kế từ main).
 2. Chạy add theo lô 30 cho 200 vendor (≈ 7 lô; ảnh ước 200 × ~0,014 ≈ 2,8 USD → tổng Google ≈ 5,7 USD < 10).
 3. Danh sách chờ duyệt (80) và đề xuất nhận lại place_id cho vendor cũ nằm trong artifact `private/` của run (14 ngày) — phiên cloud không tải được artifact (proxy chặn); Capu tải ở trang run nếu muốn duyệt.
+
+## Lô add 1 (06/12)
+
+Capu: "merge #157 rồi chạy add lô đầu". Chief merge https://github.com/phungrk/tohong/pull/157 (05545b8), chạy add https://github.com/phungrk/tohong/actions/runs/47607243724 (limit 30): P268_ADDED n=30, 60 request ảnh (details + media). PR dữ liệu https://github.com/phungrk/tohong/pull/158 (bậc C — Capu xem ảnh rồi merge). Chief chạy 75 bất biến planner/vendor/** trên nhánh PR: 75/75 PASS (inv-017: 30 vendor google_places hợp lệ; inv-026: báo cáo nhận theo tên dựng lại đúng).
