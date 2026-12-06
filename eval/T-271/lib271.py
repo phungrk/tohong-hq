@@ -12,7 +12,7 @@ Fail = R.Fail
 MAKEUP_DEFAULT = (1.5, 5)   # khung mới của estimate_default hạng mục makeup (triệu VND mỗi gói); Capu chốt ADR-180 theo bằng chứng ADR-179
 OLD_MAKEUP_DEFAULT = (3, 8)
 PRICE = ("priceMin", "priceMax", "priceSource", "priceAsOf")
-INV_A_PROPOSED = os.path.join(HQ, "eval", "T-271", "inv-proposed-001-v3-makeup-default.py")
+INV_A_PROPOSED = os.path.join(HQ, "eval", "T-271", "bat-bien-cho-merge", "inv-proposed-001-v3-makeup-default.py")
 r1 = lambda x: math.floor(x * 10 + 0.5) / 10
 
 
