@@ -1,6 +1,7 @@
 # Spec T-271: Khung giá ước tính hạng mục trang điểm
 
 ## Lịch sử sửa
+- Sửa eval (không tính vòng; dữ liệu đổi sau PR #166 gỡ Chi Đinh, pool còn 195 google_places): check_1 bỏ ngưỡng cứng ">= 196", đếm động vendor google_places vào pool (ai_mode_result không closed/not_found), yêu cầu >= 1 và mọi vendor đó mang 1,5-5.
 - Vòng 1 (defect T-271-D1): sửa Hành vi 1 (13,5/20 -> 1,5/5); sửa câu Bằng chứng và Giả thuyết (khung là bảng tay Capu chốt theo n=4 giá lẻ, thấp hơn thực tế với studio trọn gói); Hành vi 3 viết rõ; tiêu chí 4 đổi thành đo hành vi (10 mẫu / 8 mẫu); bản INV-A đề xuất chuyển vào `bat-bien-cho-merge/` và ghi mốc thay vào bể.
 - v1 (cập nhật trước khi spec-critic đọc, theo ADR-179/ADR-180): khung đổi từ 13,5-20 tr (P25-P75 của 9 mẫu legacy_marry, toàn giá gói trọn gói studio) thành **1,5-5 tr** do Capu chốt sau khi tra giá thật 30 vendor lẻ. Sửa: mục Bằng chứng, Hành vi, Diff hành vi, Hai phương án, Bất biến đề xuất, tiêu chí 4 (eval không còn đo P25-P75, đo trích dẫn ADR + khung) và các số trong eval 1, 3, 4, 5.
 
@@ -49,7 +50,7 @@ Phương án đã chọn (A, theo ADR-180): đổi **một dòng** `PRICE_DEFAUL
 ## Tiêu chí chấp nhận và eval
 | # | Tiêu chí (có/không) | Eval |
 | --- | --- | --- |
-| 1 | Sau Sync, mọi vendor makeup `estimate_default` = 1,5-5 tr, không `priceAsOf`, gồm >= 196 google_places | `python3 -I eval/T-271/check_1_sync_makeup_uoc_tinh_khung_moi.py` |
+| 1 | Sau Sync, mọi vendor makeup `estimate_default` = 1,5-5 tr, không `priceAsOf`, gồm mọi vendor google_places vào pool (đếm động từ dữ liệu, >= 1) | `python3 -I eval/T-271/check_1_sync_makeup_uoc_tinh_khung_moi.py` |
 | 2 | Giá riêng (`legacy_marry`/`verified`) và mọi hạng mục khác giống từng byte; vendor makeup nền chỉ đổi bốn trường giá, chỉ 3-8 -> 1,5-5 | `python3 -I eval/T-271/check_2_gia_rieng_va_hang_muc_khac_khong_doi.py` |
 | 3 | Pool sau Sync thoả INV-A phiên bản đề xuất (chỉ đổi DEFAULTS makeup) | `python3 -I eval/T-271/check_3_inv_a_de_xuat_xanh.py` |
 | 4 | Đủ 10 mẫu legacy_marry (thêm 1 vendor có giá hợp lệ) thì mọi makeup không giá sang estimate_category P25-P75 có priceAsOf, không còn 1,5-5; còn 8 mẫu thì vẫn 1,5-5 | `python3 -I eval/T-271/check_4_khung_tu_dong_thay_khi_du_10_mau.py` |

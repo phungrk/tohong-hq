@@ -11,3 +11,7 @@
 ## Phụ lục 1 (06/12)
 
 Capu: "merge #166 rồi chạy sync". Chief merge https://github.com/phungrk/tohong/pull/166 (2d53427); Sync → PR https://github.com/phungrk/tohong-back/pull/99: pool 693 → 692, chỉ gỡ google_places_22f891ed197c; Chief merge. Spec T-271 qua Spec Gate vòng 2; tạo việc Engineering T-272.
+
+## Phụ lục 2 (06/12): eval T-271 check_1 phụ thuộc dữ liệu
+
+Gate T-272 đỏ chỉ vì check_1 đòi ">= 196 vendor google_places" — viết trước khi Capu cho gỡ Chi Đinh (#166), pool còn 195. Lỗi dựng eval phụ thuộc dữ liệu, không phải lỗi code và không phải eval bị sửa cho khớp code: Product đổi sang đếm động (mọi vendor google_places sẽ vào pool phải mang khung mới, số đó ≥ 1). Không tính vòng rework (tiền lệ T-232/T-248).
