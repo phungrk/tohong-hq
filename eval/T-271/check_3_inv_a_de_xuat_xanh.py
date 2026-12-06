@@ -1,4 +1,4 @@
-"""T-271 tiêu chí 3: pool sau Sync thoả INV-A phiên bản đề xuất (eval/T-271/inv-proposed-001-v3-makeup-default.py: giống planner/vendor/inv-001 hiện hành, chỉ bảng DEFAULTS makeup 3-8 -> 13,5-20).
+"""T-271 tiêu chí 3: pool sau Sync thoả INV-A phiên bản đề xuất (eval/T-271/inv-proposed-001-v3-makeup-default.py: giống planner/vendor/inv-001 hiện hành, chỉ bảng DEFAULTS makeup 3-8 -> 1,5-5).
 (Bản inv-001 hiện hành sẽ ĐỎ trên pool này: đó là lý do đề nghị đổi bất biến, xem spec.)"""
 import os as _o, sys as _s
 _s.dont_write_bytecode = True

@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.join(HQ, "eval", "lib"))
 import regen_fixture as R  # noqa: E402
 
 Fail = R.Fail
-MAKEUP_DEFAULT = (13.5, 20)   # khung mới của estimate_default hạng mục makeup (triệu VND mỗi gói); spec T-271 mục Hành vi 1
+MAKEUP_DEFAULT = (1.5, 5)   # khung mới của estimate_default hạng mục makeup (triệu VND mỗi gói); Capu chốt ADR-180 theo bằng chứng ADR-179
 OLD_MAKEUP_DEFAULT = (3, 8)
 PRICE = ("priceMin", "priceMax", "priceSource", "priceAsOf")
 INV_A_PROPOSED = os.path.join(HQ, "eval", "T-271", "inv-proposed-001-v3-makeup-default.py")
