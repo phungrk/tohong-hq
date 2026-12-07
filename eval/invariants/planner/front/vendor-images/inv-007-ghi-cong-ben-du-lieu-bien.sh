@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# ADR-182 (T-275): trỏ sang file đo bản thay ở eval/T-275/thay-the/ — dựng dữ liệu mẫu bằng twin/fixture thay vì đòi pool thật có vendor đặc biệt; mọi kiểm tra tính chất giữ nguyên.
 # Nguồn: T-189 Code Gate (adversary, eval tầng 3 adv-01..03), mở rộng INV-006 sang dữ liệu biên.
 # Bất biến: quy tắc ghi công của INV-006 (ảnh Google hiện kèm tên tác giả nhìn thấy được, cách khung ảnh <= 32px, 390px) vẫn giữ khi:
 #   (1) hàng Vendors đã lưu có tên vendor THẬT dài nhất pool và/hoặc dòng "giá đã cập nhật" (dòng phụ nhiều dòng);
@@ -10,7 +11,7 @@
 set -u
 HQ="$(cd "$(dirname "$0")" && pwd)"; while [ "$HQ" != "/" ] && [ ! -f "$HQ/scripts/gate.py" ]; do HQ="$(dirname "$HQ")"; done
 for n in adv-01-da-luu-gia-doi-ten-dai adv-02-chat-khong-diem-ten-dai adv-03-ngan-sach-ten-dai; do
-  r="$(bash "$HQ/eval/T-189/$n.sh" 2>&1 | head -1)"
+  r="$(bash "$HQ/eval/T-275/thay-the/T-189/$n.sh" 2>&1 | head -1)"
   [ "$r" = "PASS" ] || { echo "FAIL $n: $r"; exit 1; }
 done
 echo PASS; exit 0
