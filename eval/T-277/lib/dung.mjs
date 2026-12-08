@@ -1,15 +1,15 @@
 // Dựng vendor/hồ sơ mẫu cho eval T-277. Không đọc pool thật, không mạng, không ghi repo sản phẩm (ADR-182).
-// Repo back: $TOHONG_BACK_REPO, rồi cwd, rồi ../tohong-back (cùng cấp tohong-hq). Không thấy repo thì PASS "chưa áp dụng".
+// Repo back: $TOHONG_BACK_REPO, rồi cwd, rồi ../tohong-back (cùng cấp tohong-hq). Không thấy repo thì FAIL (không PASS rỗng: Code Gate chạy máy không có repo phải đỏ).
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 const here = path.dirname(new URL(import.meta.url).pathname);
 const cands = [process.env.TOHONG_BACK_REPO, process.cwd(), path.resolve(here, "..", "..", "..", "..", "tohong-back")];
 export const REPO = cands.find((c) => c && fs.existsSync(path.join(c, "lib", "vendorMatcher.js")));
-export const bail = () => { if (!REPO) { console.log("PASS chưa áp dụng (không thấy tohong-back)"); process.exit(0); } };
+export const bail = () => { if (!REPO) { console.log("FAIL không thấy repo tohong-back (đặt TOHONG_BACK_REPO)"); process.exit(1); } };
 bail();
 export const VM = await import(pathToFileURL(path.join(REPO, "lib/vendorMatcher.js")).href);
-export const CM = await import(pathToFileURL(path.join(REPO, "lib/chatMatcher.js")).href);
 export const { computeMatches } = VM;
 
 export const ALL_MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -43,4 +43,29 @@ export function caCapu() {
     mk("m_vu", { styles: ["soft", "modern"], rating: 4.6, reviewCount: 11 }),
     ...[1, 2, 3, 4, 5, 6].map((i) => mk("g_" + i, { styles: [], rating: 4.9, reviewCount: 500 + i, photos: [GPHOTO("Tác giả " + i)], priceSource: "estimate_default" })),
   ];
+}
+
+// Đường chat đo hộp đen (như inv-039): chép repo back vào thư mục tạm, ghi pool dựng vào vendorPool.generated.js, gọi buildChatContext như production.
+// Không cần điểm nối nào trong code sản phẩm. Trả [{vendor_id, final_score}] theo thứ tự hiện cho người dùng. Repo thật không bị ghi.
+export async function chatTop(pool, { message = "Gợi ý makeup cô dâu 10tr", styles = ["korean"] } = {}) {
+  const t = fs.mkdtempSync(path.join(os.tmpdir(), "t277-"));
+  try {
+    for (const d of ["lib", "providers"]) if (fs.existsSync(path.join(REPO, d))) fs.cpSync(path.join(REPO, d), path.join(t, d), { recursive: true });
+    fs.cpSync(path.join(REPO, "test", "helpers"), path.join(t, "test", "helpers"), { recursive: true });
+    fs.cpSync(path.join(REPO, "package.json"), path.join(t, "package.json"));
+    if (fs.existsSync(path.join(REPO, "node_modules"))) fs.symlinkSync(fs.realpathSync(path.join(REPO, "node_modules")), path.join(t, "node_modules"));
+    fs.writeFileSync(path.join(t, "lib", "vendorPool.generated.js"), "export const GENERATED_VENDOR_POOL = " + JSON.stringify(pool) + ";\n");
+    const imp = (p) => import(pathToFileURL(path.join(t, p)).href);
+    const [cc, mb, vo] = await Promise.all([imp("lib/contextBuilder.js"), imp("test/helpers/memoryBucket.js"), imp("lib/vendorOverlay.js")]);
+    const bucket = new mb.MemoryBucket();
+    bucket.data.set("data/couples/c1/profile.yaml", JSON.stringify({ couple: { city: "HCMC", wedding_date: "2027-06-15" }, preferences: { style_tags: styles }, guest_count: 200 }));
+    vo.resetOverlayCache();
+    const of = globalThis.fetch, ow = console.warn;
+    globalThis.fetch = async (u) => { throw new Error("không được gọi mạng: " + u); };
+    console.warn = () => {};
+    try {
+      const r = await cc.buildChatContext({ CHAT_DATA: bucket }, "c1", null, message, null, "u1");
+      return (r?.matchMetadata?.matches || []).map((m) => ({ vendor_id: m.vendor_id, final_score: m.final_score }));
+    } finally { globalThis.fetch = of; console.warn = ow; }
+  } finally { fs.rmSync(t, { recursive: true, force: true }); }
 }
