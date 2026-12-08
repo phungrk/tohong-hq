@@ -14,7 +14,11 @@ DECISION = "decisions/2026-11-08-adr-048-capu-duyet-tay-4-venue.md"
 OVERRIDES = "manual_overrides.json"
 ENRICH = ["enrich.py", "--state", "HCMC", "--category", "venue", "--budget", "5.0"]
 RESOLVE = ["resolve_overrides.py", "--state", "HCMC"]
-REFRESH = ["refresh_photos.py", "--input", "output/HCMC/venue/vendors.json", "--max-photos", "2", "--min-age-days", "25", "--max-requests", "6"]
+# T-280 (ADR-185): workflow lấy ảnh lần đầu (resolve-overrides.yml) gọi refresh_photos.py kèm --include-no-photos sau tohong#169 (T-276 đổi mặc định:
+# bỏ vendor chưa có ảnh). Cờ chỉ thêm khi CLI của repo đang đo có cờ ấy, để cùng một file đo chạy được trên bản trước #169 (bản đó từ chối cờ lạ).
+_RP = os.path.join(c.tohong(), "tools", "scraper", "refresh_photos.py")
+_NOPH = ["--include-no-photos"] if "--include-no-photos" in open(_RP, encoding="utf-8").read() else []
+REFRESH = ["refresh_photos.py", "--input", "output/HCMC/venue/vendors.json", "--max-photos", "2", "--min-age-days", "25"] + _NOPH + ["--max-requests", "6"]
 ALLOWED = {"accept_place", "remove", "temporarily_closed", "reject_match"}
 
 
