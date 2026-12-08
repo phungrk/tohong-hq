@@ -32,3 +32,6 @@ Capu: "đồng ý trừ 20 điểm, giữ 0 USD".
 
 ## Phụ lục 4 (2026-12-08): merge T-278 không chờ 48 giờ
 Chief báo: "Nếu adversary chấp nhận, em merge luôn" (bậc B); Capu: "ok, báo anh khi merge xong". Chief merge https://github.com/phungrk/tohong-back/pull/103 ngay khi adversary accept, gate GREEN, inv-011 chờ merge PASS, không xung đột.
+
+## Phụ lục 5 (2026-12-08): T-278 merged
+https://github.com/phungrk/tohong-back/pull/103 merge 60ad41d sau adversary accept (gate GREEN 47/47). inv-011 (vendor có ảnh không thua chỉ vì style) PASS trên main mới → chuyển vào eval/invariants/planner/vendor/matching/ theo ADR-028.
