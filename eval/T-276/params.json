@@ -1,0 +1,1 @@
+{"H": 28, "ghi_chu": "H = hạn thật của photoUri Google (ngày). 28 = giả định cận dưới (spec v2). Capu đo xong thì đổi số này bằng một lần sửa spec (product), không sửa eval cho khớp. Mọi ngưỡng của eval suy ra từ H qua plan() trong _t276.py, đúng bảng 'Ngưỡng theo hạn H' của spec."}
