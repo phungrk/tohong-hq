@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Nguồn: T-276 (spec products/T-276-lam-moi-anh-google-theo-tuoi.md, Hành vi 6 và "Bất biến đề xuất" INV-A).
 Nằm ở eval/T-276/bat-bien-cho-merge/ cho tới khi PR code T-276 merge và bất biến xanh trên main (ADR-028); Chief of Staff đưa vào eval/invariants/planner/vendor/images/ và đặt số sau khi Spec critic rút.
-INV-??? · Mọi ảnh Google trong pool vendor của tohong-back có `fetchedAt` hợp lệ và tuổi của nó tại ngày sinh pool (`VENDOR_PHOTOS_AS_OF`) nằm trong [0, 25) ngày (v2: 25 = hạn giả định 28 - biên 3; đổi theo bảng 'Ngưỡng theo hạn H' của spec).
+INV-??? · Mọi ảnh Google trong pool vendor của tohong-back có `fetchedAt` hợp lệ và tuổi của nó tại ngày sinh pool (`VENDOR_PHOTOS_AS_OF`) nằm trong (-1, 25) ngày (v2: 25 = hạn giả định 28 - biên 3; đổi theo bảng 'Ngưỡng theo hạn H' của spec).
 Lý do: photoUri Google hết hạn sau khoảng 30 ngày (quan sát: lấy 07/11 lỗi 08/12; lấy 06/12 còn chạy; giả định hạn thật >= 28). Đây là LƯỚI PHỤ ở dữ liệu pool (mọi lối sinh); lớp chính là ẩn theo đồng hồ lúc phục vụ (check_7). Tuổi tính tới 00:00 UTC ngày mốc nên có thể thấp hơn tuổi thật tới 1 ngày; ảnh còn trong pool ở tuổi < 25
 lúc sinh thì hiện tối đa < 25 ngày, cách hạn giả định >= 3 ngày. Đây là điều kiện về DỮ LIỆU, đo được không cần đồng hồ; phần "ẩn theo đồng hồ lúc phục vụ" do check_7 đo.
 Cách đo: đọc lib/vendorPool.generated.js; giải mã JSON sau mọi `export const <TÊN> =`; yêu cầu VENDOR_PHOTOS_AS_OF là chuỗi YYYY-MM-DD hợp lệ; duyệt mọi phần tử có source google (hoặc url *.googleusercontent.com):
-  fetchedAt phải là ISO 8601 parse được, không ở sau mốc ngày, và mốc ngày - fetchedAt < 18 ngày. In số ảnh đã kiểm và tuổi lớn nhất.
+  fetchedAt phải là ISO 8601 parse được, trước 00:00 UTC NGÀY SAU mốc (ảnh lấy trong chính ngày mốc, vd cron 19:17 UTC rồi sinh pool ngay, có tuổi âm tới -1),
+  và mốc ngày - fetchedAt < 25 ngày. In số ảnh đã kiểm và tuổi lớn nhất.
+Spec-critic sửa bản nháp của product tại Spec Gate lần 2 (2026-12-08): cận dưới [0 thành (-1 (bản nháp đỏ với MỌI pool production vì workflow làm mới chạy 19:17 UTC
+  rồi kích sync-vendor-pool cùng ngày, mốc = hôm nay UTC), và sửa chữ "< 18" cũ của v1 trong docstring.
 Repo tohong-back: TOHONG_BACK_REPO, rồi cwd, rồi ../tohong-back. Không thấy pool: PASS "chưa áp dụng". Pool có ảnh Google mà thiếu mốc: FAIL.
 Chạy không tham số (gate.py: python3 -I). Mã thoát 0 = đạt."""
 import json, os, re, sys
@@ -68,8 +71,8 @@ for vid, p in photos:
         bad.append("%s: fetchedAt thiếu/không hợp lệ (%r)" % (vid, f)); continue
     age = (asof - d).total_seconds() / 86400
     oldest = max(oldest, age)
-    if age < 0 or age >= HIDE_DAYS:
-        bad.append("%s: tuổi %.1f ngày tại %s ngoài [0, %d)" % (vid, age, asof_raw, HIDE_DAYS))
+    if age <= -1 or age >= HIDE_DAYS:
+        bad.append("%s: tuổi %.1f ngày tại %s ngoài (-1, %d)" % (vid, age, asof_raw, HIDE_DAYS))
 if bad:
     print("FAIL %d/%d ảnh Google vi phạm, vd: %s" % (len(bad), len(photos), "; ".join(bad[:5]))); sys.exit(1)
 print("PASS %d ảnh Google, tuổi lớn nhất %.1f ngày < %d tại %s" % (len(photos), oldest, HIDE_DAYS, asof_raw)); sys.exit(0)
