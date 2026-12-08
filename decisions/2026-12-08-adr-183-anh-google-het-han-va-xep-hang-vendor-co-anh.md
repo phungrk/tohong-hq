@@ -24,3 +24,8 @@
 
 ## Phụ lục 2 (2026-12-08): merge
 Capu: "merge #168 và #102". Chief merge https://github.com/phungrk/tohong/pull/168 (2c0c478) và https://github.com/phungrk/tohong-back/pull/102 (76f82b1, head 32465b0 = bản đã kiểm 75/75).
+
+## Phụ lục 3 (2026-12-08): Capu quyết hai câu hỏi mở
+Capu: "đồng ý trừ 20 điểm, giữ 0 USD".
+- T-277/T-278: chấp nhận % phù hợp hiển thị của vendor không ảnh giảm 20 điểm (một điểm chung cho danh sách và chat), kể cả khi ba thanh chi tiết đều 100 mà tổng 75%.
+- T-276: không chi thêm cho làm mới ảnh; CAP giữ trong hạn mức miễn phí (950 request/tháng). Chấp nhận độ phủ ảnh tươi ~71% ở N=410 (thấp hơn khi số vendor tăng); làm mới ăn phần lớn hạn mức nên vendor mới có ảnh mỗi tháng bị giới hạn.
