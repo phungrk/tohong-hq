@@ -14,9 +14,30 @@ import _common as c  # noqa: E402
 t.FAKE = os.path.join(HERE, "_fake")
 fail, done = t.fail, t.done
 # Hằng số của spec (mục "Số liệu thiết kế"): đổi ở spec thì đổi ở đây, không nơi khác.
-HIDE_DAYS = 18          # ảnh tuổi >= 18 ngày tại thời điểm sinh pool thì KHÔNG vào pool
-MIN_AGE_DAYS = 15       # ngưỡng làm mới mặc định
 CAP_FREE = 950          # 1.000 miễn phí - biên 50 của usage.py
+P_DAYS, L_DAYS, BIEN = 7, 3, 3   # chu kỳ cron; trễ tối đa từ lúc làm mới xong tới lúc pool mới chạy ở production; biên an toàn dưới hạn H
+
+
+def plan(H):
+    """Bảng 'Ngưỡng theo hạn H' của spec v2. Trả (a, show, cycle) hoặc None nếu hạn quá ngắn để giữ trong miễn phí (phải hỏi Capu).
+    a = --min-age-days mặc định; show = tuổi (ngày) từ đó ảnh Google KHÔNG được hiện cho cặp đôi; cycle = chu kỳ làm mới ở trạng thái ổn định.
+    Ràng buộc chung: a + P + L <= show (ảnh được thay trước khi tới tuổi ẩn) và show <= H - BIEN (biên với hạn thật)."""
+    if H >= 28:
+        return 15, 25, 21
+    if H >= 21:
+        return H - 13, H - BIEN, 14
+    if H >= 19:
+        return 6, H - BIEN, 7
+    return None
+
+
+PARAMS = json.load(open(os.path.join(HERE, "params.json"), encoding="utf-8"))
+H_REAL = PARAMS["H"]
+_pl = plan(H_REAL)
+if _pl is None:
+    fail("H=%s < 19 ngày: không có lịch nào giữ ảnh trong hạn miễn phí; spec phải được sửa (Capu quyết) trước khi eval chạy" % H_REAL)
+MIN_AGE_DAYS, SHOW_DAYS, CYCLE_DAYS = _pl
+assert MIN_AGE_DAYS + P_DAYS + L_DAYS <= SHOW_DAYS and SHOW_DAYS <= H_REAL - BIEN or H_REAL >= 28, "bảng plan(H) tự mâu thuẫn"
 NOW = datetime(2027, 1, 15, 12, 0, 0, tzinfo=timezone.utc)
 
 
