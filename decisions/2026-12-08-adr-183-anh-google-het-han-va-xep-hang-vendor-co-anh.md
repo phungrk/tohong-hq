@@ -1,0 +1,17 @@
+# ADR-183: Làm mới ảnh Google hết hạn ngay + sửa nhịp làm mới (T-276) + xếp hạng vendor có ảnh (T-277)
+
+- Ngày: 2026-12-08
+- Người quyết: Capu ("link cũ lỗi, link mới ok. đồng ý cả hai", 08/12)
+- Việc: T-277, T-276
+
+## Bằng chứng
+- Capu chạy thật hạng mục trang điểm: 3 thẻ đầu (Ngôi Sao Bridal, Make up Thư Ngô, Agnes Makeup Store) đều hiện hình minh hoạ thay ảnh.
+- Ngôi Sao Bridal (marry_8ae5897ca010) có google_photos lấy 2026-11-07; Capu mở link: lỗi. Ảnh NaH Makeup Academy lấy 2026-12-06: hiện được. => photoUri Google hết hạn khoảng 30 ngày.
+- Pool main: 409 vendor có google_photos; 210 lấy 07–11/11 (đã quá ~27–31 ngày).
+- Workflow refresh-vendor-photos.yml chạy ngày 1 hằng tháng với --min-age-days 25: lần 2026-12-02 (run 46917006050) bỏ qua 212 ảnh vì "còn mới" (24–25 ngày), làm mới 5. Lần kế 01/01 → ảnh hỏng từ ~07/12 tới 01/01. Nhịp tháng + ngưỡng 25 ngày không khớp hạn ~30 ngày.
+- Xếp hạng trang điểm: 195 vendor Google đều có ảnh nhưng chỉ 1 có nhãn style; 38 vendor marry có 27 nhãn style, 9 có ảnh. Bất biến planner/vendor/matching inv-002 quy định vendor khớp gu luôn cao hơn vendor không tag => vendor Google tụt dưới vendor marry không ảnh.
+
+## Quyết định
+1. Chạy ngay refresh-vendor-photos (REAL, max_photos=1, min_age_days=20): dry run 48055776743 đếm 205 place, tối đa 410 request (photo_details + photo_media), trong hạn mức miễn phí 1.000/SKU/tháng. Capu đã duyệt lần gọi này. PR dữ liệu refresh-photos/* + Sync pool: Chief merge sau khi 75 bất biến planner/vendor/** xanh và cmp pool chỉ đổi URL ảnh.
+2. T-276 (product → engineering, bậc C vì chạm dịch vụ trả phí): sửa nhịp làm mới để không ảnh nào hiện ra quá hạn (vd chạy mỗi 7–10 ngày, ngưỡng tuổi nhỏ hơn hạn ~30 ngày), vẫn trong hạn mức miễn phí; kèm bất biến tuổi ảnh.
+3. T-277 (product, bậc B): vendor có ảnh thật không bị vendor không ảnh vượt mặt chỉ vì thiếu nhãn style. Chief đã đề xuất "không trừ điểm gu khi thiếu tag" nhưng điều đó mâu thuẫn inv-002 (khớp gu > không tag); Product cân các hướng giữ inv-002 (gắn nhãn style cho vendor Google, hoặc ảnh là tiêu chí xếp hạng). Hướng nào tốn tiền (Gemini) thì về Capu duyệt trước.
