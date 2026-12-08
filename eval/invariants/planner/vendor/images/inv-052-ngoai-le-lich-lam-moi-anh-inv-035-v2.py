@@ -9,7 +9,7 @@ Khác bản gốc đúng hai chỗ:
      (c) cron cách nhau <= 7 ngày; (d) phần còn lại của INV-035 (mọi workflow Google khác không `schedule`; không kích workflow Google từ workflow khác) giữ nguyên.
 Tĩnh, không mạng. Repo: TOHONG_REPO hoặc ../tohong. Chạy: python3 -I <file>. 0 = đạt."""
 import os, re, runpy, sys
-src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "invariants", "planner", "vendor", "images")
+src = os.path.dirname(os.path.abspath(__file__))   # ADR-186: chuyển vào bể cạnh inv-035 gốc
 orig = next((os.path.join(src, f) for f in sorted(os.listdir(src)) if f.startswith("inv-035-")), None) if os.path.isdir(src) else None
 if not orig:
     print("FAIL không thấy inv-035 gốc để so"); sys.exit(1)
