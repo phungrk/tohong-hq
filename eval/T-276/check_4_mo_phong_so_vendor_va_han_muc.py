@@ -6,9 +6,9 @@ lần chạy đầu 2026-12-11 19:17 UTC, rồi mỗi 7 ngày; sau mỗi lần c
 Đo, với N = 410 (hiện tại) và N = 820 (gấp đôi):
   A. Mỗi THÁNG LỊCH (UTC): tổng request ảnh (log đã có + mọi lần chạy mô phỏng) <= 950.   (bằng chứng "không vượt hạn mức", không phụ thuộc N)
   B. Không lần làm mới nào xảy ra khi ảnh trẻ hơn 15 ngày (không tốn request vô ích); mỗi lần chạy <= 240 request.
-  C. Độ phủ = tỉ lệ vendor có ảnh tuổi < 18 ngày tại thời điểm sinh pool (3 ngày sau mỗi lần chạy), từ tuần thứ 6: N=410: trung bình >= 0,65 và thấp nhất >= 0,45;
-     N=820: trung bình >= 0,30 và thấp nhất >= 0,20. (Sàn lấy từ mô phỏng thiết kế trừ biên; xuống dưới sàn nghĩa là chọn lô/cổng kém hơn thiết kế.)
-  D. Không ảnh nào của vendor "hiện ra" (tuổi < 18 tại lúc sinh pool) quá 24,99 ngày tại lúc sinh pool kế tiếp (7 ngày sau): suy ra từ C, kiểm trực tiếp bằng số liệu.
+  C. Độ phủ = tỉ lệ vendor có ảnh THẤY ĐƯỢC tại mỗi ngày từ tuần thứ 6: ảnh làm mới ở lần chạy T chỉ vào production sau L=3 ngày; ảnh thấy được khi tuổi < SHOW (25 ngày ở H=28, đồng hồ lúc phục vụ).
+     N=200 (dưới sức chứa ~315): TB >= 0,99 và thấp nhất >= 0,95 (chứng minh chuỗi 15 + 7 + 3 <= 25: không ngày nào mất ảnh). N=410: TB >= 0,70, thấp nhất >= 0,45; N=820: TB >= 0,35, thấp nhất >= 0,22.
+     (Sàn lấy từ mô hình số học của thiết kế trừ biên; xuống dưới sàn nghĩa là chọn lô/cổng kém thiết kế. Các sàn này chỉ đúng cho H>=28; H khác thì bảng 'Ngưỡng theo hạn H' của spec đổi sàn: eval chỉ chạy với H=28.)
 In PASS hoặc FAIL <lý do> kèm số đo; thoát 0/1. Chạy khoảng 1–3 phút."""
 import copy, os, random, sys
 from datetime import datetime, timedelta, timezone
@@ -16,10 +16,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _t276 as x
 t = x.t
 
-HIDE, WEEKS, REGEN_LAG = 18, 14, 3
+SHOW, WEEKS, LAG = x.SHOW_DAYS, 14, x.L_DAYS
 T0 = datetime(2026, 12, 8, 12, 0, tzinfo=timezone.utc)
 FIRST = datetime(2026, 12, 11, 19, 17, tzinfo=timezone.utc)
-FLOORS = {410: (0.65, 0.45), 820: (0.30, 0.20)}
+FLOORS = {200: (0.99, 0.95), 410: (0.70, 0.45), 820: (0.35, 0.22)}
 bad, notes = [], []
 
 
@@ -35,7 +35,8 @@ def simulate(N):
     x.write_log(r, T0, 205, 211, name="20261208-120000-run-1-refresh.log")        # 416 đã dùng tháng 12
     month_used = {"2026-12": 416}
     cov, refreshed_young, max_run = [], 0, 0
-    prev = {v["id"]: v["google_photos"][0]["fetched_at"] for v in r.vendors()}
+    hist = {v["id"]: [(T0, v["google_photos"][0]["fetched_at"])] for v in r.vendors()}   # (thời điểm vào production, fetched_at)
+    prev = {k2: h[0][1] for k2, h in hist.items()}
     for k in range(WEEKS):
         now = FIRST + timedelta(days=7 * k)
         rc, out, calls = x.refresh(r, F, now=now)
@@ -48,17 +49,25 @@ def simulate(N):
         x.write_log(r, now, 0, 0, name="%s-run-%d-refresh.log" % (now.strftime("%Y%m%d-%H%M%S"), 100 + k), text=out)
         cur = {v["id"]: v["google_photos"][0]["fetched_at"] if v.get("google_photos") else None for v in r.vendors()}
         for vid, f in cur.items():
-            if f and f != prev[vid] and age_days(prev[vid], now) < x.MIN_AGE_DAYS - 1e-6:
-                refreshed_young += 1
+            if f and f != prev[vid]:
+                hist[vid].append((now + timedelta(days=LAG), f))
+                if age_days(prev[vid], now) < x.MIN_AGE_DAYS - 1e-6:
+                    refreshed_young += 1
         prev = {k2: (v2 or prev[k2]) for k2, v2 in cur.items()}
-        g = now + timedelta(days=REGEN_LAG)
-        ages = [age_days(f, g) for f in cur.values() if f]
-        shown = [a for a in ages if a < HIDE]
-        cov.append((len(shown) / N, max(shown) if shown else 0))
+    t_end = FIRST + timedelta(days=7 * WEEKS)
+    d = FIRST + timedelta(days=42)
+    while d < t_end:
+        shown = 0
+        for h in hist.values():
+            live = [f for (vt, f) in h if vt <= d]
+            if live and age_days(live[-1], d) < SHOW:
+                shown += 1
+        cov.append((shown / N, 0))
+        d += timedelta(days=1)
     return month_used, cov, refreshed_young, max_run
 
 
-for N in (410, 820):
+for N in (200, 410, 820):
     mu, cov, young, mx = simulate(N)
     over = {m: v for m, v in mu.items() if v > x.CAP_FREE}
     if over:
@@ -67,13 +76,10 @@ for N in (410, 820):
         bad.append("N=%d: %d lần làm mới ảnh trẻ hơn 15 ngày" % (N, young))
     if mx > 240:
         bad.append("N=%d: một lần chạy tốn %d request > 240" % (N, mx))
-    tail = [c[0] for c in cov[6:]]
+    tail = [c[0] for c in cov]
     mean, low = sum(tail) / len(tail), min(tail)
     fm, fl = FLOORS[N]
     if mean < fm or low < fl:
         bad.append("N=%d: độ phủ trung bình %.2f (sàn %.2f), thấp nhất %.2f (sàn %.2f)" % (N, mean, fm, low, fl))
-    worst = max(c[1] for c in cov) + 7
-    if worst >= 25:
-        bad.append("N=%d: ảnh hiện ra tới %.1f ngày trước lần sinh pool kế (cần < 25)" % (N, worst))
-    notes.append("N=%d: tháng %s; phủ TB %.2f, thấp nhất %.2f; tuổi hiện tối đa %.1f" % (N, ",".join("%s=%d" % kv for kv in sorted(mu.items()) if kv[1]), mean, low, worst))
+    notes.append("N=%d: tháng %s; phủ TB %.2f, thấp nhất %.2f" % (N, ",".join("%s=%d" % kv for kv in sorted(mu.items()) if kv[1]), mean, low))
 t.done(bad, " | ".join(notes))
