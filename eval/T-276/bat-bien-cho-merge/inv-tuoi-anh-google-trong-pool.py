@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Nguồn: T-276 (spec products/T-276-lam-moi-anh-google-theo-tuoi.md, Hành vi 6 và "Bất biến đề xuất" INV-A).
 Nằm ở eval/T-276/bat-bien-cho-merge/ cho tới khi PR code T-276 merge và bất biến xanh trên main (ADR-028); Chief of Staff đưa vào eval/invariants/planner/vendor/images/ và đặt số sau khi Spec critic rút.
-INV-??? · Mọi ảnh Google trong pool vendor của tohong-back có `fetchedAt` hợp lệ và tuổi của nó tại ngày sinh pool (`VENDOR_PHOTOS_AS_OF`) nằm trong [0, 18) ngày.
-Lý do: photoUri Google hết hạn sau khoảng 30 ngày (quan sát: lấy 07/11 lỗi 08/12; lấy 06/12 còn chạy; giả định hạn thật >= 28). Pool được sinh lại ít nhất mỗi 7 ngày, nên ảnh còn trong pool ở tuổi < 18
-lúc sinh thì hiện tối đa < 25 ngày, cách hạn giả định >= 3 ngày. Đây là điều kiện về DỮ LIỆU, đo được không cần đồng hồ; phần "pool được sinh lại mỗi tuần" do eval workflow của T-276 (check_1) đo.
+INV-??? · Mọi ảnh Google trong pool vendor của tohong-back có `fetchedAt` hợp lệ và tuổi của nó tại ngày sinh pool (`VENDOR_PHOTOS_AS_OF`) nằm trong [0, 25) ngày (v2: 25 = hạn giả định 28 - biên 3; đổi theo bảng 'Ngưỡng theo hạn H' của spec).
+Lý do: photoUri Google hết hạn sau khoảng 30 ngày (quan sát: lấy 07/11 lỗi 08/12; lấy 06/12 còn chạy; giả định hạn thật >= 28). Đây là LƯỚI PHỤ ở dữ liệu pool (mọi lối sinh); lớp chính là ẩn theo đồng hồ lúc phục vụ (check_7). Tuổi tính tới 00:00 UTC ngày mốc nên có thể thấp hơn tuổi thật tới 1 ngày; ảnh còn trong pool ở tuổi < 25
+lúc sinh thì hiện tối đa < 25 ngày, cách hạn giả định >= 3 ngày. Đây là điều kiện về DỮ LIỆU, đo được không cần đồng hồ; phần "ẩn theo đồng hồ lúc phục vụ" do check_7 đo.
 Cách đo: đọc lib/vendorPool.generated.js; giải mã JSON sau mọi `export const <TÊN> =`; yêu cầu VENDOR_PHOTOS_AS_OF là chuỗi YYYY-MM-DD hợp lệ; duyệt mọi phần tử có source google (hoặc url *.googleusercontent.com):
   fetchedAt phải là ISO 8601 parse được, không ở sau mốc ngày, và mốc ngày - fetchedAt < 18 ngày. In số ảnh đã kiểm và tuổi lớn nhất.
 Repo tohong-back: TOHONG_BACK_REPO, rồi cwd, rồi ../tohong-back. Không thấy pool: PASS "chưa áp dụng". Pool có ảnh Google mà thiếu mốc: FAIL.
@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
 POOL_FILE = os.path.join("lib", "vendorPool.generated.js")
-HIDE_DAYS = 18
+HIDE_DAYS = 25
 cands = [os.environ.get("TOHONG_BACK_REPO"), os.getcwd(), os.path.join(os.getcwd(), "..", "tohong-back")]
 repo = next((os.path.abspath(c) for c in cands if c and os.path.isfile(os.path.join(c, POOL_FILE))), None)
 if not repo:

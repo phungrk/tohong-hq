@@ -3,10 +3,10 @@
 Đọc tohong/.github/workflows/refresh-vendor-photos.yml và kiểm số học tuổi ảnh:
   p = chu kỳ lớn nhất giữa hai lần cron (ngày); a = ngưỡng --min-age-days hiệu lực khi chạy theo lịch; L = 3 (trễ merge + sinh pool); G = 7 (chu kỳ sinh pool tối đa); H_ASSUMED = 28, BIÊN = 3.
   (1) có cron, mọi lần cron cách nhau <= 7 ngày (lịch tháng hoặc "ngày 1" => FAIL);
-  (2) a + p + L <= H_ASSUMED - BIÊN = 25  (tuổi tối đa của ảnh khi được thay);   a >= 2p + 1 (không làm mới dày hơn cần: biên 1 ngày cho giờ chạy lệch);
+  (2) a + p + L <= SHOW (SHOW, a lấy từ params.json qua bảng "Ngưỡng theo hạn H": H=28 => a=15, SHOW=25) và a bằng đúng giá trị của bảng; ở H>=28 còn a >= 2p + 1 (biên 1 ngày cho giờ chạy lệch);
   (3) mọi lệnh refresh_photos.py trong workflow: --max-photos ra 1, KHÔNG đặt --min-age-days cứng khác a, --max-requests <= 240, --monthly-cap (nếu có) <= 950, không có --cap-usd;
-  (4) có bước tên bắt đầu "Cổng: PR làm mới đang mở" đứng TRƯỚC bước có GOOGLE_MAPS_API_KEY (không chạy khi PR làm mới tuần trước chưa merge, vì sổ hạn mức chỉ thấy log sau merge);
-  (5) bước "Kích hoạt pool ở tohong-back" KHÔNG phụ thuộc có PR mới (không đòi steps.cpr.outputs.pull-request-head-sha != ''): pool phải được sinh lại mỗi tuần để ảnh quá tuổi bị ẩn dù tuần đó không đổi dữ liệu.
+  (4) có bước tên bắt đầu "Cổng: PR làm mới đang mở" đứng TRƯỚC bước có GOOGLE_MAPS_API_KEY (không chạy Google khi PR làm mới tuần trước chưa merge, vì sổ hạn mức chỉ thấy log sau merge); bước này in `PHOTO_SKIPPED_OPEN_PR` khi bỏ qua (ồn, Capu/Chief thấy) và chỉ chặn bước Google, không chặn bước kích hoạt pool;
+  (5) bước "Kích hoạt pool ở tohong-back" vẫn gắn với PR làm mới (SHA + nhánh của PR, cổng sync-vendor-pool.yml cần SHA 40 ký tự và nhánh refresh-photos/…). KHÔNG còn yêu cầu sinh pool hằng tuần (v2: ẩn ảnh theo tuổi làm ở tohong-back lúc phục vụ, check_7).
 In PASS hoặc FAIL <lý do>; thoát 0/1."""
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -16,7 +16,6 @@ except ImportError:
     print("FAIL thiếu PyYAML"); sys.exit(1)
 import _t276 as x
 
-H_ASSUMED, BIEN, L, G = 28, 3, 3, 7
 repo = x.c.tohong()
 p = os.path.join(repo, ".github", "workflows", "refresh-vendor-photos.yml")
 if not os.path.isfile(p):
@@ -99,9 +98,11 @@ for s, l in cmds:
 if a is None:
     bad.append("không xác định được ngưỡng tuổi khi chạy theo lịch (đặt --min-age-days hoặc input min_age_days mặc định)")
 elif crons and pp <= 7:
-    if a + pp + L > H_ASSUMED - BIEN:
-        bad.append("a + p + L = %g + %d + %d = %g > %d: ảnh có thể được thay ở tuổi quá biên an toàn" % (a, pp, L, a + pp + L, H_ASSUMED - BIEN))
-    if a < 2 * pp + 1:
+    if a + pp + x.L_DAYS > x.SHOW_DAYS:
+        bad.append("a + p + L = %g + %d + %d = %g > %d: ảnh có thể được thay quá tuổi ẩn" % (a, pp, x.L_DAYS, a + pp + x.L_DAYS, x.SHOW_DAYS))
+    if a != x.MIN_AGE_DAYS:
+        bad.append("a = %g khác ngưỡng của bảng cho H=%s (%d)" % (a, x.H_REAL, x.MIN_AGE_DAYS))
+    if x.H_REAL >= 28 and a < 2 * pp + 1:
         bad.append("a = %g < 2p + 1 = %d: làm mới dày hơn cần, tốn request vô ích" % (a, 2 * pp + 1))
 
 qi = next((i for i, s in enumerate(steps) if str(s.get("name", "")).startswith("Cổng: PR làm mới đang mở")), None)
@@ -110,11 +111,15 @@ if qi is None:
     bad.append("thiếu bước 'Cổng: PR làm mới đang mở…'")
 elif ki is not None and qi > ki:
     bad.append("bước 'Cổng: PR làm mới đang mở' đứng sau bước có khoá Google")
+if qi is not None:
+    gt = str(steps[qi].get("run", ""))
+    if "PHOTO_SKIPPED_OPEN_PR" not in gt:
+        bad.append("bước 'Cổng: PR làm mới đang mở' không in PHOTO_SKIPPED_OPEN_PR khi bỏ qua (chặn phải ồn)")
 trig = next((s for s in steps if "tohong-back" in str(s.get("name", "")) and "pool" in str(s.get("name", "")).lower()), None)
 if trig is None:
-    bad.append("thiếu bước kích hoạt sinh lại pool ở tohong-back")
-elif "pull-request-head-sha" in str(trig.get("if", "")):
-    bad.append("bước sinh lại pool chỉ chạy khi có PR mới (if: %s): tuần không đổi dữ liệu thì ảnh quá tuổi không bị ẩn" % trig.get("if"))
+    bad.append("thiếu bước kích hoạt pool ở tohong-back")
+elif "pull-request-head-sha" not in str(trig.get("if", "")) or "sync-vendor-pool.yml" not in str(trig.get("run", "")):
+    bad.append("bước kích hoạt pool phải gắn với PR làm mới (head sha + nhánh) và gọi sync-vendor-pool.yml")
 if bad:
     print("FAIL " + "; ".join(bad)); sys.exit(1)
-print("PASS cron cách nhau <= %d ngày, ngưỡng %g ngày (a+p+L=%g <= 25), trần/lần <= 240, hạn mức tháng <= 950, cổng PR mở, pool sinh lại mỗi tuần" % (pp, a, a + pp + L))
+print("PASS cron cách nhau <= %d ngày, ngưỡng %g ngày (a+p+L=%g <= SHOW), trần/lần <= 240, hạn mức tháng <= 950, cổng PR mở ồn" % (pp, a, a + pp + x.L_DAYS))
