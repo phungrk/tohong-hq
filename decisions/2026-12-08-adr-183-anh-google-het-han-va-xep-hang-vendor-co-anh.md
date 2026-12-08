@@ -15,3 +15,9 @@
 1. Chạy ngay refresh-vendor-photos (REAL, max_photos=1, min_age_days=20): dry run 48055776743 đếm 205 place, tối đa 410 request (photo_details + photo_media), trong hạn mức miễn phí 1.000/SKU/tháng. Capu đã duyệt lần gọi này. PR dữ liệu refresh-photos/* + Sync pool: Chief merge sau khi 75 bất biến planner/vendor/** xanh và cmp pool chỉ đổi URL ảnh.
 2. T-276 (product → engineering, bậc C vì chạm dịch vụ trả phí): sửa nhịp làm mới để không ảnh nào hiện ra quá hạn (vd chạy mỗi 7–10 ngày, ngưỡng tuổi nhỏ hơn hạn ~30 ngày), vẫn trong hạn mức miễn phí; kèm bất biến tuổi ảnh.
 3. T-277 (product, bậc B): vendor có ảnh thật không bị vendor không ảnh vượt mặt chỉ vì thiếu nhãn style. Chief đã đề xuất "không trừ điểm gu khi thiếu tag" nhưng điều đó mâu thuẫn inv-002 (khớp gu > không tag); Product cân các hướng giữ inv-002 (gắn nhãn style cho vendor Google, hoặc ảnh là tiêu chí xếp hạng). Hướng nào tốn tiền (Gemini) thì về Capu duyệt trước.
+
+## Phụ lục 1 (2026-12-08): kết quả lần làm mới
+- Run 48055878159 (REAL, max_photos=1, min_age_days=20): 405 request (details=205, media=200); ok=200, no_photos=4, invalid_place=1 → gỡ Phượt Studio (marry_c66a4e9fc02d, place_id Google 404) theo luật sẵn có.
+- PR dữ liệu https://github.com/phungrk/tohong/pull/168; Sync 48057361630 dựng pool từ head f4555a3 → https://github.com/phungrk/tohong-back/pull/102. Pool: 180 vendor đổi URL ảnh, 1 vendor gỡ, không đổi trường nào khác. 75/75 bất biến planner/vendor/** PASS trên cặp PR này.
+- Hệ quả: max_photos=1 (ADR-159) nên 216 vendor từ 2–3 ảnh còn 1 ảnh (venue 64, chụp ảnh 54…). Ảnh cũ đã hết hạn nên 1 ảnh chạy được thay cho 2–3 ảnh hỏng.
+- Merge bị bộ lọc an toàn của phiên chặn (PR dữ liệu do Chief tự mở/kiểm) → chờ Capu nói rõ "merge #168 và #102" (tiền lệ #166).
