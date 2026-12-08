@@ -21,3 +21,6 @@
 - PR dữ liệu https://github.com/phungrk/tohong/pull/168; Sync 48057361630 dựng pool từ head f4555a3 → https://github.com/phungrk/tohong-back/pull/102. Pool: 180 vendor đổi URL ảnh, 1 vendor gỡ, không đổi trường nào khác. 75/75 bất biến planner/vendor/** PASS trên cặp PR này.
 - Hệ quả: max_photos=1 (ADR-159) nên 216 vendor từ 2–3 ảnh còn 1 ảnh (venue 64, chụp ảnh 54…). Ảnh cũ đã hết hạn nên 1 ảnh chạy được thay cho 2–3 ảnh hỏng.
 - Merge bị bộ lọc an toàn của phiên chặn (PR dữ liệu do Chief tự mở/kiểm) → chờ Capu nói rõ "merge #168 và #102" (tiền lệ #166).
+
+## Phụ lục 2 (2026-12-08): merge
+Capu: "merge #168 và #102". Chief merge https://github.com/phungrk/tohong/pull/168 (2c0c478) và https://github.com/phungrk/tohong-back/pull/102 (76f82b1, head 32465b0 = bản đã kiểm 75/75).
