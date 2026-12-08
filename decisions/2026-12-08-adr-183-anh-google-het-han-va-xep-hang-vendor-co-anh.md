@@ -29,3 +29,6 @@ Capu: "merge #168 và #102". Chief merge https://github.com/phungrk/tohong/pull/
 Capu: "đồng ý trừ 20 điểm, giữ 0 USD".
 - T-277/T-278: chấp nhận % phù hợp hiển thị của vendor không ảnh giảm 20 điểm (một điểm chung cho danh sách và chat), kể cả khi ba thanh chi tiết đều 100 mà tổng 75%.
 - T-276: không chi thêm cho làm mới ảnh; CAP giữ trong hạn mức miễn phí (950 request/tháng). Chấp nhận độ phủ ảnh tươi ~71% ở N=410 (thấp hơn khi số vendor tăng); làm mới ăn phần lớn hạn mức nên vendor mới có ảnh mỗi tháng bị giới hạn.
+
+## Phụ lục 4 (2026-12-08): merge T-278 không chờ 48 giờ
+Chief báo: "Nếu adversary chấp nhận, em merge luôn" (bậc B); Capu: "ok, báo anh khi merge xong". Chief merge https://github.com/phungrk/tohong-back/pull/103 ngay khi adversary accept, gate GREEN, inv-011 chờ merge PASS, không xung đột.
