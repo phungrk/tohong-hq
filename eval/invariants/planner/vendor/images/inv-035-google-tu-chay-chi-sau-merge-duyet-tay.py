@@ -5,7 +5,7 @@ Bất biến đề xuất (planner/vendor/images) · nguồn: spec T-135, quyế
 INV-??? · Workflow của tohong có GOOGLE_MAPS_API_KEY mà tự chạy (không chỉ do người bấm) thì chỉ được tự chạy theo MỘT đường: `pull_request` loại `closed` vào `main`, và mọi job của nó có `if` chứa
   đủ bốn điều kiện: `merged`, `admin-reviews/capu` (đúng nhánh của PR duyệt tay), `head.repo.full_name` (cùng repo, không fork), `vars.AUTO_RESOLVE_OVERRIDES` (công tắc của Capu, mặc định tắt).
   Không `push`, `pull_request_target`, `workflow_run`, `repository_dispatch`, `issue_comment`, `schedule`.
-  NỢ ĐÃ GHI (không phải phép vĩnh viễn): refresh-vendor-photos.yml có `schedule` hàng tháng từ Spec 005, chưa qua sổ đăng ký; việc xử lý: T-137 (xoá ngoại lệ này khi T-137 xong).
+  NGOẠI LỆ LÂU DÀI (ADR-184, ADR-186): refresh-vendor-photos.yml có `schedule` (hằng tuần từ T-279) vì photoUri Google hết hạn; T-137 không được xoá. Điều kiện đi kèm đo ở inv-052.
   Không workflow nào của tohong được kích workflow khác CÓ khoá Google (`gh workflow run <file>`, `gh api …/workflows/<file>/dispatches`, `-R` trỏ repo khác không tính): GITHUB_TOKEN kích được `workflow_dispatch`, nên nếu không cấm thì một workflow không có khoá
   vẫn gọi được `gh workflow run resolve-overrides.yml -f dry_run=false` và qua mặt cổng.
 Lý do: Google tính tiền theo lần gọi; một kích hoạt tự động lỏng (mọi push vào main, PR của fork, PR dữ liệu cuối đổi lại manual_overrides.json) có thể thành vòng lặp tiêu tiền hoặc cho kẻ ngoài tiêu tiền.
