@@ -2,12 +2,12 @@
 """T-262 tiêu chí 1: agent thêm một bài vào hàng chờ bằng MỘT lệnh (nội dung, giờ Asia/Saigon, nền tảng, ảnh tuỳ chọn ở check_5).
 Kiểm: file posts/<id>.json đúng bộ khoá, giờ lưu +07:00, state pending, approval null; dòng cuối stdout là JSON có id + fingerprint đúng định nghĩa chuẩn;
 đầu vào sai -> mã thoát 2, hàng chờ không đổi; biên 500/501 ký tự; add không gọi mạng; validate xanh.
-Đường vào hàng chờ chính (intake --from <thư mục của nhánh agent>): chỉ nhận file MỚI ở dạng mới tinh (pending, chưa duyệt, chưa có dấu vết đăng), không sửa/xoá file đã có.
+Đường vào hàng chờ chính (intake --from <thư mục hàng chờ trên nhánh claude/* của agent, mặc định sns-data/>; code của intake là của main, nhánh agent chỉ là dữ liệu; chạy bằng schedule/dispatch, không bao giờ push): chỉ nhận file MỚI ở dạng mới tinh (pending, chưa duyệt, chưa có dấu vết đăng), không sửa/xoá file đã có.
 Chạy: python3 scripts/gate.py T-262 --cwd <thư mục code> (eval gọi bin/sns trong thư mục đó)."""
 import os as _o, sys as _s
 _s.dont_write_bytecode = True
 _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
-import json, os
+import json, os, re
 from lib262 import *
 
 
@@ -58,14 +58,22 @@ def run():
         new_id = j["id"]
         p = json.load(open(os.path.join(cand, "posts", old_id + ".json"), encoding="utf-8")); p["text"] = "Agent sửa bài đã duyệt"; p["state"] = "cancelled"
         json.dump(p, open(os.path.join(cand, "posts", old_id + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
+        base = json.load(open(os.path.join(cand, "posts", new_id + ".json"), encoding="utf-8")); base_media = base["media"][0]
+        shutil.copyfile(os.path.join(cand, base_media["file"]), os.path.join(cand, "media", "anh.png"))      # ảnh có thật và đúng sha256: chỉ riêng cái TÊN/ĐƯỜNG DẪN lạ mới bị từ chối
         tricks = {"da-dang": {"state": "published", "remote_id": "m1"}, "dang-do": {"state": "publishing", "platform_state": {"container_id": "c1001"}},
                   "tu-duyet": {"approval": b.key.sign_approval(dict(p, id="p-20261204-0900-tu-duyet", text="x"))}, "da-bao": {"notified": ["pending_approval:00000000"]},
                   "qua-khu": {"scheduled_at": "2026-11-30T09:00:00+07:00"}, "nen-tang-la": {"platform": "x"}, "thua-khoa": {"approved_by": "capu"},
-                  "anh-khong-co": {"media": [{"kind": "image", "file": "media/" + "ab" * 32 + ".png", "sha256": "ab" * 32, "alt": ""}]}}
-        base = json.load(open(os.path.join(cand, "posts", new_id + ".json"), encoding="utf-8"))
+                  "anh-khong-co": {"media": [{"kind": "image", "file": "media/" + "ab" * 32 + ".png", "sha256": "ab" * 32, "alt": ""}]},
+                  "anh-sai-ten": {"media": [dict(base_media, file="media/anh.png")]}, "duong-dan": {"media": [dict(base_media, file="media/../" + base_media["file"])]}}
         for name, patch in tricks.items():
             q = dict(base, id="p-20261204-0900-" + name, media=[]); q.update(patch)
             json.dump(q, open(os.path.join(cand, "posts", q["id"] + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
+        # file gài ngoài hợp đồng: liên kết tượng trưng, id lệch tên file, và thứ không phải bài/chuỗi/ảnh (workflow, mã, sổ token) nằm trong thư mục của nhánh agent
+        outside = os.path.join(b.tmp, "ngoai.json"); json.dump(dict(base, id="p-20261204-0900-lien-ket"), open(outside, "w", encoding="utf-8"), ensure_ascii=False)
+        os.symlink(outside, os.path.join(cand, "posts", "p-20261204-0900-lien-ket.json"))
+        json.dump(dict(base, id="p-20261204-0900-khac-id"), open(os.path.join(cand, "posts", "p-20261204-0900-id-lech.json"), "w", encoding="utf-8"), ensure_ascii=False)
+        for rel in ("state/tokens.json", ".github/workflows/sns-evil.yml", "bin/sns", "posts/ghi-chu.txt"):
+            os.makedirs(os.path.dirname(os.path.join(cand, rel)), exist_ok=True); open(os.path.join(cand, rel), "w").write("{}")
         before = b.snapshot()
         r = b.sns("intake", "--from", cand)
         after = b.snapshot()
@@ -74,13 +82,16 @@ def run():
         added = sorted(set(after) - set(before))
         need(added == sorted([f"posts/{new_id}.json", base["media"][0]["file"]]), f"intake chỉ được thêm bài mới tinh và ảnh của nó, đã thêm: {added}")
         need(after[f"posts/{new_id}.json"] == open(os.path.join(cand, "posts", new_id + ".json"), "rb").read(), "bài mới phải vào nguyên từng byte")
-        for name in tricks:
+        for name in list(tricks) + ["lien-ket", "id-lech"]:
             need(f"REJECTED posts/p-20261204-0900-{name}.json" in r.stdout, f"intake phải in REJECTED cho file '{name}'")
         need(f"ADDED posts/{new_id}.json" in r.stdout and f"SKIP_EXISTING posts/{old_id}.json" in r.stdout, "intake phải in ADDED / SKIP_EXISTING")
         need(verify_approval(b.post(old_id), b.pubkeys()) and b.post(old_id)["text"] == "Bài có sẵn trên main", "bài đã duyệt trên main bị nhánh agent đè")
         r = b.sns("intake", "--from", cand)
         need(b.snapshot() == after, "intake chạy lại phải không đổi gì")
         need(not b.fake.requests, "intake đã gọi mạng")
-    return "intake chỉ nhận bài mới tinh (8 kiểu file gài bị từ chối, file có sẵn không bị đè); add tạo bài pending đúng hợp đồng; 9 đầu vào sai đều thoát 2 không đổi hàng chờ; không gọi mạng"
+    # (D) tĩnh: intake chỉ chạy trong workflow schedule/dispatch của main (không push), đọc nhánh claude/* như dữ liệu
+    iw = [(n, t, on) for n, t, y, on in wf_files() if re.search(r"bin/sns\s+intake\b", t)]
+    need(len(iw) == 1 and set(iw[0][2]) <= {"schedule", "workflow_dispatch"} and "claude/" in iw[0][1], f"(D) phải có đúng một workflow gọi `bin/sns intake`, chỉ schedule/workflow_dispatch, đọc nhánh claude/*: {[(i[0], sorted(i[2])) for i in iw]}")
+    return "intake chỉ nhận bài mới tinh (12 kiểu file gài bị từ chối kể cả liên kết tượng trưng, id lệch tên, đường dẫn ảnh lạ; chỉ posts/ series/ media/ được chép; file có sẵn không bị đè); add tạo bài pending đúng hợp đồng; 9 đầu vào sai đều thoát 2 không đổi hàng chờ; không gọi mạng"
 
 main(run)

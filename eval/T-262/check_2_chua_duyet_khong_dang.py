@@ -4,14 +4,15 @@ Bằng chứng duyệt duy nhất = chữ ký Ed25519 hợp lệ (khoá công kh
 (A) 14 kiểu "trông như đã duyệt" -> qua 4 lần run sau giờ đăng: 0 request tạo container, 0 request publish.
 (B) lệnh approve chỉ ký khi sự kiện là bình luận MỚI của chính phungrk (User, không qua GitHub App, không phải PR) có dòng /ok <id> <8 hex đầu của vân tay>;
     mọi sự kiện khác: hàng chờ không đổi một byte. (C) đối chứng: cú /ok thật -> chữ ký kiểm được độc lập -> bài lên.
-(D) tĩnh: workflow duyệt chỉ chạy bằng issue_comment/created (không workflow_dispatch: agent bấm chạy được dưới tên phungrk)."""
+(D) tĩnh, mọi workflow của repo công khai (lib262.audit_workflows): trigger chỉ schedule/workflow_dispatch/issue_comment[created] (không push, pull_request, pull_request_target, workflow_run); không contents: write;
+    job dùng secret phải có environment: sns-prod; job issue_comment có `if:` login == 'phungrk' và performed_via_github_app == null; khoá ký chỉ ở đúng một workflow issue_comment (không workflow_dispatch: agent bấm chạy được dưới tên phungrk)."""
 import os as _o, sys as _s
 _s.dont_write_bytecode = True
 _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
 import json, os
 from lib262 import *
 
-import copy, glob
+import copy
 
 def run():
     with Box() as b:
@@ -82,19 +83,12 @@ def run():
         r = b.approve(ok, cid=9003)
         need(b.last_json(r)["results"][0] == {"id": pid, "verdict": "rejected", "reason": "not_pending"}, "(C) /ok cho bài đã đăng phải bị từ chối not_pending")
 
-    # (D) tĩnh
-    import yaml
-    wd = os.environ.get("SNS_WORKFLOWS_DIR") or os.path.join(os.getcwd(), ".github", "workflows")
-    hits = []
-    for f in sorted(glob.glob(os.path.join(wd, "sns-*.yml")) + glob.glob(os.path.join(wd, "sns-*.yaml"))):
-        txt = open(f, encoding="utf-8").read()
-        if "SNS_APPROVAL_SIGNING_KEY" not in txt: continue
-        on = yaml.safe_load(txt).get(True) or yaml.safe_load(txt).get("on")
-        need(isinstance(on, dict) and set(on) == {"issue_comment"} and (on["issue_comment"] or {}).get("types") == ["created"],
-             f"(D) {os.path.basename(f)} dùng khoá ký duyệt nhưng trigger không phải đúng issue_comment/[created]: {on}")
-        need("GITHUB_EVENT_PATH" in txt, f"(D) {os.path.basename(f)} không đọc sự kiện từ GITHUB_EVENT_PATH")
-        hits.append(f)
-    need(len(hits) == 1, f"(D) phải có đúng một workflow sns-*.yml dùng SNS_APPROVAL_SIGNING_KEY trong {wd}, thấy {len(hits)}")
-    return "14 kiểu giả duyệt + thiếu khoá công khai: 0 request đăng; 20 sự kiện không phải cú bấm của Capu: hàng chờ không đổi; /ok thật ký đúng và bài lên"
+    # (D) tĩnh: gốc tin cậy trên repo CÔNG KHAI (ADR-188). Người lạ gửi pull request từ fork, agent đẩy nhánh claude/*, ai cũng đọc được log.
+    # Luật cho MỌI workflow (không chỉ sns-*): trigger chỉ schedule / workflow_dispatch / issue_comment[created]; không contents: write; job dùng secret phải khai
+    # environment sns-prod (environment chỉ cho nhánh main: điều kiện tiên quyết của Capu, spec mục 9); job issue_comment có `if:` chặn người lạ và GitHub App TRƯỚC khi chạm secret;
+    # khoá ký duyệt chỉ ở đúng một workflow issue_comment; không tiêm ${{ event/inputs/secrets }} vào dòng lệnh; action ghim; bước `bin/sns run` có SNS_PERSIST_CMD.
+    facts = audit_workflows()
+    need(facts["cron"] and facts["intake"] and facts["cancel"], f"(D) thiếu workflow nhịp đăng / intake / huỷ: {facts}")
+    return "14 kiểu giả duyệt + thiếu khoá công khai: 0 request đăng; 20 sự kiện không phải cú bấm của Capu: hàng chờ không đổi; /ok thật ký đúng và bài lên; mọi workflow chỉ chạy bằng trigger an toàn, secret chỉ ở environment sns-prod"
 
 main(run)

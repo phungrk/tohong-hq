@@ -1,6 +1,6 @@
 {
   "task": "T-262",
-  "at": "2026-12-09T22:04",
+  "at": "2026-12-10T05:58",
   "verdict": "RED",
   "tiers": {
     "1": "hành vi",
@@ -12,7 +12,7 @@
       "eval": "eval/T-262/check_1_them_bai.py",
       "kind": "py",
       "status": "FAIL",
-      "ms": 60,
+      "ms": 51,
       "out": "FAIL chưa có bin/sns trong /home/claude/tohong-sns (chạy: python3 scripts/gate.py T-262 --cwd <thư mục code>, hoặc đặt SNS_CLI)",
       "tier": 1
     },
@@ -20,7 +20,7 @@
       "eval": "eval/T-262/check_2_chua_duyet_khong_dang.py",
       "kind": "py",
       "status": "FAIL",
-      "ms": 57,
+      "ms": 49,
       "out": "FAIL chưa có bin/sns trong /home/claude/tohong-sns (chạy: python3 scripts/gate.py T-262 --cwd <thư mục code>, hoặc đặt SNS_CLI)",
       "tier": 1
     },
@@ -28,7 +28,7 @@
       "eval": "eval/T-262/check_3_dung_gio_mot_lan.py",
       "kind": "py",
       "status": "FAIL",
-      "ms": 56,
+      "ms": 48,
       "out": "FAIL chưa có bin/sns trong /home/claude/tohong-sns (chạy: python3 scripts/gate.py T-262 --cwd <thư mục code>, hoặc đặt SNS_CLI)",
       "tier": 1
     },
@@ -36,7 +36,7 @@
       "eval": "eval/T-262/check_4_thu_lai_va_that_bai.py",
       "kind": "py",
       "status": "FAIL",
-      "ms": 55,
+      "ms": 48,
       "out": "FAIL chưa có bin/sns trong /home/claude/tohong-sns (chạy: python3 scripts/gate.py T-262 --cwd <thư mục code>, hoặc đặt SNS_CLI)",
       "tier": 1
     },
@@ -44,7 +44,7 @@
       "eval": "eval/T-262/check_5_anh.py",
       "kind": "py",
       "status": "FAIL",
-      "ms": 55,
+      "ms": 48,
       "out": "FAIL chưa có bin/sns trong /home/claude/tohong-sns (chạy: python3 scripts/gate.py T-262 --cwd <thư mục code>, hoặc đặt SNS_CLI)",
       "tier": 1
     },
@@ -52,7 +52,7 @@
       "eval": "eval/T-262/check_6_bai_lap.py",
       "kind": "py",
       "status": "FAIL",
-      "ms": 58,
+      "ms": 47,
       "out": "FAIL chưa có bin/sns trong /home/claude/tohong-sns (chạy: python3 scripts/gate.py T-262 --cwd <thư mục code>, hoặc đặt SNS_CLI)",
       "tier": 1
     },
@@ -60,7 +60,7 @@
       "eval": "eval/T-262/check_7_so_lieu.py",
       "kind": "py",
       "status": "FAIL",
-      "ms": 61,
+      "ms": 47,
       "out": "FAIL chưa có bin/sns trong /home/claude/tohong-sns (chạy: python3 scripts/gate.py T-262 --cwd <thư mục code>, hoặc đặt SNS_CLI)",
       "tier": 1
     },
@@ -68,7 +68,7 @@
       "eval": "eval/T-262/check_8_trang_lich.py",
       "kind": "py",
       "status": "FAIL",
-      "ms": 77,
+      "ms": 56,
       "out": "FAIL chưa có bin/sns trong /home/claude/tohong-sns (chạy: python3 scripts/gate.py T-262 --cwd <thư mục code>, hoặc đặt SNS_CLI)",
       "tier": 1
     },
@@ -76,7 +76,7 @@
       "eval": "eval/T-262/check_9_slack.py",
       "kind": "py",
       "status": "FAIL",
-      "ms": 76,
+      "ms": 54,
       "out": "FAIL chưa có bin/sns trong /home/claude/tohong-sns (chạy: python3 scripts/gate.py T-262 --cwd <thư mục code>, hoặc đặt SNS_CLI)",
       "tier": 1
     },
@@ -84,7 +84,7 @@
       "eval": "eval/T-262/check_10_token.py",
       "kind": "py",
       "status": "FAIL",
-      "ms": 69,
+      "ms": 55,
       "out": "FAIL chưa có bin/sns trong /home/claude/tohong-sns (chạy: python3 scripts/gate.py T-262 --cwd <thư mục code>, hoặc đặt SNS_CLI)",
       "tier": 1
     },
@@ -92,7 +92,7 @@
       "eval": "eval/T-262/check_11_nen_tang_khac.py",
       "kind": "py",
       "status": "FAIL",
-      "ms": 56,
+      "ms": 55,
       "out": "FAIL chưa có bin/sns trong /home/claude/tohong-sns (chạy: python3 scripts/gate.py T-262 --cwd <thư mục code>, hoặc đặt SNS_CLI)",
       "tier": 1
     },
@@ -100,7 +100,7 @@
       "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 391,
+      "ms": 187,
       "out": "PASS không có secret trong file git theo dõi",
       "tier": 2
     },
@@ -108,7 +108,7 @@
       "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 242,
+      "ms": 197,
       "out": "PASS sổ cái đọc được",
       "tier": 2
     },
@@ -116,7 +116,7 @@
       "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 32,
+      "ms": 27,
       "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
       "tier": 2
     },
@@ -124,7 +124,7 @@
       "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 42,
+      "ms": 36,
       "out": "PASS selftest 3 ca; 37 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
       "tier": 2
     },
@@ -132,7 +132,7 @@
       "eval": "eval/invariants/hq/inv-001-lenh-merged-khong-doi-trang-thai.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 998,
+      "ms": 880,
       "out": "_state': '\"\"'}\nPASS T-944 (escalated): merged không đổi state/holder/owner/tier/rounds/version/prev_state; {'state': 'escalated', 'holder': 'chief-of-staff', 'owner': 'product', 'rounds': '0', 'version': '2', 'tier': 'B', 'prev_state': '\"\"'} -> {'state': 'escalated', 'holder': 'chief-of-staff', 'owner': 'product', 'rounds': '0', 'version': '2', 'tier': 'B', 'prev_state': '\"\"'}\nPASS mỗi PR tối đa một sự kiện merged sau khi ghi lặp: {'https://github.com/phungrk/tohong-front/pull/901': 1, 'https://github.com/phungrk/tohong-back/pull/911': 1, 'https://github.com/phungrk/tohong-back/pull/912': 1, 'https://github.com/phungrk/tohong-back/pull/913': 1, 'https://github.com/phungrk/tohong-back/pull/914': 1}\nPASS lệnh merged chỉ ghi sự kiện merged, không ghi sự kiện chuyển trạng thái: ['merged']\nPASS",
       "tier": 2
     },
@@ -140,7 +140,7 @@
       "eval": "eval/invariants/hq/inv-002-workflow-context-hop-le.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 88,
+      "ms": 40,
       "out": "PASS 6 workflow: không secrets/env sai chỗ trong if, inputs đều khai, không in env khi có secret cấp job",
       "tier": 2
     }

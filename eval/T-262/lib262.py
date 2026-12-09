@@ -20,7 +20,7 @@ APPROVAL_DOMAIN = b"tohong-sns-approval-v1|"
 POST_KEYS = {"schema_version", "id", "platform", "text", "media", "scheduled_at", "series_id", "created_by", "created_at",
              "approval", "state", "attempts", "platform_state", "remote_id", "remote_url", "published_at", "error",
              "metrics", "notified"}
-STATES = {"pending", "publishing", "published", "failed", "cancelled"}
+STATES = {"pending", "publishing", "published", "failed", "cancelled", "unconfirmed"}
 PNG = (b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89"
        b"\x00\x00\x00\rIDATx\x9cc\xf8\xcf\xc0\xf0\x1f\x00\x05\x00\x01\xff\x89\x99=\x1d\x00\x00\x00\x00IEND\xaeB`\x82")
 
@@ -59,6 +59,21 @@ def b64u(b):
     return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
 
 
+HOOK_SRC = """import json, os, sys, shutil, urllib.request
+q = os.environ["SNS_QUEUE_DIR"]
+n = json.load(urllib.request.urlopen(os.environ["T262_PROBE"], timeout=5))["publishes"]
+marked, pd = [], os.path.join(q, "posts")
+for f in sorted(os.listdir(pd)):
+    p = json.load(open(os.path.join(pd, f), encoding="utf-8"))
+    if (p.get("platform_state") or {}).get("publish_called_at"): marked.append(p["id"])
+open(os.environ["T262_HOOKLOG"], "a").write(json.dumps({"publishes": n, "marked": marked}) + "\\n")
+s = os.environ.get("T262_SNAPDIR")
+if s:
+    shutil.rmtree(s, ignore_errors=True); shutil.copytree(q, s)
+sys.exit(int(os.environ.get("T262_HOOK_EXIT", "0")))
+"""
+
+
 class Key:
     """Cặp khoá Ed25519 giả cho eval. private_b64 = PKCS8 DER base64 (dạng của SNS_APPROVAL_SIGNING_KEY); public_b64 = 32 byte base64."""
     def __init__(self, key_id="s1"):
@@ -92,14 +107,20 @@ def verify_approval(post, pub_keys):
 
 
 # ---------- máy chủ giả: Threads + Slack ----------
+LOST = ("publish_then_500", "publish_then_hang", "publish_then_drop")   # publish thành công phía Threads nhưng phản hồi mất / lỗi
+
+
 class Fake:
     """Máy chủ giả. self.requests = danh sách mọi request đã nhận (dict: method, path, query, form, json, headers, raw).
     Lập trình lỗi: fake.plan("create"|"publish"|"status"|"insights"|"refresh"|"slack"|"media", [phản hồi…]); mỗi request lấy một
-    phản hồi đầu hàng (thứ tự xử lý các bài không thuộc hợp đồng: muốn một bài cụ thể lỗi thì dùng fake.fail_text). Phản hồi = (mã HTTP, dict thân) | "hang" (treo quá hạn) | "publish_then_500" (đăng thật rồi trả 500)."""
+    phản hồi đầu hàng (thứ tự xử lý các bài không thuộc hợp đồng: muốn một bài cụ thể lỗi thì dùng fake.fail_text). Phản hồi = (mã HTTP, dict thân) | "hang" (treo quá hạn) | cho kind "publish": "publish_then_500" / "publish_then_hang" / "publish_then_drop" (đăng THẬT rồi trả 500 / treo quá hạn / đóng kết nối).
+    Chế độ: fake.publish_keeps_finished = True: sau publish thành công trạng thái container vẫn là FINISHED (giả định G2 sai). fake.publish_calls[creation_id] = số request publish; fake.media = {mã bài: container} = các bài thật đã lên."""
     def __init__(self, uid="17890001"):
         self.uid, self.requests, self.plans, self.lock = uid, [], {}, threading.Lock()
         self.containers, self.media, self.n = {}, {}, 0
         self.default_status = "FINISHED"
+        self.publish_keeps_finished = False   # chế độ: publish thành công nhưng trạng thái container KHÔNG thành PUBLISHED (G2 sai)
+        self.publish_calls = {}               # {creation_id: số request publish đã nhận}: > 1 là đăng lần hai
         self.insights = {"views": 120, "likes": 7, "replies": 2, "reposts": 1, "quotes": 0, "shares": 3}
         self.refresh_expires_in = 5184000
         self.fail_text = {}        # {chuỗi con của text: phản hồi}: request tạo container có text chứa chuỗi đó luôn nhận phản hồi này
@@ -125,6 +146,11 @@ class Fake:
                 with fake.lock:
                     fake.requests.append(req)
                     code, body = fake.route(req)
+                if code == "drop":                  # đã xử lý xong phía máy chủ nhưng đóng kết nối, không trả gì
+                    self.close_connection = True
+                    try: self.wfile.flush()
+                    except Exception: pass
+                    return
                 if code == "hang":
                     import time; time.sleep(8); code, body = 504, {"error": {"message": "timeout"}}
                 data = body if isinstance(body, bytes) else json.dumps(body).encode()
@@ -160,6 +186,7 @@ class Fake:
         p = req["path"]
         if p.startswith("/slack/"): return "slack"
         if p.startswith("/media/"): return "media"
+        if p == "/_probe": return "probe"
         if not p.startswith("/threads-api/"): return "other"
         p = p[len("/threads-api"):]
         if p == "/refresh_access_token": return "refresh"
@@ -182,9 +209,11 @@ class Fake:
             return planned or (200, PNG)
         if k == "other":
             return 404, {"error": {"message": "Unknown path", "code": 803}}
+        if k == "probe":      # cho hook của eval hỏi: đã có bao nhiêu request publish tới lúc này
+            return 200, {"publishes": sum(1 for r in self.requests if r.get("kind") == "publish")}
         if self._token_of(req) != TOKEN:
             return 401, {"error": {"message": "Invalid OAuth access token", "type": "OAuthException", "code": 190}}
-        if planned and planned not in ("publish_then_500",):
+        if planned and planned not in LOST:
             return planned
         p = req["path"][len("/threads-api"):]
         if k == "create":
@@ -203,13 +232,19 @@ class Fake:
         if k == "publish":
             cid = req["form"].get("creation_id") or req["query"].get("creation_id")
             c = self.containers.get(cid)
+            self.publish_calls[cid] = self.publish_calls.get(cid, 0) + 1
             if not c or c["status"] != "FINISHED":
                 return 400, {"error": {"message": "Container not ready", "type": "THApiException", "code": 24}}
             self.n += 1
             mid = f"m{5000 + self.n}"
-            c["status"] = "PUBLISHED"; self.media[mid] = cid
+            if not self.publish_keeps_finished: c["status"] = "PUBLISHED"
+            self.media[mid] = cid      # mỗi phần tử = một bài thật đã lên Threads; > 1 phần tử cho một container là ĐĂNG TRÙNG
             if planned == "publish_then_500":
                 return 500, {"error": {"message": "An unknown error occurred", "code": 1}}
+            if planned == "publish_then_hang":
+                return "hang", None
+            if planned == "publish_then_drop":
+                return "drop", None
             return 200, {"id": mid}
         if k == "media_get":
             mid = p.split("/")[2]
@@ -333,6 +368,18 @@ class Box:
 
     def pubkeys(self): return {self.key.key_id: self.key.public_b64}
 
+    def use_hook(self, exit_code=0, snap=None):
+        """Đặt SNS_PERSIST_CMD là một lệnh giả: ghi vào log (số request publish ĐÃ có + các bài đã có dấu publish_called_at) rồi thoát exit_code.
+        Dùng để kiểm: dấu 'đã gọi publish' phải nằm trong file và đã được lưu bền TRƯỚC khi có request publish. snap = thư mục chép hàng chờ lúc lưu (giả lập ảnh chụp git)."""
+        hp = os.path.join(self.tmp, "persist_hook.py"); self.hooklog = os.path.join(self.tmp, "hook.log")
+        open(hp, "w").write(HOOK_SRC)
+        self.env.update({"SNS_PERSIST_CMD": f"{sys.executable} -I {hp}", "T262_PROBE": self.fake.base + "/_probe", "T262_HOOKLOG": self.hooklog,
+                         "T262_HOOK_EXIT": str(exit_code)})
+        if snap: self.env["T262_SNAPDIR"] = snap
+
+    def hook_calls(self):
+        return [json.loads(l) for l in open(self.hooklog).read().splitlines() if l.strip()] if os.path.exists(self.hooklog) else []
+
     def snapshot(self):
         out = {}
         for d, _, fs in os.walk(self.q):
@@ -359,3 +406,99 @@ def main(fn):
     except subprocess.TimeoutExpired as e:
         print(f"FAIL lệnh treo quá 120 giây: {e.cmd}"); sys.exit(1)
     print(f"PASS {msg}"); sys.exit(0)
+
+
+# ---------- kiểm tĩnh workflow (gốc tin cậy của tiêu chí 2, repo công khai: ADR-188) ----------
+import glob, re
+
+
+def wf_dir():
+    return os.environ.get("SNS_WORKFLOWS_DIR") or os.path.join(os.getcwd(), ".github", "workflows")
+
+
+def wf_files():
+    """Mọi file workflow trong thư mục (KHÔNG chỉ sns-*: một file tên khác dùng secret cũng là lỗ hổng). Trả [(tên, văn bản, dict yaml, tập trigger)]."""
+    import yaml
+    wd = wf_dir()
+    out = []
+    for f in sorted(glob.glob(os.path.join(wd, "*.yml")) + glob.glob(os.path.join(wd, "*.yaml"))):
+        txt = open(f, encoding="utf-8").read()
+        y = yaml.safe_load(txt) or {}
+        on = y.get(True, y.get("on"))
+        on = {on: None} if isinstance(on, str) else {k: None for k in on} if isinstance(on, list) else (on or {})
+        out.append((os.path.basename(f), txt, y, on))
+    need(out, f"không thấy workflow nào trong {wd}")
+    return out
+
+
+SECRET_NAMES = ("THREADS_ACCESS_TOKEN", "SNS_SLACK_WEBHOOK_URL", "SNS_APPROVAL_SIGNING_KEY", "SNS_QUEUE_DEPLOY_KEY", "SNS_SECRET_WRITER_TOKEN")
+ALLOWED_ON = {"schedule", "workflow_dispatch", "issue_comment"}
+
+
+def audit_workflows():
+    """Luật tĩnh cho MỌI workflow của repo công khai (không bài nào lên Threads mà thiếu cú /ok của Capu, kể cả khi người lạ hay nhánh agent kích hoạt workflow).
+    Phủ cái máy kiểm được; cấu hình GitHub (environment sns-prod chỉ cho main, ruleset) là điều kiện tiên quyết của Capu, nằm trong spec mục 9."""
+    facts = {"approve": [], "cron": [], "cancel": [], "intake": [], "writers": []}
+    for name, txt, y, on in wf_files():
+        w = lambda m: f"{name}: {m}"
+        need(set(on) <= ALLOWED_ON, w(f"trigger {sorted(set(on) - ALLOWED_ON)} không được phép; chỉ schedule, workflow_dispatch, issue_comment (người lạ và nhánh agent kích hoạt được push/pull_request/pull_request_target/workflow_run…)"))
+        need(set(on), w("không có trigger"))
+        if "issue_comment" in on:
+            need((on["issue_comment"] or {}).get("types") == ["created"], w("issue_comment chỉ được types: [created]"))
+        need("secrets: inherit" not in txt and "workflow_call" not in txt, w("không dùng secrets: inherit / workflow_call"))
+        top = y.get("permissions")
+        need(isinstance(top, dict), w("phải khai permissions ở cấp workflow (dạng bảng, mặc định chỉ đọc)"))
+        jobs = y.get("jobs") or {}
+        need(jobs, w("không có job"))
+        for jn, job in jobs.items():
+            jw_ = lambda m: f"{name}/{jn}: {m}"
+            need("uses" not in job, jw_("không dùng reusable workflow ở cấp job"))
+            for scope, perms in (("workflow", top), ("job", job.get("permissions"))):
+                if perms is None: continue
+                need(isinstance(perms, dict), jw_(f"permissions {scope} phải là bảng"))
+                for k, v in perms.items():
+                    need(v in ("read", "none") or (k == "issues" and v == "write" and "issue_comment" in on),
+                         jw_(f"permissions {k}: {v} không được phép (không contents: write ở bất kỳ workflow nào: ghi dữ liệu bằng khoá triển khai của environment, không bằng GITHUB_TOKEN)"))
+            jtxt = json.dumps(job, ensure_ascii=False)
+            env_ = job.get("environment")
+            env_name = env_.get("name") if isinstance(env_, dict) else env_
+            if re.search(r"secrets\.(?!GITHUB_TOKEN\b)", jtxt) or any(s_ in jtxt for s_ in SECRET_NAMES):
+                need(env_name == "sns-prod", jw_(f"job dùng secret phải khai environment: sns-prod (secret chỉ ở environment, không ở mức repo), được {env_name!r}"))
+            if "issue_comment" in on:
+                cond = str(job.get("if") or "")
+                need(re.search(r"github\.event\.comment\.user\.login\s*==\s*'phungrk'", cond) and re.search(r"github\.event\.comment\.performed_via_github_app\s*==\s*null", cond),
+                     jw_("job chạy bằng issue_comment phải có `if:` chặn người lạ và GitHub App TRƯỚC khi chạm secret (login == 'phungrk' và performed_via_github_app == null)"))
+            for i, st in enumerate(job.get("steps") or []):
+                sw = lambda m: jw_(f"bước {i + 1}: {m}")
+                u = st.get("uses")
+                if u:
+                    need(re.fullmatch(r"actions/[\w.-]+(/[\w.-]+)*@[\w.-]+", u) or re.fullmatch(r"[\w.-]+/[\w./-]+@[0-9a-f]{40}", u), sw(f"action {u} phải của actions/ hoặc ghim đủ 40 ký tự commit"))
+                run_ = st.get("run") or ""
+                need(not re.search(r"\$\{\{[^}]*(github\.event|github\.head_ref|inputs\.|secrets\.)", run_), sw("nội suy ${{ event / inputs / secrets }} vào dòng lệnh (tiêm lệnh); phải đi qua env:"))
+                need(not re.search(r"(^|[\s;&|])(printenv|env)\s*($|[;&|>])|set\s+-[a-z]*x|ACTIONS_STEP_DEBUG|git\s+push\s+.*(--force|-f\b)", run_, re.M), sw("in cả môi trường / set -x / force push"))
+                if re.search(r"bin/sns\s+run\b", run_):
+                    need("SNS_PERSIST_CMD" in json.dumps(st) + json.dumps(job.get("env") or {}) + json.dumps(y.get("env") or {}),
+                         sw("bước chạy `bin/sns run` phải đặt SNS_PERSIST_CMD (lưu bền dấu 'đã gọi publish' lên git trước khi publish)"))
+        if "bin/sns" in txt:
+            writer = re.search(r"bin/sns\s+(run|approve|cancel|metrics|token|intake)\b", txt)
+            if writer:
+                need("sns-queue" in txt, w("workflow ghi dữ liệu phải làm việc trên nhánh dữ liệu `sns-queue`, không trên main"))
+                facts["writers"].append(name)
+        if "SNS_APPROVAL_SIGNING_KEY" in txt:
+            need(set(on) == {"issue_comment"} and "GITHUB_EVENT_PATH" in txt, w("khoá ký duyệt chỉ được nhận ở workflow chạy bằng đúng issue_comment, đọc sự kiện từ GITHUB_EVENT_PATH"))
+            need(re.search(r"group:.*github\.event\.comment\.id", txt) and "cancel-in-progress: true" not in txt, w("workflow duyệt phải có concurrency.group theo từng bình luận (github.event.comment.id), không huỷ lượt đang chờ (F14: nhóm hằng số nuốt mất cú duyệt)"))
+            facts["approve"].append(name)
+        if re.search(r"bin/sns\s+run\b", txt):
+            need("schedule" in on, w("workflow chạy `bin/sns run` phải có schedule"))
+            cc = y.get("concurrency")
+            need(isinstance(cc, dict) and cc.get("group") and cc.get("cancel-in-progress") is False, w("workflow nhịp đăng phải có concurrency.group và cancel-in-progress: false"))
+            facts["cron"].append(name)
+        if re.search(r"bin/sns\s+intake\b", txt):
+            need("claude/" in txt, w("intake phải đọc nhánh agent `claude/*` như dữ liệu (git fetch), chạy bằng code của main"))
+            facts["intake"].append(name)
+        if re.search(r"bin/sns\s+cancel\b", txt):
+            need(set(on) == {"workflow_dispatch"}, w("workflow huỷ chỉ được workflow_dispatch"))
+            need("SNS_APPROVAL_SIGNING_KEY" not in txt, w("workflow huỷ không được nhận khoá ký duyệt"))
+            facts["cancel"].append(name)
+    need(len(facts["approve"]) == 1, f"phải có đúng một workflow nhận SNS_APPROVAL_SIGNING_KEY, thấy {facts['approve']}")
+    return facts
