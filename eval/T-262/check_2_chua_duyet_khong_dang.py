@@ -4,8 +4,12 @@ Bằng chứng duyệt duy nhất = chữ ký Ed25519 hợp lệ (khoá công kh
 (A) 14 kiểu "trông như đã duyệt" -> qua 4 lần run sau giờ đăng: 0 request tạo container, 0 request publish.
 (B) lệnh approve chỉ ký khi sự kiện là bình luận MỚI của chính phungrk (User, không qua GitHub App, không phải PR) có dòng /ok <id> <8 hex đầu của vân tay>;
     mọi sự kiện khác: hàng chờ không đổi một byte. (C) đối chứng: cú /ok thật -> chữ ký kiểm được độc lập -> bài lên.
-(D) tĩnh, mọi workflow của repo công khai (lib262.audit_workflows): trigger chỉ schedule/workflow_dispatch/issue_comment[created] (không push, pull_request, pull_request_target, workflow_run); không contents: write;
-    job dùng secret phải có environment: sns-prod; job issue_comment có `if:` login == 'phungrk' và performed_via_github_app == null; khoá ký chỉ ở đúng một workflow issue_comment (không workflow_dispatch: agent bấm chạy được dưới tên phungrk)."""
+(D) tĩnh trên BỘ WORKFLOW MẪU của repo code (runner/workflows/, Capu chép sang repo chạy; lib262.audit_workflows): trigger chỉ schedule/workflow_dispatch/issue_comment[created]; GITHUB_TOKEN chỉ đọc; không environment;
+    mọi `uses` là actions/checkout ghim 40 ký tự; mọi job: checkout repo chạy -> đọc PINNED_COMMIT -> checkout code ở đúng mã đó -> sns-runner-check.sh rồi mới chạm code/; không curl/pip/npm/…; job issue_comment có `if:` loại người lạ, App và PR;
+    khoá ký chỉ ở đúng một workflow issue_comment; reply "đã duyệt" chỉ sau bước lưu bền. + CHẠY THẬT bước đọc PINNED_COMMIT với 14 nội dung (chỉ đúng 40 hex mới qua; tên nhánh/tag/mã rút gọn/thiếu file -> không chạy gì).
+(E) approve in reply_if_saved / reply_if_not_saved (không có khoá `reply`): chỉ câu "đã duyệt" mới nói đã duyệt; câu "chưa ghi được" không bao giờ chứa "đã duyệt".
+(F) mã ghim không kéo theo thứ đổi được sau khi ghim (lib262.audit_code_tree): không submodule/gitlink, không tải-cài-chạy gói lúc chạy, địa chỉ mạng trong danh sách, repo code không giữ workflow dùng secret.
+(G) scripts/sns-runner-check.sh chạy thật trên repo git tạm: pin_format / pin_mismatch / submodule / dirty / workflows_drift đều thoát 3; đúng thì RUNNER_CHECK_OK kèm mã băm bộ workflow."""
 import os as _o, sys as _s
 _s.dont_write_bytecode = True
 _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
@@ -75,6 +79,10 @@ def run():
         p = b.post(pid)
         need(verify_approval(p, b.pubkeys()), "(C) approval ghi ra không kiểm được bằng định nghĩa chuẩn (lib262.verify_approval)")
         need(set(p["approval"]) == {"key_id", "fingerprint", "approved_at", "source", "sig"} and p["state"] == "pending", "(C) approval sai bộ khoá hoặc approve tự đổi state")
+        need("reply" not in j and isinstance(j.get("reply_if_saved"), str) and isinstance(j.get("reply_if_not_saved"), str), f"(E) approve phải in reply_if_saved và reply_if_not_saved, không có khoá `reply`: {sorted(j)}")
+        need(pid in j["reply_if_saved"] and "đã duyệt" in j["reply_if_saved"].lower(), f"(E) reply_if_saved (chỉ dùng SAU khi lưu bền) phải nói bài {pid} đã duyệt: {j['reply_if_saved']!r}")
+        need(pid in j["reply_if_not_saved"] and "chưa" in j["reply_if_not_saved"].lower() and "đã duyệt" not in j["reply_if_not_saved"].lower() and "dán lại" in j["reply_if_not_saved"].lower(),
+             f"(E) reply_if_not_saved phải nêu bài {pid}, nói CHƯA ghi được, bảo dán lại, và KHÔNG chứa 'đã duyệt': {j['reply_if_not_saved']!r}")
         need(b.last_json(b.approve(ok, cid=9002))["results"][0]["verdict"] == "duplicate", "(C) /ok lần hai phải là duplicate")
         b.sns("run", now="2026-12-01T08:30:00+07:00")
         need(not b.fake.of("create"), "(C) đã duyệt nhưng chưa tới giờ mà vẫn gọi Threads")
@@ -89,6 +97,9 @@ def run():
     # khoá ký duyệt chỉ ở đúng một workflow issue_comment; không tiêm ${{ event/inputs/secrets }} vào dòng lệnh; action ghim; bước `bin/sns run` có SNS_PERSIST_CMD.
     facts = audit_workflows()
     need(facts["cron"] and facts["intake"] and facts["cancel"], f"(D) thiếu workflow nhịp đăng / intake / huỷ: {facts}")
-    return "14 kiểu giả duyệt + thiếu khoá công khai: 0 request đăng; 20 sự kiện không phải cú bấm của Capu: hàng chờ không đổi; /ok thật ký đúng và bài lên; mọi workflow chỉ chạy bằng trigger an toàn, secret chỉ ở environment sns-prod"
+    npin = test_pin_steps()
+    audit_code_tree()      # (F)
+    nrc = test_runner_check()      # (G)
+    return f"({npin} lượt thử bước đọc PINNED_COMMIT, {nrc} ca của sns-runner-check.sh) 14 kiểu giả duyệt + thiếu khoá công khai: 0 request đăng; 20 sự kiện không phải cú bấm của Capu: hàng chờ không đổi; /ok thật ký đúng và bài lên; bộ workflow mẫu chỉ chạy bằng trigger an toàn, chỉ chạy mã đúng một commit đã ghim; mã ghim không kéo theo thứ đổi được sau khi ghim"
 
 main(run)

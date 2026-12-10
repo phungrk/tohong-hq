@@ -5,6 +5,8 @@ run 2 -> GET trạng thái container rồi đúng 1 POST threads_publish (creati
 Sự cố: publish thành công phía Threads nhưng phản hồi 500 (hoặc mất trạng thái sau khi publish) -> lần sau thấy PUBLISHED, KHÔNG publish lần hai.
 Hai lượt chạy song song trên cùng một ảnh chụp hàng chờ cũ -> tổng vẫn 1 lần publish. Trễ quá 6 giờ -> failed too_late, 0 request.
 Tĩnh: workflow chạy theo lịch có concurrency (cancel-in-progress: false).
+(F) v3: luật 6 giờ áp cho MỌI bài chưa có dấu publish_called_at, kể cả `publishing` (container đã tạo nhưng lưu bền hỏng liên tục) -> failed/too_late, 0 publish; bài đã có dấu thì không áp (unconfirmed theo luật 5 phút).
+(G) v3 (D2 điểm 3): scripts/sns-persist.sh chạy thật trên remote git trần: không bao giờ ghi đè commit của bên khác (rebase giữ tổ tiên; xung đột thì PERSIST_CONFLICT thoát 1 remote không đổi; --redo áp lại trên dữ liệu mới nhất), chỉ đẩy thư mục dữ liệu, không force.
 (E) KHÔNG dựa vào giả định G2 (trạng thái PUBLISHED hiện ngay sau publish): máy chủ giả có chế độ "publish thành công nhưng trạng thái container vẫn FINISHED" và ba kiểu mất phản hồi
 (500 / treo quá hạn / đóng kết nối). Luật: dấu platform_state.publish_called_at được ghi và LƯU BỀN (lệnh SNS_PERSIST_CMD thoát 0) TRƯỚC request publish; từ đó không bao giờ có request publish thứ hai
 cho container đó; hỏi trạng thái tối đa 5 phút; quá hạn mà chưa PUBLISHED -> state unconfirmed + đúng một tin Slack '[SNS] Cần kiểm tay'. Đỏ nếu fake.publish_calls[container] > 1."""
@@ -61,8 +63,8 @@ def run():
         a = b.add(at="2026-12-01 09:00"); b.sign(a); c = b.add(at="2026-12-01 09:00"); d = b.add(at="2026-12-01 09:00"); b.sign(d)
         b.sns("run", now="2026-12-01T15:00:00+07:00")
         need(len(b.fake.of("create")) == 2 and b.post(c)["state"] == "pending", "đúng 6 giờ sau giờ đăng: bài đã duyệt vẫn phải được đăng, bài chưa duyệt vẫn pending")
-        b.sns("run", now="2026-12-01T15:00:30+07:00")
-        need(len(b.fake.of("publish")) == 2 and b.post(a)["state"] == "published" and b.post(d)["state"] == "published", "bài đã vào publishing trước hạn 6 giờ phải được đăng nốt")
+        b.sns("run", now="2026-12-01T15:00:00+07:00")      # vẫn đúng hạn 6 giờ (luật chỉ áp khi bây giờ > giờ hẹn + 6 giờ): bài đã vào publishing phải được đăng nốt
+        need(len(b.fake.of("publish")) == 2 and b.post(a)["state"] == "published" and b.post(d)["state"] == "published", "bài đã vào publishing trong hạn 6 giờ phải được đăng nốt")
         e = b.add(at="2026-12-01 16:00"); b.sign(e); f = b.add(at="2026-12-01 16:00")
         b.fake.reset()
         b.sns("run", now="2026-12-01T22:00:01+07:00"); b.sns("run", now="2026-12-01T22:01:00+07:00")
@@ -129,16 +131,30 @@ def run():
             need(b.fake.publish_calls == {"c1001": 1} and len(b.fake.media) == 1, f"chạy lại trên ảnh chụp có dấu (keeps_finished={keeps}) đã publish lần hai: {b.fake.publish_calls}")
             st = json.load(open(os.path.join(snap, "posts", pid + ".json"), encoding="utf-8"))["state"]
             need(st == ("unconfirmed" if keeps else "published"), f"ảnh chụp có dấu, keeps_finished={keeps}: phải {'unconfirmed' if keeps else 'published'}, được {st}")
-    import yaml
-    wd = os.environ.get("SNS_WORKFLOWS_DIR") or os.path.join(os.getcwd(), ".github", "workflows")
+    with Box() as b:      # (F) 6 giờ cho bài publishing chưa có dấu
+        b.use_hook(exit_code=1); pid = b.add(at="2026-12-01 09:00"); b.sign(pid)
+        b.sns("run", now="2026-12-01T09:00:00+07:00")
+        for t in ("09:00:40", "12:00:00", "15:00:00"): b.sns("run", now=f"2026-12-01T{t}+07:00")
+        p = b.post(pid)
+        need(p["state"] == "publishing" and not p["platform_state"].get("publish_called_at") and p["attempts"] == 0 and not b.fake.of("publish"), f"(F) đúng 6 giờ, lưu bền hỏng: vẫn publishing, không dấu, 0 publish; được {p['state']} {p['platform_state']}")
+        b.sns("run", now="2026-12-01T15:00:01+07:00"); b.sns("run", now="2026-12-01T15:30:00+07:00")
+        p = b.post(pid)
+        need(p["state"] == "failed" and p["error"]["code"] == "too_late" and not b.fake.of("publish"), f"(F) publishing chưa có dấu quá 6 giờ sau giờ hẹn: phải failed/too_late, 0 publish; được {p['state']} {p['error']}")
+        b.env["T262_HOOK_EXIT"] = "0"; b.sns("run", now="2026-12-01T16:00:00+07:00")
+        need(not b.fake.of("publish") and len([t for t in b.fake.slack_texts() if t.startswith(f"[SNS] Thất bại: {pid}")]) == 1, "(F) lưu bền hoạt động lại cũng không đăng bài quá hạn; đúng 1 tin Thất bại")
+    with Box() as b:      # (F) bài ĐÃ có dấu thì không bị luật 6 giờ: đi theo luật 5 phút
+        b.fake.publish_keeps_finished = True; b.use_hook(); pid = b.add(at="2026-12-01 09:00"); b.sign(pid)
+        b.sns("run", now="2026-12-01T09:00:00+07:00"); b.fake.plan("publish", ["publish_then_drop"]); b.sns("run", now="2026-12-01T09:00:40+07:00")
+        b.sns("run", now="2026-12-01T18:00:00+07:00")
+        need(b.post(pid)["state"] == "unconfirmed" and b.fake.publish_calls == {"c1001": 1}, f"(F) bài đã có dấu publish_called_at quá 6 giờ: phải unconfirmed (không failed/too_late, không publish lại); được {b.post(pid)['state']}")
+    nps = test_persist()      # (G)
     sched = []
-    for f in sorted(glob.glob(os.path.join(wd, "sns-*.yml")) + glob.glob(os.path.join(wd, "sns-*.yaml"))):
-        y = yaml.safe_load(open(f, encoding="utf-8")); on = y.get(True) or y.get("on") or {}
-        if isinstance(on, dict) and "schedule" in on and "THREADS_ACCESS_TOKEN" in open(f, encoding="utf-8").read():
+    for n_, t_, y, on in wf_files():
+        if "schedule" in on and "THREADS_ACCESS_TOKEN" in t_:
             cc = y.get("concurrency")
-            need(isinstance(cc, dict) and cc.get("group") and cc.get("cancel-in-progress") is False, f"{os.path.basename(f)}: workflow theo lịch phải có concurrency.group và cancel-in-progress: false")
-            sched.append(f)
-    need(sched, f"không thấy workflow sns-*.yml chạy theo lịch (schedule) trong {wd}")
-    return "chưa tới giờ 0 request; 1 container + 1 publish; chạy lại / ảnh chụp cũ / mất phản hồi publish (500, treo, đóng kết nối) kể cả khi trạng thái không bao giờ PUBLISHED đều không publish lần hai (unconfirmed + Slack sau 5 phút); dấu lưu bền trước publish; quá 6 giờ không đăng"
+            need(isinstance(cc, dict) and cc.get("group") and cc.get("cancel-in-progress") is False, f"{n_}: workflow theo lịch phải có concurrency.group và cancel-in-progress: false")
+            sched.append(n_)
+    need(sched, f"không thấy workflow mẫu chạy theo lịch (schedule) trong {wf_dir()}")
+    return "chưa tới giờ 0 request; 1 container + 1 publish; chạy lại / ảnh chụp cũ / mất phản hồi publish (500, treo, đóng kết nối) kể cả khi trạng thái không bao giờ PUBLISHED đều không publish lần hai (unconfirmed + Slack sau 5 phút); dấu lưu bền trước publish; quá 6 giờ không đăng (kể cả bài publishing chưa có dấu); sns-persist.sh không bao giờ ghi đè commit của bên khác"
 
 main(run)

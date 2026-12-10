@@ -71,17 +71,13 @@ def run():
         r = b.sns("run", now="2026-12-03T09:01:00+07:00"); b.sns("run", now="2026-12-03T09:02:00+07:00")
         need(b.post(b2)["state"] == "published", "có token đúng trở lại thì bài phải lên")
     # (D) tĩnh
-    import yaml
-    wd = os.environ.get("SNS_WORKFLOWS_DIR") or os.path.join(os.getcwd(), ".github", "workflows")
-    files = sorted(glob.glob(os.path.join(wd, "sns-*.yml")) + glob.glob(os.path.join(wd, "sns-*.yaml")))
-    need(files, f"(D) không thấy workflow sns-*.yml trong {wd}")
-    for f in files:
-        y = yaml.safe_load(open(f, encoding="utf-8"))
+    for fname, _t, y, _on in wf_files():
+        f = fname
         for jn, job in (y.get("jobs") or {}).items():
             for st in job.get("steps") or []:
                 run_ = st.get("run") or ""
-                need(not re.search(r"\$\{\{\s*secrets\s*[.\[]", run_), f"(D) {os.path.basename(f)}/{jn}: secrets nội suy thẳng vào dòng lệnh (phải đi qua env)")
-                need(not re.search(r"(^|[\s;&|])(printenv|env)\s*($|[;&|>])|set\s+-[a-z]*x", run_, re.M), f"(D) {os.path.basename(f)}/{jn}: bước run in cả môi trường / set -x")
+                need(not re.search(r"\$\{\{\s*secrets\s*[.\[]", run_), f"(D) {f}/{jn}: secrets nội suy thẳng vào dòng lệnh (phải đi qua env)")
+                need(not re.search(r"(^|[\s;&|])(printenv|env)\s*($|[;&|>])|set\s+-[a-z]*x", run_, re.M), f"(D) {f}/{jn}: bước run in cả môi trường / set -x")
     # (E) repo CÔNG KHAI (ADR-188): gate tầng 2 chạy bất biến trên tohong-hq, không trên repo code, nên phần quét secret của repo code nằm ở đây.
     # Quét cây code đang xét (--cwd) và, nếu có .git, toàn bộ lịch sử: khoá riêng PEM, PKCS8 Ed25519 dạng base64, webhook Slack đầy đủ, token GitHub, token dài hạn Threads.
     # Token/khoá giả trong test của repo code phải dựng lúc chạy (nối chuỗi), không viết nguyên văn vào file.
