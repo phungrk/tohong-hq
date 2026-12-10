@@ -12,6 +12,7 @@ Bạn giao việc cho các bộ phận bằng cách gọi subagent trong `.claud
 - `spec-critic` — Spec Gate: tìm cách hiểu thứ hai, đối chiếu bất biến trong bể, rút bất biến mới khi spec qua
 - `engineering` — tia nước: biến spec + eval thành code qua pull request; tự chạy `scripts/gate.py` trước khi bàn giao
 - `adversary` — Code Gate: đọc kết quả máy, phân loại lỗi (code hay spec), tìm input phá và thêm eval tầng 3
+- `growth` — Biên tập viên: lập lịch nội dung và viết bài mạng xã hội, đưa bài vào hàng chờ của hệ thống đăng bài SNS; không tự duyệt, không tự đăng (ADR-187)
 
 Subagent chỉ trả kết quả về cho bạn, không gọi ngang nhau. Mọi giao tiếp giữa các bộ phận đi qua bạn và qua sổ cái.
 
