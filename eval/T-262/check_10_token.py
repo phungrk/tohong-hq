@@ -78,9 +78,9 @@ def run():
                 run_ = st.get("run") or ""
                 need(not re.search(r"\$\{\{\s*secrets\s*[.\[]", run_), f"(D) {f}/{jn}: secrets nội suy thẳng vào dòng lệnh (phải đi qua env)")
                 need(not re.search(r"(^|[\s;&|])(printenv|env)\s*($|[;&|>])|set\s+-[a-z]*x", run_, re.M), f"(D) {f}/{jn}: bước run in cả môi trường / set -x")
-    # (E) repo CÔNG KHAI (ADR-188): gate tầng 2 chạy bất biến trên tohong-hq, không trên repo code, nên phần quét secret của repo code nằm ở đây.
+    # (E) repo CÔNG KHAI (ADR-188): gate tầng 2 chạy bất biến trên tohong-hq, không trên repo đang xét, nên phần quét secret của repo nằm ở đây.
     # Quét cây code đang xét (--cwd) và, nếu có .git, toàn bộ lịch sử: khoá riêng PEM, PKCS8 Ed25519 dạng base64, webhook Slack đầy đủ, token GitHub, token dài hạn Threads.
-    # Token/khoá giả trong test của repo code phải dựng lúc chạy (nối chuỗi), không viết nguyên văn vào file.
+    # Token/khoá giả trong test của repo phải dựng lúc chạy (nối chuỗi), không viết nguyên văn vào file.
     pats = {"khoá riêng PEM": r"-----BEGIN [A-Z ]*PRIVATE KEY-----", "khoá Ed25519 PKCS8 (base64)": r"MC4CAQAwBQYDK2VwBCIEI[A-Za-z0-9+/]{43}",
             "webhook Slack đầy đủ": r"hooks\.slack\.com/services/T[A-Z0-9]{6,}/B[A-Z0-9]{6,}/[A-Za-z0-9]{20,}", "token GitHub": r"\b(ghp_|gho_|ghs_|github_pat_)[A-Za-z0-9_]{30,}",
             "token Threads": r"\bTHQ[A-Za-z0-9_-]{60,}"}

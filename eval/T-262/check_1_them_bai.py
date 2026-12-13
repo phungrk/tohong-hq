@@ -2,9 +2,9 @@
 """T-262 tiêu chí 1: agent thêm một bài vào hàng chờ bằng MỘT lệnh (nội dung, giờ Asia/Saigon, nền tảng, ảnh tuỳ chọn ở check_5).
 Kiểm: file posts/<id>.json đúng bộ khoá, giờ lưu +07:00, state pending, approval null; dòng cuối stdout là JSON có id + fingerprint đúng định nghĩa chuẩn;
 đầu vào sai -> mã thoát 2, hàng chờ không đổi; biên 500/501 ký tự; add không gọi mạng; validate xanh.
-Đường vào hàng chờ chính (intake --from <thư mục hàng chờ trên nhánh claude/* của agent, mặc định sns-data/>; code của intake là của main, nhánh agent chỉ là dữ liệu; chạy bằng schedule/dispatch, không bao giờ push): chỉ nhận file MỚI ở dạng mới tinh (pending, chưa duyệt, chưa có dấu vết đăng), không sửa/xoá file đã có.
-(F) v3 (D2 điểm 6): bin/sns TỰ CHỨA — chép cả cây repo code sang thư mục trống (không PYTHONPATH, không LIB262_DIR, không tohong-hq bên cạnh) thì add + validate vẫn chạy.
-Nguồn của intake là nhánh claude/* của repo code (tohong-sns), do workflow ở repo chạy (tohong-sns-runner) lấy về thư mục riêng như dữ liệu không tin cậy; bài nhận vào chỉ là bài chưa duyệt.
+Đường vào hàng chờ chính (intake --from <thư mục hàng chờ trên nhánh claude/* của agent, mặc định sns-data/>; nhánh agent chỉ là dữ liệu; chạy bằng schedule/dispatch): chỉ nhận file MỚI ở dạng mới tinh (pending, chưa duyệt, chưa có dấu vết đăng), không sửa/xoá file đã có.
+(F) bin/sns TỰ CHỨA — chép cả cây repo sang thư mục trống (không PYTHONPATH, không LIB262_DIR, không tohong-hq bên cạnh) thì add + validate vẫn chạy; bin/ và scripts/ không nạp mã từ ngoài cây (audit_code_tree).
+(D) v4: CHẠY THẬT bước `bin/sns intake` của workflow nhịp đăng trong git tạm có 9 nhánh (tên lạ có $(), `, ;, chữ hoa, gạch dưới, nhiều cấp; nhánh không có dữ liệu; nhánh chứa bin/sns lạ): chỉ nhánh claude/<chữ-thường-số-gạch> được đọc như dữ liệu, không gì chạm shell, nhánh hỏng không chặn nhánh sau.
 Chạy: python3 scripts/gate.py T-262 --cwd <thư mục code> (eval gọi bin/sns trong thư mục đó)."""
 import os as _o, sys as _s
 _s.dont_write_bytecode = True
@@ -91,10 +91,8 @@ def run():
         r = b.sns("intake", "--from", cand)
         need(b.snapshot() == after, "intake chạy lại phải không đổi gì")
         need(not b.fake.requests, "intake đã gọi mạng")
-    audit_self_contained()      # (F)
-    # (D) tĩnh: intake chỉ chạy trong workflow mẫu (repo chạy) bằng schedule/dispatch, đọc nhánh claude/* của repo code như dữ liệu
-    iw = [(n, t, on) for n, t, y, on in wf_files() if re.search(r"bin/sns\s+intake\b", t)]
-    need(len(iw) == 1 and set(iw[0][2]) <= {"schedule", "workflow_dispatch"} and "claude/" in iw[0][1], f"(D) phải có đúng một workflow gọi `bin/sns intake`, chỉ schedule/workflow_dispatch, đọc nhánh claude/*: {[(i[0], sorted(i[2])) for i in iw]}")
-    return "bin/sns tự chứa (chạy được khi chép sang thư mục trống); intake chỉ nhận bài mới tinh (12 kiểu file gài bị từ chối kể cả liên kết tượng trưng, id lệch tên, đường dẫn ảnh lạ; chỉ posts/ series/ media/ được chép; file có sẵn không bị đè); add tạo bài pending đúng hợp đồng; 9 đầu vào sai đều thoát 2 không đổi hàng chờ; không gọi mạng"
+    audit_self_contained(); audit_code_tree()      # (F)
+    test_intake_step()      # (D) chạy thật bước intake của workflow
+    return "bin/sns tự chứa (chạy được khi chép sang thư mục trống, không nạp mã ngoài cây); bước intake của workflow chạy thật: tên nhánh lạ không chạm shell, mã trong nhánh agent không chạy; intake chỉ nhận bài mới tinh (12 kiểu file gài bị từ chối kể cả liên kết tượng trưng, id lệch tên, đường dẫn ảnh lạ; chỉ posts/ series/ media/ được chép; file có sẵn không bị đè); add tạo bài pending đúng hợp đồng; 9 đầu vào sai đều thoát 2 không đổi hàng chờ; không gọi mạng"
 
 main(run)

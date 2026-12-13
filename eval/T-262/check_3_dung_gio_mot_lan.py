@@ -154,7 +154,7 @@ def run():
             cc = y.get("concurrency")
             need(isinstance(cc, dict) and cc.get("group") and cc.get("cancel-in-progress") is False, f"{n_}: workflow theo lịch phải có concurrency.group và cancel-in-progress: false")
             sched.append(n_)
-    need(sched, f"không thấy workflow mẫu chạy theo lịch (schedule) trong {wf_dir()}")
+    need(sched, f"không thấy workflow chạy theo lịch (schedule) trong {wf_dir()}")
     return "chưa tới giờ 0 request; 1 container + 1 publish; chạy lại / ảnh chụp cũ / mất phản hồi publish (500, treo, đóng kết nối) kể cả khi trạng thái không bao giờ PUBLISHED đều không publish lần hai (unconfirmed + Slack sau 5 phút); dấu lưu bền trước publish; quá 6 giờ không đăng (kể cả bài publishing chưa có dấu); sns-persist.sh không bao giờ ghi đè commit của bên khác"
 
 main(run)
