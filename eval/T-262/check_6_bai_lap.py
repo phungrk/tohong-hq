@@ -56,6 +56,16 @@ def run():
         for args in (["--repeat-every-days", "0"], ["--repeat-every-days", "366"], ["--until", "2026-12-20"], ["--repeat-every-days", "7", "--until", "2026-12-01"]):
             r = b.sns("add", "--platform", "threads", "--at", "2026-12-06 09:00", "--text", "x", "--by", "x", *args)
             need(r.returncode == 2 and "ERROR bad_repeat" in r.stderr, f"{args}: phải thoát 2 bad_repeat, được {r.returncode}")
+    # (D) tĩnh: huỷ có đường chạy trong workflow thật: workflow_dispatch với một ô nhập id, chạy bin/sns cancel, id đi qua env (không tiêm vào dòng lệnh)
+    import re
+    cw = [(n, t, y) for n, t, y, on in wf_files() if re.search(r"bin/sns\s+cancel\b", t)]
+    need(len(cw) == 1, f"(D) phải có đúng một workflow gọi `bin/sns cancel`, thấy {[c[0] for c in cw]}")
+    n, t, y = cw[0]
+    on = y.get(True, y.get("on"))
+    need(set(on) == {"workflow_dispatch"} and "id" in ((on["workflow_dispatch"] or {}).get("inputs") or {}), f"(D) {n}: phải workflow_dispatch có input `id`")
+    need(re.search(r"\bcancel\s+\"?\$\{?[A-Z_]+\}?\"?", t) and not re.search(r"cancel[^\n]*\$\{\{", t), f"(D) {n}: id huỷ phải đi qua biến môi trường, không nội suy ${{{{ }}}} vào dòng lệnh")
+    jb = next(iter(y["jobs"].values())); st = next(s_ for s_ in jb["steps"] if re.search(r"bin/sns\s+cancel\b", s_.get("run") or ""))
+    need("sns-persist.sh" in t and wf_env(y, jb, st).get("SNS_QUEUE_DIR") == "docs" and "SNS_APPROVAL_SIGNING_KEY" not in t, f"(D) {n}: huỷ ghi vào thư mục dữ liệu docs/ qua sns-persist.sh và không nhận khoá ký")
     return "chuỗi sinh đúng lần trong 7 ngày tới, không bù, không quá until, không sinh lại lần đã huỷ; duyệt từng lần: lần chưa duyệt không lên"
 
 main(run)

@@ -4,14 +4,19 @@ Bằng chứng duyệt duy nhất = chữ ký Ed25519 hợp lệ (khoá công kh
 (A) 14 kiểu "trông như đã duyệt" -> qua 4 lần run sau giờ đăng: 0 request tạo container, 0 request publish.
 (B) lệnh approve chỉ ký khi sự kiện là bình luận MỚI của chính phungrk (User, không qua GitHub App, không phải PR) có dòng /ok <id> <8 hex đầu của vân tay>;
     mọi sự kiện khác: hàng chờ không đổi một byte. (C) đối chứng: cú /ok thật -> chữ ký kiểm được độc lập -> bài lên.
-(D) tĩnh: workflow duyệt chỉ chạy bằng issue_comment/created (không workflow_dispatch: agent bấm chạy được dưới tên phungrk)."""
+(D) tĩnh trên workflow thật (.github/workflows/, lib262.audit_workflows): trigger chỉ schedule/workflow_dispatch/issue_comment[created] (người lạ gửi PR từ fork không kích hoạt được gì); không environment; mọi `uses` là
+    actions/checkout ghim 40 ký tự; không tải/cài lúc chạy; job issue_comment có `if:` chặn người lạ/GitHub App/PR; khoá ký chỉ ở đúng một workflow; không nội suy secret/event vào dòng lệnh.
+(E) approve in reply_if_saved / reply_if_not_saved (không có khoá `reply`): chỉ câu "đã duyệt" mới nói đã duyệt; câu "chưa ghi được" không bao giờ chứa "đã duyệt".
+(H) v4: CHẠY THẬT các bước `run:` của workflow duyệt (approve -> lưu bền -> báo) trong git tạm với `gh` giả: bình thường đăng "đã duyệt"; bài bị huỷ trong lúc lưu bền (áp lại cú duyệt) thì câu trả lời lấy từ lượt
+    approve CUỐI và không nói đã duyệt; lưu bền hỏng hẳn thì chỉ đăng câu "chưa ghi được".
+(F) hệ thống tự chứa, không tải gì lúc chạy (lib262.audit_code_tree)."""
 import os as _o, sys as _s
 _s.dont_write_bytecode = True
 _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
 import json, os
 from lib262 import *
 
-import copy, glob
+import copy
 
 def run():
     with Box() as b:
@@ -74,6 +79,10 @@ def run():
         p = b.post(pid)
         need(verify_approval(p, b.pubkeys()), "(C) approval ghi ra không kiểm được bằng định nghĩa chuẩn (lib262.verify_approval)")
         need(set(p["approval"]) == {"key_id", "fingerprint", "approved_at", "source", "sig"} and p["state"] == "pending", "(C) approval sai bộ khoá hoặc approve tự đổi state")
+        need("reply" not in j and isinstance(j.get("reply_if_saved"), str) and isinstance(j.get("reply_if_not_saved"), str), f"(E) approve phải in reply_if_saved và reply_if_not_saved, không có khoá `reply`: {sorted(j)}")
+        need(pid in j["reply_if_saved"] and "đã duyệt" in j["reply_if_saved"].lower(), f"(E) reply_if_saved (chỉ dùng SAU khi lưu bền) phải nói bài {pid} đã duyệt: {j['reply_if_saved']!r}")
+        need(pid in j["reply_if_not_saved"] and "chưa" in j["reply_if_not_saved"].lower() and "đã duyệt" not in j["reply_if_not_saved"].lower() and "dán lại" in j["reply_if_not_saved"].lower(),
+             f"(E) reply_if_not_saved phải nêu bài {pid}, nói CHƯA ghi được, bảo dán lại, và KHÔNG chứa 'đã duyệt': {j['reply_if_not_saved']!r}")
         need(b.last_json(b.approve(ok, cid=9002))["results"][0]["verdict"] == "duplicate", "(C) /ok lần hai phải là duplicate")
         b.sns("run", now="2026-12-01T08:30:00+07:00")
         need(not b.fake.of("create"), "(C) đã duyệt nhưng chưa tới giờ mà vẫn gọi Threads")
@@ -82,19 +91,11 @@ def run():
         r = b.approve(ok, cid=9003)
         need(b.last_json(r)["results"][0] == {"id": pid, "verdict": "rejected", "reason": "not_pending"}, "(C) /ok cho bài đã đăng phải bị từ chối not_pending")
 
-    # (D) tĩnh
-    import yaml
-    wd = os.environ.get("SNS_WORKFLOWS_DIR") or os.path.join(os.getcwd(), ".github", "workflows")
-    hits = []
-    for f in sorted(glob.glob(os.path.join(wd, "sns-*.yml")) + glob.glob(os.path.join(wd, "sns-*.yaml"))):
-        txt = open(f, encoding="utf-8").read()
-        if "SNS_APPROVAL_SIGNING_KEY" not in txt: continue
-        on = yaml.safe_load(txt).get(True) or yaml.safe_load(txt).get("on")
-        need(isinstance(on, dict) and set(on) == {"issue_comment"} and (on["issue_comment"] or {}).get("types") == ["created"],
-             f"(D) {os.path.basename(f)} dùng khoá ký duyệt nhưng trigger không phải đúng issue_comment/[created]: {on}")
-        need("GITHUB_EVENT_PATH" in txt, f"(D) {os.path.basename(f)} không đọc sự kiện từ GITHUB_EVENT_PATH")
-        hits.append(f)
-    need(len(hits) == 1, f"(D) phải có đúng một workflow sns-*.yml dùng SNS_APPROVAL_SIGNING_KEY trong {wd}, thấy {len(hits)}")
-    return "14 kiểu giả duyệt + thiếu khoá công khai: 0 request đăng; 20 sự kiện không phải cú bấm của Capu: hàng chờ không đổi; /ok thật ký đúng và bài lên"
+    # (D) tĩnh trên workflow thật; (H) chạy thật chuỗi duyệt -> lưu -> báo; (F) tự chứa
+    facts = audit_workflows()
+    need(facts["cron"] and facts["intake"] and facts["cancel"], f"(D) thiếu workflow nhịp đăng / intake / huỷ: {facts}")
+    audit_code_tree()      # (F)
+    test_approve_flow()      # (H)
+    return "14 kiểu giả duyệt + thiếu khoá công khai: 0 request đăng; 20 sự kiện không phải cú bấm của Capu: hàng chờ không đổi; /ok thật -> chữ ký kiểm được -> bài lên; workflow duyệt chạy thật: báo 'đã duyệt' chỉ sau lưu bền, câu trả lời theo lượt approve cuối, lưu hỏng thì báo chưa ghi được"
 
 main(run)

@@ -4,6 +4,7 @@
 (B) token refresh --out FILE: còn hơn 30 ngày -> không gọi mạng (TOKEN_FRESH); còn <= 30 ngày hoặc chưa có sổ -> GET refresh_access_token
     (grant_type=th_refresh_token), ghi token mới CHỈ vào FILE (quyền 600), state/tokens.json ghi hạn; lỗi -> thoát 1, báo Slack, không đổi gì.
 (C) Threads trả 401 / mã 190: run thoát 3, bài không đổi, không tính lượt thử, tối đa một tin Slack trong 24 giờ.
+(E) repo công khai: cây code và lịch sử git không chứa khoá riêng, webhook Slack, token GitHub/Threads.
 (D) tĩnh: không bước run nào của workflow sns-* nội suy secrets vào dòng lệnh, không set -x / in cả môi trường."""
 import os as _o, sys as _s
 _s.dont_write_bytecode = True
@@ -70,17 +71,33 @@ def run():
         r = b.sns("run", now="2026-12-03T09:01:00+07:00"); b.sns("run", now="2026-12-03T09:02:00+07:00")
         need(b.post(b2)["state"] == "published", "có token đúng trở lại thì bài phải lên")
     # (D) tĩnh
-    import yaml
-    wd = os.environ.get("SNS_WORKFLOWS_DIR") or os.path.join(os.getcwd(), ".github", "workflows")
-    files = sorted(glob.glob(os.path.join(wd, "sns-*.yml")) + glob.glob(os.path.join(wd, "sns-*.yaml")))
-    need(files, f"(D) không thấy workflow sns-*.yml trong {wd}")
-    for f in files:
-        y = yaml.safe_load(open(f, encoding="utf-8"))
+    for fname, _t, y, _on in wf_files():
+        f = fname
         for jn, job in (y.get("jobs") or {}).items():
             for st in job.get("steps") or []:
                 run_ = st.get("run") or ""
-                need(not re.search(r"\$\{\{\s*secrets\s*[.\[]", run_), f"(D) {os.path.basename(f)}/{jn}: secrets nội suy thẳng vào dòng lệnh (phải đi qua env)")
-                need(not re.search(r"(^|[\s;&|])(printenv|env)\s*($|[;&|>])|set\s+-[a-z]*x", run_, re.M), f"(D) {os.path.basename(f)}/{jn}: bước run in cả môi trường / set -x")
+                need(not re.search(r"\$\{\{\s*secrets\s*[.\[]", run_), f"(D) {f}/{jn}: secrets nội suy thẳng vào dòng lệnh (phải đi qua env)")
+                need(not re.search(r"(^|[\s;&|])(printenv|env)\s*($|[;&|>])|set\s+-[a-z]*x", run_, re.M), f"(D) {f}/{jn}: bước run in cả môi trường / set -x")
+    # (E) repo CÔNG KHAI (ADR-188): gate tầng 2 chạy bất biến trên tohong-hq, không trên repo đang xét, nên phần quét secret của repo nằm ở đây.
+    # Quét cây code đang xét (--cwd) và, nếu có .git, toàn bộ lịch sử: khoá riêng PEM, PKCS8 Ed25519 dạng base64, webhook Slack đầy đủ, token GitHub, token dài hạn Threads.
+    # Token/khoá giả trong test của repo phải dựng lúc chạy (nối chuỗi), không viết nguyên văn vào file.
+    pats = {"khoá riêng PEM": r"-----BEGIN [A-Z ]*PRIVATE KEY-----", "khoá Ed25519 PKCS8 (base64)": r"MC4CAQAwBQYDK2VwBCIEI[A-Za-z0-9+/]{43}",
+            "webhook Slack đầy đủ": r"hooks\.slack\.com/services/T[A-Z0-9]{6,}/B[A-Z0-9]{6,}/[A-Za-z0-9]{20,}", "token GitHub": r"\b(ghp_|gho_|ghs_|github_pat_)[A-Za-z0-9_]{30,}",
+            "token Threads": r"\bTHQ[A-Za-z0-9_-]{60,}"}
+    hits = []
+    skip = {".git", "node_modules", "__pycache__"}
+    for root, dirs, fs in os.walk(os.getcwd()):
+        dirs[:] = [d for d in dirs if d not in skip]
+        for f in fs:
+            fp = os.path.join(root, f)
+            if os.path.islink(fp) or os.path.getsize(fp) > 2_000_000: continue
+            txt = open(fp, encoding="utf-8", errors="ignore").read()
+            hits += [(name, os.path.relpath(fp)) for name, pt in pats.items() if re.search(pt, txt)]
+    if os.path.isdir(os.path.join(os.getcwd(), ".git")):
+        import subprocess as sp
+        hist = sp.run(["git", "log", "--all", "-p", "--no-color", "--max-count=2000"], capture_output=True, text=True, errors="ignore").stdout
+        hits += [(name, "lịch sử git") for name, pt in pats.items() if re.search(pt, hist)]
+    need(not hits, f"(E) repo công khai mà có secret: {hits[:5]} (xoá khỏi cây và lịch sử, đổi secret đó)")
     return "token và khoá ký không rò ra stdout/stderr/file/Slack kể cả khi Threads chép lại token; làm mới đúng ngưỡng 30 ngày; 401 không đốt lượt thử"
 
 main(run)
