@@ -1,6 +1,6 @@
 {
   "task": "T-284",
-  "at": "2026-12-14T14:41",
+  "at": "2026-12-14T14:44",
   "verdict": "GREEN",
   "tiers": {
     "1": "hành vi",
@@ -12,7 +12,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-282/wipe_check.mjs --repo /home/user/tohong-back --only 1",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 175,
+      "ms": 165,
       "out": "rade = số khoá data/admin/upgrade/\n  ok  1i: giữ vendor_overrides (1), vendor_enrich_reviews (1), audit (2)\n  ok  1j: khoá lạ (data/misc/…, readme ngoài data/) được giữ và đếm ở \"other\" = 2, không bị coi là xoá\n  ok  1k: stdout không lộ email/điện thoại/tên giả, không in khoá chi tiết khi không có --verbose\n  ok  1k2: không có --verbose thì không in khoá lạ (other) ra stdout\n  ok  1l: --verbose in đủ khoá sẽ xoá (data/users/user_a.json, khoá của couple a) VÀ cả khoá nhóm other (data/misc/chua-phan-loai.json, readme-ngoai-data.txt) để Capu phán trước khi xoá; không bao giờ in nội dung\n  ok  1n: báo cáo dry-run có attention: subscriptions_active = 2 (gói còn hạn: a, guest; b đã hết hạn không tính), connect_open = 2 (a, guest đang mở; b đã won không tính)\n  ok  1m: dry-run không gọi mạng\nPASS",
       "tier": 1
     },
@@ -20,7 +20,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-282/wipe_check.mjs --repo /home/user/tohong-back --only 2",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 212,
+      "ms": 194,
       "out": "b: --confirm-env sai tên -> R2 không đổi, không có thư mục sao lưu\n  ok  2a: --confirm-env khác hoa thường -> thoát 2\n  ok  2b: --confirm-env khác hoa thường -> R2 không đổi, không có thư mục sao lưu\n  ok  2a: --confirm-env nhưng không --execute -> vẫn dry-run, không xoá\n  ok  2b: --confirm-env nhưng không --execute -> R2 không đổi, không có thư mục sao lưu\n  ok  2a: thiếu --env -> thoát 2\n  ok  2b: thiếu --env -> R2 không đổi, không có thư mục sao lưu\n  ok  2a: --env lạ -> thoát 2\n  ok  2b: --env lạ -> R2 không đổi, không có thư mục sao lưu\n  ok  2c: R2_BUCKET không khớp bucket của môi trường production -> thoát 2, không xoá\n  ok  2d: chạy CLI không có khoá R2 trong môi trường -> thoát 2 nhanh, báo thiếu biến (không ECONN, không treo)\n  ok  2e: không gọi mạng ở mọi trường hợp từ chối\nPASS",
       "tier": 1
     },
@@ -28,7 +28,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-282/wipe_check.mjs --repo /home/user/tohong-back --only 3",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 191,
+      "ms": 184,
       "out": "kup-dir)\n  ok  3c: có manifest.json liệt kê đúng từng khoá đã xoá, kèm kích thước và sha256\n  ok  3d: mỗi khoá đã xoá có tệp <backup>/objects/<khoá> đúng từng byte, khớp sha256 trong manifest\n  ok  3e: khoá được giữ KHÔNG nằm trong sao lưu (sao lưu chỉ chứa thứ bị xoá)\n  ok  3f: --backup-dir nằm trong thư mục có .git (trong repo) -> thoát 2, không xoá\n  ok  3g: --backup-dir trong chính repo tohong-back -> thoát 2, không xoá, không tạo thư mục\n  ok  3h: không đưa --backup-dir -> mặc định <HOME>/tohong-wipe-backup/<thư mục con mới> với HOME lấy từ tham số env (ngoài mọi repo), thư mục chỉ chủ sở hữu đọc được (700)\n  ok  3h2: eval không ghi vào HOME thật của máy chạy (script đọc HOME từ tham số env)\n  ok  3h3: thư mục con của lần chạy (và objects/) cũng quyền 700\n  ok  3i: không gọi mạng\nPASS",
       "tier": 1
     },
@@ -36,7 +36,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-282/wipe_check.mjs --repo /home/user/tohong-back --only 4",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 223,
+      "ms": 232,
       "out": "t 1, admin_upgrade.failed = 1, data/couples/ KHÔNG bị xoá (nguyên từng byte), couples.deleted = 0\n  ok  4j2: admin_upgrade lỗi: users đã xoá hết (không còn liên kết), không user nào thấy couple mồ côi\n  ok  4k: một khoá couples xoá lỗi -> thoát 1, couples.failed = 1, remaining = 1, ok = false, các khoá khác của couples vẫn được xoá\n  ok  4k2: không user nào thấy couple mồ côi\n  ok  4m: khoá mới xuất hiện sau bước sao lưu KHÔNG bị xoá: cả 4 khoá muộn còn nguyên trên R2\n  ok  4m2: báo cáo: remaining = 4, ok = false, thoát 1; mọi khoá có trong sao lưu đều đã xoá (không còn khoá nào khác ngoài 4 khoá muộn)\n  ok  4m3: manifest lần một không chứa khoá muộn (sao lưu chỉ gồm thứ có lúc sao lưu)\n  ok  4m4: chạy lại: sao lưu đúng 4 khoá muộn (thư mục con mới) rồi xoá, thoát 0, ok, remaining = 0\nPASS",
       "tier": 1
     },
@@ -44,7 +44,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-282/wipe_check.mjs --repo /home/user/tohong-back --only 5",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 588,
+      "ms": 624,
       "out": "\n  ok  5c: manifest lần một còn nguyên từng byte và đủ khoá sau lần chạy hai\n  ok  5d: dry-run sau khi xoá: mọi nhóm found = 0\n  ok  5e: gián đoạn ở MỌI điểm xoá (1..60): thoát 1, không bao giờ còn user trỏ tới couple đã mất (/api/me không trả couple mà route báo 404)\n  ok  5f: chạy lại sau gián đoạn bằng CÙNG lệnh và CÙNG --backup-dir -> thoát 0, ok, không còn khoá nào ở bốn tiền tố\n  ok  5g: kết quả cuối giống hệt chạy sạch một lần (cùng khoá giữ, cùng nội dung)\n  ok  5i: KHÔNG BAO GIỜ ghi đè sao lưu: manifest lần một còn nguyên từng byte sau lần chạy lại cùng --backup-dir, lần hai ở thư mục con khác, và hợp các manifest phủ đủ mọi khoá đã xoá với đúng nội dung (khôi phục được đủ)\n  ok  5h: khoá biến mất giữa lúc liệt kê và tải/xoá (đã bị xoá bởi lần chạy khác) -> không lỗi, thoát 0\nPASS",
       "tier": 1
     },
@@ -52,7 +52,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-282/wipe_check.mjs --repo /home/user/tohong-back --only 6",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 212,
+      "ms": 196,
       "out": "uple, là couple mới, vai trò owner\n  ok  6g: hồ sơ couple mới chỉ có dữ liệu vừa nhập, không dính tên/ngày cũ\n  ok  6h: gói của couple mới là gói dùng thử, không thừa kế gói đã mua (m3 active)\n  ok  6i: khách mời và ngân sách của couple mới trống (404 hoặc rỗng, không 5xx, không dữ liệu cũ)\n  ok  6j: couple mới không thấy yêu cầu kết nối cũ\n  ok  6k: các trang admin đọc theo id couple đã mất (members-summary, members-list, audit, connect-requests, upgrade-requests, legacy-subscriptions) sau xoá không 5xx\n  ok  6k2: danh sách yêu cầu kết nối và nâng cấp của admin trống sau xoá (không còn yêu cầu cũ)\n  ok  6l: overlay vendor vẫn nguyên và đọc được (R2 còn đúng nội dung; route vendors không 5xx)\n  ok  6m: guest bypass cũ (th_guest_token) gọi /api/claim sau xoá -> 200 claimed 0, không 5xx\nPASS",
       "tier": 1
     },
@@ -60,7 +60,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-282/wipe_check.mjs --repo /home/user/tohong-back --only 7",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 47,
+      "ms": 36,
       "out": "# 7\n  ok  7a: script không chứa chuỗi giống khoá (32+ ký tự hex/base64 liền, AKIA…, cfut_…, Bearer <dài>)\n  ok  7b: script không chứa email thật hay số điện thoại (chỉ cho phép *@example.*)\n  ok  7c: script đọc khoá chỉ từ biến môi trường R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET (nêu đủ tên, không gán giá trị)\n  ok  7d: script không ghi đâu ngoài --backup-dir (không có đường dẫn tuyệt đối cố định, không ghi vào repo)\n  ok  7e: spec không chứa khoá hay email thật (cùng quy tắc 7a/7b)\nPASS",
       "tier": 1
     },
@@ -76,7 +76,7 @@
       "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 93,
+      "ms": 71,
       "out": "PASS không có secret trong file git theo dõi",
       "tier": 2
     },
@@ -84,7 +84,7 @@
       "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 245,
+      "ms": 251,
       "out": "PASS sổ cái đọc được",
       "tier": 2
     },
@@ -92,7 +92,7 @@
       "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 39,
+      "ms": 31,
       "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
       "tier": 2
     },
@@ -100,7 +100,7 @@
       "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 53,
+      "ms": 51,
       "out": "PASS selftest 3 ca; 37 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
       "tier": 2
     },
@@ -108,7 +108,7 @@
       "eval": "eval/invariants/planner/inv-001-vite-dev-chi-qua-helper.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1794,
+      "ms": 1764,
       "out": "PASS mọi eval dựng máy chủ vite đều qua eval/_lib/vite_dev.cjs (vite build vẫn được phép)",
       "tier": 2
     },
@@ -116,15 +116,15 @@
       "eval": "eval/invariants/planner/inv-002-vite-dev-cache-rieng-don-sach.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2784,
-      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-7WvodW/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
+      "ms": 2325,
+      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-C8HdUz/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-003-helper-dung-config-vite-chon.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1499,
+      "ms": 1206,
       "out": "PASS helper bọc đúng file cấu hình vite tự chọn: (a) chỉ .cts -> vite chọn vite.config.cts; (b) .cjs + .mts -> vite chọn vite.config.cjs; (c) .js + .ts (đối chứng) -> vite chọn vite.config.js; (d) vite khác thứ tự (.cts đầu), .js + .cts -> vite chọn vite.config.cts",
       "tier": 2
     },
@@ -132,15 +132,15 @@
       "eval": "eval/invariants/planner/inv-004-vite-dev-khong-config-van-cache-rieng.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 924,
-      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-335tHr/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
+      "ms": 909,
+      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-XQ8jrG/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-005-worker-back-khoi-dong-trong-workerd.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2302,
+      "ms": 2389,
       "out": "PASS Worker khởi động trong workerd (flags=[]), /api/admin 403, export nội bộ ký đúng",
       "tier": 2
     },
@@ -148,7 +148,7 @@
       "eval": "eval/invariants/planner/inv-006-workflow-lenh-qua-tee-phai-pipefail.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 136,
+      "ms": 112,
       "out": "PASS mọi bước có ống sau chương trình của repo đều chạy dưới pipefail",
       "tier": 2
     },
@@ -156,7 +156,7 @@
       "eval": "eval/invariants/planner/inv-007-worker-nen-duoi-1mb.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1497,
+      "ms": 1338,
       "out": "PASS (worker.js nén 759275 byte)",
       "tier": 2
     },
@@ -164,7 +164,7 @@
       "eval": "eval/invariants/planner/back/inv-001-tien-to-du-lieu-couple-dong.mjs",
       "kind": "node",
       "status": "PASS",
-      "ms": 219,
+      "ms": 209,
       "out": "PASS tiền tố dữ liệu couple đóng (64 chuỗi khoá tĩnh, kho: R2 CHAT_DATA + KV RATE_LIMIT, luồng động trên worker thật)",
       "tier": 2
     }
