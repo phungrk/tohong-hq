@@ -35,3 +35,9 @@ Chief báo: "Nếu adversary chấp nhận, em merge luôn" (bậc B); Capu: "ok
 
 ## Phụ lục 5 (2026-12-08): T-278 merged
 https://github.com/phungrk/tohong-back/pull/103 merge 60ad41d sau adversary accept (gate GREEN 47/47). inv-011 (vendor có ảnh không thua chỉ vì style) PASS trên main mới → chuyển vào eval/invariants/planner/vendor/matching/ theo ADR-028.
+
+## Phụ lục 6 (2026-12-14): chạy bù làm mới ảnh đầu tháng 1/2027
+- Lý do: ảnh trong pool gần như cùng tuổi (195 lấy 06/12, 180 lấy 08/12, 2 lấy 29–30/11) nên ẩn dồn 31/12–02/01; lịch tháng 12 bị cổng hạn mức chặn (sổ đếm đôi log cũ); mỗi lượt lịch tuần làm mới ~120 vendor → hụt ảnh rõ 31/12–15/01.
+- Capu: "đồng ý, đặt lịch chạy bù ngày 01/01". Chief chạy tay 2 lượt refresh-vendor-photos (REAL) ngày 01/01/2027, tổng ≤ ~480 request trong hạn mức miễn phí tháng 1 (0 USD, giữ ADR-183 phụ lục 3); mỗi PR dữ liệu/pool kiểm như thường lệ trước khi merge.
+- Nhắc việc: scheduled task trig_01Josjvg98hoYZp7q3w9hccC, chạy 2027-01-01 09:13 giờ VN, gửi vào phiên Chief of Staff này.
+- Đánh đổi: dùng sớm ~480/950 request tháng 1 nên các lượt tuần cuối tháng 1 làm mới ít hơn; hụt ảnh rải đều hơn thay vì dồn đầu tháng.
