@@ -11,10 +11,11 @@ const HTML = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewp
 const JSX = `import { StrictMode } from 'react';\nimport { createRoot } from 'react-dom/client';\nimport '/src/index.css';\nimport App from '/src/App.jsx';\ncreateRoot(document.getElementById('root')).render(<StrictMode><App isGuest={false} /></StrictMode>);\n`;
 const FILES = { '__t288.html': HTML, '__t288.jsx': JSX };
 const TZS = ['Asia/Ho_Chi_Minh', 'America/Los_Angeles'];
+const PLAN_DAYS = { 1: 30, 3: 90, 6: 180, 12: 365 }; // khớp tohong-back/lib/subscriptionStore.js PLAN_DAYS
 const PRICES = { 1: '99.000đ', 3: '249.000đ', 6: '399.000đ', 12: '599.000đ' };
 
 // opts: now (ISO có múi giờ, vd '2026-12-16T03:00:00+07:00'), wedding (chuỗi gửi nguyên trong summary.profile.wedding_date, hoặc null), summary: 'ok'|'500'|'abort', summaryDelay (ms), role
-async function open(browser, base, { tz, now, wedding, summary = 'ok', summaryDelay = 0, role = 'owner' }) {
+async function open(browser, base, { tz, now, wedding, summary = 'ok', summaryDelay = 0, role = 'owner', pendingPlan = null }) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, timezoneId: tz, locale: 'vi-VN' });
   const page = await ctx.newPage(); page.setDefaultTimeout(8000);
   const log = { reqs: [], upgradePosts: [], trialPosts: 0 };
@@ -41,7 +42,7 @@ async function open(browser, base, { tz, now, wedding, summary = 'ok', summaryDe
       }
       if (p === '/api/couples/c1/subscription' && m === 'GET') return json(route, 200, { subscription: { plan: null, status: 'trial', expires_at: null, trial_messages_total: 3, trial_messages_used: 3, trial_extended: false } });
       if (p === '/api/couples/c1/subscription/trial' && m === 'POST') { log.trialPosts++; return json(route, 200, { ok: true }); }
-      if (p === '/api/couples/c1/upgrade-request' && m === 'GET') return json(route, 200, { upgrade: null });
+      if (p === '/api/couples/c1/upgrade-request' && m === 'GET') { const K0 = { m1: 99, m3: 249, m6: 399, m12: 599 }; return json(route, 200, { upgrade: pendingPlan ? { plan: pendingPlan, price_k: K0[pendingPlan], status: 'pending' } : null }); }
       if (p === '/api/couples/c1/upgrade-request' && m === 'POST') { log.upgradePosts.push(body); const K = { m1: 99, m3: 249, m6: 399, m12: 599 }; return json(route, 200, { upgrade: { plan: body.plan, price_k: K[body.plan], status: 'pending' } }); }
       if (/\/conversations/.test(p)) return json(route, 200, { conversations: [] });
       return json(route, m === 'GET' ? 404 : 200, m === 'GET' ? { error: 'not_found' } : {});
@@ -68,7 +69,8 @@ function readPaywall(page) {
       .map(x => ({ months: Number(/^(\d+) tháng/.exec(x.tx)[1]), tag: /Hợp với bạn/.test(x.tx), text: x.tx }));
     const ctaB = [...root.querySelectorAll('button')].find(b => /^Chọn gói \d+ tháng/.test((b.innerText || '').trim()));
     const line = text.split('\n').map(s => s.trim()).find(s => /^Đám cưới/.test(s)) || null;
-    return { text, rows, cta: ctaB ? ctaB.innerText.trim() : null, line };
+    const pending = !!root.querySelector('[data-testid="upgrade-pending-title"]');
+    return { text, rows, cta: ctaB ? ctaB.innerText.trim() : null, line, pending };
   });
 }
 async function run(REPO, fn) {
@@ -76,4 +78,4 @@ async function run(REPO, fn) {
   const browser = await loadPlaywright(REPO).chromium.launch();
   try { return await fn(browser, dev.url); } finally { await browser.close(); await dev.stop(); }
 }
-module.exports = { open, openPaywall, readPaywall, run, TZS, PRICES };
+module.exports = { open, openPaywall, readPaywall, run, TZS, PRICES, PLAN_DAYS };
