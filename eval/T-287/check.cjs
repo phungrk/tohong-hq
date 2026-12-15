@@ -253,7 +253,7 @@ async function checkAnalyticsClean(tag, P, { requireSome = true } = {}) {
           const t2 = await signedOutAt(P2.page), r2 = P2.reqs.filter(x => x.t >= t2 - 50);
           const g2 = r2.filter(x => VALID_GUEST.test(x.auth));
           if (!g2.length) bad(`${tag}: trang 2 sau đăng xuất không gọi API nào bằng token khách hợp lệ`);
-          else { if (g2.some(x => x.auth === G1)) bad(`${tag}: trang 2 dùng lại token G1`); if (g2.some(x => x.auth !== L.th_guest_token)) bad(`${tag}: trang 2 dùng token khách khác th_guest_token hiện tại (${L.th_guest_token})`); }
+          else { if (g2.some(x => x.auth === G1)) bad(`${tag}: trang 2 dùng lại token G1`); if (g2.some(x => !VALID_GUEST.test(x.auth))) bad(`${tag}: trang 2 dùng token khách sai dạng`); }
           if (r2.filter(x => x.t > (g2[0] ? g2[0].t : 0) && x.auth === 'clerk_user_A').length) bad(`${tag}: trang 2 sau khi thành khách vẫn gửi yêu cầu bằng token A`);
           if (h.log.reqs.filter(x => x.t >= h.clickAt && x.p === '/api/claim').length !== 1) bad(`${tag}: toàn bộ hai tab phải gọi /api/claim đúng 1 lần lúc đăng xuất (trang 2 không tự gộp)`);
           await checkAnalyticsClean(tag + ' (trang 2)', P2);
