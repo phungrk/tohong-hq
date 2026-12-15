@@ -1,6 +1,6 @@
 {
   "task": "T-287",
-  "at": "2026-12-15T22:45",
+  "at": "2026-12-15T23:07",
   "verdict": "RED",
   "tiers": {
     "1": "hành vi",
@@ -12,7 +12,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-287/check.cjs --repo /home/user/tohong-front --only 1",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 4682,
+      "ms": 6947,
       "out": "FAIL không thấy nút \"Đăng xuất\" trong menu của người đã đăng nhập",
       "tier": 1
     },
@@ -20,7 +20,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-287/check.cjs --repo /home/user/tohong-front --only 2",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 3884,
+      "ms": 3583,
       "out": "FAIL [spa] không thấy nút \"Đăng xuất\" trong menu của người đã đăng nhập | [reload] không thấy nút \"Đăng xuất\" trong menu của người đã đăng nhập",
       "tier": 1
     },
@@ -28,31 +28,39 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-287/check.cjs --repo /home/user/tohong-front --only 3",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 3541,
-      "out": "FAIL [spa] 3a: không thấy nút \"Đăng xuất\" trong menu của người đã đăng nhập | [reload] 3a: không thấy nút \"Đăng xuất\" trong menu của người đã đăng nhập",
+      "ms": 11877,
+      "out": "FAIL [spa] 3a gộp lỗi không thấy nút \"Đăng xuất\" trong menu của người đã đăng nhập | [spa] 3b gộp thành công không thấy nút \"Đăng xuất\" trong menu của người đã đăng nhập | [spa] 3c không có token khách không thấy nút \"Đăng xuất\" trong menu của người đã đăng nhập | [spa] 3d gộp treo (không trả lời) không thấy nút \"Đăng xuất\" trong menu của người đã đăng nhập | [reload] 3a gộp lỗi không thấy nút \"Đăng xuất\" trong menu của người đã đăng nhập | [reload] 3b gộp thành công không thấy nút \"Đăng xuất\" trong menu của người đã đăng nhập | [reload] 3c không có token khách không thấy nút \"Đăng xuất\" trong menu của người đã đăng nhập | [reload] 3d gộp treo (không trả lời) không thấy nút \"Đăng xuất\" trong menu của người đã đăng nhập",
       "tier": 1
     },
     {
       "eval": "cd /home/user/tohong-hq && node eval/T-287/check.cjs --repo /home/user/tohong-front --only 4",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 3259,
-      "out": "FAIL [spa] không thấy nút \"Đăng xuất\" trong menu của người đã đăng nhập | [reload] không thấy nút \"Đăng xuất\" trong menu của người đã đăng nhập",
+      "ms": 6681,
+      "out": "FAIL [spa, đăng nhập lại user_B] không thấy nút \"Đăng xuất\" trong menu của người đã đăng nhập | [spa, đăng nhập lại user_A] không thấy nút \"Đăng xuất\" trong menu của người đã đăng nhập | [reload, đăng nhập lại user_B] không thấy nút \"Đăng xuất\" trong menu của người đã đăng nhập | [reload, đăng nhập lại user_A] không thấy nút \"Đăng xuất\" trong menu của người đã đăng nhập",
       "tier": 1
     },
     {
       "eval": "cd /home/user/tohong-hq && node eval/T-287/check.cjs --repo /home/user/tohong-front --only 5",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 2212,
-      "out": "FAIL không thấy nút \"Đăng xuất\" trong menu của người đã đăng nhập",
+      "ms": 2433,
+      "out": "FAIL  không thấy nút \"Đăng xuất\" trong menu của người đã đăng nhập",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && node eval/T-287/check.cjs --repo /home/user/tohong-front --only 6",
+      "kind": "cmd",
+      "status": "FAIL",
+      "ms": 9829,
+      "out": "A | [spa] 6b phiên hết hạn: còn localStorage.th_vendors_c_Z | [spa] 6b phiên hết hạn: còn localStorage.th_connect_contact | [spa] 6b phiên hết hạn: còn localStorage.th_evt_profile_completed_c_A | [spa] 6b phiên hết hạn: còn localStorage.th_evt_plan_generated_c_A_budget | [spa] 6b phiên hết hạn: còn localStorage.th_future_pref_zz | [spa] 6b phiên hết hạn: còn khoá th_ trong sessionStorage | [spa] 6b phiên hết hạn: token khách chưa gộp G1 (gắn với dữ liệu ZQ của A) vẫn còn trên máy sau khi phiên hết hạn | [spa] 6b phiên hết hạn: sau khi hết hạn khách không dùng được app (không có yêu cầu nào bằng token khách) | [spa] 6b phiên hết hạn sau đăng xuất analytics còn gửi 4 sự kiện mang id/couple/mã ẩn danh cũ (vd {\"t\":1797376044744,\"event\":\"budget_viewed\",\"distinct_id\":\"user_A\",\"couple_id\":\"c_A\"})",
       "tier": 1
     },
     {
       "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 55,
+      "ms": 61,
       "out": "PASS không có secret trong file git theo dõi",
       "tier": 2
     },
@@ -60,7 +68,7 @@
       "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 189,
+      "ms": 221,
       "out": "PASS sổ cái đọc được",
       "tier": 2
     },
@@ -68,7 +76,7 @@
       "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 183,
+      "ms": 39,
       "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
       "tier": 2
     },
@@ -76,7 +84,7 @@
       "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 35,
+      "ms": 44,
       "out": "PASS selftest 3 ca; 37 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
       "tier": 2
     },
@@ -84,7 +92,7 @@
       "eval": "eval/invariants/planner/inv-001-vite-dev-chi-qua-helper.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1233,
+      "ms": 1280,
       "out": "PASS mọi eval dựng máy chủ vite đều qua eval/_lib/vite_dev.cjs (vite build vẫn được phép)",
       "tier": 2
     },
@@ -92,15 +100,15 @@
       "eval": "eval/invariants/planner/inv-002-vite-dev-cache-rieng-don-sach.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2247,
-      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-mud3gk/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
+      "ms": 2261,
+      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-z54DVy/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-003-helper-dung-config-vite-chon.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1175,
+      "ms": 1194,
       "out": "PASS helper bọc đúng file cấu hình vite tự chọn: (a) chỉ .cts -> vite chọn vite.config.cts; (b) .cjs + .mts -> vite chọn vite.config.cjs; (c) .js + .ts (đối chứng) -> vite chọn vite.config.js; (d) vite khác thứ tự (.cts đầu), .js + .cts -> vite chọn vite.config.cts",
       "tier": 2
     },
@@ -108,15 +116,15 @@
       "eval": "eval/invariants/planner/inv-004-vite-dev-khong-config-van-cache-rieng.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 875,
-      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-SDpFyl/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
+      "ms": 927,
+      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-gz8TUs/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-005-worker-back-khoi-dong-trong-workerd.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1791,
+      "ms": 1940,
       "out": "PASS Worker khởi động trong workerd (flags=[]), /api/admin 403, export nội bộ ký đúng",
       "tier": 2
     },
@@ -132,7 +140,7 @@
       "eval": "eval/invariants/planner/inv-007-worker-nen-duoi-1mb.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1199,
+      "ms": 1245,
       "out": "PASS (worker.js nén 759275 byte)",
       "tier": 2
     },
@@ -140,7 +148,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-001-back-chi-nhan-token-khach-dung-dang.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 160,
+      "ms": 155,
       "out": " bật): POST /api/admin/members-list với token \"xguest_a3bb189e-8bf9-488\" -> đúng 403 {\"error\":\"forbidden\"}\n  ok  1f (DEV_AUTH_BYPASS bật): từ chối admin với \"xguest_a3bb189e-8bf9-488\" không ghi kho, không gọi mạng\n  ok  1f (DEV_AUTH_BYPASS bật): GET /api/admin/me với token \"guest_a3bb189e-8bf9-4888\" -> đúng 403 {\"error\":\"forbidden\"}\n  ok  1f (DEV_AUTH_BYPASS bật): GET /api/admin/members-summary với token \"guest_a3bb189e-8bf9-4888\" -> đúng 403 {\"error\":\"forbidden\"}\n  ok  1f (DEV_AUTH_BYPASS bật): POST /api/admin/members-list với token \"guest_a3bb189e-8bf9-4888\" -> đúng 403 {\"error\":\"forbidden\"}\n  ok  1f (DEV_AUTH_BYPASS bật): từ chối admin với \"guest_a3bb189e-8bf9-4888\" không ghi kho, không gọi mạng\n  ok  1e (DEV_AUTH_BYPASS bật): guest_fallback không bao giờ nhận được danh sách couple\nPASS",
       "tier": 2
     },
@@ -148,7 +156,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-002-front-khong-gui-token-khach-co-dinh.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 19018,
+      "ms": 19155,
       "out": "g guest_<uuid v4>, không phải guest_fallback\n  ok  1c [absent]: tải lại trang (phiên mới) -> token khác\n  ok  1d [absent]: phiên 2 cũng chỉ dùng một token\n  ok  1a [setThrows]: phiên 1 có yêu cầu API (>=1) và mọi yêu cầu mang cùng một token\n  ok  1b [setThrows]: token đúng dạng guest_<uuid v4>, không phải guest_fallback\n  ok  1c [setThrows]: tải lại trang (phiên mới) -> token khác\n  ok  1d [setThrows]: phiên 2 cũng chỉ dùng một token\n  ok  1f [http: không có randomUUID, có getRandomValues]: app vẫn chạy, token đúng dạng v4, khác sau tải lại\n  ok  1g [không có cả randomUUID lẫn getRandomValues]: không yêu cầu API nào mang token khách sai dạng hay guest_fallback (hoặc không gửi gì, hoặc chỉ mang token hợp lệ)\n  ok  1e [throws]: 5 trình duyệt khác nhau -> 5 token khác nhau, đều đúng dạng\nPASS",
       "tier": 2
     },
@@ -156,7 +164,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-003-claim-chi-nhan-guesttoken-dung-dang.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 140,
+      "ms": 154,
       "out": "k  2g: claim guestToken \"guest_x\" -> 400\n  ok  2g: claim guestToken \"guest_A3BB189E-8BF9-4888\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e-8bf9-1888\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e-8bf9-4888\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e8bf9488899\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e-8bf9-4888\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e-8bf9-4888\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e-8bf9-4888\" -> 400\n  ok  2g: claim thân {} -> 400\n  ok  2g: claim thân {\"guestToken\":null} -> 400\n  ok  2g: claim thân {\"guestToken\":123} -> 400\n  ok  2g: claim thân {\"guestToken\":\"\"} -> 400\n  ok  2h: claim sai dạng không ghi gì, dữ liệu guest_fallback còn nguyên, user Clerk mới không có couple\n  ok  2h: user Clerk thứ hai không thấy couple nào\nPASS",
       "tier": 2
     }

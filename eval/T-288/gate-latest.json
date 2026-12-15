@@ -1,6 +1,6 @@
 {
   "task": "T-288",
-  "at": "2026-12-15T22:46",
+  "at": "2026-12-15T23:06",
   "verdict": "RED",
   "tiers": {
     "1": "hành vi",
@@ -12,7 +12,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-288/check.cjs --repo /home/user/tohong-front --only 1",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 13669,
+      "ms": 14636,
       "out": "/Los_Angeles, bây giờ 2026-12-16T03:00:00+07:00, ngày cưới 2026-12-20]: mong còn 4 ngày, thấy 48 | [America/Los_Angeles, bây giờ 2026-12-16T03:00:00+07:00, ngày cưới 2026-12-20]: màn gói vẫn còn số 48 ngày ghi cứng | [America/Los_Angeles, bây giờ 2026-12-15T23:59:00+07:00, ngày cưới 2026-12-20]: mong còn 5 ngày, thấy 48 | [America/Los_Angeles, bây giờ 2026-12-15T23:59:00+07:00, ngày cưới 2026-12-20]: màn gói vẫn còn số 48 ngày ghi cứng | [America/Los_Angeles, bây giờ 2026-12-15T12:00:00+07:00, ngày cưới 2026-12-15]: ngày cưới là hôm nay, mong dòng \"Đám cưới diễn ra hôm nay…\", thấy \"Đám cưới còn 48 ngày — gói 3 tháng là đủ để Tơ Hồng đồng hành tới tận ngày cưới.\" | [America/Los_Angeles, bây giờ 2026-12-15T12:00:00+07:00, ngày cưới 2026-12-15]: ngày cưới là hôm nay mà vẫn có câu \"còn N ngày\"",
       "tier": 1
     },
@@ -20,7 +20,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-288/check.cjs --repo /home/user/tohong-front --only 2",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 6396,
+      "ms": 6826,
       "out": "n sẵn phải là 6 tháng (nút: \"Chọn gói 3 tháng · 249.000đ\") | [còn 91 ngày]: câu \"Đám cưới còn…\" phải nêu \"gói 6 tháng\", thấy \"Đám cưới còn 48 ngày — gói 3 tháng là đủ để Tơ Hồng đồng hành tới tận ngày cưới.\" | [còn 180 ngày]: gói \"Hợp với bạn\" là 3 tháng, mong 6 tháng | [còn 180 ngày]: gói chọn sẵn phải là 6 tháng (nút: \"Chọn gói 3 tháng · 249.000đ\") | [còn 180 ngày]: câu \"Đám cưới còn…\" phải nêu \"gói 6 tháng\", thấy \"Đám cưới còn 48 ngày — gói 3 tháng là đủ để Tơ Hồng đồng hành tới tận ngày cưới.\" | [còn 181 ngày]: gói \"Hợp với bạn\" là 3 tháng, mong 12 tháng | [còn 181 ngày]: gói chọn sẵn phải là 12 tháng (nút: \"Chọn gói 3 tháng · 249.000đ\") | [còn 181 ngày]: câu \"Đám cưới còn…\" phải nêu \"gói 12 tháng\", thấy \"Đám cưới còn 48 ngày — gói 3 tháng là đủ để Tơ Hồng đồng hành tới tận ngày cưới.\"",
       "tier": 1
     },
@@ -28,23 +28,47 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-288/check.cjs --repo /home/user/tohong-front --only 3",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 24244,
-      "out": "ới còn 48 ngày — gói 3 tháng là đủ để Tơ Hồng đồng hành tới tận ngày cưới.\" | [summary HTTP 500]: không biết ngày cưới mà màn gói vẫn có số ngày | [summary HTTP 500]: không biết ngày cưới mà vẫn gắn nhãn \"Hợp với bạn\" | [summary ngắt mạng]: không biết ngày cưới mà vẫn hiện dòng \"Đám cưới còn 48 ngày — gói 3 tháng là đủ để Tơ Hồng đồng hành tới tận ngày cưới.\" | [summary ngắt mạng]: không biết ngày cưới mà màn gói vẫn có số ngày | [summary ngắt mạng]: không biết ngày cưới mà vẫn gắn nhãn \"Hợp với bạn\" | [summary chậm]: lúc dữ liệu chưa về vẫn hiện số ngày (\"Đám cưới còn 48 ngày — gói 3 tháng là đủ để Tơ Hồng đồng hành tới tận ngày cưới.\") | [summary chậm]: khi dữ liệu về phải hiện \"Đám cưới còn 91 ngày\", thấy \"Đám cưới còn 48 ngày — gói 3 tháng là đủ để Tơ Hồng đồng hành tới tận ngày cưới.\"",
+      "ms": 24208,
+      "out": "gắn nhãn \"Hợp với bạn\" | [summary ngắt mạng]: không biết ngày cưới mà vẫn hiện dòng \"Đám cưới còn 48 ngày — gói 3 tháng là đủ để Tơ Hồng đồng hành tới tận ngày cưới.\" | [summary ngắt mạng]: không biết ngày cưới mà màn gói vẫn có số ngày | [summary ngắt mạng]: không biết ngày cưới mà vẫn gắn nhãn \"Hợp với bạn\" | [summary chậm]: lúc chờ dữ liệu phải chọn sẵn 3 tháng (nút: null) | [summary chậm]: lúc dữ liệu chưa về vẫn hiện số ngày (\"Đám cưới còn 48 ngày — gói 3 tháng là đủ để Tơ Hồng đồng hành tới tận ngày cưới.\") | [summary chậm]: khi dữ liệu về phải hiện \"Đám cưới còn 91 ngày\", thấy \"Đám cưới còn 48 ngày — gói 3 tháng là đủ để Tơ Hồng đồng hành tới tận ngày cưới.\" | [summary chậm]: người dùng chưa chọn gì, khi dữ liệu về phải chọn sẵn gói gợi ý 6 tháng (nút: \"Chọn gói 3 tháng · 249.000đ\")",
       "tier": 1
     },
     {
       "eval": "cd /home/user/tohong-hq && node eval/T-288/check.cjs --repo /home/user/tohong-front --only 4",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 6668,
+      "ms": 7031,
       "out": "FAIL còn 120 ngày: phải chọn sẵn gói 6 tháng (nút: \"Chọn gói 3 tháng · 249.000đ\") | còn 120 ngày: nhãn \"Hợp với bạn\" phải ở gói 6 tháng | sau khi chọn tay, nhãn \"Hợp với bạn\" phải vẫn ở gói 6 tháng",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && node eval/T-288/check.cjs --repo /home/user/tohong-front --only 5",
+      "kind": "cmd",
+      "status": "FAIL",
+      "ms": 6109,
+      "out": "FAIL 5a: tiền đề sai, dữ liệu đã về trước khi bấm | 5a: nhãn \"Hợp với bạn\" phải ở 6 tháng khi dữ liệu về | 5b \"Chọn lại gói khác\", dữ liệu về trước: nhãn \"Hợp với bạn\" phải ở 6 tháng | 5c \"Chọn lại gói khác\", dữ liệu về sau khi bấm: nhãn \"Hợp với bạn\" phải ở 6 tháng",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && node eval/T-288/check.cjs --repo /home/user/tohong-front --only 6",
+      "kind": "cmd",
+      "status": "FAIL",
+      "ms": 8885,
+      "out": " chữ dưới gói nói \"ngày cưới\" (\"12 tháng Tiết kiệm nhất Từ dạm ngõ đến ngày cưới 599.000đ ~50.000đ/th · -50%\") | [còn 400 ngày]: còn 400 ngày, gói dài nhất 365 ngày, mà dòng đầu vẫn nói \"đủ\" (\"Đám cưới còn 48 ngày — gói 3 tháng là đủ để Tơ Hồng đồng hành tới tận ngày cưới.\") | [không biết ngày cưới]: gói 1 tháng (30 ngày) không phủ tới ngày cưới nhưng chữ dưới gói nói \"Cận ngày\" (\"1 tháng Cận ngày, cần gấp 99.000đ ~99.000đ/th\") | [không biết ngày cưới]: gói 3 tháng (90 ngày) không phủ tới ngày cưới nhưng chữ dưới gói nói \"Đủ\" (\"3 tháng Hợp với bạn Đủ đồng hành tới ngày cưới 249.000đ ~83.000đ/th · -16%\") | [không biết ngày cưới]: gói 12 tháng (365 ngày) không phủ tới ngày cưới nhưng chữ dưới gói nói \"ngày cưới\" (\"12 tháng Tiết kiệm nhất Từ dạm ngõ đến ngày cưới 599.000đ ~50.000đ/th · -50%\")",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && node eval/T-288/check.cjs --repo /home/user/tohong-front --only 7",
+      "kind": "cmd",
+      "status": "FAIL",
+      "ms": 3209,
+      "out": "FAIL viewer: phải thấy \"Đám cưới còn 120 ngày\", thấy \"Đám cưới còn 48 ngày — gói 3 tháng là đủ để Tơ Hồng đồng hành tới tận ngày cưới.\" | viewer: nhãn \"Hợp với bạn\" phải ở gói 6 tháng",
       "tier": 1
     },
     {
       "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 56,
+      "ms": 61,
       "out": "PASS không có secret trong file git theo dõi",
       "tier": 2
     },
@@ -52,7 +76,7 @@
       "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 191,
+      "ms": 208,
       "out": "PASS sổ cái đọc được",
       "tier": 2
     },
@@ -60,7 +84,7 @@
       "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 23,
+      "ms": 28,
       "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
       "tier": 2
     },
@@ -68,7 +92,7 @@
       "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 35,
+      "ms": 40,
       "out": "PASS selftest 3 ca; 37 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
       "tier": 2
     },
@@ -76,7 +100,7 @@
       "eval": "eval/invariants/planner/inv-001-vite-dev-chi-qua-helper.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1230,
+      "ms": 1274,
       "out": "PASS mọi eval dựng máy chủ vite đều qua eval/_lib/vite_dev.cjs (vite build vẫn được phép)",
       "tier": 2
     },
@@ -84,15 +108,15 @@
       "eval": "eval/invariants/planner/inv-002-vite-dev-cache-rieng-don-sach.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2268,
-      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-14Q4Qa/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
+      "ms": 2252,
+      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-ZnsdJZ/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-003-helper-dung-config-vite-chon.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1184,
+      "ms": 1601,
       "out": "PASS helper bọc đúng file cấu hình vite tự chọn: (a) chỉ .cts -> vite chọn vite.config.cts; (b) .cjs + .mts -> vite chọn vite.config.cjs; (c) .js + .ts (đối chứng) -> vite chọn vite.config.js; (d) vite khác thứ tự (.cts đầu), .js + .cts -> vite chọn vite.config.cts",
       "tier": 2
     },
@@ -100,15 +124,15 @@
       "eval": "eval/invariants/planner/inv-004-vite-dev-khong-config-van-cache-rieng.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 908,
-      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-Jcyy9P/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
+      "ms": 915,
+      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-OsYf7o/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-005-worker-back-khoi-dong-trong-workerd.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1826,
+      "ms": 2086,
       "out": "PASS Worker khởi động trong workerd (flags=[]), /api/admin 403, export nội bộ ký đúng",
       "tier": 2
     },
@@ -116,7 +140,7 @@
       "eval": "eval/invariants/planner/inv-006-workflow-lenh-qua-tee-phai-pipefail.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 89,
+      "ms": 91,
       "out": "PASS mọi bước có ống sau chương trình của repo đều chạy dưới pipefail",
       "tier": 2
     },
@@ -124,7 +148,7 @@
       "eval": "eval/invariants/planner/inv-007-worker-nen-duoi-1mb.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1216,
+      "ms": 1171,
       "out": "PASS (worker.js nén 759275 byte)",
       "tier": 2
     }
