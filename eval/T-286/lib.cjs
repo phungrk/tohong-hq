@@ -29,6 +29,7 @@ function mockServer(couples = []) {
     const mm = /^\/api\/couples\/([^/]+)(?:\/(\w+))?$/.exec(p);
     if (mm && !mm[2] && m === 'PATCH') { S.patches.push(body); return json({ ok: true }); }
     if (mm && mm[2] === 'conversations') return json({ conversations: [] });
+    if (mm && mm[2] === 'budget' && m === 'GET') return json({ total_tr: 100, guests: 0, mung_tr: 0, categories: [{ id: 'decor', name: 'Trang trí và hoa', pct: 10, allocated_tr: 10, items: [] }, { id: 'venue', name: 'Nhà hàng', pct: 90, allocated_tr: 90, items: [] }] });
     if (mm && mm[2] === 'summary') return json({ profile: {}, budget: { total_tr: 0, spent_tr: 0 }, guests: { yes: 0, pending: 0, no: 0, total: 0, capacity: 0 }, timeline: { done: 0, total: 0 }, vendors: { confirmed: 0, shortlisted: 0, empty: 0 } });
     return json(m === 'GET' ? { error: 'not_found' } : {}, m === 'GET' ? 404 : 200);
   };

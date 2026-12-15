@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // T-286 eval tầng 1. Dùng: node eval/T-286/check.cjs --repo <tohong-front> --only <1..3>   (in PASS hoặc FAIL <lý do>; thoát 0/1; 2 = không chạy được)
-// 1 = NL-24 tài khoản từng có couple (kể cả dấu vết của bản cũ) mà server không còn thì onboarding bắt đầu sạch, tải lại ở bất kỳ bước nào trước màn gu vẫn sạch; 2 = bất biến T-255 giữ nguyên (chưa từng có couple + th_user -> màn gu, nháp giữ);
+// 1 = NL-24 tài khoản từng có couple (kể cả dấu vết của bản cũ) mà server không còn thì onboarding bắt đầu sạch, tải lại ở bất kỳ bước nào trước màn gu vẫn sạch, không mất dữ liệu vendor của couple khác trên máy; 2 = bất biến T-255 giữ nguyên (chưa từng có couple + th_user -> màn gu, nháp giữ);
 // 3 = NL-28 màn kết quả gu ghi đúng tên gu.
 const L = require('./lib.cjs');
 const a = process.argv.slice(2), arg = n => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : null; };
@@ -57,18 +57,27 @@ async function finishSkip(page, S, n) { await L.clickBtn(page, /^Bỏ qua/); con
           await h.page.reload(); const s2 = await L.waitAnyStep(h.page); if (s2 !== 'welcome') bad(`1f: (${tag}) tải lại ở bước 1 của lần làm lại sạch: phải về màn chào, đang ở ${s2}`);
         } catch (e) { if (e !== SKIP) throw e; } finally { await h.ctx.close(); }
       }
+      { // 1g: máy dùng chung: danh sách "Đang xem" của couple khác (chỉ có trên máy) còn nguyên sau khi onboarding mở sạch cho tài khoản không còn couple
+        const v = { id: 'v2', name: 'Studio v2', price: 5, priceTotal: 5 };
+        const S = L.mockServer([]); const h = await L.open(browser, base, S, { seedUser: L.OLD_DRAFT, extra: { th_vendors_c_other: JSON.stringify({ decor: { shortlisted: [v], confirmed: null } }) } });
+        try {
+          if ((await L.waitAnyStep(h.page)) !== 'welcome') { bad('1g: không mở màn chào sạch'); throw SKIP; }
+          S.couples = [{ id: 'c_other' }]; await h.page.reload(); await wait(1500);
+          await h.page.evaluate(() => { window.location.hash = '#/ngan-sach'; }); await wait(800);
+          const t = await L.bodyText(h.page); if (!/Đang xem 1 vendor/.test(t)) bad('1g: danh sách "Đang xem 1 vendor" của couple khác trên máy dùng chung bị mất sau khi onboarding mở sạch');
+        } finally { await h.ctx.close(); }
+      }
       { // 1e: bắt đầu sạch rồi tải lại trước khi tới màn gu (ở màn chào, ở bước 1, ở bước 2): vẫn màn chào sạch, không quay về nháp cũ
         const S = L.mockServer([{ id: 'c_old' }]); const h = await L.open(browser, base, S, { seedUser: L.OLD_DRAFT });
         try {
           await wait(1500); S.couples = []; await h.page.reload();
           if ((await L.waitAnyStep(h.page)) !== 'welcome') { bad('1e: không mở màn chào sạch'); throw SKIP; }
-          await h.page.reload(); let s = await L.waitAnyStep(h.page); if (s !== 'welcome') bad(`1e: tải lại ngay ở màn chào sạch: phải vẫn là màn chào, đang ở ${s}`);
-          await L.clickBtn(h.page, /^Bắt đầu/); await h.page.waitForTimeout(400); await h.page.reload(); s = await L.waitAnyStep(h.page); if (s !== 'welcome') bad(`1e: tải lại ở bước 1: phải về màn chào, đang ở ${s}`);
+          await h.page.reload(); let s = await L.waitAnyStep(h.page); if (s !== 'welcome') { bad(`1e: tải lại ngay ở màn chào sạch: phải vẫn là màn chào, đang ở ${s}`); throw SKIP; }
+          await L.clickBtn(h.page, /^Bắt đầu/); await h.page.waitForTimeout(400); await h.page.reload(); s = await L.waitAnyStep(h.page); if (s !== 'welcome') { bad(`1e: tải lại ở bước 1: phải về màn chào, đang ở ${s}`); throw SKIP; }
           await L.clickBtn(h.page, /^Bắt đầu/); await h.page.waitForTimeout(400); await h.page.getByPlaceholder('Tên cô dâu').fill('Mai'); await h.page.getByPlaceholder('Tên chú rể').fill('Tuấn');
           await L.clickBtn(h.page, /^Tiếp theo/); await h.page.getByText('BƯỚC 2 / 3').first().waitFor(); await h.page.reload(); s = await L.waitAnyStep(h.page);
           if (s !== 'welcome') bad(`1e: tải lại ở bước 2 (chưa tới màn gu): phải về màn chào, đang ở ${s}`);
           else { const n = await namesAtStep1(h.page); if (n.bride !== '' || n.groom !== '') bad(`1e: sau tải lại ở bước 2, bước 1 còn dính nháp: ${JSON.stringify(n)}`); }
-          const keys = await L.lsKeys(h.page); const left = keys.filter(k => k === 'th_user' || k === 'th_style' || /^th_vendors_/.test(k) || /^th_evt_profile_completed_/.test(k)); if (left.length) bad(`1e: sau khi bắt đầu sạch, trên máy còn dấu vết cũ: ${JSON.stringify(left)}`);
         } catch (e) { if (e !== SKIP) throw e; } finally { await h.ctx.close(); }
       }
       { // 1d: nháp cũ không lọt vào hồ sơ lưu ở lần làm lại sạch (máy từng thấy couple, có th_user cũ 300 khách/900tr)
