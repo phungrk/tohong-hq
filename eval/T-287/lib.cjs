@@ -1,0 +1,128 @@
+// T-287 eval tầng 1: dựng tohong-front bằng vite dev, mount <AuthGate/> thật (khung đăng nhập của app) nhưng GIẢ Clerk (module @clerk/clerk-react
+// bị thay bằng bản giả có đăng nhập/đăng xuất điều khiển được) và GIẢ /api/* bằng page.route. Không mạng ngoài, không dữ liệu thật.
+// Clerk giả có hai kiểu đăng xuất: 'spa' (đổi trạng thái tại chỗ, promise signOut kết thúc) và 'reload' (đổi trạng thái rồi tải lại trang, promise signOut KHÔNG BAO GIỜ kết thúc:
+// mã chạy sau `await signOut()` không được chạy, giống điều hướng cứng của Clerk thật với afterSignOutUrl).
+const path = require('path'), { createRequire } = require('module');
+const { startViteDev } = require('../_lib/vite_dev.cjs');
+function loadPlaywright(REPO) {
+  for (const t of [process.env.PLAYWRIGHT_PATH, path.join(REPO, 'node_modules/playwright'), '/opt/node-tools/node_modules/playwright', 'playwright'].filter(Boolean)) { try { return createRequire(path.join(REPO, 'x.js'))(t); } catch { /* tiếp */ } }
+  console.log('FAIL không tìm thấy playwright'); process.exit(2);
+}
+const HTML = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script type="module" src="/__t287.jsx"></script></body></html>`;
+const JSX = `import React, { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+window.__React = React;
+import '/src/index.css';
+const { AuthGate } = await import('/src/AuthGate.jsx');
+createRoot(document.getElementById('root')).render(<StrictMode><AuthGate /></StrictMode>);
+`;
+const FILES = { '__t287.html': HTML, '__t287.jsx': JSX };
+
+const FAKE_CLERK = `
+const R = window.__React, KEY = '__fc';
+const cfg = window.__fcCfg || {};
+const load = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch { return {}; } };
+const state = Object.assign({ signedIn: !!cfg.startUser, userId: cfg.startUser || null, signOutCalls: 0, failOnce: !!cfg.failOnce }, load());
+const save = () => sessionStorage.setItem(KEY, JSON.stringify(state));
+save();
+const listeners = new Set();
+const emit = () => { save(); listeners.forEach((f) => f()); };
+const users = {};
+const userObj = (id) => users[id] || (users[id] = { id, fullName: 'Người dùng ' + id, primaryEmailAddress: { emailAddress: id + '@example.invalid' } });
+window.__fakeClerk = {
+  get signedIn() { return state.signedIn; }, get signOutCalls() { return state.signOutCalls; },
+  signIn(id) { state.signedIn = true; state.userId = id; emit(); },
+};
+const snap = () => (state.signedIn ? state.userId : '');
+const sub = (f) => { listeners.add(f); return () => listeners.delete(f); };
+const useS = () => R.useSyncExternalStore(sub, snap);
+export function ClerkProvider({ children }) { return R.createElement(R.Fragment, null, children); }
+export function SignedIn({ children }) { return useS() ? R.createElement(R.Fragment, null, children) : null; }
+export function SignedOut({ children }) { return useS() ? null : R.createElement(R.Fragment, null, children); }
+export function SignIn() { return R.createElement('div', { 'data-testid': 'fake-signin' }, 'Hộp đăng nhập (giả)'); }
+export function useAuth() { const id = useS(); return { isLoaded: true, isSignedIn: !!id, getToken: async () => (state.signedIn ? 'clerk_' + state.userId : null) }; }
+export function useUser() { const id = useS(); return { isLoaded: true, isSignedIn: !!id, user: id ? userObj(id) : null }; }
+export function useClerk() {
+  return { signOut: async () => {
+    state.signOutCalls++; save();
+    if (state.failOnce) { state.failOnce = false; save(); throw new Error('clerk signOut failed'); }
+    state.signedIn = false; state.userId = null; emit();
+    if (cfg.mode === 'reload') { setTimeout(() => location.reload(), 40); return new Promise(() => {}); }
+  } };
+}
+export default {};
+`;
+
+const G1 = 'guest_11111111-1111-4111-8111-111111111111';
+const VALID_GUEST = /^guest_[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+// seed: object khoá->chuỗi, ghi vào localStorage đúng một lần (không ghi lại khi tải lại trang).
+// cfg: { mode:'spa'|'reload', startUser:'user_A'|null, failOnce, claimStatus:200|500 }
+async function open(browser, base, { mode = 'spa', startUser = 'user_A', failOnce = false, claimStatus = 200, seed = {} } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 780 } });
+  const page = await ctx.newPage(); page.setDefaultTimeout(8000);
+  const log = { reqs: [], pageErrors: [] };
+  page.on('pageerror', (e) => log.pageErrors.push(String(e.message || e)));
+  await ctx.addInitScript(({ seed, cfg }) => {
+    window.__fcCfg = cfg;
+    try { if (!sessionStorage.getItem('__seeded')) { sessionStorage.setItem('__seeded', '1'); for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); } } catch (e) {}
+  }, { seed, cfg: { mode, startUser, failOnce } });
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+  const json = (route, status, body) => route.fulfill({ status, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  await page.route('**/*', async (route) => {
+    const req = route.request(), u = new URL(req.url()), m = req.method();
+    if (/clerk_clerk-react|@clerk\/clerk-react/.test(u.pathname)) return route.fulfill({ status: 200, headers: { 'content-type': 'text/javascript', 'cache-control': 'no-store' }, body: FAKE_CLERK });
+    if (u.pathname.startsWith('/api/') && u.origin !== base) {
+      if (m === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+      const auth = (req.headers()['authorization'] || '').replace(/^Bearer /, '');
+      let body = null; try { body = JSON.parse(req.postData() || 'null'); } catch { /* không có thân */ }
+      log.reqs.push({ t: Date.now(), m, p: u.pathname, auth, body });
+      const clerk = /^clerk_(user_\w+)$/.exec(auth), cid = clerk ? 'c_' + clerk[1].replace('user_', '') : null;
+      if (u.pathname === '/api/me' && m === 'GET') {
+        if (clerk) return json(route, 200, { couples: [{ couple_id: cid, role: 'owner' }] });
+        if (VALID_GUEST.test(auth)) return json(route, 200, { couples: [] });
+        return json(route, 401, { error: 'unauthorized' });
+      }
+      if (u.pathname === '/api/claim' && m === 'POST') return claimStatus === 200 ? json(route, 200, { claimed: 1 }) : json(route, 500, { error: 'boom' });
+      if (cid && u.pathname === `/api/couples/${cid}/summary`) return json(route, 200, { profile: { bride_name: cid === 'c_A' ? 'Tuyết ZQ' : 'Bích YB', groom_name: cid === 'c_A' ? 'Khoa ZQ' : 'Hùng YB', wedding_date: '2027-08-20', city: 'TP.HCM' }, days_left: 200, total_days: 365, done_days: 165, budget: { total_tr: 0, spent_tr: 0 }, guests: { capacity: 0, total: 0, yes: 0, pending: 0, no: 0 }, timeline: { total: 0, done: 0 }, vendors: { confirmed: 0, shortlisted: 0, empty: 0 } });
+      if (/\/conversations/.test(u.pathname)) return json(route, 200, { conversations: [] });
+      return json(route, m === 'GET' ? 404 : 200, m === 'GET' ? { error: 'not_found' } : {});
+    }
+    return (u.origin === base || req.url().startsWith('data:') || req.url().startsWith('blob:')) ? route.continue() : route.abort();
+  });
+  await page.goto(`${base}/__t287.html`);
+  return { ctx, page, log };
+}
+const ls = (page) => page.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return o; });
+const MENU = (page) => page.getByRole('button', { name: 'Mở menu' }).first();
+const LOGOUT = (page) => page.getByRole('button', { name: /^Đăng xuất$/ });
+// Chờ app đã đăng nhập dựng xong (nút menu hiện).
+async function ready(h) { await MENU(h.page).waitFor({ state: 'visible' }); await h.page.waitForTimeout(300); }
+async function logoutVisible(page) {
+  const n = await LOGOUT(page).count(); if (!n) return false;
+  const b = await LOGOUT(page).first().boundingBox(); if (!b) return false;
+  const cx = b.x + b.width / 2, cy = b.y + b.height / 2; return cx > 0 && cx < 390 && cy > 0 && cy < 780 && await LOGOUT(page).first().isVisible();
+}
+// Mở menu (drawer) nếu nút Đăng xuất chưa thấy; trả về true khi thấy nút.
+async function showLogout(page) {
+  if (await logoutVisible(page)) return true;
+  if (await MENU(page).count()) { await MENU(page).click().catch(() => {}); await page.waitForTimeout(500); }
+  return logoutVisible(page);
+}
+async function run(REPO, fn) {
+  const dev = await startViteDev({ repo: REPO, files: FILES }).catch(e => { console.log('FAIL không dựng được vite: ' + e.message); process.exit(2); });
+  const browser = await loadPlaywright(REPO).chromium.launch();
+  try { return await fn(browser, dev.url); } finally { await browser.close(); await dev.stop(); }
+}
+// Bộ localStorage của một tài khoản đã dùng máy này. ZQ là dấu vết dữ liệu cá nhân giả.
+const ACCOUNT_SEED = {
+  th_user: JSON.stringify({ brideName: 'Tuyết ZQ', groomName: 'Khoa ZQ', city: 'TP.HCM', weddingY: 2027, weddingM: 8 }),
+  th_style: JSON.stringify([{ key: 'modern', pct: 100 }]),
+  th_vendors_c_A: JSON.stringify({ venue: { shortlisted: [{ id: 'v1', name: 'Nhà hàng ZQ' }], confirmed: null } }),
+  th_vendors_c_Z: JSON.stringify({ venue: { shortlisted: [{ id: 'v2', name: 'Sảnh ZQ' }], confirmed: null } }),
+  th_connect_contact: JSON.stringify({ phone: '0900000099', zalo: 'zq-zalo' }),
+  th_evt_profile_completed_c_A: '1', th_evt_plan_generated_c_A_budget: '1',
+  th_future_pref_zz: 'zq', th_anon_id: 'anon-before-logout',
+  th_install_hint_off: '1', other_app_key: 'giu-nguyen',
+};
+const ACCOUNT_KEYS = ['th_user', 'th_style', 'th_vendors_c_A', 'th_vendors_c_Z', 'th_connect_contact', 'th_evt_profile_completed_c_A', 'th_evt_plan_generated_c_A_budget', 'th_future_pref_zz'];
+module.exports = { open, ls, ready, showLogout, logoutVisible, LOGOUT, MENU, run, G1, VALID_GUEST, ACCOUNT_SEED, ACCOUNT_KEYS };
