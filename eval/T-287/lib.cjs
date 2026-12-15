@@ -22,15 +22,19 @@ const FAKE_CLERK = `
 const R = window.__React, KEY = '__fc';
 const cfg = window.__fcCfg || {};
 const load = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch { return {}; } };
-const state = Object.assign({ signedIn: !!cfg.startUser, userId: cfg.startUser || null, signOutCalls: 0, failOnce: !!cfg.failOnce }, load());
+const state = Object.assign({ signedIn: !!cfg.startUser, userId: cfg.startUser || null, signOutCalls: 0, failOnce: !!cfg.failOnce, signedOutAt: 0 }, load());
+const bc = new BroadcastChannel('fakeclerk');
 const save = () => sessionStorage.setItem(KEY, JSON.stringify(state));
 save();
 const listeners = new Set();
 const emit = () => { save(); listeners.forEach((f) => f()); };
 const users = {};
+const goOut = () => { state.signedIn = false; state.userId = null; state.signedOutAt = Date.now(); emit(); };
+bc.onmessage = (e) => { if (e.data === 'signout' && state.signedIn) goOut(); };
 const userObj = (id) => users[id] || (users[id] = { id, fullName: 'Người dùng ' + id, primaryEmailAddress: { emailAddress: id + '@example.invalid' } });
 window.__fakeClerk = {
-  get signedIn() { return state.signedIn; }, get signOutCalls() { return state.signOutCalls; },
+  get signedIn() { return state.signedIn; }, get signOutCalls() { return state.signOutCalls; }, get signedOutAt() { return state.signedOutAt; },
+  expire() { goOut(); }, // phiên hết hạn / thu hồi từ nơi khác: đăng xuất không qua nút, không qua signOut, không báo tab khác
   signIn(id) { state.signedIn = true; state.userId = id; emit(); },
 };
 const snap = () => (state.signedIn ? state.userId : '');
@@ -46,7 +50,7 @@ export function useClerk() {
   return { signOut: async () => {
     state.signOutCalls++; save();
     if (state.failOnce) { state.failOnce = false; save(); throw new Error('clerk signOut failed'); }
-    state.signedIn = false; state.userId = null; emit();
+    goOut(); bc.postMessage('signout');
     if (cfg.mode === 'reload') { setTimeout(() => location.reload(), 40); return new Promise(() => {}); }
   } };
 }
@@ -55,44 +59,78 @@ export default {};
 
 const G1 = 'guest_11111111-1111-4111-8111-111111111111';
 const VALID_GUEST = /^guest_[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-// seed: object khoá->chuỗi, ghi vào localStorage đúng một lần (không ghi lại khi tải lại trang).
-// cfg: { mode:'spa'|'reload', startUser:'user_A'|null, failOnce, claimStatus:200|500 }
-async function open(browser, base, { mode = 'spa', startUser = 'user_A', failOnce = false, claimStatus = 200, seed = {} } = {}) {
+// seed / sessionSeed: object khoá->chuỗi, ghi vào localStorage / sessionStorage đúng một lần cho trang đầu (không ghi lại khi tải lại trang).
+// opts: { mode:'spa'|'reload', startUser, failOnce, claimSeq:[status|'hang',…] (lần claim thứ i trả phần tử i, quá thì lặp phần tử cuối), seed, sessionSeed }
+// Máy chủ giả: token Clerk 'clerk_user_X' có couple 'c_X'; token khách G1 có couple 'c_G1' mang dữ liệu ZQ (dữ liệu khách của A còn trên server); token khách khác: couples=[].
+// PostHog giả ở posthog.eval.invalid (run() đặt VITE_POSTHOG_KEY/HOST cho vite): ghi lại mọi sự kiện gửi đi.
+const PH_HOST = 'posthog.eval.invalid';
+async function open(browser, base, { mode = 'spa', startUser = 'user_A', failOnce = false, claimSeq = [200], seed = {}, sessionSeed = {} } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 780 } });
-  const page = await ctx.newPage(); page.setDefaultTimeout(8000);
-  const log = { reqs: [], pageErrors: [] };
-  page.on('pageerror', (e) => log.pageErrors.push(String(e.message || e)));
-  await ctx.addInitScript(({ seed, cfg }) => {
-    window.__fcCfg = cfg;
-    try { if (!sessionStorage.getItem('__seeded')) { sessionStorage.setItem('__seeded', '1'); for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); } } catch (e) {}
-  }, { seed, cfg: { mode, startUser, failOnce } });
+  const log = { reqs: [], ph: [], claims: 0 };
   const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
   const json = (route, status, body) => route.fulfill({ status, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify(body) });
-  await page.route('**/*', async (route) => {
+  const summaryFor = (cid) => ({ profile: { bride_name: /ZQ|c_A|c_G1/.test(cid) ? 'Tuyết ZQ' : 'Bích YB', groom_name: /ZQ|c_A|c_G1/.test(cid) ? 'Khoa ZQ' : 'Hùng YB', wedding_date: '2027-08-20', city: 'TP.HCM' }, days_left: 200, total_days: 365, done_days: 165, budget: { total_tr: 0, spent_tr: 0 }, guests: { capacity: 0, total: 0, yes: 0, pending: 0, no: 0 }, timeline: { total: 0, done: 0 }, vendors: { confirmed: 0, shortlisted: 0, empty: 0 } });
+  await ctx.route('**/*', async (route) => {
     const req = route.request(), u = new URL(req.url()), m = req.method();
     if (/clerk_clerk-react|@clerk\/clerk-react/.test(u.pathname)) return route.fulfill({ status: 200, headers: { 'content-type': 'text/javascript', 'cache-control': 'no-store' }, body: FAKE_CLERK });
+    if (u.hostname === PH_HOST) {
+      if (m === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+      let b = null; try { b = JSON.parse(req.postData() || 'null'); } catch { /* không có thân */ }
+      if (b) log.ph.push({ t: Date.now(), event: b.event, distinct_id: b.distinct_id, couple_id: b.properties && b.properties.couple_id, anon: b.properties && b.properties.$anon_distinct_id });
+      return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: '{"status":1}' });
+    }
     if (u.pathname.startsWith('/api/') && u.origin !== base) {
       if (m === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
       const auth = (req.headers()['authorization'] || '').replace(/^Bearer /, '');
       let body = null; try { body = JSON.parse(req.postData() || 'null'); } catch { /* không có thân */ }
       log.reqs.push({ t: Date.now(), m, p: u.pathname, auth, body });
-      const clerk = /^clerk_(user_\w+)$/.exec(auth), cid = clerk ? 'c_' + clerk[1].replace('user_', '') : null;
+      const clerk = /^clerk_(user_\w+)$/.exec(auth), cid = clerk ? 'c_' + clerk[1].replace('user_', '') : (auth === G1 ? 'c_G1' : null);
       if (u.pathname === '/api/me' && m === 'GET') {
-        if (clerk) return json(route, 200, { couples: [{ couple_id: cid, role: 'owner' }] });
+        if (cid) return json(route, 200, { couples: [{ couple_id: cid, role: 'owner' }] });
         if (VALID_GUEST.test(auth)) return json(route, 200, { couples: [] });
         return json(route, 401, { error: 'unauthorized' });
       }
-      if (u.pathname === '/api/claim' && m === 'POST') return claimStatus === 200 ? json(route, 200, { claimed: 1 }) : json(route, 500, { error: 'boom' });
-      if (cid && u.pathname === `/api/couples/${cid}/summary`) return json(route, 200, { profile: { bride_name: cid === 'c_A' ? 'Tuyết ZQ' : 'Bích YB', groom_name: cid === 'c_A' ? 'Khoa ZQ' : 'Hùng YB', wedding_date: '2027-08-20', city: 'TP.HCM' }, days_left: 200, total_days: 365, done_days: 165, budget: { total_tr: 0, spent_tr: 0 }, guests: { capacity: 0, total: 0, yes: 0, pending: 0, no: 0 }, timeline: { total: 0, done: 0 }, vendors: { confirmed: 0, shortlisted: 0, empty: 0 } });
+      if (u.pathname === '/api/claim' && m === 'POST') {
+        const st = claimSeq[Math.min(log.claims++, claimSeq.length - 1)];
+        if (st === 'hang') return new Promise(() => {});
+        return st === 200 ? json(route, 200, { claimed: 1 }) : json(route, st, { error: 'boom' });
+      }
+      if (cid && u.pathname === `/api/couples/${cid}/summary`) return json(route, 200, summaryFor(cid));
       if (/\/conversations/.test(u.pathname)) return json(route, 200, { conversations: [] });
       return json(route, m === 'GET' ? 404 : 200, m === 'GET' ? { error: 'not_found' } : {});
     }
     return (u.origin === base || req.url().startsWith('data:') || req.url().startsWith('blob:')) ? route.continue() : route.abort();
   });
-  await page.goto(`${base}/__t287.html`);
-  return { ctx, page, log };
+  const mk = async (cfg, first) => {
+    const page = await ctx.newPage(); page.setDefaultTimeout(8000);
+    const P = { page, reqs: [], ph: [], errors: [] };
+    page.on('pageerror', (e) => P.errors.push(String(e.message || e)));
+    page.on('request', (r) => { const u = new URL(r.url()); if (u.hostname === PH_HOST && r.method() === 'POST') { try { const b = r.postDataJSON(); P.ph.push({ t: Date.now(), event: b.event, distinct_id: b.distinct_id, couple_id: b.properties && b.properties.couple_id, anon: b.properties && b.properties.$anon_distinct_id }); } catch { /* bỏ */ } } else if (u.pathname.startsWith('/api/')) P.reqs.push({ t: Date.now(), m: r.method(), p: u.pathname, auth: (r.headers()['authorization'] || '').replace(/^Bearer /, '') }); });
+    await page.addInitScript(({ seed, sessionSeed, cfg, first }) => {
+      window.__fcCfg = cfg;
+      try { if (first && !sessionStorage.getItem('__seeded')) { sessionStorage.setItem('__seeded', '1'); for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); for (const [k, v] of Object.entries(sessionSeed)) sessionStorage.setItem(k, v); } } catch (e) {}
+    }, { seed, sessionSeed, cfg, first });
+    await page.goto(`${base}/__t287.html`);
+    return P;
+  };
+  const P0 = await mk({ mode, startUser, failOnce }, true);
+  const h = { ctx, page: P0.page, P0, log, pages: [P0], clickAt: 0 };
+  h.addPage = async (cfg = {}) => { const P = await mk({ mode: 'spa', startUser: 'user_A', ...cfg }, false); h.pages.push(P); return P; };
+  return h;
 }
 const ls = (page) => page.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return o; });
+const ss = (page) => page.evaluate(() => { const o = {}; for (let i = 0; i < sessionStorage.length; i++) { const k = sessionStorage.key(i); o[k] = sessionStorage.getItem(k); } return o; });
+const DIALOG = (page) => page.locator('[role=dialog],[role=alertdialog]');
+const CONFIRM = (page) => DIALOG(page).getByRole('button', { name: /^Xác nhận đăng xuất$/ });
+const CANCEL = (page) => DIALOG(page).getByRole('button', { name: /^Huỷ$/ });
+const NOTICE_RE = /Dữ liệu dùng thử chưa gộp được đã bị xoá khỏi máy này/;
+// Dòng báo: role=alert, đúng chữ, tâm nằm trong khung nhìn và KHÔNG bị lớp nào che (elementFromPoint ở tâm là chính nó hoặc con của nó).
+const noticeOk = (page) => page.evaluate((src) => {
+  const re = new RegExp(src); const el = [...document.querySelectorAll('[role=alert]')].find(e => re.test(e.innerText || ''));
+  if (!el) return false; const r = el.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  if (!(r.width > 0 && x > 0 && x < innerWidth && y > 0 && y < innerHeight)) return false;
+  const top = document.elementFromPoint(x, y); return !!top && (el === top || el.contains(top));
+}, NOTICE_RE.source);
 const MENU = (page) => page.getByRole('button', { name: 'Mở menu' }).first();
 const LOGOUT = (page) => page.getByRole('button', { name: /^Đăng xuất$/ });
 // Chờ app đã đăng nhập dựng xong (nút menu hiện).
@@ -109,6 +147,7 @@ async function showLogout(page) {
   return logoutVisible(page);
 }
 async function run(REPO, fn) {
+  process.env.VITE_POSTHOG_KEY = 'phc_eval_fake_key'; process.env.VITE_POSTHOG_HOST = 'http://' + PH_HOST; // vite dev nhận từ môi trường; PostHog giả
   const dev = await startViteDev({ repo: REPO, files: FILES }).catch(e => { console.log('FAIL không dựng được vite: ' + e.message); process.exit(2); });
   const browser = await loadPlaywright(REPO).chromium.launch();
   try { return await fn(browser, dev.url); } finally { await browser.close(); await dev.stop(); }
@@ -124,5 +163,6 @@ const ACCOUNT_SEED = {
   th_future_pref_zz: 'zq', th_anon_id: 'anon-before-logout',
   th_install_hint_off: '1', other_app_key: 'giu-nguyen',
 };
+const SESSION_SEED = { th_tab_junk: 'zq-session' };
 const ACCOUNT_KEYS = ['th_user', 'th_style', 'th_vendors_c_A', 'th_vendors_c_Z', 'th_connect_contact', 'th_evt_profile_completed_c_A', 'th_evt_plan_generated_c_A_budget', 'th_future_pref_zz'];
-module.exports = { open, ls, ready, showLogout, logoutVisible, LOGOUT, MENU, run, G1, VALID_GUEST, ACCOUNT_SEED, ACCOUNT_KEYS };
+module.exports = { open, ls, ss, DIALOG, CONFIRM, CANCEL, NOTICE_RE, noticeOk, ready, showLogout, logoutVisible, LOGOUT, MENU, run, G1, VALID_GUEST, ACCOUNT_SEED, SESSION_SEED, ACCOUNT_KEYS };

@@ -1,31 +1,68 @@
 #!/usr/bin/env node
-// T-287 eval tầng 1. Dùng: node eval/T-287/check.cjs --repo <tohong-front> --only <1..5>   (in PASS hoặc FAIL <lý do>; thoát 0/1; 2 = không chạy được)
-// Mọi ca chạy hai lần: Clerk giả kiểu 'spa' (đăng xuất tại chỗ) và 'reload' (tải lại trang, promise signOut không kết thúc).
-const { open, ls, ready, showLogout, LOGOUT, run, G1, VALID_GUEST, ACCOUNT_SEED, ACCOUNT_KEYS } = require('./lib.cjs');
+// T-287 eval tầng 1. Dùng: node eval/T-287/check.cjs --repo <tohong-front> --only <1..6>   (in PASS hoặc FAIL <lý do>; thoát 0/1; 2 = không chạy được)
+// Clerk giả hai kiểu đăng xuất: 'spa' (tại chỗ) và 'reload' (tải lại trang, promise signOut không kết thúc). Eval 6 có hai trang cùng một trình duyệt.
+const { open, ls, ss, DIALOG, CONFIRM, CANCEL, noticeOk, ready, showLogout, LOGOUT, MENU, run, G1, VALID_GUEST, ACCOUNT_SEED, SESSION_SEED, ACCOUNT_KEYS } = require('./lib.cjs');
 const a = process.argv.slice(2), arg = n => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : null; };
 const REPO = arg('--repo') || process.env.TOHONG_FRONT_REPO || '/home/user/tohong-front', ONLY = Number(arg('--only'));
 const fails = []; const bad = (m) => fails.push(m);
 const MODES = ['spa', 'reload'];
-const leakText = (page) => page.evaluate(() => (document.body.innerText + ' ' + [...document.querySelectorAll('input,textarea')].map(i => i.value).join(' ')).includes('ZQ'));
-async function clickLogout(h) { if (!(await showLogout(h.page))) return false; const t = Date.now(); await LOGOUT(h.page).first().click(); h.clickAt = t; return true; }
 const NOBTN = 'không thấy nút "Đăng xuất" trong menu của người đã đăng nhập';
+const NODLG = 'bấm "Đăng xuất" không hiện hộp xác nhận (role=dialog) có nút "Xác nhận đăng xuất"';
+const leakText = (page) => page.evaluate(() => (document.body.innerText + ' ' + [...document.querySelectorAll('input,textarea')].map(i => i.value).join(' ')).includes('ZQ'));
+const signedOutAt = (page) => page.evaluate(() => window.__fakeClerk.signedOutAt);
+const seedAuthed = (extra = {}) => ({ ...ACCOUNT_SEED, ...extra });
+// Bấm nút trong menu rồi xác nhận. Trả 'nobtn' | 'nodlg' | 'ok'. h.clickAt = lúc bấm "Xác nhận đăng xuất".
+async function logout(h, page = h.page) {
+  if (!(await showLogout(page))) return 'nobtn';
+  await LOGOUT(page).first().click();
+  try { await CONFIRM(page).first().waitFor({ state: 'visible', timeout: 3000 }); } catch { return 'nodlg'; }
+  h.clickAt = Date.now(); await CONFIRM(page).first().click(); return 'ok';
+}
+const fail1 = (tag, r) => bad(`${tag} ${r === 'nobtn' ? NOBTN : NODLG}`);
+// Sự kiện analytics của một trang sau khi đã đăng xuất: không còn id/couple của A, không dùng lại mã ẩn danh cũ.
+async function checkAnalyticsClean(tag, P, { requireSome = true } = {}) {
+  const t0 = await signedOutAt(P.page); const ev = P.ph.filter(e => e.t >= t0);
+  if (requireSome && !ev.length) bad(`${tag} sau đăng xuất không có sự kiện analytics nào để đo (PostHog giả không nhận gì)`);
+  const dirty = ev.filter(e => e.distinct_id === 'user_A' || e.couple_id === 'c_A' || e.distinct_id === 'anon-before-logout' || e.anon === 'anon-before-logout');
+  if (dirty.length) bad(`${tag} sau đăng xuất analytics còn gửi ${dirty.length} sự kiện mang id/couple/mã ẩn danh cũ (vd ${JSON.stringify(dirty[0])})`);
+}
 
 (async () => {
-  if (!(ONLY >= 1 && ONLY <= 5)) { console.log('FAIL thiếu --only 1..5'); process.exit(2); }
+  if (!(ONLY >= 1 && ONLY <= 6)) { console.log('FAIL thiếu --only 1..6'); process.exit(2); }
   await run(REPO, async (browser, base) => {
-    if (ONLY === 1) { // nút có ở người đã đăng nhập, không có ở khách; bấm hai lần liền chỉ gọi đăng xuất một lần
-      const h = await open(browser, base, { startUser: 'user_A' });
+    if (ONLY === 1) { // nút + hộp xác nhận; khách không có nút; bấm xác nhận hai lần liền chỉ gọi đăng xuất một lần
+      const h = await open(browser, base, { startUser: 'user_A', seed: seedAuthed() });
       try {
         await ready(h);
         if (!(await showLogout(h.page))) bad(NOBTN);
         else {
-          const n = await LOGOUT(h.page).count(); if (n !== 1) bad(`có ${n} nút "Đăng xuất", phải đúng 1`);
-          const bb = await LOGOUT(h.page).first().boundingBox();
-          if (bb) { const x = bb.x + bb.width / 2, y = bb.y + bb.height / 2; await h.page.mouse.click(x, y); await h.page.waitForTimeout(30); await h.page.mouse.click(x, y); }
-          await h.page.waitForTimeout(1500);
-          const c = await h.page.evaluate(() => window.__fakeClerk.signOutCalls); if (c !== 1) bad(`bấm hai lần liền gọi đăng xuất ${c} lần, phải đúng 1`);
+          const n = await LOGOUT(h.page).count(); if (n !== 1) bad(`có ${n} nút "Đăng xuất" trong menu, phải đúng 1`);
+          await LOGOUT(h.page).first().click();
+          try { await CONFIRM(h.page).first().waitFor({ state: 'visible', timeout: 3000 }); } catch { bad(NODLG); throw new Error('stop'); }
+          const txt = await DIALOG(h.page).first().innerText();
+          if (!/nhà cung cấp đã lưu/i.test(txt) || !/máy này/i.test(txt)) bad(`hộp xác nhận phải nói rõ danh sách nhà cung cấp đã lưu trên máy này sẽ bị xoá (thấy ${JSON.stringify(txt.slice(0, 160))})`);
+          if (!(await CANCEL(h.page).count())) bad('hộp xác nhận không có nút "Huỷ"');
+          await h.page.waitForTimeout(800);
+          if (await h.page.evaluate(() => window.__fakeClerk.signOutCalls)) bad('hộp xác nhận vừa mở mà đã gọi đăng xuất');
+          if ((await ls(h.page)).th_user !== ACCOUNT_SEED.th_user) bad('hộp xác nhận vừa mở mà đã xoá dữ liệu (th_user)');
+          await CANCEL(h.page).first().click(); await h.page.waitForTimeout(800);
+          if (await DIALOG(h.page).filter({ has: h.page.getByRole('button', { name: /^Xác nhận đăng xuất$/ }) }).count()) bad('bấm "Huỷ" mà hộp xác nhận vẫn còn');
+          if (await h.page.evaluate(() => window.__fakeClerk.signOutCalls)) bad('bấm "Huỷ" mà vẫn gọi đăng xuất');
+          const L = await ls(h.page); for (const k of ACCOUNT_KEYS) if (!(k in L)) bad(`bấm "Huỷ" mà localStorage.${k} đã bị xoá`);
+          if (!(await h.page.evaluate(() => window.__fakeClerk.signedIn))) bad('bấm "Huỷ" mà người dùng bị đăng xuất');
         }
-      } finally { await h.ctx.close(); }
+      } catch (e) { if (e.message !== 'stop') throw e; } finally { await h.ctx.close(); }
+      const d = await open(browser, base, { startUser: 'user_A', seed: seedAuthed() });
+      try {
+        await ready(d);
+        if (await showLogout(d.page)) {
+          await LOGOUT(d.page).first().click();
+          try { await CONFIRM(d.page).first().waitFor({ state: 'visible', timeout: 3000 }); const bb = await CONFIRM(d.page).first().boundingBox(); const x = bb.x + bb.width / 2, y = bb.y + bb.height / 2; await d.page.mouse.click(x, y); await d.page.waitForTimeout(30); await d.page.mouse.click(x, y); await d.page.waitForTimeout(2500);
+            const c = await d.page.evaluate(() => window.__fakeClerk.signOutCalls); if (c !== 1) bad(`bấm "Xác nhận đăng xuất" hai lần liền gọi đăng xuất ${c} lần, phải đúng 1`);
+            if (await d.page.evaluate(() => window.__fakeClerk.signedIn)) bad('xác nhận xong mà vẫn đăng nhập');
+          } catch { bad(NODLG); }
+        }
+      } finally { await d.ctx.close(); }
       const g = await open(browser, base, { startUser: null, seed: { th_user: ACCOUNT_SEED.th_user } });
       try {
         await g.page.waitForTimeout(2500);
@@ -34,126 +71,187 @@ const NOBTN = 'không thấy nút "Đăng xuất" trong menu của người đã
       } finally { await g.ctx.close(); }
     }
 
-    if (ONLY === 2) { // sau đăng xuất, máy không còn dữ liệu tài khoản cũ (localStorage, màn hình, yêu cầu mạng); dữ liệu của thiết bị còn nguyên
+    if (ONLY === 2) { // sau đăng xuất: không còn khoá tài khoản (local + session), màn hình, mạng, analytics; dữ liệu của thiết bị còn
       for (const mode of MODES) {
-        const h = await open(browser, base, { mode, startUser: 'user_A', seed: ACCOUNT_SEED });
+        const h = await open(browser, base, { mode, startUser: 'user_A', seed: seedAuthed(), sessionSeed: SESSION_SEED });
         const tag = `[${mode}]`;
         try {
           await ready(h);
-          if (!(await clickLogout(h))) { bad(`${tag} ${NOBTN}`); continue; }
+          const r = await logout(h); if (r !== 'ok') { fail1(tag, r); continue; }
           await h.page.waitForTimeout(3000);
-          const L = await ls(h.page);
+          const L = await ls(h.page), S = await ss(h.page);
           for (const k of ACCOUNT_KEYS) if (k in L) bad(`${tag} sau đăng xuất vẫn còn localStorage.${k}`);
+          for (const k of Object.keys(S)) if (/^th_/.test(k)) bad(`${tag} sau đăng xuất vẫn còn sessionStorage.${k} (quy tắc tiền tố th_ áp dụng cho cả sessionStorage)`);
           for (const [k, v] of Object.entries(L)) if (/ZQ/.test(String(v)) || /c_A|c_Z/.test(k)) bad(`${tag} còn dấu vết tài khoản cũ ở localStorage.${k}`);
-          if (L.th_install_hint_off !== '1') bad(`${tag} mất th_install_hint_off (cài đặt của thiết bị, không phải của tài khoản)`);
+          if (L.th_install_hint_off !== '1') bad(`${tag} mất th_install_hint_off (cài đặt của thiết bị)`);
           if (L.other_app_key !== 'giu-nguyen') bad(`${tag} xoá cả khoá ngoài tiền tố th_ (không được localStorage.clear())`);
-          if (L.th_anon_id === 'anon-before-logout') bad(`${tag} th_anon_id vẫn là giá trị cũ (phải đổi sang mã ẩn danh mới)`);
-          if (await h.page.evaluate(() => window.__fakeClerk.signedIn)) bad(`${tag} Clerk vẫn đăng nhập sau khi bấm Đăng xuất`);
+          if (L.th_anon_id === 'anon-before-logout') bad(`${tag} th_anon_id vẫn là giá trị cũ`);
+          if (await h.page.evaluate(() => window.__fakeClerk.signedIn)) bad(`${tag} Clerk vẫn đăng nhập sau khi xác nhận`);
           if (await leakText(h.page)) bad(`${tag} màn hình hoặc ô nhập vẫn chứa dữ liệu tài khoản cũ ("ZQ")`);
-          const after = h.log.reqs.filter(r => r.t >= h.clickAt);
-          const guestReqs = after.filter(r => VALID_GUEST.test(r.auth));
-          if (!guestReqs.length) bad(`${tag} sau đăng xuất app không gọi API nào bằng token khách hợp lệ (khách không dùng được app)`);
+          const after = h.log.reqs.filter(x => x.t >= h.clickAt), guestReqs = after.filter(x => VALID_GUEST.test(x.auth));
+          if (!guestReqs.length) bad(`${tag} sau đăng xuất app không gọi API nào bằng token khách hợp lệ`);
           else {
-            const tg = guestReqs[0].t;
-            const stale = after.filter(r => r.t > tg && /^clerk_user_A$/.test(r.auth));
+            const tg = guestReqs[0].t, stale = after.filter(x => x.t > tg && /^clerk_user_A$/.test(x.auth));
             if (stale.length) bad(`${tag} sau khi chuyển sang khách vẫn gửi ${stale.length} yêu cầu bằng token tài khoản cũ`);
-            const cross = guestReqs.filter(r => /c_A|c_Z/.test(r.p));
-            if (cross.length) bad(`${tag} khách gọi API của couple tài khoản cũ: ${cross[0].p}`);
+            const cross = guestReqs.filter(x => /c_A|c_Z/.test(x.p)); if (cross.length) bad(`${tag} khách gọi API của couple tài khoản cũ: ${cross[0].p}`);
           }
+          if (after.some(x => x.p === '/api/claim')) bad(`${tag} không có token khách chưa gộp mà vẫn gọi /api/claim`);
+          await checkAnalyticsClean(tag, h.P0);
         } finally { await h.ctx.close(); }
       }
     }
 
-    if (ONLY === 3) { // luồng gom dữ liệu khách không hỏng: token chưa gộp được giữ nguyên; token đã gộp thì khách có token mới
-      for (const mode of MODES) {
-        // 3a: claim lỗi -> th_guest_token còn; đăng xuất không xoá, không claim thêm
-        let h = await open(browser, base, { mode, startUser: 'user_A', claimStatus: 500, seed: { ...ACCOUNT_SEED, th_guest_token: G1 } });
+    if (ONLY === 3) { // gộp một lần lúc đăng xuất; còn lỗi thì bỏ token khách khỏi máy và báo một dòng; token cũ không bao giờ quay lại
+      const cases = [
+        { name: '3a gộp lỗi', seq: [500, 500], token: true, claimAtLogout: true, drop: true, notice: true },
+        { name: '3b gộp thành công', seq: [500, 200], token: true, claimAtLogout: true, drop: true, notice: false },
+        { name: '3c không có token khách', seq: [200], token: false, claimAtLogout: false, drop: false, notice: false },
+        { name: '3d gộp treo (không trả lời)', seq: [500, 'hang'], token: true, claimAtLogout: true, drop: true, notice: true },
+      ];
+      for (const mode of MODES) for (const c of cases) {
+        const tag = `[${mode}] ${c.name}`;
+        const h = await open(browser, base, { mode, startUser: 'user_A', claimSeq: c.seq, seed: seedAuthed(c.token ? { th_guest_token: G1 } : {}) });
         try {
           await ready(h);
-          if ((await ls(h.page)).th_guest_token !== G1) { bad(`[${mode}] 3a: tiền đề sai, th_guest_token không còn sau claim lỗi`); continue; }
-          if (!(await clickLogout(h))) { bad(`[${mode}] 3a: ${NOBTN}`); continue; }
-          await h.page.waitForTimeout(3000);
-          const L = await ls(h.page);
-          if (L.th_guest_token !== G1) bad(`[${mode}] 3a: đăng xuất làm mất/đổi th_guest_token chưa gộp (đang là ${L.th_guest_token})`);
-          const after = h.log.reqs.filter(r => r.t >= h.clickAt);
-          if (after.some(r => r.p === '/api/claim')) bad(`[${mode}] 3a: đăng xuất làm gọi /api/claim`);
-          const guestReqs = after.filter(r => /^guest_/.test(r.auth));
-          if (!guestReqs.length) bad(`[${mode}] 3a: sau đăng xuất khách không gọi API nào`);
-          else if (guestReqs.some(r => r.auth !== G1)) bad(`[${mode}] 3a: khách dùng token khác G1 dù G1 chưa gộp`);
-        } finally { await h.ctx.close(); }
-        // 3b: claim ok -> th_guest_token bị xoá; sau đăng xuất khách dùng token MỚI hợp lệ, khác token đã gộp
-        h = await open(browser, base, { mode, startUser: 'user_A', claimStatus: 200, seed: { ...ACCOUNT_SEED, th_guest_token: G1 } });
-        try {
-          await ready(h);
-          if ('th_guest_token' in (await ls(h.page))) { bad(`[${mode}] 3b: tiền đề sai, th_guest_token còn sau claim thành công`); continue; }
-          if (!(await clickLogout(h))) { bad(`[${mode}] 3b: ${NOBTN}`); continue; }
-          await h.page.waitForTimeout(3000);
-          const L = await ls(h.page);
-          const guestReqs = h.log.reqs.filter(r => r.t >= h.clickAt && /^guest_/.test(r.auth));
-          if (!guestReqs.length) { bad(`[${mode}] 3b: sau đăng xuất khách không gọi API nào`); continue; }
-          const toks = [...new Set(guestReqs.map(r => r.auth))];
-          if (toks.length !== 1 || !VALID_GUEST.test(toks[0])) bad(`[${mode}] 3b: khách phải dùng đúng một token hợp lệ, đo được ${JSON.stringify(toks)}`);
-          if (toks.includes(G1)) bad(`[${mode}] 3b: khách dùng lại token G1 đã gộp vào tài khoản cũ`);
-          if (L.th_guest_token !== toks[0]) bad(`[${mode}] 3b: th_guest_token (${L.th_guest_token}) không khớp token khách đang dùng (${toks[0]})`);
+          if (c.token && (await ls(h.page)).th_guest_token !== G1) { bad(`${tag}: tiền đề sai, th_guest_token không còn sau lần claim lúc đăng nhập`); continue; }
+          const r = await logout(h); if (r !== 'ok') { fail1(tag, r); continue; }
+          await h.page.waitForTimeout(c.name.startsWith('3d') ? 9000 : 3500);
+          if (await h.page.evaluate(() => window.__fakeClerk.signedIn)) { bad(`${tag}: quá thời hạn mà vẫn chưa đăng xuất (gộp phải có thời hạn tối đa 5 giây, hết hạn tính là lỗi)`); continue; }
+          const claims = h.log.reqs.filter(x => x.t >= h.clickAt && x.p === '/api/claim');
+          if (claims.length !== (c.claimAtLogout ? 1 : 0)) bad(`${tag}: gọi /api/claim ${claims.length} lần lúc đăng xuất, phải ${c.claimAtLogout ? 1 : 0}`);
+          else if (claims[0] && (claims[0].body.guestToken !== G1 || claims[0].auth !== 'clerk_user_A')) bad(`${tag}: claim phải mang guestToken G1 và đi bằng token Clerk của A (${JSON.stringify(claims[0])})`);
+          const L = await ls(h.page), gt = L.th_guest_token;
+          const guestReqs = h.log.reqs.filter(x => x.t >= h.clickAt && /^guest_/.test(x.auth));
+          if (c.token) {
+            if (gt === G1) bad(`${tag}: th_guest_token vẫn là G1 sau đăng xuất`);
+            if (guestReqs.some(x => x.auth === G1)) bad(`${tag}: khách còn dùng token G1 (G1 gắn với dữ liệu ZQ của A trên server)`);
+          }
+          if (!guestReqs.length) bad(`${tag}: sau đăng xuất khách không gọi API nào`);
+          else { const toks = [...new Set(guestReqs.map(x => x.auth))]; if (toks.length !== 1 || !VALID_GUEST.test(toks[0])) bad(`${tag}: khách phải dùng đúng một token hợp lệ, đo được ${JSON.stringify(toks)}`); else if (gt !== toks[0]) bad(`${tag}: th_guest_token (${gt}) khác token khách đang dùng (${toks[0]})`); }
+          if (await leakText(h.page)) bad(`${tag}: màn hình còn dữ liệu của A ("ZQ") (server giả trả hồ sơ ZQ cho token G1)`);
+          const seen = await noticeOk(h.page);
+          if (c.notice && !seen) bad(`${tag}: thiếu dòng role="alert" "Dữ liệu dùng thử chưa gộp được đã bị xoá khỏi máy này" nằm trên cùng, không bị lớp nào che`);
+          if (!c.notice && await h.page.evaluate(() => /Dữ liệu dùng thử chưa gộp được/.test(document.body.innerText))) bad(`${tag}: hiện dòng báo mất dữ liệu khi không mất gì`);
         } finally { await h.ctx.close(); }
       }
     }
 
-    if (ONLY === 4) { // đăng xuất rồi đăng nhập tài khoản khác: claim đúng một lần bằng token khách hiện tại, không dính tài khoản cũ
-      for (const mode of MODES) {
-        const h = await open(browser, base, { mode, startUser: 'user_A', claimStatus: 200, seed: { ...ACCOUNT_SEED, th_guest_token: G1 } });
-        const tag = `[${mode}]`;
+    if (ONLY === 4) { // đăng xuất rồi đăng nhập lại (tài khoản khác B, và cùng tài khoản A): claim một lần, analytics không nối vào phiên cũ
+      for (const mode of MODES) for (const who of ['user_B', 'user_A']) {
+        const h = await open(browser, base, { mode, startUser: 'user_A', claimSeq: [200], seed: seedAuthed({ th_guest_token: G1 }), sessionSeed: SESSION_SEED });
+        const tag = `[${mode}, đăng nhập lại ${who}]`;
         try {
           await ready(h);
-          if (!(await clickLogout(h))) { bad(`${tag} ${NOBTN}`); continue; }
+          const r = await logout(h); if (r !== 'ok') { fail1(tag, r); continue; }
           await h.page.waitForTimeout(2500);
-          const gtok = (await ls(h.page)).th_guest_token;
-          if (!VALID_GUEST.test(gtok || '')) { bad(`${tag} sau đăng xuất khách không có th_guest_token hợp lệ (${gtok})`); continue; }
+          const L0 = await ls(h.page), gtok = L0.th_guest_token, anon = L0.th_anon_id;
+          if (!VALID_GUEST.test(gtok || '')) { bad(`${tag}: sau đăng xuất khách không có th_guest_token hợp lệ (${gtok})`); continue; }
+          if (!anon || anon === 'anon-before-logout') { bad(`${tag}: sau đăng xuất th_anon_id không phải mã mới (${anon})`); continue; }
           const tIn = Date.now();
-          await h.page.evaluate(() => window.__fakeClerk.signIn('user_B'));
+          await h.page.evaluate((id) => window.__fakeClerk.signIn(id), who);
           await h.page.waitForTimeout(3000);
-          const post = h.log.reqs.filter(r => r.t >= tIn);
-          const claims = post.filter(r => r.p === '/api/claim');
-          if (claims.length !== 1) bad(`${tag} đăng nhập tài khoản B gọi /api/claim ${claims.length} lần, phải đúng 1`);
-          else {
-            if (!claims[0].body || claims[0].body.guestToken !== gtok) bad(`${tag} claim không mang token khách hiện tại (${JSON.stringify(claims[0].body)} so với ${gtok})`);
-            if (claims[0].auth !== 'clerk_user_B') bad(`${tag} claim không đi bằng token của tài khoản B (${claims[0].auth})`);
-          }
-          if (post.some(r => r.auth === 'clerk_user_A' || /c_A|c_Z/.test(r.p))) bad(`${tag} sau khi B đăng nhập vẫn có yêu cầu mang token hoặc couple của A`);
-          if (!post.some(r => r.auth === 'clerk_user_B' && r.p === '/api/me')) bad(`${tag} tài khoản B không tải được /api/me`);
-          const L = await ls(h.page);
-          if ('th_guest_token' in L) bad(`${tag} claim thành công mà th_guest_token vẫn còn`);
-          if (await leakText(h.page)) bad(`${tag} sau khi B đăng nhập màn hình còn dữ liệu của A ("ZQ")`);
-          for (const k of ACCOUNT_KEYS) if (k in L) bad(`${tag} B đăng nhập mà localStorage còn ${k} của A`);
-          if (!(await showLogout(h.page))) bad(`${tag} B đăng nhập xong không thấy nút "Đăng xuất"`);
+          const post = h.log.reqs.filter(x => x.t >= tIn), claims = post.filter(x => x.p === '/api/claim');
+          if (claims.length !== 1) bad(`${tag}: đăng nhập gọi /api/claim ${claims.length} lần, phải đúng 1`);
+          else { if (!claims[0].body || claims[0].body.guestToken !== gtok) bad(`${tag}: claim không mang token khách hiện tại (${JSON.stringify(claims[0].body)} so với ${gtok})`); if (claims[0].auth !== 'clerk_' + who) bad(`${tag}: claim không đi bằng token của ${who} (${claims[0].auth})`); }
+          const stale = who === 'user_B' ? post.filter(x => x.auth === 'clerk_user_A' || /c_A|c_Z/.test(x.p)) : post.filter(x => /c_Z/.test(x.p) || x.auth === G1);
+          if (stale.length) bad(`${tag}: sau đăng nhập lại vẫn có yêu cầu mang dữ liệu cũ (${JSON.stringify(stale[0])})`);
+          if (!post.some(x => x.auth === 'clerk_' + who && x.p === '/api/me')) bad(`${tag}: ${who} không tải được /api/me`);
+          const L = await ls(h.page), S = await ss(h.page);
+          if ('th_guest_token' in L) bad(`${tag}: claim thành công mà th_guest_token vẫn còn`);
+          for (const k of ['th_user', 'th_style', 'th_connect_contact', 'th_future_pref_zz']) if (k in L) bad(`${tag}: đăng nhập lại mà localStorage còn ${k} của lần trước`);
+          if (Object.keys(S).some(k => /^th_/.test(k))) bad(`${tag}: còn khoá th_ trong sessionStorage`);
+          if (who === 'user_B') { if (await leakText(h.page)) bad(`${tag}: màn hình B còn dữ liệu của A ("ZQ")`); if (Object.entries(L).some(([k, v]) => /ZQ/.test(String(v)) || /c_A|c_Z/.test(k))) bad(`${tag}: localStorage của B còn dấu vết của A`); }
+          else if (Object.entries(L).some(([k, v]) => /ZQ/.test(String(v)) || /c_Z/.test(k))) bad(`${tag}: đăng nhập lại A mà localStorage được khôi phục từ lần trước`);
+          const ev = h.P0.ph.filter(e => e.t >= tIn), ident = ev.filter(e => e.event === '$identify');
+          if (ident.length !== 1) bad(`${tag}: phải đúng một sự kiện $identify sau đăng nhập, thấy ${ident.length}`);
+          else { if (ident[0].distinct_id !== who) bad(`${tag}: $identify mang distinct_id ${ident[0].distinct_id}, mong ${who}`); if (ident[0].anon !== anon) bad(`${tag}: $identify phải nối mã ẩn danh MỚI sau đăng xuất (${anon}), thấy ${ident[0].anon} (không được là mã ẩn danh trước đăng xuất)`); }
+          const wrong = ev.filter(e => (who === 'user_B' ? (e.distinct_id === 'user_A' || e.couple_id === 'c_A') : false) || e.anon === 'anon-before-logout');
+          if (wrong.length) bad(`${tag}: có ${wrong.length} sự kiện analytics mang id/couple của phiên cũ (${JSON.stringify(wrong[0])})`);
+          if (!(await showLogout(h.page))) bad(`${tag}: đăng nhập xong không thấy nút "Đăng xuất"`);
         } finally { await h.ctx.close(); }
       }
     }
 
-    if (ONLY === 5) { // Clerk báo lỗi đăng xuất: báo lỗi rõ, vẫn đăng nhập, thử lại được
-      const h = await open(browser, base, { mode: 'spa', startUser: 'user_A', failOnce: true, claimStatus: 500, seed: { ...ACCOUNT_SEED, th_guest_token: G1 } });
+    if (ONLY === 5) { // Clerk báo lỗi đăng xuất: người dùng vẫn đăng nhập và MỌI yêu cầu sau đó đi bằng token Clerk của họ; thử lại được
+      const h = await open(browser, base, { mode: 'spa', startUser: 'user_A', failOnce: true, claimSeq: [500, 500], seed: seedAuthed({ th_guest_token: G1 }) });
       try {
         await ready(h);
-        if (!(await clickLogout(h))) { bad(NOBTN); }
-        else {
-          await h.page.waitForTimeout(1500);
-          const alert = h.page.getByRole('alert').filter({ hasText: /Chưa đăng xuất được/ });
-          if (!(await alert.count()) || !(await alert.first().isVisible())) bad('Clerk báo lỗi đăng xuất mà không hiện thông báo role=alert chứa "Chưa đăng xuất được"');
-          if (!(await h.page.evaluate(() => window.__fakeClerk.signedIn))) bad('đăng xuất lỗi mà người dùng bị coi là đã đăng xuất');
-          if (!(await MENU_OK(h))) bad('đăng xuất lỗi làm app biến mất (người dùng vẫn đăng nhập, app phải còn dùng được)');
-          if (await showLogout(h.page)) { await LOGOUT(h.page).first().click(); await h.page.waitForTimeout(2500); }
-          else bad('sau lỗi không còn nút "Đăng xuất" để thử lại');
-          const c = await h.page.evaluate(() => window.__fakeClerk.signOutCalls);
-          if (c !== 2) bad(`thử lại phải gọi đăng xuất lần thứ hai (đo được ${c} lần)`);
-          if (await h.page.evaluate(() => window.__fakeClerk.signedIn)) bad('thử lại đăng xuất lần hai vẫn chưa ra khỏi tài khoản');
-          const L = await ls(h.page);
-          for (const k of ACCOUNT_KEYS) if (k in L) bad(`sau thử lại thành công vẫn còn localStorage.${k}`);
-          if (L.th_guest_token !== G1) bad('th_guest_token chưa gộp bị mất sau chuỗi lỗi rồi đăng xuất lại');
-        }
-      } finally { await h.ctx.close(); }
+        const r = await logout(h); if (r !== 'ok') { fail1('', r); throw new Error('stop'); }
+        await h.page.waitForTimeout(1800);
+        const alert = h.page.getByRole('alert').filter({ hasText: /Chưa đăng xuất được/ });
+        if (!(await alert.count()) || !(await alert.first().isVisible())) bad('Clerk báo lỗi đăng xuất mà không hiện thông báo role=alert chứa "Chưa đăng xuất được"');
+        if (!(await h.page.evaluate(() => window.__fakeClerk.signedIn))) bad('đăng xuất lỗi mà người dùng bị coi là đã đăng xuất');
+        if (!(await MENU(h.page).count()) && !(await LOGOUT(h.page).count())) bad('đăng xuất lỗi làm app biến mất');
+        // Mọi yêu cầu API tiếp theo (dò bằng đúng module api của app) phải mang token Clerk của A, không phải token khách.
+        const tFail = Date.now();
+        await h.page.evaluate(async () => { const m = await import('/src/api.js'); await m.api.getMe().catch(() => {}); });
+        await h.page.waitForTimeout(700);
+        const after = h.log.reqs.filter(x => x.t >= tFail);
+        if (!after.length) bad('không đo được yêu cầu nào sau lỗi đăng xuất');
+        if (after.some(x => /^guest_/.test(x.auth))) bad('sau lỗi đăng xuất app gửi yêu cầu bằng token khách (người đang đăng nhập phải dùng lại token Clerk của mình)');
+        if (after.length && !after.every(x => x.auth === 'clerk_user_A')) bad(`sau lỗi đăng xuất có yêu cầu không mang token Clerk của A: ${JSON.stringify(after.find(x => x.auth !== 'clerk_user_A'))}`);
+        if (after.some(x => x.p === '/api/me' && x.auth === 'clerk_user_A') === false && after.length) bad('/api/me sau lỗi không đi bằng token Clerk của A');
+        // thử lại
+        const r2 = await logout(h); if (r2 !== 'ok') bad('sau lỗi không thể mở lại hộp đăng xuất để thử lại');
+        await h.page.waitForTimeout(3000);
+        const c = await h.page.evaluate(() => window.__fakeClerk.signOutCalls); if (c !== 2) bad(`thử lại phải gọi đăng xuất lần hai (đo được ${c} lần)`);
+        if (await h.page.evaluate(() => window.__fakeClerk.signedIn)) bad('thử lại vẫn chưa ra khỏi tài khoản');
+        const L = await ls(h.page); for (const k of ACCOUNT_KEYS) if (k in L) bad(`sau thử lại thành công vẫn còn localStorage.${k}`);
+        if (L.th_guest_token === G1) bad('sau chuỗi lỗi rồi thử lại, th_guest_token vẫn là G1');
+        if (h.log.reqs.filter(x => x.p === '/api/claim' && x.t >= h.clickAt).length !== 1 && h.log.claims !== 2) bad(`chỉ được gộp một lần lúc đăng xuất kể cả khi thử lại (tổng claim ${h.log.claims}, mong 2 gồm lúc đăng nhập)`);
+        if (!(await noticeOk(h.page))) bad('sau khi đăng xuất thành công (lần thử lại) thiếu dòng báo "Dữ liệu dùng thử chưa gộp được đã bị xoá khỏi máy này"');
+      } catch (e) { if (e.message !== 'stop') throw e; } finally { await h.ctx.close(); }
+    }
+
+    if (ONLY === 6) { // đăng xuất không qua nút: tab khác, phiên hết hạn. Dọn dẹp theo sự kiện đăng xuất, không theo cú bấm
+      for (const mode of MODES) { // 6a: hai trang cùng trình duyệt, đăng xuất ở trang 1, trang 2 nhận qua BroadcastChannel
+        const tag = `[${mode}] 6a hai tab`;
+        const h = await open(browser, base, { mode, startUser: 'user_A', claimSeq: [500, 500], seed: seedAuthed({ th_guest_token: G1 }), sessionSeed: SESSION_SEED });
+        try {
+          await ready(h);
+          const P2 = await h.addPage({ startUser: 'user_A' });
+          await MENU(P2.page).waitFor({ state: 'visible' }); await P2.page.waitForTimeout(600);
+          await P2.page.evaluate(() => sessionStorage.setItem('th_tab2_draft', 'ZQ'));
+          const r = await logout(h); if (r !== 'ok') { fail1(tag, r); continue; }
+          await h.page.waitForTimeout(4000);
+          if (await P2.page.evaluate(() => window.__fakeClerk.signedIn)) { bad(`${tag}: tiền đề sai, trang 2 không nhận được đăng xuất`); continue; }
+          const L = await ls(P2.page), S = await ss(P2.page);
+          for (const k of ACCOUNT_KEYS) if (k in L) bad(`${tag}: trang 2 chuyển sang khách mà localStorage còn/được ghi lại ${k}`);
+          if (Object.keys(S).some(k => /^th_/.test(k))) bad(`${tag}: trang 2 còn khoá th_ trong sessionStorage của chính nó`);
+          if (await leakText(P2.page)) bad(`${tag}: trang 2 còn dữ liệu A ("ZQ") trên màn hình`);
+          const t2 = await signedOutAt(P2.page), r2 = P2.reqs.filter(x => x.t >= t2 - 50);
+          const g2 = r2.filter(x => VALID_GUEST.test(x.auth));
+          if (!g2.length) bad(`${tag}: trang 2 sau đăng xuất không gọi API nào bằng token khách hợp lệ`);
+          else { if (g2.some(x => x.auth === G1)) bad(`${tag}: trang 2 dùng lại token G1`); if (g2.some(x => x.auth !== L.th_guest_token)) bad(`${tag}: trang 2 dùng token khách khác th_guest_token hiện tại (${L.th_guest_token})`); }
+          if (r2.filter(x => x.t > (g2[0] ? g2[0].t : 0) && x.auth === 'clerk_user_A').length) bad(`${tag}: trang 2 sau khi thành khách vẫn gửi yêu cầu bằng token A`);
+          if (h.log.reqs.filter(x => x.t >= h.clickAt && x.p === '/api/claim').length !== 1) bad(`${tag}: toàn bộ hai tab phải gọi /api/claim đúng 1 lần lúc đăng xuất (trang 2 không tự gộp)`);
+          await checkAnalyticsClean(tag + ' (trang 2)', P2);
+          if (await P2.page.evaluate(() => /Dữ liệu dùng thử chưa gộp được/.test(document.body.innerText))) bad(`${tag}: dòng báo mất dữ liệu chỉ hiện ở tab đã bấm đăng xuất, không hiện ở tab 2`);
+        } finally { await h.ctx.close(); }
+      }
+      { // 6b: phiên hết hạn, không bấm gì, không signOut
+        const tag = '[spa] 6b phiên hết hạn';
+        const h = await open(browser, base, { mode: 'spa', startUser: 'user_A', claimSeq: [500], seed: seedAuthed({ th_guest_token: G1 }), sessionSeed: SESSION_SEED });
+        try {
+          await ready(h);
+          await h.page.evaluate(() => window.__fakeClerk.expire()); const tOut = Date.now();
+          await h.page.waitForTimeout(3500);
+          const L = await ls(h.page), S = await ss(h.page);
+          for (const k of ACCOUNT_KEYS) if (k in L) bad(`${tag}: còn localStorage.${k}`);
+          if (Object.keys(S).some(k => /^th_/.test(k))) bad(`${tag}: còn khoá th_ trong sessionStorage`);
+          if (L.th_guest_token === G1) bad(`${tag}: token khách chưa gộp G1 (gắn với dữ liệu ZQ của A) vẫn còn trên máy sau khi phiên hết hạn`);
+          const guestReqs = h.log.reqs.filter(x => x.t >= tOut && /^guest_/.test(x.auth));
+          if (!guestReqs.length) bad(`${tag}: sau khi hết hạn khách không dùng được app (không có yêu cầu nào bằng token khách)`);
+          else if (guestReqs.some(x => x.auth === G1)) bad(`${tag}: khách dùng token G1`);
+          if (h.log.reqs.some(x => x.t >= tOut && x.p === '/api/claim')) bad(`${tag}: không còn token Clerk mà vẫn gọi /api/claim`);
+          if (await leakText(h.page)) bad(`${tag}: màn hình còn dữ liệu A ("ZQ")`);
+          if (await h.page.evaluate(() => window.__fakeClerk.signOutCalls)) bad(`${tag}: tiền đề sai, có gọi signOut`);
+          if (await h.page.evaluate(() => /Dữ liệu dùng thử chưa gộp được/.test(document.body.innerText))) bad(`${tag}: hiện dòng báo dù người dùng không bấm gì`);
+          await checkAnalyticsClean(tag, h.P0);
+        } finally { await h.ctx.close(); }
+      }
     }
   });
   if (fails.length) { console.log('FAIL ' + fails.join(' | ')); process.exit(1); }
   console.log('PASS'); process.exit(0);
 })().catch(e => { console.log('FAIL (không chạy được) ' + e.message); process.exit(2); });
-async function MENU_OK(h) { return (await h.page.getByRole('button', { name: 'Mở menu' }).count()) > 0 || (await LOGOUT(h.page).count()) > 0; }

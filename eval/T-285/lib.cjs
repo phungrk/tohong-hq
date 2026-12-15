@@ -1,6 +1,6 @@
 // T-285 eval tầng 1: dựng tohong-front bằng vite dev, mount App (đã đăng nhập, không qua Clerk), giả /api/* có trạng thái bằng page.route.
 // Đồng hồ cố định: Date của trang bị thay bằng giờ giả (chạy tiếp theo thời gian thực kể từ mốc), múi giờ thiết bị chọn theo ca.
-// "Server giả" tính days_left theo đúng công thức UTC của back hiện tại (ceil((UTC nửa đêm ngày cưới - bây giờ)/86400000)) để lộ lỗi đếm ngược lệch.
+// Server = CODE THẬT của back (worker.fetch + R2 giả), xem world().
 // Không dữ liệu thật, không mạng ngoài. Chỉ đo chữ người dùng thấy và yêu cầu HTTP.
 const path = require('path'), { createRequire } = require('module');
 const { startViteDev } = require('../_lib/vite_dev.cjs');
@@ -18,79 +18,66 @@ const CID = 'c_t285';
 // 16/12/2026 02:00 giờ Việt Nam (= 15/12 19:00 UTC): ở giờ này công thức UTC của back lệch +1 ngày.
 const CLOCK_VN_0200 = Date.parse('2026-12-15T19:00:00Z');
 
-/** Server giả có trạng thái. opts: bride, groom, date ('YYYY-MM-DD'|null), budget (tr), guests [{id,name,side,status,count,role}], capacity, timeline ({phases,rundown}|null), vendors, now (ms) */
-function mockServer(o = {}) {
-  const S = {
-    now: o.now || CLOCK_VN_0200,
-    bride: o.bride === undefined ? 'Thu Hà' : o.bride, groom: o.groom === undefined ? 'Văn Long' : o.groom,
-    date: o.date === undefined ? '2027-03-14' : o.date, city: 'TP.HCM',
-    budget: o.budget === undefined ? 500 : o.budget, capacity: o.capacity === undefined ? 200 : o.capacity,
-    guests: o.guests || [], timeline: o.timeline || null, vendors: o.vendors || { confirmed: 1, shortlisted: 2, empty: 0 },
-    puts: [], patches: [], summaryCalls: 0, seq: 0,
+/** Thế giới giả dùng CODE THẬT của back (worker.fetch + R2 giả trong bộ nhớ, repo back truyền bằng --back), nên số liệu summary/budget/guests/timeline do chính back tính.
+ *  Đồng hồ Node cũng bị cố định như đồng hồ trang. Không mạng ngoài (fetch của Node bị chặn). opts: bride, groom, date, budget (tr), guests [{side,status,count}], timeline (savedTimeline), */
+async function world(BACK, o = {}) {
+  const { pathToFileURL } = require('url');
+  const imp = (p) => import(pathToFileURL(path.join(BACK, p)).href);
+  const clock = o.clock || CLOCK_VN_0200;
+  if (!globalThis.__t285Clock) { const Real = Date, off = clock - Real.now(); class FDate extends Real { constructor(...a) { if (a.length === 0) super(Real.now() + off); else super(...a); } static now() { return Real.now() + off; } } globalThis.Date = FDate; globalThis.__t285Clock = true; }
+  const { default: worker } = await imp('worker.js'); const { MemoryBucket } = await imp('test/helpers/memoryBucket.js');
+  const bucket = new MemoryBucket();
+  const env = { CHAT_DATA: bucket, DEV_AUTH_BYPASS: '1', ADMIN_USER_IDS: 'user_admin', CLERK_JWKS_URL: 'http://jwks.invalid/keys', CLERK_ISSUER: 'https://clerk.invalid' };
+  globalThis.fetch = async (u) => { throw new Error('mạng bị chặn trong eval: ' + u); };
+  const ctx = { waitUntil() {}, passThroughOnException() {} };
+  const W = { puts: [], patches: [], summaryCalls: 0, local: {} };
+  W.call = async (method, p, body) => {
+    const res = await worker.fetch(new Request(`http://api.test${p}`, { method, headers: { authorization: 'Bearer dev:user_t285:t285@example.test', 'content-type': 'application/json' }, body: body === undefined || body === null || method === 'GET' ? undefined : JSON.stringify(body) }), env, ctx);
+    let json = null; try { json = await res.clone().json(); } catch { /* không phải JSON */ }
+    return { status: res.status, json, res };
   };
-  S.dayLeftUtc = () => (S.date ? Math.max(0, Math.ceil((Date.parse(S.date) - S.now) / 86400000)) : null);
-  S.summary = () => {
-    const sum = { yes: 0, pending: 0, no: 0, total: 0 };
-    for (const g of S.guests) { sum[g.status] += g.count; sum.total += g.count; }
-    const tasks = S.timeline ? (S.timeline.phases || []).flatMap((p) => p.tasks || []) : [];
-    const dl = S.dayLeftUtc();
-    return {
-      profile: { bride_name: S.bride, groom_name: S.groom, wedding_date: S.date, city: S.city },
-      days_left: dl, total_days: dl == null ? null : 365, done_days: dl == null ? null : Math.max(0, 365 - dl),
-      budget: { total_tr: S.budget, spent_tr: 0, over: false },
-      timeline: { done: tasks.filter((t) => t.done).length, total: tasks.length },
-      vendors: { ...S.vendors }, guests: { ...sum, capacity: S.capacity },
-    };
-  };
-  S.handle = async (route, base) => {
-    const req = route.request(), u = new URL(req.url()), p = u.pathname, m = req.method();
-    const json = (b, status = 200) => route.fulfill({ status, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify(b) });
+  const mk = await W.call('POST', '/api/couples', { bride_name: o.bride === undefined ? 'Thu Hà' : o.bride, groom_name: o.groom === undefined ? 'Văn Long' : o.groom, wedding_date: o.date === undefined ? '2027-03-14' : o.date });
+  W.cid = mk.json.couple.couple_id; const C = `/api/couples/${W.cid}`;
+  await W.call('PATCH', C, { couple: { bride_name: o.bride === undefined ? 'Thu Hà' : o.bride, groom_name: o.groom === undefined ? 'Văn Long' : o.groom, wedding_date: o.date === undefined ? '2027-03-14' : o.date, city: 'TP.HCM' }, budget: o.budget === undefined ? 300 : o.budget, guest_count: 200 });
+  // ngân sách mặc định như màn Ngân sách lưu lần đầu (11 hạng mục)
+  W.getBudget = async () => (await W.call('GET', `${C}/budget`)).json;
+  W.putBudget = async (mutate) => { const d = await W.getBudget(); const cats = d.categories.map((c) => ({ id: c.id, name: c.name, pct: c.pct, priority: c.priority, allocated_tr: c.allocated_tr, items: c.items || [] })); if (mutate) mutate(cats); return W.call('PUT', `${C}/budget`, { categories: cats, total_tr: d.total_tr, guests: d.guests, mung_tr: d.mung_tr || 0 }); };
+  await W.putBudget();
+  W.addGuest = async (g) => { const r = await W.call('POST', `${C}/guests`, { name: g.name || 'Khách', side: g.side || 'trai', count: g.count || 1, role: 'Bạn bè' }); if (g.status && g.status !== 'pending') await W.call('PATCH', `${C}/guests/${r.json.guest.id}`, { status: g.status }); return r; };
+  for (const g of o.guests || []) await W.addGuest(g);
+  W.putTimeline = (t) => W.call('PUT', `${C}/timeline`, { phases: t.phases, rundown: t.rundown || [] });
+  W.setTaskDone = async (phIdx, tIdx, done) => { const t = (await W.call('GET', `${C}/timeline`)).json; t.phases[phIdx].tasks[tIdx].done = done; return W.putTimeline(t); };
+  W.setDate = (d) => W.call('PATCH', C, { couple: { wedding_date: d } });
+  W.confirmVendor = (catId, id = 'v1') => W.putBudget((cats) => { cats.find((c) => c.id === catId).items.push({ id: 'vendor_' + id, name: 'Studio ' + id, amt: 20, status: 'confirmed', vendor: true }); });
+  W.localVendors = (saved) => { W.local = saved; };   // trạng thái vendor lưu trên máy (th_vendors_<couple>), giống thứ màn Ngân sách ghi
+  if (o.timeline) await W.putTimeline(o.timeline);
+  W.handle = async (route) => {
+    const req = route.request(), u = new URL(req.url()), m = req.method();
     if (m === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
-    let body = null; try { body = req.postDataJSON(); } catch { /* không có thân */ }
-    if (p === '/api/me') return json({ couples: [{ couple_id: CID, role: 'owner' }] });
-    if (p === `/api/couples/${CID}` && m === 'PATCH') {
-      S.patches.push(body);
-      const c = (body && body.couple) || {};
-      if (c.wedding_date) S.date = c.wedding_date;
-      if (c.bride_name) S.bride = c.bride_name; if (c.groom_name) S.groom = c.groom_name;
-      return json({ ok: true });
-    }
-    const mm = new RegExp(`^/api/couples/${CID}/(\\w+)(?:/(\\w+))?$`).exec(p);
-    if (mm) {
-      const [, sub, sub2] = mm;
-      if (sub === 'summary') { S.summaryCalls++; if (S.summaryDelay) await new Promise((r) => setTimeout(r, S.summaryDelay)); return json(S.summary()); }
-      if (sub === 'timeline' && sub2 === 'suggestions') return json({ source: 'none', suggestions: [] });
-      if (sub === 'timeline') {
-        if (m === 'PUT') { S.timeline = { updated_at: 't' + (++S.seq), phases: body.phases, rundown: body.rundown }; S.puts.push(body); return json({ ok: true }); }
-        return json(S.timeline || { updated_at: null });
-      }
-      if (sub === 'guests') {
-        if (m === 'POST') { const g = { id: 'g' + (++S.seq), ...body }; S.guests.push(g); return json({ guest: g }); }
-        return json({ guests: S.guests, capacity: S.capacity });
-      }
-      if (sub === 'conversations') return json({ conversations: [] });
-      if (sub === 'budget') return json({ error: 'not_found' }, 404);
-      return json({});
-    }
-    if (p === '/api/vendors/status') return json({ vendors: {} });
-    return json(m === 'GET' ? { error: 'not_found' } : {}, m === 'GET' ? 404 : 200);
+    let body; try { body = req.postDataJSON(); } catch { body = undefined; }
+    if (/\/summary$/.test(u.pathname)) W.summaryCalls++;
+    if (m === 'PUT' && /\/timeline$/.test(u.pathname)) W.puts.push(body);
+    if (m === 'PATCH' && u.pathname === C) W.patches.push(body);
+    const r = await W.call(m, u.pathname + u.search, body);
+    return route.fulfill({ status: r.status, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify(r.json === null ? {} : r.json) });
   };
-  return S;
+  return W;
 }
 
-/** Mở app đã đăng nhập với server giả S. opts: tz (múi giờ thiết bị), clock (ms), hash. */
-async function open(browser, base, S, { tz = 'Asia/Ho_Chi_Minh', clock = S.now, hash = '' } = {}) {
+/** Mở app đã đăng nhập với thế giới W. opts: tz (múi giờ thiết bị), clock (ms), hash. */
+async function open(browser, base, W, { tz = 'Asia/Ho_Chi_Minh', clock = CLOCK_VN_0200, hash = '' } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: tz, locale: 'vi-VN' });
   const page = await ctx.newPage(); page.setDefaultTimeout(8000);
   const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
-  await ctx.addInitScript((fixed) => {
+  await ctx.addInitScript(([fixed, key, saved]) => {
     const Real = Date, off = fixed - Real.now();
     class FDate extends Real { constructor(...a) { if (a.length === 0) super(Real.now() + off); else super(...a); } static now() { return Real.now() + off; } }
     window.Date = FDate;
-  }, clock);
+    try { if (saved && !localStorage.getItem('__seeded')) { localStorage.setItem('__seeded', '1'); localStorage.setItem(key, JSON.stringify(saved)); } } catch (e) {}
+  }, [clock, `th_vendors_${W.cid}`, Object.keys(W.local).length ? W.local : null]);
   await page.route('**/*', (route) => {
     const req = route.request(), u = new URL(req.url());
-    if (u.pathname.startsWith('/api/') && u.origin !== base) return S.handle(route, base);
+    if (u.pathname.startsWith('/api/') && u.origin !== base) return W.handle(route);
     return (u.origin === base || req.url().startsWith('data:') || req.url().startsWith('blob:')) ? route.continue() : route.abort();
   });
   await page.goto(`${base}/__t285-authed.html${hash ? '#/' + hash : ''}`);
@@ -125,6 +112,6 @@ async function run(REPO, fn) {
 }
 // Timeline đã lưu có sẵn: phases = [{label, status, done, total}]
 function savedTimeline(phases) {
-  return { updated_at: 'seed', rundown: [], phases: phases.map((p, i) => ({ id: 'seed_ph' + i, label: p.label, status: p.status, tasks: Array.from({ length: p.total }, (_, k) => ({ id: `seed_${i}_${k}`, text: `${p.label} việc ${k + 1}`, done: k < p.done, type: 'action' })) })) };
+  return { rundown: [], phases: phases.map((p, i) => ({ id: 'seed_ph' + i, label: p.label, status: p.status, tasks: Array.from({ length: p.total }, (_, k) => ({ id: `seed_${i}_${k}`, text: `${p.label} việc ${k + 1}`, done: k < p.done, type: 'action' })) })) };
 }
-module.exports = { mockServer, open, text, waitText, goto, homeDays, tiles, run, savedTimeline, CLOCK_VN_0200, CID };
+module.exports = { world, open, text, waitText, goto, homeDays, tiles, run, savedTimeline, CLOCK_VN_0200, CID };

@@ -36,11 +36,11 @@ function mockServer(couples = []) {
 }
 
 /** Mở app; seedUser (object|string|null) đặt th_user MỘT lần cho ngữ cảnh. Trả {ctx, page}. Dùng page.reload() để mô phỏng mở lại trên cùng máy. */
-async function open(browser, base, S, { seedUser = null, search = '' } = {}) {
+async function open(browser, base, S, { seedUser = null, search = '', extra = {} } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 780 } });
   const page = await ctx.newPage(); page.setDefaultTimeout(8000);
-  await ctx.addInitScript((th) => { try { if (th && !localStorage.getItem('__seeded')) { localStorage.setItem('__seeded', '1'); localStorage.setItem('th_user', th); } } catch (e) {} },
-    seedUser === null ? null : (typeof seedUser === 'string' ? seedUser : JSON.stringify(seedUser)));
+  await ctx.addInitScript(([th, ex]) => { try { if (!localStorage.getItem('__seeded')) { localStorage.setItem('__seeded', '1'); if (th) localStorage.setItem('th_user', th); for (const [k, v] of Object.entries(ex)) localStorage.setItem(k, v); } } catch (e) {} },
+    [seedUser === null ? null : (typeof seedUser === 'string' ? seedUser : JSON.stringify(seedUser)), extra]);
   await page.route('**/*', (route) => {
     const req = route.request(), u = new URL(req.url());
     if (u.pathname.startsWith('/api/') && u.origin !== base) return S.handle(route);
@@ -79,4 +79,5 @@ async function run(REPO, fn) {
   const browser = await loadPlaywright(REPO).chromium.launch();
   try { return await fn(browser, dev.url); } finally { await browser.close(); await dev.stop(); }
 }
-module.exports = { mockServer, open, stepNow, waitStep, waitAnyStep, bodyText, clickBtn, toGrid, run, OLD_DRAFT };
+const lsKeys = (page) => page.evaluate(() => Object.keys(localStorage));
+module.exports = { lsKeys, mockServer, open, stepNow, waitStep, waitAnyStep, bodyText, clickBtn, toGrid, run, OLD_DRAFT };
