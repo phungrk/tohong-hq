@@ -1,6 +1,6 @@
 {
   "task": "T-285",
-  "at": "2026-12-15T22:46",
+  "at": "2026-12-15T23:06",
   "verdict": "RED",
   "tiers": {
     "1": "hành vi",
@@ -9,50 +9,50 @@
   },
   "results": [
     {
-      "eval": "cd /home/user/tohong-hq && node eval/T-285/check.cjs --repo /home/user/tohong-front --only 1",
+      "eval": "cd /home/user/tohong-hq && node eval/T-285/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 1",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 29786,
+      "ms": 29419,
       "out": "hồ sơ trống mà menu trái vẫn ghi \"Minh Anh\" | hồ sơ trống mà menu trái vẫn ghi \"Quốc Bảo\" | hồ sơ trống mà menu trái vẫn ghi \"12·12·2026\" | hồ sơ trống mà menu trái vẫn ghi \"M&B\" | hồ sơ trống: menu trái phải ghi \"Cô dâu & Chú rể\": \"Tơ Hồng\\nCuộc trò chuyện mới\\n\\nKẾ HOẠCH CƯỚI\\n\\nTrang chủ\\nKế hoạch\\nNgân sách\\nKhách mời\\nM&B\\nMinh Anh & Quốc Bảo\\nCưới · 12·12·2026\" | hồ sơ trống: menu trái phải ghi \"Chưa chọn ngày cưới\": \"Tơ Hồng\\nCuộc trò chuyện mới\\n\\nKẾ HOẠCH CƯỚI\\n\\nTrang chủ\\nKế hoạch\\nNgân sách\\nKhách mời\\nM&B\\nMinh Anh & Quốc Bảo\\nCưới · 12·12·2026\" | hồ sơ trống: ô tròn tên viết tắt phải là \"&\" | hồ sơ đang tải mà menu trái đã ghi \"Minh Anh\" | hồ sơ đang tải mà menu trái đã ghi \"Quốc Bảo\" | hồ sơ đang tải mà menu trái đã ghi \"12·12·2026\" | hồ sơ đang tải mà menu trái đã ghi \"M&B\"",
       "tier": 1
     },
     {
-      "eval": "cd /home/user/tohong-hq && node eval/T-285/check.cjs --repo /home/user/tohong-front --only 2",
+      "eval": "cd /home/user/tohong-hq && node eval/T-285/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 2",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 5102,
-      "out": "20: Kế hoạch ghi \"còn 5 ngày\", đúng phải là 4 | [thiết bị Asia/Ho_Chi_Minh] 02:00 ngày 16/12 giờ VN, ngày cưới 2026-12-17: Trang chủ ghi 2 ngày nữa, đúng phải là 1 | [thiết bị Asia/Ho_Chi_Minh] 02:00 ngày 16/12 giờ VN, ngày cưới 2026-12-16: Trang chủ ghi 1 ngày nữa, đúng phải là 0 | [thiết bị America/Los_Angeles] 02:00 ngày 16/12 giờ VN, ngày cưới 2026-12-20: Trang chủ ghi 5 ngày nữa, đúng phải là 4 | [thiết bị America/Los_Angeles] ngày cưới 2026-12-20: Kế hoạch ghi \"còn 5 ngày\", đúng phải là 4 | [thiết bị America/Los_Angeles] 02:00 ngày 16/12 giờ VN, ngày cưới 2026-12-17: Trang chủ ghi 2 ngày nữa, đúng phải là 1 | [thiết bị America/Los_Angeles] 02:00 ngày 16/12 giờ VN, ngày cưới 2026-12-16: Trang chủ ghi 1 ngày nữa, đúng phải là 0 | còn 180 ngày: thanh hành trình phải ghi 51%, đo được 50%",
+      "ms": 5933,
+      "out": "ới 2026-12-17: Trang chủ ghi 2 ngày nữa, đúng phải là 1 | [thiết bị Asia/Ho_Chi_Minh] 02:00 ngày 16/12 giờ VN, ngày cưới 2026-12-16: Trang chủ ghi 1 ngày nữa, đúng phải là 0 | [thiết bị America/Los_Angeles] 02:00 ngày 16/12 giờ VN, ngày cưới 2026-12-20: Trang chủ ghi 5 ngày nữa, đúng phải là 4 | [thiết bị America/Los_Angeles] ngày cưới 2026-12-20: Kế hoạch ghi \"còn 5 ngày\", đúng phải là 4 | [thiết bị America/Los_Angeles] 02:00 ngày 16/12 giờ VN, ngày cưới 2026-12-17: Trang chủ ghi 2 ngày nữa, đúng phải là 1 | [thiết bị America/Los_Angeles] 02:00 ngày 16/12 giờ VN, ngày cưới 2026-12-16: Trang chủ ghi 1 ngày nữa, đúng phải là 0 | còn 180 ngày: thanh hành trình phải ghi 51%, đo được 50% | GET /summary lúc 02:00 ngày 16/12 giờ VN, ngày cưới 20/12: days_left=5 (đúng 4), done_days=360 (đúng 361)",
       "tier": 1
     },
     {
-      "eval": "cd /home/user/tohong-hq && node eval/T-285/check.cjs --repo /home/user/tohong-front --only 3",
+      "eval": "cd /home/user/tohong-hq && node eval/T-285/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 3",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 12814,
-      "out": "FAIL đổi ngày sang 27/12/2026: Kế hoạch ghi \"còn 381 ngày\", đúng phải là 11 | đổi ngày sang 27/12: nhãn ngày ở đầu Kế hoạch không phải \"27.12\" | đổi ngày sang 27/12: thẻ \"Ngày cưới\" không phải \"Ngày cưới 27.12\" | còn 11 ngày: giai đoạn \"Đang làm\" phải là đúng một giai đoạn \"2 tuần trước cưới\", đo được [\"12–10 THÁNG TRƯỚC CƯỚI\"] | đổi ngày sang 27/12/2026: menu trái phải ghi \"Cưới · 27·12·2026\", đo được \"Tơ Hồng\\nCuộc trò chuyện mới\\n\\nKẾ HOẠCH CƯỚI\\n\\nTrang chủ\\nKế hoạch\\nNgân sách\\nKhách mời\\nM&B\\nMinh Anh & Quốc Bảo\\nCưới · 12·12·2026\"",
+      "ms": 20484,
+      "out": "FAIL không tải lại: đổi ngày sang 27/12/2026, Kế hoạch ghi \"còn 381 ngày\", đúng phải là 11 | không tải lại: nhãn ngày ở đầu Kế hoạch không phải \"27.12\" | không tải lại: thẻ \"Ngày cưới\" không phải \"Ngày cưới 27.12\" | đổi ngày sang 27/12/2026: menu trái phải ghi \"Cưới · 27·12·2026\", đo được \"Tơ Hồng\\nCuộc trò chuyện mới\\n\\nKẾ HOẠCH CƯỚI\\n\\nTrang chủ\\nKế hoạch\\nNgân sách\\nKhách mời\\nM&B\\nMinh Anh & Quốc Bảo\\nCưới · 12·12·2026\" | sau khi tải lại: đổi ngày sang 27/12/2026, Kế hoạch ghi \"còn 12 ngày\", đúng phải là 11\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY",
       "tier": 1
     },
     {
-      "eval": "cd /home/user/tohong-hq && node eval/T-285/check.cjs --repo /home/user/tohong-front --only 4",
+      "eval": "cd /home/user/tohong-hq && node eval/T-285/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 4",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 18352,
-      "out": "FAIL quay lại Trang chủ sau khi dữ liệu đổi: bốn ô phải là 650tr / 120 / 4/10 / 4 hạng mục (1 chưa có vendor), đo được {\"Ngân sách\":\"Ngân sách 500tr Cân đối 👌\",\"Khách mời\":\"Khách mời 100 60 30 10 200 sức chứa\",\"Kế hoạch\":\"Kế hoạch 3/10 việc hoàn thành\",\"Nhà cung cấp\":\"Nhà cung cấp 3 hạng mục 1 2 0 Đã đủ vendor 👌\"} | tab Kế hoạch ghi 0/37 việc xong nhưng ô Kế hoạch ở Trang chủ ghi \"Kế hoạch 0/0 việc hoàn thành\" | tick 1/3 việc ở Kế hoạch rồi về Trang chủ: ô Kế hoạch phải ghi 1/3 trong 3 giây, đo được \"Kế hoạch 0/3 việc hoàn thành\" | tab Khách mời ghi 101 người nhưng ô Khách mời ở Trang chủ ghi \"Khách mời 100 60 30 10 200 sức chứa\"",
+      "ms": 32549,
+      "out": "ng cấp 0 hạng mục 0 0 0 Đã đủ vendor 👌\"} | tab Kế hoạch ghi 0/37 việc xong nhưng ô Kế hoạch ở Trang chủ ghi \"Kế hoạch 0/0 việc hoàn thành\" | tick 1/3 việc ở Kế hoạch rồi về Trang chủ: ô Kế hoạch phải ghi 1/3 trong 3 giây, đo được \"Kế hoạch 0/3 việc hoàn thành\" | tab Khách mời ghi 101 người nhưng ô Khách mời ở Trang chủ ghi \"Khách mời 100 60 30 10 200 sức chứa\" | Chụp ảnh 127tr (tổng 397/300tr): ô Ngân sách phải ghi \"300tr\" và \"Vượt 97tr\", đo được \"Ngân sách 300tr Cân đối 👌\" | Chụp ảnh 10tr (tổng 280/300tr): ô Ngân sách phải ghi \"300tr\" và \"Còn 20tr\", đo được \"Ngân sách 300tr Cân đối 👌\" | chốt 1, đang xem 1, trên 11 hạng mục ngân sách: ô Nhà cung cấp phải ghi \"11 hạng mục\", ba chấm 1 / 1 / 9, \"10 chưa chốt vendor\", không \"Đã đủ vendor\"; đo được \"Nhà cung cấp 1 hạng mục 0 1 0 Đã đủ vendor 👌\"",
       "tier": 1
     },
     {
-      "eval": "cd /home/user/tohong-hq && node eval/T-285/check.cjs --repo /home/user/tohong-front --only 5",
+      "eval": "cd /home/user/tohong-hq && node eval/T-285/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 5",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 2151,
-      "out": "FAIL \"Giai đoạn hai\": mong Đã qua · 0/10, đo được Đã xong · 0/10 | \"Giai đoạn ba\": mong Đã qua · 2/3, đo được Đã xong · 2/3 | bỏ tick một việc của giai đoạn đã xong: mong \"Đã qua · 2/3\", đo được {\"label\":\"GIAI ĐOẠN MỘT\",\"status\":\"Đã xong\",\"done\":2,\"total\":3}",
+      "ms": 2256,
+      "out": "FAIL \"Giai đoạn hai\": mong Đã qua · 0/10, đo được Đã xong · 0/10 | \"Giai đoạn ba\": mong Đã qua · 2/3, đo được Đã xong · 2/3 | \"Giai đoạn sáu\": mong Đã qua · 0/0, đo được Đã xong · 0/0 | bỏ tick một việc của giai đoạn đã xong: mong \"Đã qua · 2/3\", đo được {\"label\":\"GIAI ĐOẠN MỘT\",\"status\":\"Đã xong\",\"done\":2,\"total\":3}",
       "tier": 1
     },
     {
       "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 56,
+      "ms": 59,
       "out": "PASS không có secret trong file git theo dõi",
       "tier": 2
     },
@@ -60,7 +60,7 @@
       "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 185,
+      "ms": 198,
       "out": "PASS sổ cái đọc được",
       "tier": 2
     },
@@ -68,7 +68,7 @@
       "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 42,
+      "ms": 23,
       "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
       "tier": 2
     },
@@ -76,7 +76,7 @@
       "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 35,
+      "ms": 39,
       "out": "PASS selftest 3 ca; 37 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
       "tier": 2
     },
@@ -84,7 +84,7 @@
       "eval": "eval/invariants/planner/inv-001-vite-dev-chi-qua-helper.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1273,
+      "ms": 1238,
       "out": "PASS mọi eval dựng máy chủ vite đều qua eval/_lib/vite_dev.cjs (vite build vẫn được phép)",
       "tier": 2
     },
@@ -92,15 +92,15 @@
       "eval": "eval/invariants/planner/inv-002-vite-dev-cache-rieng-don-sach.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2264,
-      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-uAMEVR/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
+      "ms": 2357,
+      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-Wla5hD/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-003-helper-dung-config-vite-chon.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1196,
+      "ms": 1222,
       "out": "PASS helper bọc đúng file cấu hình vite tự chọn: (a) chỉ .cts -> vite chọn vite.config.cts; (b) .cjs + .mts -> vite chọn vite.config.cjs; (c) .js + .ts (đối chứng) -> vite chọn vite.config.js; (d) vite khác thứ tự (.cts đầu), .js + .cts -> vite chọn vite.config.cts",
       "tier": 2
     },
@@ -108,15 +108,15 @@
       "eval": "eval/invariants/planner/inv-004-vite-dev-khong-config-van-cache-rieng.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 883,
-      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-8HgNVp/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
+      "ms": 906,
+      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-OxcH6k/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-005-worker-back-khoi-dong-trong-workerd.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1857,
+      "ms": 1858,
       "out": "PASS Worker khởi động trong workerd (flags=[]), /api/admin 403, export nội bộ ký đúng",
       "tier": 2
     },
@@ -124,7 +124,7 @@
       "eval": "eval/invariants/planner/inv-006-workflow-lenh-qua-tee-phai-pipefail.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 94,
+      "ms": 101,
       "out": "PASS mọi bước có ống sau chương trình của repo đều chạy dưới pipefail",
       "tier": 2
     },
@@ -132,7 +132,7 @@
       "eval": "eval/invariants/planner/inv-007-worker-nen-duoi-1mb.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1233,
+      "ms": 1377,
       "out": "PASS (worker.js nén 759275 byte)",
       "tier": 2
     }
