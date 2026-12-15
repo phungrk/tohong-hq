@@ -207,7 +207,7 @@ async function checkAnalyticsClean(tag, P, { requireSome = true } = {}) {
         if (!(await MENU(h.page).count()) && !(await LOGOUT(h.page).count())) bad('đăng xuất lỗi làm app biến mất');
         // Mọi yêu cầu API tiếp theo, kích bằng thao tác của người dùng (gửi một tin nhắn cho Tơ Hồng), phải mang token Clerk của A, không phải token khách.
         const tFail = Date.now();
-        await h.page.getByRole('button', { name: 'Đóng menu' }).first().click().catch(() => {}); await h.page.waitForTimeout(500);
+        await h.page.mouse.click(375, 450); await h.page.waitForTimeout(700); // chạm vùng mờ bên phải để đóng menu
         try {
           await h.page.getByRole('button', { name: /^AI$/ }).first().click(); await h.page.waitForTimeout(800);
           await h.page.getByLabel('Nhắn cho Tơ Hồng').fill('xin chào'); await h.page.getByRole('button', { name: 'Gửi tin nhắn' }).click();
