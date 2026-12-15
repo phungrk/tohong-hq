@@ -58,7 +58,7 @@ export function useClerk() {
     if (state.failOnce) { state.failOnce = false; save(); throw new Error('clerk signOut failed'); }
     if (cfg.mode === 'clerk5') {
       state.signedIn = false; state.userId = null; state.signedOutAt = Date.now(); state.loading = true; emit();
-      bc.postMessage('signout'); setTimeout(() => location.assign(location.href), 40); return new Promise(() => {});
+      bc.postMessage('signout'); setTimeout(() => location.assign(location.pathname + location.search), 40); return new Promise(() => {});
     }
     goOut(); bc.postMessage('signout');
     if (cfg.mode === 'reload') { setTimeout(() => location.reload(), 40); return new Promise(() => {}); }

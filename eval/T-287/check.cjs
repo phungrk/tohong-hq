@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// T-287 eval tầng 1. Dùng: node eval/T-287/check.cjs --repo <tohong-front> --only <1..6>   (in PASS hoặc FAIL <lý do>; thoát 0/1; 2 = không chạy được)
-// Clerk giả hai kiểu đăng xuất: 'spa' (tại chỗ) và 'reload' (tải lại trang, promise signOut không kết thúc). Eval 6 có hai trang cùng một trình duyệt.
+// T-287 eval tầng 1. Dùng: node eval/T-287/check.cjs --repo <tohong-front> --only <1..7>   (in PASS hoặc FAIL <lý do>; thoát 0/1; 2 = không chạy được)
+// Clerk giả ba kiểu đăng xuất: 'spa' (tại chỗ), 'reload' (phát "chưa đăng nhập" rồi tải lại) và 'clerk5' (đúng Clerk 5: đang tải rồi điều hướng cứng, KHÔNG BAO GIỜ phát "chưa đăng nhập" ở trang đã bấm). Eval 6 có hai trang cùng một trình duyệt.
 const { open, ls, ss, DIALOG, CONFIRM, CANCEL, noticeOk, ready, showLogout, LOGOUT, MENU, run, G1, VALID_GUEST, ACCOUNT_SEED, SESSION_SEED, ACCOUNT_KEYS } = require('./lib.cjs');
 const a = process.argv.slice(2), arg = n => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : null; };
 const REPO = arg('--repo') || process.env.TOHONG_FRONT_REPO || '/home/user/tohong-front', ONLY = Number(arg('--only'));
 const fails = []; const bad = (m) => fails.push(m);
-const MODES = ['spa', 'reload'];
+const MODES = ['spa', 'reload', 'clerk5'];
 const NOBTN = 'không thấy nút "Đăng xuất" trong menu của người đã đăng nhập';
 const NODLG = 'bấm "Đăng xuất" không hiện hộp xác nhận (role=dialog) có nút "Xác nhận đăng xuất"';
 const leakText = (page) => page.evaluate(() => (document.body.innerText + ' ' + [...document.querySelectorAll('input,textarea')].map(i => i.value).join(' ')).includes('ZQ'));
@@ -19,6 +19,17 @@ async function logout(h, page = h.page) {
   h.clickAt = Date.now(); await CONFIRM(page).first().click(); return 'ok';
 }
 const fail1 = (tag, r) => bad(`${tag} ${r === 'nobtn' ? NOBTN : NODLG}`);
+// Mọi phần ghi bền phải xong TRƯỚC khi gọi signOut của Clerk (Clerk 5 điều hướng cứng và không phát "chưa đăng nhập"): đọc ảnh chụp kho tại lúc signOut được gọi.
+async function checkDurable(tag, page, { token = false, notice = false } = {}) {
+  const at = await page.evaluate(() => window.__fakeClerk.atSignOut);
+  if (!at) { bad(`${tag}: Clerk chưa được gọi signOut`); return null; }
+  for (const k of ACCOUNT_KEYS) if (k in at.ls) bad(`${tag}: lúc gọi signOut của Clerk localStorage.${k} chưa được xoá (mọi phần ghi bền phải xong trước khi gọi Clerk)`);
+  for (const k of Object.keys(at.ss)) if (/^th_/.test(k)) bad(`${tag}: lúc gọi signOut sessionStorage.${k} chưa được xoá`);
+  if (at.ls.th_anon_id === 'anon-before-logout') bad(`${tag}: lúc gọi signOut th_anon_id chưa đổi sang mã ẩn danh mới`);
+  if (token && at.ls.th_guest_token === G1) bad(`${tag}: lúc gọi signOut token khách chưa gộp G1 vẫn còn trên máy`);
+  if (notice && !Object.keys(at.ss).some(k => k !== '__seeded' && !/^th_/.test(k))) bad(`${tag}: lúc gọi signOut chưa ghi cờ dòng báo vào sessionStorage (khoá không có tiền tố th_); phải ghi trước khi gọi Clerk vì trang sẽ tải lại`);
+  return at;
+}
 // Sự kiện analytics của một trang sau khi đã đăng xuất: không còn id/couple của A, không dùng lại mã ẩn danh cũ.
 async function checkAnalyticsClean(tag, P, { requireSome = true } = {}) {
   const t0 = await signedOutAt(P.page); const ev = P.ph.filter(e => e.t >= t0);
@@ -28,7 +39,7 @@ async function checkAnalyticsClean(tag, P, { requireSome = true } = {}) {
 }
 
 (async () => {
-  if (!(ONLY >= 1 && ONLY <= 6)) { console.log('FAIL thiếu --only 1..6'); process.exit(2); }
+  if (!(ONLY >= 1 && ONLY <= 7)) { console.log('FAIL thiếu --only 1..7'); process.exit(2); }
   await run(REPO, async (browser, base) => {
     if (ONLY === 1) { // nút + hộp xác nhận; khách không có nút; bấm xác nhận hai lần liền chỉ gọi đăng xuất một lần
       const h = await open(browser, base, { startUser: 'user_A', seed: seedAuthed() });
@@ -96,6 +107,7 @@ async function checkAnalyticsClean(tag, P, { requireSome = true } = {}) {
             const cross = guestReqs.filter(x => /c_A|c_Z/.test(x.p)); if (cross.length) bad(`${tag} khách gọi API của couple tài khoản cũ: ${cross[0].p}`);
           }
           if (after.some(x => x.p === '/api/claim')) bad(`${tag} không có token khách chưa gộp mà vẫn gọi /api/claim`);
+          await checkDurable(tag, h.page);
           await checkAnalyticsClean(tag, h.P0);
         } finally { await h.ctx.close(); }
       }
@@ -115,11 +127,22 @@ async function checkAnalyticsClean(tag, P, { requireSome = true } = {}) {
           await ready(h);
           if (c.token && (await ls(h.page)).th_guest_token !== G1) { bad(`${tag}: tiền đề sai, th_guest_token không còn sau lần claim lúc đăng nhập`); continue; }
           const r = await logout(h); if (r !== 'ok') { fail1(tag, r); continue; }
-          await h.page.waitForTimeout(c.name.startsWith('3d') ? 9000 : 3500);
+          if (c.name.startsWith('3d')) { // 5 giây chờ gộp: người dùng thấy hộp còn mở, nút xác nhận đổi thành "Đang đăng xuất…" và không bấm lại được
+            await h.page.waitForTimeout(1500);
+            const dlg = await DIALOG(h.page).filter({ has: h.page.getByText(/Đang đăng xuất/) }).count();
+            const busy = h.page.getByRole('button', { name: /^Đang đăng xuất/ });
+            if (!dlg || !(await busy.count()) || !(await busy.first().isDisabled())) bad(`${tag}: trong lúc chờ gộp hộp phải còn mở với nút "Đang đăng xuất…" không bấm được`);
+            if (await CANCEL(h.page).count() && !(await CANCEL(h.page).first().isDisabled())) bad(`${tag}: trong lúc chờ gộp nút "Huỷ" vẫn bấm được`);
+            if (await h.page.evaluate(() => window.__fakeClerk.signOutCalls)) bad(`${tag}: Clerk đã bị gọi signOut trong lúc chờ gộp`);
+            if (await h.page.evaluate(() => !window.__fakeClerk.signedIn)) bad(`${tag}: đã đăng xuất trong lúc còn chờ gộp`);
+          }
+          await h.page.waitForTimeout(c.name.startsWith('3d') ? 7500 : 3500);
           if (await h.page.evaluate(() => window.__fakeClerk.signedIn)) { bad(`${tag}: quá thời hạn mà vẫn chưa đăng xuất (gộp phải có thời hạn tối đa 5 giây, hết hạn tính là lỗi)`); continue; }
           const claims = h.log.reqs.filter(x => x.t >= h.clickAt && x.p === '/api/claim');
           if (claims.length !== (c.claimAtLogout ? 1 : 0)) bad(`${tag}: gọi /api/claim ${claims.length} lần lúc đăng xuất, phải ${c.claimAtLogout ? 1 : 0}`);
           else if (claims[0] && (claims[0].body.guestToken !== G1 || claims[0].auth !== 'clerk_user_A')) bad(`${tag}: claim phải mang guestToken G1 và đi bằng token Clerk của A (${JSON.stringify(claims[0])})`);
+          const so = await checkDurable(tag, h.page, { token: c.token, notice: c.notice });
+          if (so && claims[0] && claims[0].t > so.at) bad(`${tag}: claim chạy sau khi đã gọi signOut của Clerk`);
           const L = await ls(h.page), gt = L.th_guest_token;
           const guestReqs = h.log.reqs.filter(x => x.t >= h.clickAt && /^guest_/.test(x.auth));
           if (c.token) {
@@ -182,16 +205,24 @@ async function checkAnalyticsClean(tag, P, { requireSome = true } = {}) {
         if (!(await alert.count()) || !(await alert.first().isVisible())) bad('Clerk báo lỗi đăng xuất mà không hiện thông báo role=alert chứa "Chưa đăng xuất được"');
         if (!(await h.page.evaluate(() => window.__fakeClerk.signedIn))) bad('đăng xuất lỗi mà người dùng bị coi là đã đăng xuất');
         if (!(await MENU(h.page).count()) && !(await LOGOUT(h.page).count())) bad('đăng xuất lỗi làm app biến mất');
-        // Mọi yêu cầu API tiếp theo (dò bằng đúng module api của app) phải mang token Clerk của A, không phải token khách.
+        // Mọi yêu cầu API tiếp theo, kích bằng thao tác của người dùng (gửi một tin nhắn cho Tơ Hồng), phải mang token Clerk của A, không phải token khách.
         const tFail = Date.now();
-        await h.page.evaluate(async () => { const m = await import('/src/api.js'); await m.api.getMe().catch(() => {}); });
-        await h.page.waitForTimeout(700);
+        await h.page.getByRole('button', { name: 'Đóng menu' }).first().click().catch(() => {}); await h.page.waitForTimeout(500);
+        try {
+          await h.page.getByRole('button', { name: /^AI$/ }).first().click(); await h.page.waitForTimeout(800);
+          await h.page.getByLabel('Nhắn cho Tơ Hồng').fill('xin chào'); await h.page.getByRole('button', { name: 'Gửi tin nhắn' }).click();
+        } catch { bad('không gửi được tin nhắn bằng thao tác người dùng sau lỗi đăng xuất (app không còn dùng được)'); }
+        await h.page.waitForTimeout(1500);
         const after = h.log.reqs.filter(x => x.t >= tFail);
-        if (!after.length) bad('không đo được yêu cầu nào sau lỗi đăng xuất');
+        if (!after.length) bad('không đo được yêu cầu nào sau lỗi đăng xuất khi người dùng gửi tin nhắn');
         if (after.some(x => /^guest_/.test(x.auth))) bad('sau lỗi đăng xuất app gửi yêu cầu bằng token khách (người đang đăng nhập phải dùng lại token Clerk của mình)');
         if (after.length && !after.every(x => x.auth === 'clerk_user_A')) bad(`sau lỗi đăng xuất có yêu cầu không mang token Clerk của A: ${JSON.stringify(after.find(x => x.auth !== 'clerk_user_A'))}`);
-        if (after.some(x => x.p === '/api/me' && x.auth === 'clerk_user_A') === false && after.length) bad('/api/me sau lỗi không đi bằng token Clerk của A');
+        const evF = h.P0.ph.filter(e => e.t >= tFail);
+        if (!evF.length) bad('sau lỗi đăng xuất không có sự kiện analytics nào để đo');
+        if (evF.some(e => e.distinct_id !== 'user_A' && e.event !== '$identify')) bad(`sau lỗi đăng xuất sự kiện analytics phải mang distinct_id của A (định danh lại), thấy ${JSON.stringify(evF.find(e => e.distinct_id !== 'user_A'))}`);
+        if (evF.some(e => e.anon === 'anon-before-logout')) bad('sau lỗi đăng xuất vẫn dùng mã ẩn danh trước đăng xuất');
         // thử lại
+        await h.page.getByRole('button', { name: /^Đóng$|^Đóng chat$/ }).first().click().catch(() => {}); await h.page.keyboard.press('Escape').catch(() => {});
         const r2 = await logout(h); if (r2 !== 'ok') bad('sau lỗi không thể mở lại hộp đăng xuất để thử lại');
         await h.page.waitForTimeout(3000);
         const c = await h.page.evaluate(() => window.__fakeClerk.signOutCalls); if (c !== 2) bad(`thử lại phải gọi đăng xuất lần hai (đo được ${c} lần)`);
@@ -204,7 +235,7 @@ async function checkAnalyticsClean(tag, P, { requireSome = true } = {}) {
     }
 
     if (ONLY === 6) { // đăng xuất không qua nút: tab khác, phiên hết hạn. Dọn dẹp theo sự kiện đăng xuất, không theo cú bấm
-      for (const mode of MODES) { // 6a: hai trang cùng trình duyệt, đăng xuất ở trang 1, trang 2 nhận qua BroadcastChannel
+      for (const mode of ['spa', 'clerk5']) { // 6a: hai trang cùng trình duyệt, đăng xuất ở trang 1, trang 2 nhận qua BroadcastChannel
         const tag = `[${mode}] 6a hai tab`;
         const h = await open(browser, base, { mode, startUser: 'user_A', claimSeq: [500, 500], seed: seedAuthed({ th_guest_token: G1 }), sessionSeed: SESSION_SEED });
         try {
@@ -248,6 +279,36 @@ async function checkAnalyticsClean(tag, P, { requireSome = true } = {}) {
           if (await h.page.evaluate(() => window.__fakeClerk.signOutCalls)) bad(`${tag}: tiền đề sai, có gọi signOut`);
           if (await h.page.evaluate(() => /Dữ liệu dùng thử chưa gộp được/.test(document.body.innerText))) bad(`${tag}: hiện dòng báo dù người dùng không bấm gì`);
           await checkAnalyticsClean(tag, h.P0);
+        } finally { await h.ctx.close(); }
+      }
+    }
+
+    if (ONLY === 7) { // dòng báo hiện đúng một lần, 8-12 giây từ lúc hiện lần đầu, cờ không ở localStorage, không lộ cho người dùng máy chung sau đó
+      const DEVICE = ['th_guest_token', 'th_anon_id', 'th_install_hint_off', 'other_app_key'];
+      for (const mode of MODES) {
+        const tag = `[${mode}] dòng báo`;
+        const h = await open(browser, base, { mode, startUser: 'user_A', claimSeq: [500, 500], seed: seedAuthed({ th_guest_token: G1 }) });
+        try {
+          await ready(h);
+          const r = await logout(h); if (r !== 'ok') { fail1(tag, r); continue; }
+          let t0 = 0; const tStart = Date.now();
+          while (Date.now() - tStart < 12000) { if (await noticeOk(h.page).catch(() => false)) { t0 = Date.now(); break; } await h.page.waitForTimeout(100); }
+          if (!t0) { bad(`${tag}: không thấy dòng báo "Dữ liệu dùng thử chưa gộp được đã bị xoá khỏi máy này" trong 12 giây sau khi xác nhận`); continue; }
+          await h.page.waitForTimeout(Math.max(0, t0 + 1000 - Date.now()));
+          if (!(await noticeOk(h.page))) bad(`${tag}: dòng báo biến mất trước 1 giây`);
+          const extra = Object.keys(await ls(h.page)).filter(k => !DEVICE.includes(k));
+          if (extra.length) bad(`${tag}: cờ dòng báo (hoặc khoá lạ) nằm ở localStorage: ${extra.join(',')} (người dùng máy chung sau sẽ thấy lại)`);
+          // tab mới (người khác mở app) không được thấy dòng báo
+          const P2 = await h.addPage({ startUser: null }); await P2.page.waitForTimeout(2000);
+          if (await noticeOk(P2.page)) bad(`${tag}: tab mới mở trong lúc dòng báo còn hiện vẫn thấy dòng báo (cờ không được dùng chung giữa các tab)`);
+          await h.page.waitForTimeout(Math.max(0, t0 + 7500 - Date.now()));
+          if (!(await noticeOk(h.page))) bad(`${tag}: dòng báo biến mất trước 8 giây (đo ở 7,5 giây)`);
+          await h.page.waitForTimeout(Math.max(0, t0 + 12500 - Date.now()));
+          if (await noticeOk(h.page)) bad(`${tag}: dòng báo còn hiện sau 12,5 giây (cận trên 12 giây)`);
+          await h.page.reload(); await h.page.waitForTimeout(2500);
+          if (await h.page.evaluate(() => /Dữ liệu dùng thử chưa gộp được/.test(document.body.innerText))) bad(`${tag}: sau khi đã ẩn, tải lại trang dòng báo lại hiện (phải đúng một lần)`);
+          const keysAfter = [...Object.keys(await ls(h.page)), ...Object.keys(await ss(h.page)).filter(k => !['__seeded', '__fc'].includes(k))].filter(k => !DEVICE.includes(k));
+          if (keysAfter.length) bad(`${tag}: sau khi dòng báo ẩn còn khoá thừa: ${keysAfter.join(',')} (cờ phải được xoá)`);
         } finally { await h.ctx.close(); }
       }
     }

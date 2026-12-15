@@ -65,7 +65,7 @@ async function finishSkip(page, S, n) { await L.clickBtn(page, /^Bỏ qua/); con
           S.couples = [{ id: 'c_other' }]; await h.page.reload(); await wait(1500);
           await h.page.evaluate(() => { window.location.hash = '#/ngan-sach'; }); await wait(800);
           const t = await L.bodyText(h.page); if (!/Đang xem 1 vendor/.test(t)) bad('1g: danh sách "Đang xem 1 vendor" của couple khác trên máy dùng chung bị mất sau khi onboarding mở sạch');
-        } finally { await h.ctx.close(); }
+        } catch (e) { if (e !== SKIP) throw e; } finally { await h.ctx.close(); }
       }
       { // 1e: bắt đầu sạch rồi tải lại trước khi tới màn gu (ở màn chào, ở bước 1, ở bước 2): vẫn màn chào sạch, không quay về nháp cũ
         const S = L.mockServer([{ id: 'c_old' }]); const h = await L.open(browser, base, S, { seedUser: L.OLD_DRAFT });
