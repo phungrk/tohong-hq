@@ -1,13 +1,45 @@
 {
   "task": "T-288",
-  "at": "2026-12-15T22:42",
-  "verdict": "GREEN",
+  "at": "2026-12-15T22:46",
+  "verdict": "RED",
   "tiers": {
     "1": "hành vi",
     "2": "bất biến vùng planner/front",
     "3": "đối kháng"
   },
   "results": [
+    {
+      "eval": "cd /home/user/tohong-hq && node eval/T-288/check.cjs --repo /home/user/tohong-front --only 1",
+      "kind": "cmd",
+      "status": "FAIL",
+      "ms": 13669,
+      "out": "/Los_Angeles, bây giờ 2026-12-16T03:00:00+07:00, ngày cưới 2026-12-20]: mong còn 4 ngày, thấy 48 | [America/Los_Angeles, bây giờ 2026-12-16T03:00:00+07:00, ngày cưới 2026-12-20]: màn gói vẫn còn số 48 ngày ghi cứng | [America/Los_Angeles, bây giờ 2026-12-15T23:59:00+07:00, ngày cưới 2026-12-20]: mong còn 5 ngày, thấy 48 | [America/Los_Angeles, bây giờ 2026-12-15T23:59:00+07:00, ngày cưới 2026-12-20]: màn gói vẫn còn số 48 ngày ghi cứng | [America/Los_Angeles, bây giờ 2026-12-15T12:00:00+07:00, ngày cưới 2026-12-15]: ngày cưới là hôm nay, mong dòng \"Đám cưới diễn ra hôm nay…\", thấy \"Đám cưới còn 48 ngày — gói 3 tháng là đủ để Tơ Hồng đồng hành tới tận ngày cưới.\" | [America/Los_Angeles, bây giờ 2026-12-15T12:00:00+07:00, ngày cưới 2026-12-15]: ngày cưới là hôm nay mà vẫn có câu \"còn N ngày\"",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && node eval/T-288/check.cjs --repo /home/user/tohong-front --only 2",
+      "kind": "cmd",
+      "status": "FAIL",
+      "ms": 6396,
+      "out": "n sẵn phải là 6 tháng (nút: \"Chọn gói 3 tháng · 249.000đ\") | [còn 91 ngày]: câu \"Đám cưới còn…\" phải nêu \"gói 6 tháng\", thấy \"Đám cưới còn 48 ngày — gói 3 tháng là đủ để Tơ Hồng đồng hành tới tận ngày cưới.\" | [còn 180 ngày]: gói \"Hợp với bạn\" là 3 tháng, mong 6 tháng | [còn 180 ngày]: gói chọn sẵn phải là 6 tháng (nút: \"Chọn gói 3 tháng · 249.000đ\") | [còn 180 ngày]: câu \"Đám cưới còn…\" phải nêu \"gói 6 tháng\", thấy \"Đám cưới còn 48 ngày — gói 3 tháng là đủ để Tơ Hồng đồng hành tới tận ngày cưới.\" | [còn 181 ngày]: gói \"Hợp với bạn\" là 3 tháng, mong 12 tháng | [còn 181 ngày]: gói chọn sẵn phải là 12 tháng (nút: \"Chọn gói 3 tháng · 249.000đ\") | [còn 181 ngày]: câu \"Đám cưới còn…\" phải nêu \"gói 12 tháng\", thấy \"Đám cưới còn 48 ngày — gói 3 tháng là đủ để Tơ Hồng đồng hành tới tận ngày cưới.\"",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && node eval/T-288/check.cjs --repo /home/user/tohong-front --only 3",
+      "kind": "cmd",
+      "status": "FAIL",
+      "ms": 24244,
+      "out": "ới còn 48 ngày — gói 3 tháng là đủ để Tơ Hồng đồng hành tới tận ngày cưới.\" | [summary HTTP 500]: không biết ngày cưới mà màn gói vẫn có số ngày | [summary HTTP 500]: không biết ngày cưới mà vẫn gắn nhãn \"Hợp với bạn\" | [summary ngắt mạng]: không biết ngày cưới mà vẫn hiện dòng \"Đám cưới còn 48 ngày — gói 3 tháng là đủ để Tơ Hồng đồng hành tới tận ngày cưới.\" | [summary ngắt mạng]: không biết ngày cưới mà màn gói vẫn có số ngày | [summary ngắt mạng]: không biết ngày cưới mà vẫn gắn nhãn \"Hợp với bạn\" | [summary chậm]: lúc dữ liệu chưa về vẫn hiện số ngày (\"Đám cưới còn 48 ngày — gói 3 tháng là đủ để Tơ Hồng đồng hành tới tận ngày cưới.\") | [summary chậm]: khi dữ liệu về phải hiện \"Đám cưới còn 91 ngày\", thấy \"Đám cưới còn 48 ngày — gói 3 tháng là đủ để Tơ Hồng đồng hành tới tận ngày cưới.\"",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && node eval/T-288/check.cjs --repo /home/user/tohong-front --only 4",
+      "kind": "cmd",
+      "status": "FAIL",
+      "ms": 6668,
+      "out": "FAIL còn 120 ngày: phải chọn sẵn gói 6 tháng (nút: \"Chọn gói 3 tháng · 249.000đ\") | còn 120 ngày: nhãn \"Hợp với bạn\" phải ở gói 6 tháng | sau khi chọn tay, nhãn \"Hợp với bạn\" phải vẫn ở gói 6 tháng",
+      "tier": 1
+    },
     {
       "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
       "kind": "sh",
@@ -20,7 +52,7 @@
       "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 193,
+      "ms": 191,
       "out": "PASS sổ cái đọc được",
       "tier": 2
     },
@@ -28,7 +60,7 @@
       "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 25,
+      "ms": 23,
       "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
       "tier": 2
     },
@@ -36,7 +68,7 @@
       "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 34,
+      "ms": 35,
       "out": "PASS selftest 3 ca; 37 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
       "tier": 2
     },
@@ -44,7 +76,7 @@
       "eval": "eval/invariants/planner/inv-001-vite-dev-chi-qua-helper.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1247,
+      "ms": 1230,
       "out": "PASS mọi eval dựng máy chủ vite đều qua eval/_lib/vite_dev.cjs (vite build vẫn được phép)",
       "tier": 2
     },
@@ -52,15 +84,15 @@
       "eval": "eval/invariants/planner/inv-002-vite-dev-cache-rieng-don-sach.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2290,
-      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-45tJhf/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
+      "ms": 2268,
+      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-14Q4Qa/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-003-helper-dung-config-vite-chon.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1226,
+      "ms": 1184,
       "out": "PASS helper bọc đúng file cấu hình vite tự chọn: (a) chỉ .cts -> vite chọn vite.config.cts; (b) .cjs + .mts -> vite chọn vite.config.cjs; (c) .js + .ts (đối chứng) -> vite chọn vite.config.js; (d) vite khác thứ tự (.cts đầu), .js + .cts -> vite chọn vite.config.cts",
       "tier": 2
     },
@@ -68,15 +100,15 @@
       "eval": "eval/invariants/planner/inv-004-vite-dev-khong-config-van-cache-rieng.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 909,
-      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-ERqtP8/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
+      "ms": 908,
+      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-Jcyy9P/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-005-worker-back-khoi-dong-trong-workerd.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1981,
+      "ms": 1826,
       "out": "PASS Worker khởi động trong workerd (flags=[]), /api/admin 403, export nội bộ ký đúng",
       "tier": 2
     },
@@ -84,7 +116,7 @@
       "eval": "eval/invariants/planner/inv-006-workflow-lenh-qua-tee-phai-pipefail.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 111,
+      "ms": 89,
       "out": "PASS mọi bước có ống sau chương trình của repo đều chạy dưới pipefail",
       "tier": 2
     },
@@ -92,10 +124,10 @@
       "eval": "eval/invariants/planner/inv-007-worker-nen-duoi-1mb.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1150,
+      "ms": 1216,
       "out": "PASS (worker.js nén 759275 byte)",
       "tier": 2
     }
   ],
-  "hint": ""
+  "hint": "code"
 }
