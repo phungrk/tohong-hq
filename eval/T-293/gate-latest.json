@@ -1,7 +1,7 @@
 {
   "task": "T-293",
-  "at": "2026-12-16T13:00",
-  "verdict": "GREEN",
+  "at": "2026-12-16T13:02",
+  "verdict": "RED",
   "tiers": {
     "1": "hành vi",
     "2": "bất biến vùng planner/front/home",
@@ -9,10 +9,50 @@
   },
   "results": [
     {
+      "eval": "cd /home/user/tohong-hq && node eval/T-293/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 1",
+      "kind": "cmd",
+      "status": "FAIL",
+      "ms": 9133,
+      "out": "FAIL mặc định, chốt 1, đang xem 1: ô Nhà cung cấp đo được \"Nhà cung cấp 1 hạng mục 0 1 0 Đã đủ vendor 👌\", không khớp /^Nhà cung cấp 10 hạng mục 1 1 8 9 chưa chốt vendor/ | mặc định, chưa chốt gì: ô Nhà cung cấp đo được \"Nhà cung cấp 0 hạng mục 0 0 0 Đã đủ vendor 👌\", không khớp /^Nhà cung cấp 10 hạng mục 0 0 10 10 chưa chốt vendor/",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && node eval/T-293/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 2",
+      "kind": "cmd",
+      "status": "FAIL",
+      "ms": 9026,
+      "out": "FAIL chốt đủ 10, Dự phòng không có vendor: ô Nhà cung cấp đo được \"Nhà cung cấp 10 hạng mục 0 10 0 Đã đủ vendor 👌\", không khớp /^Nhà cung cấp 10 hạng mục 10 0 0 Đã đủ vendor/ | chốt 9, đang xem 1: ô Nhà cung cấp đo được \"Nhà cung cấp 9 hạng mục 0 9 0 Đã đủ vendor 👌\", không khớp /^Nhà cung cấp 10 hạng mục 9 1 0 1 chưa chốt vendor/ | chốt 9 trên 10: không được ghi \"Đã đủ vendor\", đo được \"Nhà cung cấp 9 hạng mục 0 9 0 Đã đủ vendor 👌\"",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && node eval/T-293/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 3",
+      "kind": "cmd",
+      "status": "FAIL",
+      "ms": 28920,
+      "out": " chốt hết 9 còn lại: ô Nhà cung cấp đo được \"Nhà cung cấp 9 hạng mục 0 9 0 Đã đủ vendor 👌\", không khớp /^Nhà cung cấp 9 hạng mục 9 0 0 Đã đủ vendor/ | xoá Trang trí nhưng máy còn nhớ đã chốt Trang trí, chốt Chụp ảnh: ô Nhà cung cấp đo được \"Nhà cung cấp 1 hạng mục 0 1 0 Đã đủ vendor 👌\", không khớp /^Nhà cung cấp 9 hạng mục 1 0 8 8 chưa chốt vendor/ | xoá Trang trí nhưng máy còn nhớ đã chốt Trang trí, chốt Chụp ảnh: không được ghi \"Đã đủ vendor\", đo được \"Nhà cung cấp 1 hạng mục 0 1 0 Đã đủ vendor 👌\" | chỉ còn Dự phòng và hạng mục tự đặt: ô Nhà cung cấp đo được \"Nhà cung cấp 0 hạng mục 0 0 0 Đã đủ vendor 👌\", không khớp /^Nhà cung cấp 0 hạng mục 0 0 0 Chưa có hạng mục/ | chỉ còn Dự phòng và hạng mục tự đặt: không được ghi \"Đã đủ vendor\", đo được \"Nhà cung cấp 0 hạng mục 0 0 0 Đã đủ vendor 👌\"",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && node eval/T-293/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 4",
+      "kind": "cmd",
+      "status": "FAIL",
+      "ms": 682,
+      "out": " đổi tên Dự phòng và Tiệc: vendors.confirmed=0, đúng 1 | đổi tên Dự phòng và Tiệc: vendors.empty=0, đúng 9 | đổi tên Dự phòng và Tiệc: vendors.total phải là số | xoá Trang trí và Trăng mật: vendors.total=undefined, đúng 8 | xoá Trang trí và Trăng mật: vendors.category_ids=undefined, đúng đúng tập [\"venue\",\"ceremony\",\"photography\",\"jewelry\",\"attire\",\"makeup\",\"transport\",\"stationery\"] (không \"reserve\", không hạng mục tự đặt) | xoá Trang trí và Trăng mật: vendors.confirmed=0, đúng 2 | xoá Trang trí và Trăng mật: vendors.empty=0, đúng 6 | xoá Trang trí và Trăng mật: vendors.total phải là số | chỉ còn Dự phòng: vendors.total=undefined, đúng 0 | chỉ còn Dự phòng: vendors.category_ids=undefined, đúng đúng tập [] (không \"reserve\", không hạng mục tự đặt) | chỉ còn Dự phòng: vendors.total phải là số",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && node eval/T-293/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 5",
+      "kind": "cmd",
+      "status": "FAIL",
+      "ms": 16749,
+      "out": "rs.total=undefined, confirmed=0; hai bên phải khớp (số chính = total, chấm đầu = confirmed, chấm cuối = total - chốt - đang xem) | xoá Dự phòng: ô ghi \"Nhà cung cấp 2 hạng mục 0 2 0 Đã đủ vendor 👌\" nhưng back trả vendors.total=undefined, confirmed=0; hai bên phải khớp (số chính = total, chấm đầu = confirmed, chấm cuối = total - chốt - đang xem) | thêm hạng mục tự đặt: ô ghi \"Nhà cung cấp 1 hạng mục 0 1 0 Đã đủ vendor 👌\" nhưng back trả vendors.total=undefined, confirmed=0; hai bên phải khớp (số chính = total, chấm đầu = confirmed, chấm cuối = total - chốt - đang xem) | xoá Trang trí và Thiệp: ô ghi \"Nhà cung cấp 3 hạng mục 0 3 0 Đã đủ vendor 👌\" nhưng back trả vendors.total=undefined, confirmed=0; hai bên phải khớp (số chính = total, chấm đầu = confirmed, chấm cuối = total - chốt - đang xem)",
+      "tier": 1
+    },
+    {
       "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 1111,
+      "ms": 58,
       "out": "PASS không có secret trong file git theo dõi",
       "tier": 2
     },
@@ -20,7 +60,7 @@
       "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 199,
+      "ms": 189,
       "out": "PASS sổ cái đọc được",
       "tier": 2
     },
@@ -28,7 +68,7 @@
       "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 28,
+      "ms": 22,
       "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
       "tier": 2
     },
@@ -36,7 +76,7 @@
       "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 37,
+      "ms": 35,
       "out": "PASS selftest 3 ca; 37 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
       "tier": 2
     },
@@ -44,7 +84,7 @@
       "eval": "eval/invariants/planner/inv-001-vite-dev-chi-qua-helper.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1265,
+      "ms": 1227,
       "out": "PASS mọi eval dựng máy chủ vite đều qua eval/_lib/vite_dev.cjs (vite build vẫn được phép)",
       "tier": 2
     },
@@ -52,15 +92,15 @@
       "eval": "eval/invariants/planner/inv-002-vite-dev-cache-rieng-don-sach.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2266,
-      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-5GJPHL/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
+      "ms": 2282,
+      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-RAcT8h/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-003-helper-dung-config-vite-chon.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1208,
+      "ms": 1149,
       "out": "PASS helper bọc đúng file cấu hình vite tự chọn: (a) chỉ .cts -> vite chọn vite.config.cts; (b) .cjs + .mts -> vite chọn vite.config.cjs; (c) .js + .ts (đối chứng) -> vite chọn vite.config.js; (d) vite khác thứ tự (.cts đầu), .js + .cts -> vite chọn vite.config.cts",
       "tier": 2
     },
@@ -68,15 +108,15 @@
       "eval": "eval/invariants/planner/inv-004-vite-dev-khong-config-van-cache-rieng.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 912,
-      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-nPPo8j/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
+      "ms": 886,
+      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-eORODP/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-005-worker-back-khoi-dong-trong-workerd.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 6305,
+      "ms": 1909,
       "out": "PASS Worker khởi động trong workerd (flags=[]), /api/admin 403, export nội bộ ký đúng",
       "tier": 2
     },
@@ -84,7 +124,7 @@
       "eval": "eval/invariants/planner/inv-006-workflow-lenh-qua-tee-phai-pipefail.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 176,
+      "ms": 88,
       "out": "PASS mọi bước có ống sau chương trình của repo đều chạy dưới pipefail",
       "tier": 2
     },
@@ -92,10 +132,10 @@
       "eval": "eval/invariants/planner/inv-007-worker-nen-duoi-1mb.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1180,
+      "ms": 1188,
       "out": "PASS (worker.js nén 759275 byte)",
       "tier": 2
     }
   ],
-  "hint": ""
+  "hint": "code"
 }
