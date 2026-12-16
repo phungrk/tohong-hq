@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// T-291 eval đối kháng (tầng 3, adversary). Dùng: node eval/T-291/lib/adv.cjs --repo <tohong-front> --case <1..6>
+// T-291 eval đối kháng (tầng 3, adversary). Dùng: node eval/T-291/lib/adv.cjs --repo <tohong-front> --case <1..7>
 // In PASS hoặc FAIL <lý do>; thoát 0/1; 2 = không chạy được. Dựng như eval/T-286 (vite dev + Chromium, /api giả có trạng thái, không mạng ngoài).
 // Khác T-286: có thêm trang mount <App isGuest> (chế độ khách) và đo nội dung localStorage.
 const path = require('path'), { createRequire } = require('module');
@@ -35,7 +35,7 @@ async function skipFinish(pg, S, n) { await L.clickBtn(pg, /^Bỏ qua/); const t
 const DRAFT = JSON.stringify(L.OLD_DRAFT);
 
 (async () => {
-  if (!(CASE >= 1 && CASE <= 6)) { console.log('FAIL thiếu --case 1..6'); process.exit(2); }
+  if (!(CASE >= 1 && CASE <= 7)) { console.log('FAIL thiếu --case 1..7'); process.exit(2); }
   const dev = await startViteDev({ repo: REPO, files: FILES }).catch(e => { console.log('FAIL không dựng được vite: ' + e.message); process.exit(2); });
   const browser = await loadPlaywright().chromium.launch(); const base = dev.url;
   try {
@@ -121,6 +121,16 @@ const DRAFT = JSON.stringify(L.OLD_DRAFT);
         down = false; await m.page.reload(); const s = await L.waitAnyStep(m.page);
         if (s !== 'welcome') bad(`server hồi, không còn couple, máy từng có couple: phải màn chào sạch, đang ở ${s}`);
         else { const n = await names1(m.page); if (n.bride || n.groom) bad(`nháp cũ lọt vào bước 1: ${JSON.stringify(n)}`); }
+      } finally { await m.ctx.close(); }
+    }
+    if (CASE === 7) { // Khách không "tiêu" dấu vết: máy có dấu vết couple, phiên khách (giữ nháp, màn gu) không ghi th_ob_fresh_used/không xoá dấu; sau đó đăng nhập tài khoản không còn couple -> vẫn màn chào sạch (spec T-286 điều 1 cho người đã đăng nhập).
+      const S = L.mockServer([]); const m = await machine(browser, base, S, { th_user: DRAFT, th_vendors_c_acc: '{}', th_had_couple: '1' });
+      try {
+        await m.go('guest'); const g = await L.waitAnyStep(m.page); if (g !== 'grid') bad(`khách: phải màn gu, đang ở ${g}`);
+        const st = await m.ls(); if (st.th_had_couple !== '1' || st.th_vendors_c_acc !== '{}') bad('phiên khách đã xoá dấu vết couple của máy');
+        await m.go('authed'); const s = await L.waitAnyStep(m.page);
+        if (s !== 'welcome') bad(`đăng nhập sau phiên khách, server không couple, máy từng có couple: phải màn chào sạch, đang ở ${s}`);
+        else { const n = await names1(m.page); if (n.bride || n.groom) bad(`nháp cũ lọt vào bước 1 sau phiên khách: ${JSON.stringify(n)}`); }
       } finally { await m.ctx.close(); }
     }
   } finally { await browser.close(); await dev.stop(); }
