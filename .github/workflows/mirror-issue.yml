@@ -65,7 +65,11 @@ jobs:
           fi
 
       - name: Đồng bộ Project board (chỉ khi có PROJECTS_TOKEN)
+        id: project
         if: ${{ env.PROJECTS_TOKEN != '' }}
+        # Project lỗi (vd token hết hạn) không được chặn bước lưu trạng thái;
+        # bước cuối vẫn làm job đỏ để lỗi hiện ra.
+        continue-on-error: true
         env:
           PROJECT_NUMBER: ${{ vars.PROJECT_NUMBER }}
         run: python3 scripts/mirror_project.py
@@ -81,3 +85,9 @@ jobs:
           git -c user.name="tohong-ledger-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "Đã phản chiếu tới main@${GITHUB_SHA::7}"
           git push -q "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:mirror-state
+
+      - name: Báo lỗi Project board (sau khi đã lưu trạng thái)
+        if: ${{ steps.project.outcome == 'failure' }}
+        run: |
+          echo "::error::Đồng bộ Project board lỗi (xem bước trên; thường là PROJECTS_TOKEN hết hạn). Trạng thái phản chiếu Issue đã được lưu."
+          exit 1
