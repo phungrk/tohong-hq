@@ -43,6 +43,10 @@ API = "https://api.github.com"
 MARK = "<!-- tohong-mirror:{key} -->"   # chống ghi trùng khi chạy lại
 
 
+class IssueGone(Exception):
+    """Issue không còn trong repo này (404/410): bỏ qua việc đó, không chặn các việc khác."""
+
+
 def gh(method, path, body=None, dry=False):
     if dry:
         print(f"  [dry] {method} {path} {json.dumps(body, ensure_ascii=False)[:160] if body else ''}")
@@ -55,7 +59,10 @@ def gh(method, path, body=None, dry=False):
         with urllib.request.urlopen(req, timeout=30) as r:
             return json.loads(r.read().decode() or "{}")
     except urllib.error.HTTPError as e:
-        raise SystemExit(f"GitHub {e.code} {method} {path}: {e.read().decode()[:300]}")
+        msg = f"GitHub {e.code} {method} {path}: {e.read().decode()[:300]}"
+        if e.code in (404, 410) and "/issues/" in path:
+            raise IssueGone(msg)
+        raise SystemExit(msg)
 
 
 def blob(path):
@@ -154,6 +161,18 @@ def milestone(e, meta):
     return None
 
 
+def post_milestone(tid, issue, mkey, text, action, dry):
+    gh("POST", f"/repos/{REPO}/issues/{issue}/comments", {"body": MARK.format(key=mkey) + "\n" + text}, dry)
+    if action == "assign-bot" and BOT:
+        gh("PATCH", f"/repos/{REPO}/issues/{issue}", {"assignees": [BOT]}, dry)
+    elif action == "assign-capu":
+        gh("PATCH", f"/repos/{REPO}/issues/{issue}", {"assignees": [CAPU]}, dry)
+    elif action == "close":
+        gh("POST", f"/repos/{REPO}/issues/{issue}/comments",
+           {"body": MARK.format(key=f"{tid}-4") + f"④ **Xong** · `{tid}` done · sổ cái: [{tid}]({blob(f'board/{tid}.md')}). Đóng issue từ sổ cái."}, dry)
+        gh("PATCH", f"/repos/{REPO}/issues/{issue}", {"state": "closed", "state_reason": "completed"}, dry)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--state", required=True)
@@ -190,15 +209,11 @@ def main():
         mkey, text, action = m
         issue = boards[tid]["issue"]
         print(f"{tid} → issue #{issue}: {text.splitlines()[0][:80]} [{action or '-'}]")
-        gh("POST", f"/repos/{REPO}/issues/{issue}/comments", {"body": MARK.format(key=mkey) + "\n" + text}, a.dry_run)
-        if action == "assign-bot" and BOT:
-            gh("PATCH", f"/repos/{REPO}/issues/{issue}", {"assignees": [BOT]}, a.dry_run)
-        elif action == "assign-capu":
-            gh("PATCH", f"/repos/{REPO}/issues/{issue}", {"assignees": [CAPU]}, a.dry_run)
-        elif action == "close":
-            gh("POST", f"/repos/{REPO}/issues/{issue}/comments",
-               {"body": MARK.format(key=f"{tid}-4") + f"④ **Xong** · `{tid}` done · sổ cái: [{tid}]({blob(f'board/{tid}.md')}). Đóng issue từ sổ cái."}, a.dry_run)
-            gh("PATCH", f"/repos/{REPO}/issues/{issue}", {"state": "closed", "state_reason": "completed"}, a.dry_run)
+        try:
+            post_milestone(tid, issue, mkey, text, action, a.dry_run)
+        except IssueGone as err:
+            print(f"::warning::{tid}: issue #{issue} không có trong {REPO}, bỏ qua mốc này ({err})")
+            continue
         n += 1
     if first:
         print(f"Lần đầu: ghi nhận {len(done_keys)} sự kiện cũ, không phản chiếu lại lịch sử.")
