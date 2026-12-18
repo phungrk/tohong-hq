@@ -42,7 +42,8 @@ async function world(BACK, o = {}) {
   // ngân sách mặc định như màn Ngân sách lưu lần đầu (11 hạng mục)
   W.getBudget = async () => (await W.call('GET', `${C}/budget`)).json;
   W.putBudget = async (mutate) => { const d = await W.getBudget(); const cats = d.categories.map((c) => ({ id: c.id, name: c.name, pct: c.pct, priority: c.priority, allocated_tr: c.allocated_tr, items: c.items || [] })); if (mutate) mutate(cats); return W.call('PUT', `${C}/budget`, { categories: cats, total_tr: d.total_tr, guests: d.guests, mung_tr: d.mung_tr || 0 }); };
-  await W.putBudget();
+  W.bucket = bucket;
+  if (!o.noBudget) await W.putBudget();   // noBudget (T-295): cặp đôi chưa từng lưu ngân sách (như sau onboarding)
   W.addGuest = async (g) => { const r = await W.call('POST', `${C}/guests`, { name: g.name || 'Khách', side: g.side || 'trai', count: g.count || 1, role: 'Bạn bè' }); if (g.status && g.status !== 'pending') await W.call('PATCH', `${C}/guests/${r.json.guest.id}`, { status: g.status }); return r; };
   for (const g of o.guests || []) await W.addGuest(g);
   W.putTimeline = (t) => W.call('PUT', `${C}/timeline`, { phases: t.phases, rundown: t.rundown || [] });
