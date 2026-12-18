@@ -4,7 +4,9 @@
 // Spec: products/T-293-bo-du-phong-khoi-mau-so-nha-cung-cap.md (điều 1 "nhận diện bằng id", "tối đa 10"; điều 2e; điều 3).
 //   5 = id không phải chuỗi nhưng đổi ra chuỗi trùng id vendor (mảng ["photography"], [["decor"]]), có khoản chốt:
 //       không phải hạng mục có vendor (tab Ngân sách coi là hạng mục tự đặt); total 10, category_ids là đúng 10 chuỗi id vendor, confirmed chỉ đếm hạng mục thật;
-//       và khi đã xoá photography thật mà còn dòng ["photography"]: total 9, khớp tab
+//       và khi đã xoá photography thật mà còn dòng ["photography"] có khoản chốt: total 9, confirmed 0, category_ids = 9 id vendor còn lại (điều 2d).
+//       Sửa vòng 3 (adversary): bản đầu lấy tab Ngân sách (GET /budget) làm chuẩn cho total, nhưng GET /budget backfill lại hạng mục mẫu đã xoá
+//       (lỗi riêng T-295), mâu thuẫn spec T-293 điều 2d "Xoá một hạng mục có vendor: H giảm 1" và eval T-293 --only 3/4. Chuẩn đúng là dữ liệu đã lưu.
 //   6 = ngân sách đã lưu nhưng trống (categories: []): điều 2e "ngân sách trống" -> total 0, category_ids [], confirmed 0
 //   7 = categories có phần tử null / số / chuỗi cùng hạng mục thật: /summary không lỗi, total 10
 //   8 = khoản (items) không phải mảng ở hạng mục có vendor (object, chuỗi): /summary không lỗi 500
@@ -54,11 +56,11 @@ const tabVendorIds = (b) => [...new Set((b.categories || []).map(c => c && c.id)
       cats.push({ id: ['photography'], name: 'Ảnh (id mảng)', pct: 0, priority: null, allocated_tr: 1, items: [conf('p')] });
     });
     const v2 = await sum(W, C, 'xoá ảnh + id mảng'); all.push(['xoá ảnh + id mảng', v2]);
-    const b = (await W.call('GET', `${C}/budget`)).json || {};
     if (v2) {
-      const tab = tabVendorIds(b);
+      const left = VENDOR_IDS.filter(id => id !== 'photography');
       if (v2.confirmed !== 0) bad(`xoá ảnh + id mảng: confirmed=${v2.confirmed}, đúng 0`);
-      if (v2.total !== tab.length) bad(`xoá ảnh + id mảng: total=${v2.total} nhưng tab Ngân sách hiện ${tab.length} hạng mục có vendor`);
+      if (v2.total !== 9) bad(`xoá ảnh + id mảng: total=${v2.total}, đúng 9 (điều 2d: xoá hạng mục có vendor thì H giảm 1; id ["photography"] không tính)`);
+      if (!sameSet(v2.category_ids || [], left)) bad(`xoá ảnh + id mảng: category_ids=${JSON.stringify(v2.category_ids)}, đúng 9 id vendor còn lại`);
     }
   }
   if (ONLY === 6) {
