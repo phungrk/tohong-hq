@@ -23,7 +23,8 @@ const domClick = (page, re, sel = 'button,[role=button],div') => page.evaluate((
   els.sort((a, b) => a.innerText.length - b.innerText.length); if (els[0]) { els[0].click(); return true; } return false; }, [re.source, sel]);
 // Bấm nút `btn` nằm trong hàng có chữ `name` (hàng Vendor đã lưu của màn hạng mục)
 const rowBtn = (page, name, btn) => page.evaluate(([name, btn]) => {
-  for (const b of document.querySelectorAll('button')) { if ((b.innerText || '').trim() !== btn) continue; let p = b.parentElement; for (let i = 0; i < 3 && p; i++, p = p.parentElement) if ((p.innerText || '').includes(name) && (p.innerText || '').length < 400) { b.click(); return true; } }
+  for (const b of document.querySelectorAll('button')) { if ((b.innerText || '').trim() !== btn) continue; const p = b.parentElement && b.parentElement.parentElement;   // hàng vendor = nút → vùng nút → hàng
+    if (p && (p.innerText || '').includes(name)) { b.click(); return true; } }
   return false; }, [name, btn]);
 // Phần màn Ngân sách (trước thanh tab dưới; khung chat AI vẫn nằm trong DOM)
 const screenText = async (page) => { const t = await L.text(page); const i = t.indexOf('\nTrang chủ\nKế hoạch'); return i > 0 ? t.slice(0, i) : t; };
@@ -32,7 +33,10 @@ const num = (s) => Number(String(s).replace(',', '.'));
 // Thu JSON mà back thật trả cho các lời gọi /api/vendors/* (để eval biết giá THẬT của từng vendor, không đoán từ chữ đã làm tròn); ovr: ghi đè giá theo id (dữ liệu vendor thiếu giá)
 async function hook(h, W, ovr = {}, byRank = null) {   // byRank: ghi đè giá của N vendor đầu của lời gọi match đầu tiên (theo thứ tự back trả)
   const seen = {}; Object.defineProperty(seen, '_last', { value: [], enumerable: false });   // _last: tên vendor của lời gọi match gần nhất, đúng thứ tự back trả
-  const patch = (o) => { if (Array.isArray(o)) o.forEach(patch); else if (o && typeof o === 'object') { if (typeof o.id === "string" && typeof o.name === "string" && ovr[o.name]) { delete o.price; Object.assign(o, ovr[o.name]); } for (const k of Object.keys(o)) patch(o[k]); } return o; };
+  const byId = {};   // id -> ghi đè (id biết được khi gặp đối tượng có cả id và name); dùng cho bản trả theo id (trạng thái /status)
+  const patch = (o) => { if (Array.isArray(o)) o.forEach(patch); else if (o && typeof o === 'object') {
+    if (typeof o.id === 'string' && typeof o.name === 'string' && ovr[o.name]) { byId[o.id] = ovr[o.name]; delete o.price; Object.assign(o, ovr[o.name]); }
+    for (const k of Object.keys(o)) { if (byId[k] && o[k] && typeof o[k] === 'object') { delete o[k].price; Object.assign(o[k], byId[k]); } patch(o[k]); } } return o; };
   await h.page.route(/\/api\/vendors\//, async (route) => {
     const req = route.request(), u = new URL(req.url());
     if (req.method() === 'OPTIONS') return route.fallback();
