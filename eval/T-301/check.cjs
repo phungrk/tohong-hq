@@ -88,6 +88,8 @@ async function luuVaChot(h, W, cat, name) {
   if (!(await rowBtn(h.page, name, 'Chốt'))) { bad(`không thấy nút "Chốt" ở hàng ${name}`); return false; }
   await poll(async () => ({ ok: (await catItems(W, cat)).some((i) => i.vendor && i.status === 'confirmed') }), 6000); await sleep(h.page, 600); return true;
 }
+const touchAmt = async (h, w) => { const tagged = await h.page.evaluate((w) => { document.querySelectorAll('[data-t301]').forEach((e) => e.removeAttribute('data-t301')); const el = [...document.querySelectorAll('input')].find((i) => i.value !== '' && Math.abs(Number(String(i.value).replace(',', '.')) - w) < 1e-9); if (el) el.setAttribute('data-t301', '1'); return !!el; }, w);
+  if (!tagged) { bad('không thấy ô số tiền của khoản vendor để chạm'); return; } const inp = h.page.locator('[data-t301="1"]'); await inp.focus(); await inp.blur(); };
 const reloadAll = async (h) => { await h.page.reload(); await L.waitText(h.page, /ngày nữa/); await sleep(h.page, 800); };
 
 (async () => {
@@ -139,6 +141,10 @@ const reloadAll = async (h) => { await h.page.reload(); await L.waitText(h.page,
           if (k < 0 || (exp && !new RegExp('[-−]' + esc(exp) + 'tr').test(t.slice(k, k + 80)))) bad(`sheet chi tiết vendor đã chốt: dòng "Dự toán" phải ghi -${exp}tr (dự toán trừ số chốt ${fmt(w1)}tr), đọc: ${t.slice(Math.max(0, k), k + 60).replace(/\s+/g, ' ')}`); }
         // tải lại: server, ô, tab, Đã chốt vẫn đúng
         await reloadAll(h); await checkChot(h, W, 'photography', 'Chụp ảnh + quay phim', P, w1, w1, 'sau tải lại');
+        // H3: chạm ô số tiền rồi rời đi, không gõ gì: số không đổi (10,6 giữ 10,6; không bị làm tròn/ghi lại)
+        await L.goto(h.page, 'ngan-sach/photography'); await L.waitText(h.page, /Mục con/i); await sleep(h.page, 700);
+        await touchAmt(h, w1); await sleep(h.page, 2500);
+        { const it = (await catItems(W, 'photography')).find((i) => i.vendor); if (!it || it.amt !== w1) bad(`chạm ô số tiền rồi rời đi không gõ gì: số lưu thành ${it ? it.amt : '(mất khoản)'}, phải giữ ${w1}`); }
         // sửa tay số tiền của khoản ở Mục con (8): mọi chỗ đi theo số mới (số lưu, dòng hạng mục ở tab, Đã chốt, hàng vendor), vì khoản đã lưu là nguồn duy nhất
         await L.goto(h.page, 'ngan-sach/photography'); await L.waitText(h.page, /Mục con/i); await sleep(h.page, 700);
         { const tagged = await h.page.evaluate((w) => { const el = [...document.querySelectorAll('input')].find((i) => i.value !== '' && Math.abs(Number(String(i.value).replace(',', '.')) - w) < 1e-9); if (el) el.setAttribute('data-t301', '1'); return !!el; }, w1);
@@ -160,6 +166,21 @@ const reloadAll = async (h) => { await h.page.reload(); await L.waitText(h.page,
         await poll(async () => ({ ok: !(await catItems(W, 'makeup')).some((i) => i.vendor) }), 6000);
         await L.goto(h.page, 'ngan-sach'); await L.waitText(h.page, /ĐÃ PHÂN BỔ/); await sleep(h.page, 600); const sc = await screenText(h.page), m = /Đã chốt vendor\s*\n\s*([\d,]+)tr/.exec(sc);
         if (!m || m[1] !== '8') bad(`sau huỷ chốt trang điểm: "Đã chốt vendor" ghi ${m ? m[1] + 'tr' : '(không có)'}, phải 8tr (số của chụp ảnh)`);
+        // H2: vendor còn "Đã chốt" trên máy nhưng khoản vendor_<id> không còn ở server (bấm "Bỏ" ở Mục con): không có khoản thì không có số, ở MỌI chỗ
+        await L.goto(h.page, 'ngan-sach/photography'); await L.waitText(h.page, /Mục con/i); await sleep(h.page, 700);
+        await h.page.evaluate(() => { const b = document.querySelector('button[title="Bỏ"]'); if (b) b.click(); });
+        if (!(await poll(async () => ({ ok: !(await catItems(W, 'photography')).some((i) => i.vendor) }), 8000)).ok) bad('bấm "Bỏ" ở khoản vendor: GET /budget vẫn còn khoản');
+        else for (const phase of ['ngay sau khi Bỏ khoản', 'sau tải lại']) {
+          if (phase !== 'ngay sau khi Bỏ khoản') await reloadAll(h);
+          await L.goto(h.page, 'ngan-sach/photography'); await L.waitText(h.page, /Mục con/i); await sleep(h.page, 900); let sc2 = await screenText(h.page);
+          const row = after(between(sc2, 'VENDOR ĐÃ LƯU', 'MỤC CON') || '', P, []);
+          if (row != null && /Còn dư|Vượt|Khớp dự toán/.test(row)) bad(`${phase}: vendor ${P} còn "Đã chốt" nhưng không còn khoản: hàng vendor vẫn in dòng so dự toán (${row.slice(0, 80)}), phải không có số`);
+          await L.goto(h.page, 'ngan-sach'); await L.waitText(h.page, /ĐÃ PHÂN BỔ/); await sleep(h.page, 700); sc2 = await screenText(h.page);
+          const tr2 = new RegExp('Chụp ảnh \\+ quay phim\\s*\n\\s*[\\d,]+tr\\s*\n\\s*' + esc(P) + '\\s*\n?\\s*([\\d,]+)tr').exec(sc2);
+          if (tr2) bad(`${phase}: dòng hạng mục ghi ${tr2[1]}tr cho ${P} khi không còn khoản (không có số để ghi)`);
+          const q1 = /Đã chốt vendor\s*\n\s*([\d,]+)tr/.exec(sc2);
+          if (q1 && q1[1] !== '0') bad(`${phase}: "Đã chốt vendor" ghi ${q1[1]}tr khi mọi khoản vendor đã bị Bỏ`);
+        }
       } catch (e) { bad('lỗi chạy: ' + String(e.message).split('\n')[0]); } finally { await h.ctx.close(); }
     }
     if (ONLY === 3) {   // ba vendor thật của danh sách chụp ảnh bị ghi đè giá: thiếu cả hai đầu / chỉ có đầu trên 7 / chỉ có đầu dưới 3
@@ -170,6 +191,15 @@ const reloadAll = async (h) => { await h.page.reload(); await L.waitText(h.page,
         await openList(h, 'photography'); const [N0, N1, N2] = seen._last; if (!N2) { bad('danh sách chụp ảnh có dưới 3 vendor'); return; }
         await surfaces(h, seen, 'photography', N0, [N1, N2], 'giá thiếu', true);   // dòng phép so do back tính từ giá gốc, không đo khi giá bị ghi đè
         for (const n of [N0, N1, N2]) { await openList(h, 'photography', n); if (!(await saveFromDetail(h, n))) bad(`không lưu được ${n}`); }
+        // H1: hàng "Vendor đã lưu" và sheet chi tiết ở Ngân sách cũng ghi đúng chữ giá của vendor thiếu đầu (không "0tr–7tr", không "Chưa có giá" khi có một đầu)
+        for (const n of [N0, N1, N2]) {
+          await catScreen(h, 'photography'); const sc = await screenText(h.page), E = priceStr(seen[n], false);
+          const row = after(between(sc, 'VENDOR ĐÃ LƯU', 'MỤC CON') || '', n, [N0, N1, N2].filter((x) => x !== n));
+          if (row == null) bad(`giá thiếu: không thấy ${n} ở "Vendor đã lưu"`); else if (!has(row, E)) bad(`giá thiếu: hàng "Vendor đã lưu" của ${n} ghi khác "${E}" (đọc: ${row.slice(0, 70)})`);
+          if (!(await domClick(h.page, new RegExp('^' + esc(n)), 'button'))) { bad(`giá thiếu: không mở được sheet của ${n}`); continue; }
+          await sleep(h.page, 900); const t = await L.text(h.page), a0 = t.indexOf('Thêm mục con'), sh = a0 < 0 ? '' : t.slice(a0, t.indexOf('Nhờ Tơ Hồng kết nối', a0) > 0 ? t.indexOf('Nhờ Tơ Hồng kết nối', a0) : a0 + 400);
+          if (!has(sh, E)) bad(`giá thiếu: sheet chi tiết vendor đã lưu của ${n} ghi khác "${E}" (đọc: ${sh.replace(/\s+/g, ' ').slice(0, 90)})`);
+        }
         await catScreen(h, 'photography');
         for (const [n, tag] of [[N1, 'chỉ có đầu trên 7'], [N2, 'chỉ có đầu dưới 3'], [N0, 'không có giá']]) {
           if (!(await rowBtn(h.page, n, 'Chốt'))) { bad(`không thấy nút "Chốt" ở ${n} (${tag})`); continue; }
