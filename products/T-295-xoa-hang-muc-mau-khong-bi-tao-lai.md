@@ -22,10 +22,10 @@ Hạng mục mẫu = 11 hạng mục có id `venue, ceremony, photography, jewel
 
 1. **Không có nút xoá ở hạng mục mẫu, nhận bằng id.** Mở chi tiết một hạng mục mẫu bất kỳ trong 11, kể cả khi đã đổi tên (vd Dự phòng đổi thành "Quỹ dự phòng"): màn không có nút "Xoá hạng mục". Người dùng vẫn đổi tên, chỉnh số phân bổ, thêm/xoá mục con như cũ (muốn bỏ Dự phòng thì đặt số phân bổ về 0; không đổi luật rút/trả Dự phòng của T-194).
 2. **Hạng mục tự đặt xoá được và xoá thật.** Mở hạng mục tự đặt, kể cả hạng mục tự đặt mang tên "Dự phòng phát sinh" (id khác mẫu): có nút "Xoá hạng mục". Bấm xong hạng mục mất khỏi tab; sau khi tải lại trang nó vẫn không có ở tab Ngân sách, `GET /budget` không trả nó, và `GET /summary` `budget.spent_tr` bằng tổng `allocated_tr` của `GET /budget`.
-3. **Mọi trạng thái dữ liệu: Trang chủ nói cùng một sự thật với tab.** Với mọi trạng thái ngân sách đã lưu, `GET /summary` `budget.spent_tr` bằng **đúng** tổng `allocated_tr` của danh sách mà `GET /budget` trả cho tab ở cùng thời điểm, và ô Ngân sách ở Trang chủ ghi cùng trạng thái (Cân đối / Còn Xtr / Vượt Xtr) với dòng "Đã phân bổ" của tab. Gồm bốn ca, mỗi ca có eval:
+3. **Mọi trạng thái dữ liệu: Trang chủ nói cùng một sự thật với tab.** Với **mọi trạng thái dữ liệu ngân sách, kể cả chưa từng lưu**, `GET /summary` `budget.spent_tr` bằng **đúng** tổng `allocated_tr` của danh sách mà `GET /budget` trả cho tab ở cùng thời điểm, và ô Ngân sách ở Trang chủ ghi cùng trạng thái (Cân đối / Còn Xtr / Vượt Xtr) với dòng "Đã phân bổ" của tab. Gồm bốn ca, mỗi ca có eval:
    a. Ngân sách đã lưu thiếu hạng mục mẫu (vd thiếu Dự phòng vì đã xoá trước khi sửa): tab vẫn hiện hạng mục đó như cũ; Trang chủ tính cả nó.
    b. Cặp đôi **chưa từng lưu ngân sách** (như mọi cặp đôi mới cho tới lần chỉnh ngân sách đầu): tab hiện ngân sách mặc định theo tổng hồ sơ ("Cân đối"); Trang chủ phải ghi cùng trạng thái, không "Còn 300tr", không trạng thái riêng.
-   c. Tổng đã lưu lệch tổng hồ sơ: tab hiện số đã co theo tổng hồ sơ; Trang chủ dùng cùng số đã co.
+   c. Tổng đã lưu trong `budget.json` lệch tổng hồ sơ (vd lưu 300, hồ sơ 500): tab hiện số đã co theo tổng hồ sơ (500); Trang chủ dùng cùng số đã co, không phải số thô đã lưu (300). Eval dựng ca này bằng cách ghi thẳng `budget.json`, vì đường PATCH hồ sơ co `budget.json` cùng lúc nên không tạo được lệch.
    d. Kết hợp a và c.
    Đây là yêu cầu về kết quả, không về cách cài: đọc không ghi dữ liệu, không cần chờ lần lưu sau, không thêm lần gọi API của front. Không có trạng thái dữ liệu nào cho phép hai bên lệch nhau.
 4. **Không đổi.** `GET /budget` vẫn backfill hạng mục mẫu thiếu (kể cả `honeymoon` ở dữ liệu cũ); `vendors.total`, `category_ids`, `confirmed`, `empty` của `GET /summary` đúng như spec T-293 (đếm theo dữ liệu đã lưu, không backfill), và 5 eval T-293 giữ nguyên kết quả; Ô Khách mời, Kế hoạch; luật `PUT` (T-169 H3.6, giữ khoá lạ).
@@ -44,9 +44,9 @@ Chạy trong `/home/user/tohong-hq`; cần `npm ci` trong hai repo (front: vite 
 | --- | --- | --- |
 | 1 | Hạng mục mẫu (cả 11 id, kể cả đã đổi tên) không có nút "Xoá hạng mục"; hạng mục tự đặt (kể cả mang tên "Dự phòng phát sinh") có (điều 1, 2) | `node eval/T-295/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 1` |
 | 2 | Xoá hạng mục tự đặt bền: sau tải lại tab không còn, `GET /budget` không tạo lại, `spent_tr` = tổng `GET /budget` (điều 2) | `node eval/T-295/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 2` |
-| 3 | Bốn ca dữ liệu (thiếu Dự phòng; chưa từng lưu ngân sách; tổng lệch hồ sơ; thiếu Dự phòng và lệch): `spent_tr` = tổng `GET /budget`, ô Ngân sách Trang chủ cùng trạng thái với tab (điều 3) | `node eval/T-295/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 3` |
+| 3 | Bốn ca dữ liệu a-d (thiếu Dự phòng; chưa từng lưu; tổng lưu lệch hồ sơ dựng bằng ghi thẳng `budget.json`; thiếu Dự phòng và lệch) cộng một ca phụ chốt chặn qua PATCH hồ sơ: `spent_tr` = tổng `GET /budget`, ô Ngân sách Trang chủ cùng trạng thái với tab (điều 3) | `node eval/T-295/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 3` |
 
-Trạng thái trên main hiện tại (đo v2): 1 ĐỎ (reserve đã đổi tên còn nút Xoá), 2 XANH (chốt chặn), 3 ĐỎ ở ca a, b, d ("spent_tr=282/0/188 vs 300/300/200"; Trang chủ "Còn 18tr"/"Còn 300tr"/"Còn 12tr", tab "Cân đối"); ca c riêng đã xanh trên main (giữ làm chốt chặn). Eval 3 dùng thêm tuỳ chọn `noBudget` của `eval/T-285/lib.cjs` (thế giới không lưu ngân sách; không đổi hành vi cũ). Chống lùi: eval T-293 `--only 1..5` và T-290 phải giữ xanh.
+Trạng thái trên main hiện tại (đo v2): 1 ĐỎ (reserve đã đổi tên còn nút Xoá), 2 XANH (chốt chặn), 3 ĐỎ cả bốn ca a, b, c, d (đo: spent_tr 282 / 0 / 300 / 282 so với tab 300 / 300 / 500 / 500; Trang chủ "Còn 18tr" / "Còn 300tr" / "Còn 200tr" / "Còn 218tr", tab "Cân đối"); ca phụ PATCH xanh trên main (chốt chặn). Eval 3 dùng thêm tuỳ chọn `noBudget` của `eval/T-285/lib.cjs` (thế giới không lưu ngân sách; không đổi hành vi cũ). Chống lùi: eval T-293 `--only 1..5` và T-290 phải giữ xanh.
 
 ## Bất biến đề xuất (tầng 2)
 INV-E (`planner/front/budget`): với mọi trạng thái dữ liệu (chưa từng lưu, thiếu hạng mục mẫu, tổng lệch hồ sơ), "đã phân bổ" ở Trang chủ (`GET /summary` `budget.spent_tr` và trạng thái ô Ngân sách) bằng tổng `allocated_tr` của danh sách mà tab Ngân sách hiện; và hạng mục mẫu (nhận bằng id) không có nút xoá. Phủ bởi eval 1 và 3. Đo bằng `check.cjs --only 1` và `--only 3`.
@@ -62,3 +62,6 @@ Capu có muốn người dùng **xoá hẳn** được Dự phòng phát sinh kh
 
 ## Đã sửa v2 (defect T-295-D1, phân xử Chief of Staff)
 Điều 3 v1 chỉ hứa cho ngân sách thiếu Dự phòng, trong khi Giả thuyết và INV-E hứa "luôn": ba cách cài (chỉ bù khi có budget.json / đọc đúng bản GET /budget / trạng thái riêng khi chưa lưu) cho Trang chủ khác nhau ở cặp đôi chưa lưu. v2 chọn phạm vi mọi trạng thái dữ liệu (điều 3 a-d), eval 3 có bốn ca kể cả chưa lưu, eval 1 đo thêm "nhận bằng id". Phương án B giữ nguyên.
+
+## Đã sửa v3 (defect T-295-D2)
+Chữ điều 3 đổi câu dẫn thành "mọi trạng thái dữ liệu, kể cả chưa từng lưu" và điều 3c ghi rõ số thô đã lưu so với số đã co. Eval 3 ca c và d dựng bằng ghi thẳng `budget.json` qua `W.bucket` (c đỏ trên main: spent_tr=300, GET /budget 500); ca PATCH giữ làm ca phụ chốt chặn.

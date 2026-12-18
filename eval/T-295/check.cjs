@@ -4,7 +4,7 @@
 // Spec: products/T-295-xoa-hang-muc-mau-khong-bi-tao-lai.md. Chỉ đo chữ người dùng thấy, thân HTTP và JSON của GET /budget, GET /summary; không đọc mã.
 // 1 = hạng mục mẫu (Dự phòng + 10 hạng mục có vendor, kể cả đã đổi tên) không có nút "Xoá hạng mục"; hạng mục tự đặt (kể cả mang tên "Dự phòng phát sinh") có;
 // 2 = hạng mục tự đặt xoá xong thì mất bền: tab Ngân sách và Trang chủ sau tải lại đều không còn, GET /budget không tạo lại;
-// 3 = mọi trạng thái dữ liệu (thiếu Dự phòng, chưa từng lưu ngân sách, tổng lệch hồ sơ, cả hai): GET /summary budget.spent_tr = tổng allocated_tr của GET /budget, và ô Ngân sách Trang chủ cùng trạng thái (Cân đối/Còn/Vượt) với tab. v2: mở rộng theo defect T-295-D1.
+// 3 = mọi trạng thái dữ liệu: a thiếu Dự phòng, b chưa từng lưu, c tổng đã lưu lệch hồ sơ (ghi thẳng budget.json), d a+c, và một ca phụ chốt chặn qua PATCH: GET /summary budget.spent_tr = tổng allocated_tr của GET /budget, và ô Ngân sách Trang chủ cùng trạng thái (Cân đối/Còn/Vượt) với tab. v2: mở rộng theo defect T-295-D1.
 const L = require('../T-285/lib.cjs');
 const a = process.argv.slice(2), arg = n => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : null; };
 const REPO = arg('--repo') || process.env.TOHONG_FRONT_REPO || process.cwd(), BACK = arg('--back') || process.env.TOHONG_BACK_REPO || '/home/user/tohong-back', ONLY = Number(arg('--only'));
@@ -63,14 +63,23 @@ async function poll(fn, ms = 4000) { const t0 = Date.now(); let v; while (Date.n
       } finally { await h.ctx.close(); }
     }
     if (ONLY === 3) { // "cùng một sự thật": mọi trạng thái dữ liệu, spent_tr và trạng thái ô Ngân sách bằng cái GET /budget đưa cho tab
+      // Dựng lệch THẬT bằng W.bucket: PATCH hồ sơ co budget.json cùng lúc nên không tạo được lệch; ở đây ghi budget.json với tổng cũ (300, hạng mục co về 300) khi hồ sơ giữ tổng mới (500).
+      const skew = async (W, dropReserve) => {
+        const key = `data/couples/${W.cid}/budget.json`; const doc = JSON.parse(W.bucket.data.get(key));
+        const k = 300 / (Number(doc.total_tr) || 300);
+        doc.categories = doc.categories.filter(c => !(dropReserve && c.id === 'reserve')).map(c => ({ ...c, allocated_tr: Math.round((Number(c.allocated_tr) || 0) * k) }));
+        doc.total_tr = 300; W.bucket.data.set(key, JSON.stringify(doc));
+      };
+      const GUESTS = [{ side: 'trai', status: 'yes', count: 10 }];
       const cases = [
-        ['ngân sách đã lưu thiếu Dự phòng (dữ liệu cũ)', {}, async (W) => { await W.putBudget((cats) => { const i = cats.findIndex(c => c.id === 'reserve'); if (i >= 0) cats.splice(i, 1); }); }],
-        ['chưa từng lưu ngân sách (như sau onboarding)', { noBudget: true }, async () => {}],
-        ['tổng đã lưu lệch tổng hồ sơ (hồ sơ đổi 300 -> 500 sau khi lưu)', {}, async (W) => { await W.call('PATCH', `/api/couples/${W.cid}`, { budget: 500 }); }],
-        ['thiếu Dự phòng và tổng lệch hồ sơ', {}, async (W) => { await W.putBudget((cats) => { const i = cats.findIndex(c => c.id === 'reserve'); if (i >= 0) cats.splice(i, 1); }); await W.call('PATCH', `/api/couples/${W.cid}`, { budget: 200 }); }],
+        ['a: ngân sách đã lưu thiếu Dự phòng (dữ liệu cũ)', {}, async (W) => { await W.putBudget((cats) => { const i = cats.findIndex(c => c.id === 'reserve'); if (i >= 0) cats.splice(i, 1); }); }],
+        ['b: chưa từng lưu ngân sách (như sau onboarding)', { noBudget: true }, async () => {}],
+        ['c: tổng đã lưu 300 lệch tổng hồ sơ 500 (dựng bằng ghi thẳng budget.json)', { budget: 500 }, async (W) => { await skew(W, false); }],
+        ['d: thiếu Dự phòng và tổng đã lưu 300 lệch hồ sơ 500 (ghi thẳng budget.json)', { budget: 500 }, async (W) => { await skew(W, true); }],
+        ['phụ (chốt chặn): hồ sơ đổi 300 -> 500 qua PATCH, đường ghi chung co cả hai cùng lúc', {}, async (W) => { await W.call('PATCH', `/api/couples/${W.cid}`, { budget: 500 }); }],
       ];
       for (const [label, wo, setup] of cases) {
-        const W = await L.world(BACK, { guests: [{ side: 'trai', status: 'yes', count: 10 }], ...wo });
+        const W = await L.world(BACK, { guests: GUESTS, ...wo });
         await setup(W);
         const h = await L.open(browser, base, W);
         try {
