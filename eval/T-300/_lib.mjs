@@ -3,10 +3,10 @@
 //
 // HỢP ĐỒNG DỮ LIỆU (spec T-300): vendor có lịch THẬT khi bản ghi pool có `availabilitySource` (chuỗi không rỗng) VÀ `availability` là mảng tháng (1-12) không rỗng.
 // Mọi vendor khác (kể cả 691 vendor hiện có: availability đủ 12 tháng, không availabilitySource) là "chưa xác nhận lịch".
-import { stampedBack, loadModules, imp, setNow, restoreNow, coupleProfile, CID, AUTH, doc, chat, tab, reporter, candBlock, guidance, chatTurn, openDetail, fakeLLM } from "../T-172/_lib.mjs";
+import { stampedBack, loadModules, imp, setNow, restoreNow, coupleProfile, CID, AUTH, reporter, candBlock, guidance, chatTurn, openDetail, fakeLLM, MSG_BY_CAT } from "../T-172/_lib.mjs";
+import { tab } from "../T-159/_lib.mjs";
 import { makeTwins } from "../invariants/planner/vendor/_twin.mjs";
-export { stampedBack, loadModules, imp, setNow, restoreNow, coupleProfile, CID, AUTH, tab, reporter, candBlock, guidance, chatTurn, openDetail, fakeLLM };
-export { MSG_BY_CAT } from "../T-172/_lib.mjs";
+export { stampedBack, loadModules, imp, setNow, restoreNow, coupleProfile, CID, AUTH, tab, reporter, candBlock, guidance, chatTurn, openDetail, fakeLLM, MSG_BY_CAT };
 
 export const CONFIRMED = (months) => ({ availability: months, availabilitySource: "vendor_confirmed", availabilityAsOf: "2026-12" });
 export const UNCONFIRMED = () => ({ availability: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], __noSource: true });   // y hệt 691 vendor hiện có
