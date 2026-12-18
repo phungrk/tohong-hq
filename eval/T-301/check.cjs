@@ -21,7 +21,7 @@ const pickPicker = (page, name) => page.evaluate((name) => {
   if (el) { el.click(); return true; } return false; }, name);
 
 // Mở danh sách của hạng mục cat; anchor = vendor mở chi tiết rồi so sánh với others. Kiểm chữ giá của từng vendor ở từng bề mặt.
-async function surfaces(h, seen, cat, anchor, others, lab) {
+async function surfaces(h, seen, cat, anchor, others, lab, noBasis = false) {
   const names = [anchor, ...others]; const E = (n) => priceStr(seen[n] || {}, cat === 'venue' && !!(seen[n] || {}).price_basis);
   await openList(h, cat, anchor);
   for (const n of names) if (!seen[n]) { bad(`${lab}: back không trả vendor ${n}`); return; }
@@ -31,7 +31,7 @@ async function surfaces(h, seen, cat, anchor, others, lab) {
   await sleep(h.page, 1200); t = await L.text(h.page); const det = between(t, 'CHI TIẾT VENDOR', 'PHÂN TÍCH AI');
   if (!det) bad(`${lab}: không thấy thẻ chi tiết`); else if (!has(det, E(anchor))) bad(`${lab}: chi tiết ${anchor} không ghi giá "${E(anchor)}" (đọc: ${det.replace(/\s+/g, ' ').slice(-90)})`);
   const bs = /(?:Giá ước tính: )?(?:giá đến|≈) [^\n]*/.exec(between(t, 'PHÂN TÍCH AI', 'GIỚI THIỆU') || '');   // dòng phép so ngân sách của chi tiết: số vendor trong đó phải là một đầu của khoảng
-  if (bs) { const left = bs[0].split(' so với ')[0]; const ends = [seen[anchor].priceMin, seen[anchor].priceMax].filter((x) => x != null).map(fmt);
+  if (bs && !noBasis) { const left = bs[0].split(' so với ')[0]; const ends = [seen[anchor].priceMin, seen[anchor].priceMax].filter((x) => x != null).map(fmt);
     for (const m of left.matchAll(/(?:giá đến|≈) (\d+(?:,\d)?)tr/g)) if (!ends.includes(m[1])) bad(`${lab}: dòng phép so của chi tiết ${anchor} nêu ${m[1]}tr, không phải đầu nào của khoảng ${E(anchor)}`); }
   if (!(await domClick(h.page, /^So sánh$/, 'button'))) { bad(`${lab}: chi tiết không có nút "So sánh"`); return; }
   await sleep(h.page, 1500); t = await L.text(h.page); const pk = between(t, 'Chọn tối đa', 'vendor\nCHÀO MỪNG');
@@ -162,7 +162,7 @@ const reloadAll = async (h) => { await h.page.reload(); await L.waitText(h.page,
       try {
         if (!(await L.waitText(h.page, /ngày nữa/))) { bad('Trang chủ không hiện'); return; }
         await openList(h, 'photography'); const [N0, N1, N2] = seen._last; if (!N2) { bad('danh sách chụp ảnh có dưới 3 vendor'); return; }
-        await surfaces(h, seen, 'photography', N0, [N1, N2], 'giá thiếu');
+        await surfaces(h, seen, 'photography', N0, [N1, N2], 'giá thiếu', true);   // dòng phép so do back tính từ giá gốc, không đo khi giá bị ghi đè
         for (const n of [N0, N1, N2]) { await openList(h, 'photography', n); if (!(await saveFromDetail(h, n))) bad(`không lưu được ${n}`); }
         await catScreen(h, 'photography');
         for (const [n, tag] of [[N1, 'chỉ có đầu trên 7'], [N2, 'chỉ có đầu dưới 3'], [N0, 'không có giá']]) {
