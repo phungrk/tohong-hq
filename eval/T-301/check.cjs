@@ -86,14 +86,16 @@ async function checkChot(h, W, cat, vname, want, totalWant, lab) {
         if (row == null) bad('hạng mục chụp ảnh không hiện PEGASUS STUDIO ở "Vendor đã lưu" sau khi lưu');
         else if (!has(row, E)) bad(`hàng "Vendor đã lưu" của PEGASUS STUDIO ghi giá khác "${E}" (đọc: ${row.slice(0, 70)})`);
         if (!(await domClick(h.page, /^PEGASUS STUDIO/, 'button'))) bad('không mở được sheet chi tiết vendor đã lưu'); else {
-          await sleep(h.page, 1000); const t = await L.text(h.page); const sh = between(t, 'Bỏ ', null) || t;
-          if (!/Dự toán:/.test(t)) bad('sheet chi tiết vendor đã lưu không hiện dòng "Dự toán"');
-          const head = (/PEGASUS STUDIO[\s\S]{0,260}/.exec(t.slice(t.indexOf('Dự toán') - 700, t.indexOf('Dự toán') + 80)) || [''])[0]; void sh;
-          if (!has(t.slice(Math.max(0, t.indexOf('Dự toán') - 900), t.indexOf('Dự toán') + 80), E)) bad(`sheet chi tiết vendor đã lưu của PEGASUS STUDIO không ghi giá "${E}" (đọc: ${head.replace(/\s+/g, ' ').slice(0, 80)})`);
+          await sleep(h.page, 1000); const t = await L.text(h.page); const k = t.lastIndexOf('Dự toán:');
+          if (k < 0) bad('sheet chi tiết vendor đã lưu không hiện dòng "Dự toán"');
+          else if (!has(t.slice(Math.max(0, k - 260), k), E)) bad(`sheet chi tiết vendor đã lưu của PEGASUS STUDIO không ghi giá "${E}" (đọc: ${t.slice(Math.max(0, k - 120), k).replace(/\s+/g, ' ')})`);
         }
-        // nhà hàng: ghi theo bàn, cùng chữ ở mọi bề mặt
-        const vn = Object.values(seen).filter((v) => v.price_basis && v.priceMin != null);
-        void vn;
+        // nhà hàng: giá theo bàn, cùng chữ ở mọi bề mặt (lấy 3 vendor đầu của danh sách thật có nguồn giá theo bàn)
+        await L.goto(h.page, 'ngan-sach/venue'); await L.waitText(h.page, /Mục con/i);
+        await domClick(h.page, /^Tìm /, 'button'); await L.waitText(h.page, /GỢI Ý PHÙ HỢP/, 9000); await sleep(h.page, 800);
+        const vn = seen._last.filter((n) => seen[n] && seen[n].price_basis && seen[n].priceMin != null);
+        if (vn.length < 3) bad(`nhà hàng: dữ liệu thật không có đủ 3 vendor giá theo bàn trong danh sách đầu (có ${vn.length})`);
+        else await surfaces(h, seen, 'venue', vn[0], vn.slice(1, 3), 'nhà hàng');
       } catch (e) { bad('lỗi chạy: ' + String(e.message).split('\n')[0]); } finally { await h.ctx.close(); }
     }
   });
