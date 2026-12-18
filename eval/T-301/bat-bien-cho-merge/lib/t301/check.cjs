@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Bản chụp cố định của eval/T-301/check.cjs (spec v2) cho bất biến T-301; không sửa cho khớp code.
+// Bản chụp cố định của eval/T-301/check.cjs (spec v2, qua Spec Gate 2026-12-19) cho bất biến T-301 inv-016/017; không sửa cho khớp code.
 // T-301 eval tầng 1. Dùng: node eval/T-301/check.cjs --repo <tohong-front> --back <tohong-back> --only <1..3>   (in PASS hoặc FAIL <lý do>; thoát 0/1; 2 = không chạy được)
 // Thế giới = eval/T-285/lib.cjs (vite dev của front + Chromium + code THẬT của back, pool vendor thật, R2 giả). Đo: chữ người dùng thấy, giá trị ô số tiền mục con, JSON GET /budget.
 // Spec: products/T-301-gia-vendor-nhat-quan.md.
