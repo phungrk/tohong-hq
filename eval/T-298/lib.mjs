@@ -75,18 +75,20 @@ export async function chat({ message, reply = () => ["Chào anh chị."], env: e
   return { raw, events, visible, stored: contents.join("\n"), wire, system: lastSystem };
 }
 
-// Những gì cặp đôi không bao giờ được thấy (tiêu chí 1). Trả mảng tên mẫu vi phạm.
+// Chữ kỹ thuật (định nghĩa HẸP, duy nhất; spec mục Hành vi). Trả mảng tên mẫu còn sót trong văn bản cặp đôi thấy được.
+// KHÔNG tính: bảng GFM, chữ đậm, rào ```markdown hay rào trống có nội dung thường, câu có dấu ngoặc kép như Gói "Basic": 15 triệu, chữ "agent" không có "-" đứng sau một từ.
 export function leaks(text) {
   const t = String(text ?? "");
   const rules = [
     ["khối debug (MATCHING DEBUG / 🔍)", /MATCHING\s*DEBUG|🔍/i],
-    ["dòng kỹ thuật bộ ghép (step:/profile_sent/matcher_result/total_pool/passed_filters/latency_ms/intent:/domains:)", /\b(profile_sent|profile_error|matcher_result|total_pool|passed_filters|latency_ms)\b|^\s*(step|intent|domains)\s*:/im],
-    ["nhãn agent (<từ>-agent, subagent, orchestrator)", /\b[\p{L}]+[-\s]agent\b|\bsub-?agent\b|\borchestrator\b/iu],
-    ["rào mã ``` (khối kỹ thuật)", /```/],
-    ["khoá JSON dạng \"tên\":", /"[A-Za-z_][A-Za-z0-9_]*"\s*:/],
+    ["tên trường bộ ghép (profile_sent, profile_error, matcher_result, total_pool, passed_filters, latency_ms)", /\b(profile_sent|profile_error|matcher_result|total_pool|passed_filters|latency_ms)\b/],
+    ["nhãn agent (<từ>-agent, subagent, orchestrator)", /[\p{L}]+-agent\b|\bsub-?agent\b|\borchestrator\b/iu],
+    ["rào ```json", /```[ \t]*json\b/i],
+    ["khối JSON hồ sơ ({ rồi >= 2 dòng khoá \"x\":)", /^[ \t]*[{[][ \t]*\n(?:[ \t]*"[^"\n]+"[ \t]*:[^\n]*\n){2,}/m],
   ];
   return rules.filter(([, re]) => re.test(t)).map(([n]) => n);
 }
+export const norm = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
 
 export function check(fails, ok, msg) { out(`${ok ? "  ok " : "  XX "}${msg}`); if (!ok) fails.push(msg); }
 export function done(fails) {
@@ -99,5 +101,6 @@ export function profileJsonFrom(system) {
   return m ? m[1] : "{\n  \"couple\": {\n    \"bride_name\": \"Lan\"\n  }\n}";
 }
 export const LEAK_BLOCK = "```\n🔍 MATCHING DEBUG\nstep: matcher_called\nintent: {\"shouldMatch\":true}\nprofile_sent:\n{\n  \"category\": \"photo\",\n  \"guest_count\": 200\n}\nmatcher_result:\n  total_pool: 40\n  passed_filters: 12\n```\n";
+export const JSON_PROFILE = "{\n  \"couple\": {\n    \"bride_name\": \"Lan\"\n  },\n  \"budget\": 300000000\n}";
 export const CLEAN = "Studio chụp ảnh phù hợp ngân sách 20 triệu thường là gói ngoại cảnh một buổi. Anh chị muốn mình gợi ý tiêu chí chọn không ạ?";
 export const split = (s, n) => { const o = []; for (let i = 0; i < s.length; i += n) o.push(s.slice(i, i + n)); return o; };
