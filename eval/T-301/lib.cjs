@@ -38,7 +38,7 @@ async function hook(h, W, ovr = {}) {
     if (req.method() === 'OPTIONS') return route.fallback();
     let body; try { body = req.postDataJSON(); } catch { body = undefined; }
     const r = await W.call(req.method(), u.pathname + u.search, body);
-    const j = patch(r.json); const vs = j && (j.vendors || (j.vendor ? [j.vendor] : []));
+    const j = patch(r.json); const vs = j && (Array.isArray(j.vendors) ? j.vendors : (j.vendor ? [j.vendor] : []));
     for (const v of vs || []) if (v && v.name) seen[v.name] = { id: v.id, name: v.name, priceMin: v.priceMin ?? v.price ?? null, priceMax: v.priceMax ?? null, price_basis: v.price_basis };
     return route.fulfill({ status: r.status, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify(j === null ? {} : j) });
   });
