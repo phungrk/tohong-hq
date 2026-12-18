@@ -1,7 +1,7 @@
 // T-304 eval đối kháng (tầng 3), điều 1 spec T-299: "mỗi hạng mục một dòng `- <name>: <allocated_tr>tr`", khối kết thúc ở dòng trống trước khối `## ` kế tiếp.
 // Input phá: hạng mục tự đặt (tên do cặp đôi gõ, PUT /budget nhận nguyên) có ký tự xuống dòng giả dạng dòng trạng thái và tiêu đề khối.
 // Mong đợi: khối vẫn đúng một dòng `Trạng thái:` (= tab), không có dòng `## ` giả sinh từ tên, số hạng mục = tab.
-// Chạy: node eval/T-304/adv-03-ten-hang-muc-xuong-dong.mjs [--back <tohong-back>]. In PASS / FAIL.
+// Chạy: node eval/T-304/adv-04-ten-hang-muc-xuong-dong.mjs [--back <tohong-back>]. In PASS / FAIL.
 import { world, budgetBlock, expectFromTab, done } from "../T-299/lib299.mjs";
 const fails = [];
 const W = await world({ budget: 300 });
