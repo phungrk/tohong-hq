@@ -30,6 +30,7 @@ Chữ giá `G(v)`:
 
 Giữ nguyên, không thuộc điều 1 (chữ có mốc riêng, không là "giá của vendor lúc này"): câu "Bạn đã lưu lúc …/giá đã cập nhật" (ghi mốc lúc lưu); câu tóm tắt chung của danh sách "giá dao động …" (gộp nhiều vendor, loại giá ước tính theo bất biến planner/vendor); dòng phép so ngân sách do back tính ở chi tiết ("Giá ước tính: giá đến Xtr so với …" hoặc "≈ Xtr/bàn × N bàn = …"): **số X đứng sau "giá đến" hoặc "≈" phải là một trong hai đầu `fmt(a)`, `fmt(b)`** của vendor (hiện đã đúng, thành ràng buộc).
 Không thêm nhãn nguồn giá ("giá marry.vn", "ước tính theo hạng mục"…) ở bất kỳ màn cặp đôi nào (ADR-099). Việc "ước tính" được nói bởi tiền tố "Giá ước tính:" của dòng phép so (đã có) và vì số chốt sửa tay được (điều 3).
+Vendor thiếu đầu giá cũng theo `G` ở **cả bảy chỗ**, kể cả hàng "Vendor đã lưu" và sheet ở Ngân sách: chỉ có đầu trên 7 → "Đến 7tr" (không "0tr–7tr", không "Chưa có giá"); chỉ có đầu dưới 3 → "Từ 3tr"; không đầu nào → "Chưa có giá". Đầu dưới rỗng không bao giờ bị coi là 0 khi in giá.
 `G` dùng giá hiện có trong bản ghi vendor ở chỗ đó (bản chụp lúc lưu cho các màn Ngân sách); không thêm lời gọi API.
 
 ### Điều 2 · Số tiền chốt: một số xác định
@@ -48,6 +49,10 @@ Trong hạng mục (không phải nhà hàng), sau khi chốt vendor V có số 
 5. sheet chi tiết vendor đã lưu, dòng "Dự toán: dtr · x": `x = s - d` (hoặc `S(v) - d` khi chưa chốt), in có dấu như `fmtTr` (`-19,4tr` khi còn dư).
 Huỷ chốt: khoản và số của nó biến mất khỏi 1–3; tổng "Đã chốt" bằng tổng các khoản còn lại. Chốt vendor khác trong cùng hạng mục thay khoản cũ (như hiện nay).
 
+**Vendor còn "Đã chốt" trên máy nhưng không còn khoản `vendor_<id>` ở server** (cặp đôi bấm "Bỏ" ở Mục con, hoặc đồng bộ lúc chốt lỗi): **không có khoản thì không có số**, ở mọi chỗ cùng lúc: dòng hạng mục ở tab ghi tên vendor và **không** kèm số; hàng vendor trong "Vendor đã lưu" **không** có dòng so dự toán; sheet không có dòng "Dự toán"; "Đã chốt" không tính vendor này. Không dùng `S(v)` làm số dự phòng. Không tự tạo lại khoản khi mở màn (INV-003); trạng thái "Đã chốt" giữ nguyên. Đúng ngay sau khi Bỏ và sau tải lại.
+
+**Chạm ô số tiền rồi rời đi mà không gõ gì thì số không đổi** (10,6 giữ 10,6; không làm tròn, không ghi lại). Chỉ khi người dùng đổi giá trị ô mới ghi số mới (ô vẫn nhận số nguyên khi gõ).
+
 Vendor thiếu giá: chốt vẫn được; khoản có `amt` = S(v) (0, hoặc đầu còn lại); ô hiện số đó; dòng hạng mục theo điều 3.2; không "tr" trơ, không NaN/undefined.
 
 ## Ràng buộc (vòi)
@@ -65,8 +70,8 @@ Chạy trong `/home/user/tohong-hq`; cần `npm ci` ở hai repo (front: vite + 
 | # | Tiêu chí (có/không) | Eval |
 | --- | --- | --- |
 | 1 | Cùng vendor, cùng chữ `G(v)` ở danh sách, thẻ chọn so sánh, bảng so sánh, câu "Nếu ưu tiên tiết kiệm", chi tiết, hàng "Vendor đã lưu", sheet vendor đã lưu; dòng phép so nêu một đầu của khoảng; chụp ảnh và nhà hàng (điều 1) | `node eval/T-301/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 1` |
-| 2 | Chốt vendor có khoảng giá: số lưu = ô Mục con = dòng hạng mục tab = "Còn dư/Vượt" = "Dự toán" sheet = số trong "Đã chốt"; trước/sau chốt, sau tải lại, sau sửa tay thành 8, chốt hạng mục thứ hai (tổng), huỷ chốt (điều 2, 3) | `node eval/T-301/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 2` |
-| 3 | Vendor thiếu đầu giá (không đầu / chỉ đầu trên 7 / chỉ đầu dưới 3, ghi đè giá của 3 vendor thật ở lời trả của back): chữ giá giống nhau ở mọi màn; chốt ghi 0 / 7 / 3, không "tr" trơ, dòng hạng mục không in số khi 0 (điều 1, 3) | `node eval/T-301/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 3` |
+| 2 | Chốt vendor có khoảng giá: số lưu = ô Mục con = dòng hạng mục tab = "Còn dư/Vượt" = "Dự toán" sheet = số trong "Đã chốt"; trước/sau chốt, sau tải lại; chạm ô rồi rời đi giữ 10,6; sửa tay thành 8; chốt hạng mục thứ hai (tổng); huỷ chốt; Bỏ khoản khi vendor còn "Đã chốt" thì không số ở mọi chỗ, trước và sau tải lại (điều 2, 3) | `node eval/T-301/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 2` |
+| 3 | Vendor thiếu đầu giá (không đầu / chỉ đầu trên 7 / chỉ đầu dưới 3, ghi đè giá của 3 vendor thật ở lời trả của back): chữ giá giống nhau ở mọi màn kể cả hàng "Vendor đã lưu" và sheet ở Ngân sách; chốt ghi 0 / 7 / 3, không "tr" trơ, dòng hạng mục không in số khi 0 (điều 1, 3) | `node eval/T-301/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 3` |
 
 Trạng thái trên main hiện tại (đo): 1 ĐỎ (thẻ chọn, bảng so sánh, hàng đã lưu, sheet chỉ ghi đầu thấp; nhà hàng "4,5tr/bàn" so với "4,5tr–7,2tr/bàn"), 2 ĐỎ (dòng hạng mục 5tr so với 10,6tr; Còn dư 25tr so với 19,4tr; sửa tay thành 8 không kéo theo tổng; làm tròn 3,25 so với 3,3), 3 ĐỎ (Chưa có giá/Đến 7tr; chốt chỉ-đầu-trên ghi 3,5 thay 7). Cả ba XANH trên một bản mẫu dựng thử đúng spec này trên main (đã gỡ, không nộp): eval không đòi điều bất khả. Eval 3 ghi đè giá chỉ ở lời trả `/api/vendors/*` trong trình duyệt, không đổi back; không đo dòng phép so ở eval 3 (do back tính từ giá gốc).
 
@@ -82,7 +87,14 @@ Hai file gọi bản chụp cố định ở `lib/t301/`; Chief đưa vào bể 
 - Không thêm nhãn nguồn giá hay nhãn "ước tính" mới ở app cặp đôi (ADR-099, Capu đã quyết); muốn nhãn thì là quyết định riêng.
 - Không đổi công thức nhà hàng (theo bàn, T-045) và luật chốt nhà hàng.
 - Không migration: khoản đã lưu với `amt` lẻ chưa làm tròn (vd 3,25) giữ nguyên số đã lưu; mọi chỗ hiện `fmt(amt)` của số đó (tổng theo `amt` đã lưu nên vẫn khớp từng khoản).
-- Không đổi luật sửa tay ô số tiền (số nguyên) ngoài việc mọi chỗ đi theo khoản đã lưu.
+- Không đổi luật gõ ô số tiền (số nguyên); chỉ thêm: chạm-rời không đổi số, và mọi chỗ đi theo khoản đã lưu.
+- Eval cũ `eval/T-192/check_3_khoang_gia_dau_rong.cjs` khoá hành vi ngược điều 1 (thẻ chọn/bảng so sánh chỉ một giá "4tr", cấm "Từ|Đến"): **sẽ lỗi thời khi T-301 merge** (không chạy lại, không sửa; Chief ghi ADR lúc đó). `eval/T-175/adv-02` chỉ kiểm chuỗi con nên không xung đột.
 
 ## Câu hỏi mở
-Một câu cho Capu: khi chốt vendor có khoảng giá (vd 5tr–16,2tr), ngân sách nên ghi **trung điểm** (10,6tr), **đầu thấp** (5tr) hay **để người dùng nhập**? Spec chọn **trung điểm** (giữ số app đang ghi, làm tròn 1 chữ số; người dùng vẫn sửa được ở Mục con). Nếu Capu chọn đầu thấp hay đầu cao thì chỉ đổi điều 2 và eval 2, 3 (`chotAmt`); nếu chọn "để người dùng nhập" thì khoản mới ghi 0 và đổi điều 3 (thành tính năng khác, bậc B vẫn đủ). Không trả lời thì giữ trung điểm.
+Không. Điều 2 (trung điểm) Capu đã quyết ở ADR-200 (`decisions/2026-12-18-adr-200-t301-chot-vendor-ghi-trung-diem.md`).
+
+## Đã sửa v2 (defect T-301-D1)
+- H1: eval 3 đo thêm hàng "Vendor đã lưu" và sheet với vendor thiếu đầu; điều 1 ghi rõ chữ ("Đến 7tr", không "0tr–7tr"/"Chưa có giá" khi có một đầu).
+- H2: điều 3 chốt cách hiểu duy nhất: không có khoản thì không có số ở mọi chỗ; eval 2 thêm ca Bỏ khoản, kiểm ngay và sau tải lại.
+- H3: điều 3 thêm "chạm ô rồi rời đi không đổi số"; eval 2 chạm-rời ô 10,6 trước khi sửa tay.
+- Ghi eval T-192 lỗi thời; câu hỏi mở đóng theo ADR-200.
