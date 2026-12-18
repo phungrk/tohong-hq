@@ -11,7 +11,7 @@ const REPO = arg('--repo') || process.env.TOHONG_FRONT_REPO || process.cwd(), BA
 const fails = []; const bad = (m) => fails.push(m);
 const MAU = ['reserve', 'venue', 'ceremony', 'photography', 'jewelry', 'attire', 'decor', 'makeup', 'transport', 'stationery', 'honeymoon'];
 const CUSTOM = { id: 'c1700000000000', name: 'Hạng mục mới', pct: 0, priority: null, allocated_tr: 5, items: [] };
-const DELETE = /Xoá hạng mục/;
+const DELETE = /Xoá hạng mục/i;
 // Màn chào của onboarding phủ lên app trong thế giới giả; bấm bằng DOM để không bị nó chặn.
 const domClick = (page, re) => page.evaluate((src) => { const r = new RegExp(src); const b = [...document.querySelectorAll('button')].find(x => r.test(x.innerText || '')); if (b) { b.click(); return true; } return false; }, re.source);
 const sum = (cats) => cats.reduce((s, c) => s + (Number(c.allocated_tr) || 0), 0);
@@ -32,7 +32,7 @@ async function poll(fn, ms = 4000) { const t0 = Date.now(); let v; while (Date.n
         if (!(await L.waitText(h.page, /ngày nữa/))) { bad('Trang chủ không hiện'); return; }
         for (const id of [...MAU, CUSTOM.id]) {
           await L.goto(h.page, 'ngan-sach/' + id);
-          const t = await L.waitText(h.page, /Mục con/);
+          const t = await L.waitText(h.page, /Mục con/i);
           if (!t) { bad(`mở hạng mục ${id}: không thấy mục "Mục con"`); continue; }
           const has = DELETE.test(t);
           if (id === CUSTOM.id && !has) bad('hạng mục tự đặt phải có nút "Xoá hạng mục"');
@@ -47,7 +47,7 @@ async function poll(fn, ms = 4000) { const t0 = Date.now(); let v; while (Date.n
       try {
         if (!(await L.waitText(h.page, /ngày nữa/))) { bad('Trang chủ không hiện'); return; }
         await L.goto(h.page, 'ngan-sach/' + CUSTOM.id);
-        if (!(await L.waitText(h.page, /Mục con/))) { bad('không mở được hạng mục tự đặt'); return; }
+        if (!(await L.waitText(h.page, /Mục con/i))) { bad('không mở được hạng mục tự đặt'); return; }
         if (!(await domClick(h.page, DELETE))) { bad('hạng mục tự đặt không có nút "Xoá hạng mục"'); return; }
         const gone = await poll(async () => ({ ok: !(await W.getBudget()).categories.some(c => c.id === CUSTOM.id) }), 6000);
         if (!gone.ok) { bad('xoá hạng mục tự đặt: server vẫn còn hạng mục sau 6 giây'); return; }
