@@ -2,7 +2,7 @@
 // và việc hoàn lượt giữ như T-223/T-225" (T-225: "đã trả nội dung" = có chữ AI không phải khoảng trắng → KHÔNG hoàn lượt).
 // Input phá: luồng đứt giữa một DÒNG tư vấn (chưa có "\n"), trường hợp thường gặp nhất với Gemini.
 // Mong đợi: chữ tư vấn đã đến hiện ra, được lưu, TRƯỚC sự kiện error; lượt dùng thử KHÔNG được hoàn (giống trước T-298).
-import { chat, check, done } from "./adv-lib.mjs";
+import { chat, check, done } from "./lib-adv.mjs";
 const fails = [];
 const CASES = {
   "một dòng chưa xuống dòng": ["Chào anh chị, ngân sách 300 triệu ", "cho 200 khách thì phần tiệc nên"],

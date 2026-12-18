@@ -1,4 +1,4 @@
-// Khung eval đối kháng T-305 (adversary): chạy handleCoupleChat thật qua worker.js của tohong-back, offline.
+// Thư viện (không phải eval) cho inv-011 planner/back/chat, chép từ eval/T-305/lib-adv.mjs (adversary T-305).
 // LLM là fetch giả (Gemini SSE): parts = các đoạn chữ, cut = đứt giữa chừng sau đoạn cuối. Có seed gói dùng thử để soi hoàn lượt.
 // Repo back: TOHONG_BACK_REPO, rồi ../tohong-back cạnh gốc HQ.
 import fs from "node:fs";

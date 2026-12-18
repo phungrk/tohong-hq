@@ -3,7 +3,7 @@
 // Input phá: hồ sơ JSON trần mà một GIÁ TRỊ chuỗi chứa dấu ngoặc nhọn (ghi chú của cặp đôi, vd "note": "mâm quả {5 hay 7}" hay "x}").
 // (a) chuỗi có "}" lẻ: bộ lọc đếm ngoặc trong chuỗi, đóng khối sớm → phần sau của hồ sơ (dòng khoá, "}") lộ.
 // (b) chuỗi có "{" lẻ: khối không bao giờ đóng → lời tư vấn SAU hồ sơ bị nuốt tới hết luồng.
-import { chat, split, check, done } from "./adv-lib.mjs";
+import { chat, split, check, done } from "./lib-adv.mjs";
 const fails = [];
 const ADVICE = "Phần tiệc nên chiếm khoảng 45% ngân sách.\n";
 const KEYLINE = /^[ \t]*"[^"\n]*"[ \t]*:/m;
