@@ -49,6 +49,9 @@ export async function world(o = {}) {
   W.putBudget = async (mutate) => { const d = await W.getBudget(); const cats = d.categories.map((c) => ({ id: c.id, name: c.name, pct: c.pct, priority: c.priority, allocated_tr: c.allocated_tr, items: c.items || [] })); if (mutate) mutate(cats); return W.call("PUT", `${C}/budget`, { total_tr: d.total_tr, guests: d.guests, mung_tr: d.mung_tr ?? 0, categories: cats }); };
   // Ghi thẳng budget.json (dựng ca mà đường PATCH/PUT không tạo được).
   W.rawBudget = (doc) => bucket.put(`data/couples/${W.cid}/budget.json`, JSON.stringify(doc));
+  // gói đang hoạt động: bỏ giới hạn dùng thử 3 tin (không liên quan tới thứ đo)
+  const { makeSubscriptionStore } = await imp("lib/subscriptionStore.js");
+  await makeSubscriptionStore(env).activate(W.cid, "m12", { by: "eval-t299" });
   if (!o.noBudget) await W.putBudget();
   // Một lượt chat. Trả system prompt gửi provider (rỗng nếu không thấy), và mọi thân đã gửi.
   W.chat = async (message, context) => {
