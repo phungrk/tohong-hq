@@ -34,6 +34,10 @@ COLUMN = {"new": "Ý định", "doing": "Code", "rework": "Code", "spec": "Spec"
           "blocked": "Bị chặn", "escalated": "Chờ Capu", "done": "Xong"}
 
 
+class IssueGone(Exception):
+    """Issue không tồn tại trong repo (GraphQL NOT_FOUND ở path issue)."""
+
+
 def gql(query, variables):
     req = urllib.request.Request("https://api.github.com/graphql", method="POST",
                                  data=json.dumps({"query": query, "variables": variables}).encode(),
@@ -42,7 +46,10 @@ def gql(query, variables):
     with urllib.request.urlopen(req, timeout=30) as r:
         out = json.loads(r.read().decode())
     if out.get("errors"):
-        raise SystemExit(f"GraphQL: {out['errors'][0].get('message')}")
+        msg = f"GraphQL: {out['errors'][0].get('message')}"
+        if any(e.get("type") == "NOT_FOUND" and "issue" in (e.get("path") or []) for e in out["errors"]):
+            raise IssueGone(msg)
+        raise SystemExit(msg)
     return out["data"]
 
 
@@ -110,8 +117,13 @@ def main():
             continue
         if not meta.get("issue"):
             continue
-        iss = gql("""query($o:String!,$r:String!,$n:Int!){ repository(owner:$o,name:$r){ issue(number:$n){ id } } }""",
-                  {"o": OWNER, "r": REPO, "n": int(meta["issue"])})["repository"]["issue"]["id"]
+        try:
+            iss = gql("""query($o:String!,$r:String!,$n:Int!){ repository(owner:$o,name:$r){ issue(number:$n){ id } } }""",
+                      {"o": OWNER, "r": REPO, "n": int(meta["issue"])})["repository"]["issue"]["id"]
+        except IssueGone as err:
+            # Issue không có trong repo này (vd T-219..T-222 trỏ issue #113 của repo khác): bỏ qua việc đó.
+            print(f"::warning::{meta['id']}: issue #{meta['issue']} không có trong {OWNER}/{REPO}, bỏ qua ({err})")
+            continue
         item = gql("""mutation($p:ID!,$c:ID!){ addProjectV2ItemById(input:{projectId:$p,contentId:$c}){ item{ id } } }""",
                    {"p": proj["id"], "c": iss})["addProjectV2ItemById"]["item"]["id"]
         set_field(item, "Status", column_of(meta))
