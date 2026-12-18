@@ -139,6 +139,12 @@ const reloadAll = async (h) => { await h.page.reload(); await L.waitText(h.page,
           if (k < 0 || (exp && !new RegExp('[-−]' + esc(exp) + 'tr').test(t.slice(k, k + 80)))) bad(`sheet chi tiết vendor đã chốt: dòng "Dự toán" phải ghi -${exp}tr (dự toán trừ số chốt ${fmt(w1)}tr), đọc: ${t.slice(Math.max(0, k), k + 60).replace(/\s+/g, ' ')}`); }
         // tải lại: server, ô, tab, Đã chốt vẫn đúng
         await reloadAll(h); await checkChot(h, W, 'photography', 'Chụp ảnh + quay phim', P, w1, w1, 'sau tải lại');
+        // sửa tay số tiền của khoản ở Mục con (8): mọi chỗ đi theo số mới (số lưu, dòng hạng mục ở tab, Đã chốt, hàng vendor), vì khoản đã lưu là nguồn duy nhất
+        await L.goto(h.page, 'ngan-sach/photography'); await L.waitText(h.page, /Mục con/i); await sleep(h.page, 700);
+        { const tagged = await h.page.evaluate((w) => { const el = [...document.querySelectorAll('input')].find((i) => i.value !== '' && Math.abs(Number(String(i.value).replace(',', '.')) - w) < 1e-9); if (el) el.setAttribute('data-t301', '1'); return !!el; }, w1);
+          if (!tagged) bad('không thấy ô số tiền của khoản vendor để sửa tay'); else { const inp = h.page.locator('[data-t301="1"]'); await inp.fill('8'); await inp.blur(); } }
+        if (!(await poll(async () => ({ ok: (await catItems(W, 'photography')).some((i) => i.vendor && i.amt === 8) }), 8000)).ok) bad('sửa tay số tiền khoản vendor thành 8: GET /budget không có amt 8 sau 8 giây');
+        else { await checkChot(h, W, 'photography', 'Chụp ảnh + quay phim', P, 8, 8, 'sau khi sửa tay số tiền khoản thành 8'); await reloadAll(h); await checkChot(h, W, 'photography', 'Chụp ảnh + quay phim', P, 8, 8, 'sau khi sửa tay số tiền khoản thành 8, tải lại'); }
         // hạng mục thứ hai (trang điểm, vendor đầu danh sách thật): tổng = tổng hai số
         await openList(h, 'makeup'); const n2 = seen._last[0]; if (!n2) { bad('danh sách trang điểm trống'); return; }
         await L.goto(h.page, 'ngan-sach/makeup'); await openList(h, 'makeup', n2);
@@ -146,14 +152,14 @@ const reloadAll = async (h) => { await h.page.reload(); await L.waitText(h.page,
         await L.goto(h.page, 'ngan-sach/makeup'); await L.waitText(h.page, /Mục con/i); await sleep(h.page, 800);
         if (!(await rowBtn(h.page, n2, 'Chốt'))) { bad(`không thấy nút "Chốt" ở ${n2}`); return; }
         await poll(async () => ({ ok: (await catItems(W, 'makeup')).some((i) => i.vendor) }), 6000); await sleep(h.page, 600);
-        const w2 = chotAmt(seen[n2]); const tot = sumT([w1, w2]);
+        const w2 = chotAmt(seen[n2]); const tot = sumT([8, w2]);
         await checkChot(h, W, 'makeup', 'Makeup + làm tóc', n2, w2, tot, 'chốt thêm trang điểm'); await reloadAll(h);
         await checkChot(h, W, 'makeup', 'Makeup + làm tóc', n2, w2, tot, 'chốt thêm trang điểm, sau tải lại');
         // huỷ chốt trang điểm: khoản mất, tổng về số chụp ảnh
         await L.goto(h.page, 'ngan-sach/makeup'); await L.waitText(h.page, /Mục con/i); await sleep(h.page, 700); await rowBtn(h.page, n2, 'Chốt');
         await poll(async () => ({ ok: !(await catItems(W, 'makeup')).some((i) => i.vendor) }), 6000);
         await L.goto(h.page, 'ngan-sach'); await L.waitText(h.page, /ĐÃ PHÂN BỔ/); await sleep(h.page, 600); const sc = await screenText(h.page), m = /Đã chốt vendor\s*\n\s*([\d,]+)tr/.exec(sc);
-        if (!m || m[1] !== fmt(w1)) bad(`sau huỷ chốt trang điểm: "Đã chốt vendor" ghi ${m ? m[1] + 'tr' : '(không có)'}, phải ${fmt(w1)}tr`);
+        if (!m || m[1] !== '8') bad(`sau huỷ chốt trang điểm: "Đã chốt vendor" ghi ${m ? m[1] + 'tr' : '(không có)'}, phải 8tr (số của chụp ảnh)`);
       } catch (e) { bad('lỗi chạy: ' + String(e.message).split('\n')[0]); } finally { await h.ctx.close(); }
     }
     if (ONLY === 3) {   // ba vendor thật của danh sách chụp ảnh bị ghi đè giá: thiếu cả hai đầu / chỉ có đầu trên 7 / chỉ có đầu dưới 3
