@@ -11,12 +11,25 @@ WEDDING = ["cưới", "wedding", "bridal", "makeup", "make up", "make-up", "tran
 MUST_NOT_FLAG_ATTR = ["Tony Wedding - Chụp ảnh cưới Bình Thạnh", "PEGASUS STUDIO - Chụp hình cưới đẹp Hồ Chí Minh", "Aloha studio",
                       "Trung Tâm Hội Nghị Tiệc Cưới Claris Palace", "Khách sạn Oscar Sài Gòn",
                       "Trang điểm cô dâu , dự tiệc tận nhà - Make up Ruby Hiền - Beauty Class Home"]
-KNOWN_BAD = {  # vendor_id -> (tên vendor, một phần ghi công), đo trên pool 2026-12-18 (377 ảnh Google / 377 vendor)
-    "marry_37b430398e00": ("CEM Bridal Studio", "Phượng Hoàng Nhà Phố"),
+KNOWN_BAD = {  # vendor_id -> (tên vendor, một phần ghi công, contributor_uri), đo trên pool 2026-12-18 (377 ảnh Google / 377 vendor). Mặc định Chief: cả 3 vào `blocked`
+    "marry_37b430398e00": ("CEM Bridal Studio", "Phượng Hoàng Nhà Phố", "https://maps.google.com/maps/contrib/101744723109321925117"),
+    "marry_6c3505d6564c": ("Tài Nguyễn Makeup Academy", "thạch cao", "https://maps.google.com/maps/contrib/117789201156557298434"),
+    "marry_426dd7e11911": ("An Lee Wedding", "Quanh Nhà Ăn Uống", "https://maps.google.com/maps/contrib/108918078587433555266"),
 }
+KNOWN_REVIEW = {"marry_b92e8a86175d": ("Khu du lịch Bình Quới 2", "tincay group")}   # status `moi`: người xem quyết, KHÔNG chặn mặc định
 def sus(attr):
     a = (attr or "").lower()
     return any(k in a for k in OFFTOPIC) and not any(k in a for k in WEDDING)
+
+GROUP_RE = re.compile(r"\b(group|corp|company|jsc|ltd|tập đoàn|công ty|cty)\b", re.I)
+def _tok(s):
+    s = unicodedata.normalize("NFD", (s or "").lower().replace("đ", "d"))
+    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
+    return set(re.sub(r"[^a-z0-9]+", " ", s).split()) - {"studio", "wedding", "bridal", "the", "va", "cong", "ty", "tnhh", "co", "group", "cty", "cp", "ltd"}
+def review(attr, vendor_name):
+    """Tầng 'nên xem' (status moi, KHÔNG bắt buộc phải chặn/giữ): người đăng là đơn vị (group/công ty…) không chung từ nào với tên vendor và không có cụm đúng ngành."""
+    a = (attr or "").lower()
+    return bool(GROUP_RE.search(a)) and not any(k in a for k in WEDDING) and not (_tok(attr) & _tok(vendor_name))
 
 def _first(*c):
     return next((os.path.abspath(x) for x in c if x and os.path.isdir(x)), None)

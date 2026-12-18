@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _lib import *
 pool = load_pool(); bad = []
 byid = {v.get("id"): v for v in pool}
-for vid, (name, part) in KNOWN_BAD.items():
+for vid, (name, part, _u) in {k: v for k, v in KNOWN_BAD.items() if k == "marry_37b430398e00"}.items():
     v = byid.get(vid)
     if not v: bad.append("%s (%s) biến mất khỏi pool; chỉ được gỡ ảnh, không gỡ vendor" % (vid, name)); continue
     for p in v.get("photos") or []:
