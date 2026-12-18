@@ -1,6 +1,6 @@
 // T-304 eval đối kháng (tầng 3), điều 1 spec T-299: số ghi theo khuôn fmtTr của thẻ (T-187: số âm giữ dấu "-").
 // Input phá: hạng mục / mục con có số âm (PUT /budget nhận nguyên). Mong đợi: dòng trong khối giữ dấu như tab, đã phân bổ = tổng có dấu.
-// Chạy: node eval/T-304/adv-04-phan-bo-am.mjs [--back <tohong-back>]. In PASS / FAIL.
+// Chạy: node eval/T-304/adv-05-phan-bo-am.mjs [--back <tohong-back>]. In PASS / FAIL.
 import { world, budgetBlock, done } from "../T-299/lib299.mjs";
 const fmtTab = (x) => { const n = Number(x); const r = Math.round(Math.abs(n) * 10) / 10; if (r === 0) return "0"; const s = String(r).replace(".", ","); return n < 0 ? "-" + s : s; }; // = front src/ui/priceText.js fmtTr
 const fails = [];
