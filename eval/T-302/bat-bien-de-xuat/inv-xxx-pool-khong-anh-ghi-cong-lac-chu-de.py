@@ -5,6 +5,10 @@ Spec-critic rút vào bể khi spec qua cổng; khi rút, chép _lib.sus() và h
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from _lib import *
-bad = ["%s: %r" % (v.get("name"), p.get("attribution")) for v in load_pool() for p in google_photos(v) if sus(p.get("attribution"))]
+import json
+try: bl = json.load(open(os.path.join(tohong_repo() or "", "tools", "scraper", "photo_blocklist.json"), encoding="utf-8"))
+except (OSError, ValueError): bl = {"kept": []}
+kept = {(e["vendor_id"], e["attribution"]) for e in bl.get("kept", [])}   # miễn trừ: đã xem, giữ (da_xem_giu)
+bad = ["%s: %r" % (v.get("name"), p.get("attribution")) for v in load_pool() for p in google_photos(v) if sus(p.get("attribution")) and (v.get("id"), p.get("attribution")) not in kept]
 if bad: print("FAIL %d ảnh nghi sai chủ đề trong pool, vd %s" % (len(bad), bad[0])); sys.exit(1)
 print("PASS pool không có ảnh Google ghi công lạc chủ đề"); sys.exit(0)

@@ -15,8 +15,12 @@ Nếu gỡ ảnh lạc chủ đề và chặn bền thì lỗi UAT NL-21 hết v
 ## Hành vi (người dùng thấy gì)
 1. Mở CEM Bridal Studio: không còn ảnh ghi công "Phượng Hoàng Nhà Phố…"; vì vendor không còn ảnh Google nào, thẻ hiện hình minh hoạ đúng hạng mục như mọi vendor không ảnh (không có ô trống, không có ghi công). Vendor vẫn nằm trong pool và kết quả ghép.
 2. Phát hiện: có công cụ chạy cục bộ, KHÔNG mạng, KHÔNG Google, đọc dữ liệu nguồn và liệt kê ảnh nghi sai: một ảnh bị gắn cờ khi ghi công chứa ít nhất một cụm trong danh sách lạc chủ đề (bất động sản, nhà phố, mua bán, thạch cao, ăn uống…) VÀ không chứa cụm nào trong danh sách đúng ngành (cưới, wedding, studio, makeup, nhà hàng…) — danh sách đầy đủ ở `eval/T-302/_lib.py`, Engineering được thêm cụm nhưng không bớt cụm. Mỗi dòng có vendor_id, vendor_name, attribution, status (`moi` | `da_chan` | `da_xem_giu`), reason. Danh sách gồm cả ảnh đã chặn (status `da_chan`) để review thấy toàn cảnh.
-3. Chặn bền: ảnh bị chặn ghi vào `tools/scraper/photo_blocklist.json`, khoá theo (vendor_id, contributor_uri) vì URL ảnh đổi mỗi lần làm mới. Lần làm mới ảnh (lịch 01/01/2027, `refresh-vendor-photos.yml`) hay bất kỳ lần build pool nào không đưa ảnh bị chặn quay lại; ảnh KHÁC của cùng vendor không bị chặn lây. Mục chặn đầu tiên: CEM; hai ca còn lại (Tài Nguyễn, An Lee) đưa vào cùng cơ chế sau khi Capu xem danh sách (xem Câu hỏi mở), không tự chặn.
-4. Công cụ không bao giờ tự gỡ ảnh: chỉ báo; chặn là quyết định có người (decided_by) ghi vào blocklist.
+3. Chặn bền, hai nơi (v2): `tools/scraper/photo_blocklist.json` = `{"blocked":[...], "kept":[...]}`, mỗi mục `{vendor_id, contributor_uri, attribution, reason, decided_by}`; khoá so là (vendor_id, contributor_uri) vì URL ảnh đổi mỗi lần làm mới; `attribution` để hiện trong danh sách review và để kiểm pool (pool không lưu contributor_uri).
+   (b) `refresh_photos.py` lọc theo blocklist trên mọi đường (`--all`, `--include-no-photos`, `--ids-file`, làm mới thay toàn bộ `google_photos`): bỏ ảnh của người đăng bị chặn dựa trên `authorAttributions` của Place Details (miễn phí) TRƯỚC khi cắt `--max-photos`, nên không tốn thêm request media và vendor vẫn nhận ảnh hợp lệ kế tiếp; Google chỉ còn ảnh bị chặn thì `google_photos = []`.
+   (c) Bước build pool (`build_pool.py` hoặc `generate-vendor-pool.js`, Engineering chọn) cũng lọc, để dữ liệu nguồn cũ lỡ chứa ảnh bị chặn không vào pool.
+   Chặn chỉ áp cho đúng vendor_id đó; vendor khác có cùng người đăng không bị ảnh hưởng; ảnh KHÁC của cùng vendor không bị chặn lây.
+   Mặc định (Capu chưa trả lời): CEM, Tài Nguyễn Makeup Academy, An Lee Wedding ở `blocked`. Khu du lịch Bình Quới 2 ("tincay group", tầng "nên xem" `_lib.review()`) không chặn: công cụ liệt kê `moi`. `kept` = đã xem và giữ (`da_xem_giu`); câu trả lời của Capu chỉ đổi một dòng dữ liệu (chuyển mục giữa `blocked`/`kept`), spec và eval giữ nguyên.
+4. Công cụ không bao giờ tự gỡ ảnh: chỉ báo; chặn/giữ là quyết định có người (`decided_by`) ghi vào blocklist. Công cụ chạy bằng `python3 -I` (không có thư mục script trong sys.path): muốn import module cùng thư mục phải tự thêm đường dẫn.
 
 ## Ràng buộc (vòi)
 - Repo: `phungrk/tohong` (công cụ + blocklist + dữ liệu nguồn) và `phungrk/tohong-back` (pool sinh ra) · Nhánh: `t-302-anh-sai-chu-de` · Vùng: `planner/vendor/images`
@@ -28,19 +32,24 @@ Nếu gỡ ảnh lạc chủ đề và chặn bền thì lỗi UAT NL-21 hết v
 ## Tiêu chí chấp nhận và eval
 | # | Tiêu chí (có/không) | Eval |
 | --- | --- | --- |
-| 1 | CEM Bridal Studio không còn ảnh ghi công "Phượng Hoàng Nhà Phố…" hay bất kỳ ảnh gắn cờ nào trong pool; vendor còn trong pool và pool vẫn >= 691 vendor | `python3 -I eval/T-302/check_1_cem_khong_con_anh_sai.py` |
-| 2 | Công cụ `tools/scraper/flag_suspect_photos.py --json` chạy không mạng, liệt kê đủ mọi ảnh bị định nghĩa gắn cờ (có CEM), không gắn cờ nhầm 6 ghi công đúng ngành đã xem, danh sách <= 5% số vendor | `python3 -I eval/T-302/check_2_phat_hien_ra_danh_sach.py` |
-| 3 | Blocklist theo contributor_uri có mục CEM; nguồn và pool không còn ảnh bị chặn (nên lần làm mới sau không đưa lại) | `python3 -I eval/T-302/check_3_chan_ben_qua_lan_lam_moi.py` |
-| 4 | Công cụ không chứa khoá/URL Google, không workflow nào chạy nó cùng khoá Google | `python3 -I eval/T-302/check_4_cong_cu_chi_doc_khong_goi_google.py` |
+| 1 | CEM Bridal Studio không còn ảnh ghi công "Phượng Hoàng Nhà Phố…" hay ảnh gắn cờ nào trong pool; vendor còn trong pool; pool >= 691 vendor | `python3 -I eval/T-302/check_1_cem_khong_con_anh_sai.py` |
+| 2 | `flag_suspect_photos.py --json` chạy không mạng, liệt kê đủ ảnh bị gắn cờ (3 ca `sus` + Bình Quới 2 `moi`), status đúng theo blocklist, không gắn cờ nhầm 6 ghi công đúng ngành, danh sách <= 5% số vendor | `python3 -I eval/T-302/check_2_phat_hien_ra_danh_sach.py` |
+| 3a | Blocklist đúng khuôn; nguồn không còn ảnh `blocked`; pool không có ảnh `blocked` (theo vendor_id + attribution); mọi ảnh pool bị gắn cờ nằm trong `kept` | `python3 -I eval/T-302/check_3_blocklist_va_pool.py` |
+| 3b | Chạy đúng CLI `refresh_photos.py` (Google giả) ở `--all`, `--include-no-photos`, `--ids-file`, `--max-photos 2`, và khi Google chỉ còn ảnh bị chặn: ảnh bị chặn không quay lại, ảnh hợp lệ còn, vendor khác không bị chặn lây, không thêm request media | `python3 -I eval/T-302/check_5_lam_moi_khong_dua_anh_chan_tro_lai.py` |
+| 3c | Chuỗi build pool trên nguồn có sẵn ảnh bị chặn: pool không có nó, còn ảnh khác, vendor khác giữ ảnh | `python3 -I eval/T-302/check_6_build_pool_loc_anh_chan.py` |
+| 4 | Công cụ phát hiện không chứa khoá/URL Google, không workflow nào chạy nó cùng khoá Google | `python3 -I eval/T-302/check_4_cong_cu_chi_doc_khong_goi_google.py` |
 
-Eval chạy cạnh checkout của `tohong`/`tohong-back` (`TOHONG_REPO`, `TOHONG_BACK_REPO`, mặc định `/home/user/tohong`, `/home/user/tohong-back`). Hiện đỏ đúng (chưa có công cụ/blocklist/dữ liệu đã sửa), không ERROR.
-Giới hạn của tiêu chí 3: "lần làm mới không đưa lại" kiểm bằng dữ liệu + khoá chặn, không chạy thật `refresh_photos.py` (cần Google). Engineering nên thêm test đơn vị với fetcher giả trong repo tohong (có sẵn mẫu `eval/T-276/_fake`).
+Eval chạy cạnh checkout `tohong`/`tohong-back` (`TOHONG_REPO`, `TOHONG_BACK_REPO`; mặc định `/home/user/tohong`, `/home/user/tohong-back`); check_5/6 chạy trên bản sao tạm, Google giả `eval/T-276/_fake`. Hiện đỏ đúng lý do (chưa có công cụ/blocklist/lọc/dữ liệu đã sửa), không ERROR; check_5 đã dựng thử với blocklist rỗng: chạy hết 5 đường và đỏ vì chưa có lọc.
+Bổ sung hạn mức: lọc dùng `authorAttributions` có sẵn trong Place Details, không thêm request; INV-035/036/052 giữ nguyên.
 
 ## Bất biến đề xuất (tầng 2)
-Pool không có ảnh Google mà ghi công thuộc diện gắn cờ lạc chủ đề (định nghĩa `_lib.sus()`): bản nháp `eval/T-302/bat-bien-de-xuat/inv-xxx-pool-khong-anh-ghi-cong-lac-chu-de.py`. Khi rút, chép từ khoá vào file. Lưu ý: bất biến chỉ đúng nếu cả hai ca còn lại cũng được chặn hoặc `da_xem_giu` (xem Câu hỏi mở); nếu Capu giữ ca nào thì bất biến phải miễn theo blocklist `da_xem_giu`.
+Pool không có ảnh Google bị `_lib.sus()` gắn cờ trừ khi (vendor_id, attribution) nằm trong `kept` của `photo_blocklist.json`: `eval/T-302/bat-bien-de-xuat/inv-xxx-pool-khong-anh-ghi-cong-lac-chu-de.py`. Đúng với cả hai câu trả lời của Capu. Khi rút, chép từ khoá vào file.
 
 ## Không làm
 - Không gọi Google/dịch vụ trả phí, không tìm ảnh thay thế thật, không dùng "ghi công khác tên vendor" làm tín hiệu, không tự chặn ca ngoài CEM, không đổi lịch làm mới 01/01/2027, không sửa bất biến.
 
 ## Câu hỏi mở
-Hai ảnh nghi còn lại (Tài Nguyễn Makeup Academy "Đóng la phông - trần vách thạch cao"; An Lee Wedding "Quanh Nhà Ăn Uống (Review Dạo)") có chặn luôn cùng đợt không (đề xuất: có, vì cùng loại lạc chủ đề; Bình Quới 2 "tincay group" giữ để xem)?
+Không còn chặn spec. Capu có thể đổi mặc định (Tài Nguyễn, An Lee đang `blocked`; Bình Quới 2 `moi`) bằng một dòng dữ liệu blocklist.
+
+## Đã sửa ở v2 (defect T-302-D1)
+Hành vi 3 và tiêu chí 3: thêm eval hành vi chạy CLI thật (check_5, check_6) thay cho suy luận; chặn ở cả refresh và build pool; blocklist có `blocked`/`kept` và `attribution` để kiểm pool; câu hỏi mở thành dữ liệu; sửa docstring 5% và ghi chú `python3 -I`.

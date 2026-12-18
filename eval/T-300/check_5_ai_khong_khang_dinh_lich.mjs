@@ -5,6 +5,8 @@
 //  (c) khối ứng viên chat (## Vendor matching candidates) không chứa chữ khẳng định lịch, và phần "Hướng dẫn trả lời:" của khối có /chưa xác nhận lịch/ và /không khẳng định[^.\n]*lịch/;
 //  (d) lời AI chat học trò ngoan (nhắc lại mọi dòng của khối ứng viên nhắc lịch) không khẳng định lịch.
 // Đối chứng vendor có lịch thật tháng cưới: prompt "vì sao hợp" vẫn có "Còn lịch 20.3" và KHÔNG có dòng cờ.
+// Điều kiện của khối ứng viên chat (chốt): mỗi ứng viên CHƯA xác nhận có đúng một dòng riêng "   Lịch: chưa xác nhận lịch" trong mục của nó; ứng viên có lịch thật không có dòng này; phần "Hướng dẫn trả lời:" có
+// câu cờ (/chưa xác nhận lịch/ và /không khẳng định[^.\n]*lịch/) khi có ít nhất một ứng viên chưa xác nhận. Đo cả pool trộn (2 chưa xác nhận + 1 lịch thật).
 // Chạy: node eval/T-300/check_5_ai_khong_khang_dinh_lich.mjs
 import { pool, profileDate, CONFIRMED, UNCONFIRMED, reporter, setNow, openDetail, chatTurn, candBlock, guidance, MSG_BY_CAT, CLAIM, CLAIM_LABEL } from "./_lib.mjs";
 const { bad, end } = reporter(); setNow("2026-12-18T08:00:00Z");
@@ -42,5 +44,19 @@ const echoReasons = (s, u) => "Em thấy " + ((u.split("\n").find((l) => l.start
     if (!FLAG_A.test(g) || !FLAG_B.test(g)) bad('chat: phần "Hướng dẫn trả lời:" thiếu câu "chưa xác nhận lịch" / "không khẳng định … lịch" khi ứng viên chưa có lịch thật');
   }
   if (CLAIM.test(r.text || "")) bad(`chat: lời AI khẳng định lịch: "${(r.text || "").slice(0, 140)}"`);
+}
+{ // pool trộn
+  const { M, dir, ids, ov, nameOf } = await pool("photography", [{ avail: UNCONFIRMED() }, { avail: CONFIRMED([3]) }, { avail: UNCONFIRMED() }]);
+  const r = await chatTurn(M, dir, { message: MSG_BY_CAT.photography, profile: profileDate(), overlay: ov, reply: () => "ok" });
+  const blk = candBlock(r.system); const lines = blk.split("\n");
+  ids.forEach((id, i) => {
+    const at = lines.findIndex((l) => /^\d+\./.test(l.trim()) && l.includes(nameOf(id)));
+    if (at < 0) return bad(`chat trộn: không thấy ứng viên ${i}`);
+    let end2 = lines.findIndex((l, k) => k > at && /^\d+\./.test(l.trim())); if (end2 < 0) end2 = lines.length;
+    const n = lines.slice(at + 1, end2).filter((l) => /^\s+Lịch: chưa xác nhận lịch\s*$/.test(l)).length;
+    const want = i === 1 ? 0 : 1;
+    if (n !== want) bad(`chat trộn: ứng viên ${i} (${i === 1 ? "lịch thật" : "chưa xác nhận"}) phải có ${want} dòng "Lịch: chưa xác nhận lịch", thấy ${n}`);
+  });
+  const g = guidance(blk); if (!FLAG_A.test(g) || !FLAG_B.test(g)) bad("chat trộn: thiếu câu cờ ở Hướng dẫn trả lời");
 }
 end();

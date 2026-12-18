@@ -20,6 +20,23 @@ else {
   if (chips(c9).some((l) => /còn lịch/i.test(l))) bad("tab: vendor lịch thật không có tháng 3 không được có chip Còn lịch");
   if (c9.match.availabilityStatus !== "confirmed" || c9.match.dateAvailable !== false) bad(`tab: vendor lịch thật không có tháng 3 phải status "confirmed" và dateAvailable false, thấy ${c9.match.availabilityStatus}/${c9.match.dateAvailable}`);
 }
+// hai mép định nghĩa "có lịch thật": nguồn chỉ khoảng trắng = không; mảng rỗng = không; phần tử không phải số nguyên 1..12 bị bỏ, còn >=1 tháng hợp lệ = có; không còn tháng hợp lệ = không
+{
+  const E = [
+    ["nguồn chỉ khoảng trắng", { availability: [3], availabilitySource: "   " }, "unconfirmed"],
+    ["mảng rỗng có nguồn", { availability: [], availabilitySource: "x" }, "unconfirmed"],
+    ["mọi phần tử sai (chuỗi, 0, 13, 3.5)", { availability: ["3", 0, 13, 3.5], availabilitySource: "x" }, "unconfirmed"],
+    ["lẫn phần tử sai, còn tháng 3 hợp lệ", { availability: ["3", 13, 3, 3.5], availabilitySource: "x" }, "confirmed"],
+  ];
+  const q = await pool("photography", E.map((e) => ({ avail: e[1] })));
+  const rr = await tabOf(q.M, "photography", profileDate(), q.ov);
+  E.forEach(([tag, , want], i) => {
+    const v = byId(rr.body, q.ids[i]); if (!v) return bad(`mép "${tag}": không thấy vendor`);
+    if (v.match.availabilityStatus !== want) bad(`mép "${tag}": status phải "${want}", thấy ${JSON.stringify(v.match.availabilityStatus)}`);
+    const chip = chips(v).includes("Còn lịch 20.3");
+    if (chip !== (want === "confirmed")) bad(`mép "${tag}": chip "Còn lịch 20.3" ${chip ? "có" : "không có"} nhưng status ${want}`);
+  });
+}
 // chi tiết GET /api/vendors/:id (LLM giả; chỉ đọc match)
 const whyEchoNone = () => "Em thấy bạn sẽ hợp.";
 for (const [tag, id, st] of [["chưa xác nhận", U, "unconfirmed"], ["lịch thật có tháng 3", C3, "confirmed"]]) {

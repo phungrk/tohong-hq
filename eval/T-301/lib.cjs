@@ -30,7 +30,7 @@ const screenText = async (page) => { const t = await L.text(page); const i = t.i
 const inputVals = (page) => page.evaluate(() => [...document.querySelectorAll('input')].map((i) => i.value));
 const num = (s) => Number(String(s).replace(',', '.'));
 // Thu JSON mà back thật trả cho các lời gọi /api/vendors/* (để eval biết giá THẬT của từng vendor, không đoán từ chữ đã làm tròn); ovr: ghi đè giá theo id (dữ liệu vendor thiếu giá)
-async function hook(h, W, ovr = {}) {
+async function hook(h, W, ovr = {}, byRank = null) {   // byRank: ghi đè giá của N vendor đầu của lời gọi match đầu tiên (theo thứ tự back trả)
   const seen = {}; Object.defineProperty(seen, '_last', { value: [], enumerable: false });   // _last: tên vendor của lời gọi match gần nhất, đúng thứ tự back trả
   const patch = (o) => { if (Array.isArray(o)) o.forEach(patch); else if (o && typeof o === 'object') { if (typeof o.id === "string" && typeof o.name === "string" && ovr[o.name]) { delete o.price; Object.assign(o, ovr[o.name]); } for (const k of Object.keys(o)) patch(o[k]); } return o; };
   await h.page.route(/\/api\/vendors\//, async (route) => {
@@ -38,6 +38,7 @@ async function hook(h, W, ovr = {}) {
     if (req.method() === 'OPTIONS') return route.fallback();
     let body; try { body = req.postDataJSON(); } catch { body = undefined; }
     const r = await W.call(req.method(), u.pathname + u.search, body);
+    if (byRank && !byRank.done && /\/vendors\/match/.test(u.pathname) && r.json && Array.isArray(r.json.vendors) && r.json.vendors.length >= byRank.length) { byRank.done = true; byRank.forEach((o, i) => { ovr[r.json.vendors[i].name] = o; }); }
     const j = patch(r.json); const vs = j && (Array.isArray(j.vendors) ? j.vendors : (j.vendor ? [j.vendor] : []));
     if (/\/vendors\/match/.test(u.pathname) && vs) { seen._last.length = 0; vs.forEach((v) => v && v.name && seen._last.push(v.name)); }
     for (const v of vs || []) if (v && v.name) seen[v.name] = { id: v.id, name: v.name, priceMin: v.priceMin ?? v.price ?? null, priceMax: v.priceMax ?? null, price_basis: v.price_basis };
