@@ -141,7 +141,10 @@ async function case3(browser, base) {
     const W = await newCouple(T);
     const e = expected(T);
     // cặp đôi tự thêm hạng mục "Quà cưới" như màn tạo (không có pct, 15tr) và lưu bảng
-    await W.putBudget((cats) => { cats.push({ id: 'custom_qua', name: 'Quà cưới', allocated_tr: 15, items: [] }); });
+    await W.putBudget((cats) => {
+      cats.push({ id: 'custom_qua', name: 'Quà cưới', allocated_tr: 15, items: [] });
+      cats.push({ id: 'custom_chat', name: 'Lễ nhà thờ', pct: 5, priority: 'low', allocated_tr: 10, items: [] });   // hạng mục do chat tạo có pct: nhánh dự phòng không được gom (v2)
+    });
     for (const stripPct of [false, true]) {
       const label = `T=${T}, có hạng mục tự thêm${stripPct ? ', back cũ không trả template_pct' : ''}`;
       const h = await openPage(browser, base, W, { stripPct });
