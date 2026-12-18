@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 
+const say = console.log.bind(console);
 let HQ = path.dirname(fileURLToPath(import.meta.url));
 while (HQ !== path.dirname(HQ) && !fs.existsSync(path.join(HQ, "scripts", "gate.py"))) HQ = path.dirname(HQ);
 const argv = process.argv.slice(2);
@@ -11,7 +12,6 @@ const flag = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : n
 export const BACK = [flag("--back"), process.env.TOHONG_BACK_REPO, path.join(HQ, "..", "tohong-back")].filter(Boolean).map((p) => path.resolve(p))
   .find((p) => fs.existsSync(path.join(p, "worker.js")));
 if (!BACK) { say("FAIL không thấy repo tohong-back (--back hoặc TOHONG_BACK_REPO)"); process.exit(2); }
-const say = console.log.bind(console);
 for (const lv of ["log", "info", "warn", "error", "debug"]) console[lv] = () => {}; // back ghi log sức khoẻ chat ra console; nuốt để đầu ra chỉ có PASS/FAIL
 const imp = (p) => import(pathToFileURL(path.join(BACK, p)).href);
 

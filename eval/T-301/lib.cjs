@@ -31,7 +31,7 @@ const inputVals = (page) => page.evaluate(() => [...document.querySelectorAll('i
 const num = (s) => Number(String(s).replace(',', '.'));
 // Thu JSON mà back thật trả cho các lời gọi /api/vendors/* (để eval biết giá THẬT của từng vendor, không đoán từ chữ đã làm tròn); ovr: ghi đè giá theo id (dữ liệu vendor thiếu giá)
 async function hook(h, W, ovr = {}) {
-  const seen = {};
+  const seen = {}; Object.defineProperty(seen, '_last', { value: [], enumerable: false });   // _last: tên vendor của lời gọi match gần nhất, đúng thứ tự back trả
   const patch = (o) => { if (Array.isArray(o)) o.forEach(patch); else if (o && typeof o === 'object') { if (typeof o.id === "string" && typeof o.name === "string" && ovr[o.name]) { delete o.price; Object.assign(o, ovr[o.name]); } for (const k of Object.keys(o)) patch(o[k]); } return o; };
   await h.page.route(/\/api\/vendors\//, async (route) => {
     const req = route.request(), u = new URL(req.url());
@@ -39,6 +39,7 @@ async function hook(h, W, ovr = {}) {
     let body; try { body = req.postDataJSON(); } catch { body = undefined; }
     const r = await W.call(req.method(), u.pathname + u.search, body);
     const j = patch(r.json); const vs = j && (Array.isArray(j.vendors) ? j.vendors : (j.vendor ? [j.vendor] : []));
+    if (/\/vendors\/match/.test(u.pathname) && vs) { seen._last.length = 0; vs.forEach((v) => v && v.name && seen._last.push(v.name)); }
     for (const v of vs || []) if (v && v.name) seen[v.name] = { id: v.id, name: v.name, priceMin: v.priceMin ?? v.price ?? null, priceMax: v.priceMax ?? null, price_basis: v.price_basis };
     return route.fulfill({ status: r.status, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify(j === null ? {} : j) });
   });
