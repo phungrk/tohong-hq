@@ -1,6 +1,6 @@
 // T-304 eval đối kháng (tầng 3), điều 2 spec T-299: "đã phân bổ = tổng → Cân đối".
 // Input phá: các hạng mục số lẻ cộng lại đúng bằng tổng về toán nhưng sai số dấu phẩy động (0,1 + 0,2 ...). Mong đợi: "Cân đối", không có dòng Lưu ý.
-// Chạy: node eval/T-304/adv-05-tong-so-le-sai-so-float.mjs [--back <tohong-back>]. In PASS / FAIL.
+// Chạy: node eval/T-304/adv-03-tong-so-le-sai-so-float.mjs [--back <tohong-back>]. In PASS / FAIL.
 import { world, budgetBlock, done } from "../T-299/lib299.mjs";
 const fails = [];
 const W = await world({ budget: 300 });
