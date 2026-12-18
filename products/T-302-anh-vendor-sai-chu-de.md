@@ -19,7 +19,7 @@ Nếu gỡ ảnh lạc chủ đề và chặn bền thì lỗi UAT NL-21 hết v
    (b) `refresh_photos.py` lọc theo blocklist trên mọi đường (`--all`, `--include-no-photos`, `--ids-file`, làm mới thay toàn bộ `google_photos`): bỏ ảnh của người đăng bị chặn dựa trên `authorAttributions` của Place Details (miễn phí) TRƯỚC khi cắt `--max-photos`, nên không tốn thêm request media và vendor vẫn nhận ảnh hợp lệ kế tiếp; Google chỉ còn ảnh bị chặn thì `google_photos = []`.
    (c) Bước build pool (`build_pool.py` hoặc `generate-vendor-pool.js`, Engineering chọn) cũng lọc, để dữ liệu nguồn cũ lỡ chứa ảnh bị chặn không vào pool.
    Chặn chỉ áp cho đúng vendor_id đó; vendor khác có cùng người đăng không bị ảnh hưởng; ảnh KHÁC của cùng vendor không bị chặn lây.
-   Mặc định (Capu chưa trả lời): CEM, Tài Nguyễn Makeup Academy, An Lee Wedding ở `blocked`. Khu du lịch Bình Quới 2 ("tincay group", tầng "nên xem" `_lib.review()`) không chặn: công cụ liệt kê `moi`. `kept` = đã xem và giữ (`da_xem_giu`); câu trả lời của Capu chỉ đổi một dòng dữ liệu (chuyển mục giữa `blocked`/`kept`), spec và eval giữ nguyên.
+   Capu đã quyết (ADR-198, `decisions/2026-12-19-adr-198-t302-chan-ca-ba-anh-lac-chu-de.md`): CEM, Tài Nguyễn Makeup Academy, An Lee Wedding ở `blocked`. Khu du lịch Bình Quới 2 ("tincay group", tầng "nên xem" `_lib.review()`) không chặn: công cụ liệt kê `moi`. `kept` = đã xem và giữ (`da_xem_giu`); câu trả lời của Capu chỉ đổi một dòng dữ liệu (chuyển mục giữa `blocked`/`kept`), spec và eval giữ nguyên.
 4. Công cụ không bao giờ tự gỡ ảnh: chỉ báo; chặn/giữ là quyết định có người (`decided_by`) ghi vào blocklist. Công cụ chạy bằng `python3 -I` (không có thư mục script trong sys.path): muốn import module cùng thư mục phải tự thêm đường dẫn.
 
 ## Ràng buộc (vòi)
@@ -34,7 +34,7 @@ Nếu gỡ ảnh lạc chủ đề và chặn bền thì lỗi UAT NL-21 hết v
 | --- | --- | --- |
 | 1 | CEM Bridal Studio không còn ảnh ghi công "Phượng Hoàng Nhà Phố…" hay ảnh gắn cờ nào trong pool; vendor còn trong pool; pool >= 691 vendor | `python3 -I eval/T-302/check_1_cem_khong_con_anh_sai.py` |
 | 2 | `flag_suspect_photos.py --json` chạy không mạng, liệt kê đủ ảnh bị gắn cờ (3 ca `sus` + Bình Quới 2 `moi`), status đúng theo blocklist, không gắn cờ nhầm 6 ghi công đúng ngành, danh sách <= 5% số vendor | `python3 -I eval/T-302/check_2_phat_hien_ra_danh_sach.py` |
-| 3a | Blocklist đúng khuôn; nguồn không còn ảnh `blocked`; pool không có ảnh `blocked` (theo vendor_id + attribution); mọi ảnh pool bị gắn cờ nằm trong `kept` | `python3 -I eval/T-302/check_3_blocklist_va_pool.py` |
+| 3a | Blocklist đúng khuôn; CEM, Tài Nguyễn, An Lee ở `blocked` (ở `kept` chỉ khi `decided_by` là Capu); nguồn không còn ảnh `blocked`; pool không có ảnh `blocked` (theo vendor_id + attribution); mọi ảnh pool bị gắn cờ nằm trong `kept` | `python3 -I eval/T-302/check_3_blocklist_va_pool.py` |
 | 3b | Chạy đúng CLI `refresh_photos.py` (Google giả) ở `--all`, `--include-no-photos`, `--ids-file`, `--max-photos 2`, và khi Google chỉ còn ảnh bị chặn: ảnh bị chặn không quay lại, ảnh hợp lệ còn, vendor khác không bị chặn lây, không thêm request media | `python3 -I eval/T-302/check_5_lam_moi_khong_dua_anh_chan_tro_lai.py` |
 | 3c | Chuỗi build pool trên nguồn có sẵn ảnh bị chặn: pool không có nó, còn ảnh khác, vendor khác giữ ảnh | `python3 -I eval/T-302/check_6_build_pool_loc_anh_chan.py` |
 | 4 | Công cụ phát hiện không chứa khoá/URL Google, không workflow nào chạy nó cùng khoá Google | `python3 -I eval/T-302/check_4_cong_cu_chi_doc_khong_goi_google.py` |
@@ -46,10 +46,15 @@ Bổ sung hạn mức: lọc dùng `authorAttributions` có sẵn trong Place De
 Pool không có ảnh Google bị `_lib.sus()` gắn cờ trừ khi (vendor_id, attribution) nằm trong `kept` của `photo_blocklist.json`: `eval/T-302/bat-bien-de-xuat/inv-xxx-pool-khong-anh-ghi-cong-lac-chu-de.py`. Đúng với cả hai câu trả lời của Capu. Khi rút, chép từ khoá vào file.
 
 ## Không làm
-- Không gọi Google/dịch vụ trả phí, không tìm ảnh thay thế thật, không dùng "ghi công khác tên vendor" làm tín hiệu, không tự chặn ca ngoài CEM, không đổi lịch làm mới 01/01/2027, không sửa bất biến.
+- Không gọi Google/dịch vụ trả phí, không tìm ảnh thay thế thật, không dùng "ghi công khác tên vendor" làm tín hiệu, không tự chặn ca ngoài 3 ca mặc định theo ADR-198 (CEM, Tài Nguyễn Makeup Academy, An Lee Wedding; Bình Quới 2 giữ `moi`), không tự đưa ca nào vào `kept` (chỉ Capu quyết, Hành vi 4), không đổi lịch làm mới 01/01/2027, không sửa bất biến.
 
 ## Câu hỏi mở
 Không còn chặn spec. Capu có thể đổi mặc định (Tài Nguyễn, An Lee đang `blocked`; Bình Quới 2 `moi`) bằng một dòng dữ liệu blocklist.
 
 ## Đã sửa ở v2 (defect T-302-D1)
 Hành vi 3 và tiêu chí 3: thêm eval hành vi chạy CLI thật (check_5, check_6) thay cho suy luận; chặn ở cả refresh và build pool; blocklist có `blocked`/`kept` và `attribution` để kiểm pool; câu hỏi mở thành dữ liệu; sửa docstring 5% và ghi chú `python3 -I`.
+
+## Đã sửa ở v3 (defect T-302-D2, theo ADR-198)
+- Mục "Không làm": câu "không tự chặn ca ngoài CEM" mâu thuẫn Hành vi 3, đổi thành "không tự chặn ca ngoài 3 ca mặc định; Bình Quới 2 giữ `moi`; không tự đưa ca nào vào `kept`".
+- Hành vi 3: "Mặc định (Capu chưa trả lời)" thành "Capu đã quyết (ADR-198)"; không đổi nội dung chặn.
+- check_3 (a): Tài Nguyễn và An Lee phải ở `blocked`; ở `kept` chỉ hợp lệ khi `decided_by` là Capu. Còn lại giữ nguyên.
