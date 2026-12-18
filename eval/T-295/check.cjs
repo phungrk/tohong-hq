@@ -2,9 +2,9 @@
 // T-295 eval tầng 1. Dùng: node eval/T-295/check.cjs --repo <tohong-front> --back <tohong-back> --only <1..3>   (in PASS hoặc FAIL <lý do>; thoát 0/1; 2 = không chạy được)
 // Dùng lại thế giới của T-285 (eval/T-285/lib.cjs): vite dev của front + Chromium + code THẬT của back (worker.fetch + R2 giả), đồng hồ cố định. Không mạng ngoài.
 // Spec: products/T-295-xoa-hang-muc-mau-khong-bi-tao-lai.md. Chỉ đo chữ người dùng thấy, thân HTTP và JSON của GET /budget, GET /summary; không đọc mã.
-// 1 = hạng mục mẫu (Dự phòng + 10 hạng mục có vendor) không có nút "Xoá hạng mục"; hạng mục tự đặt có;
+// 1 = hạng mục mẫu (Dự phòng + 10 hạng mục có vendor, kể cả đã đổi tên) không có nút "Xoá hạng mục"; hạng mục tự đặt (kể cả mang tên "Dự phòng phát sinh") có;
 // 2 = hạng mục tự đặt xoá xong thì mất bền: tab Ngân sách và Trang chủ sau tải lại đều không còn, GET /budget không tạo lại;
-// 3 = dữ liệu cũ thiếu Dự phòng: sau tải lại, ô Ngân sách ở Trang chủ ghi cùng số đã phân bổ và cùng trạng thái (Cân đối/Còn/Vượt) với tab, và GET /summary budget.spent_tr = tổng allocated_tr của GET /budget.
+// 3 = mọi trạng thái dữ liệu (thiếu Dự phòng, chưa từng lưu ngân sách, tổng lệch hồ sơ, cả hai): GET /summary budget.spent_tr = tổng allocated_tr của GET /budget, và ô Ngân sách Trang chủ cùng trạng thái (Cân đối/Còn/Vượt) với tab. v2: mở rộng theo defect T-295-D1.
 const L = require('../T-285/lib.cjs');
 const a = process.argv.slice(2), arg = n => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : null; };
 const REPO = arg('--repo') || process.env.TOHONG_FRONT_REPO || process.cwd(), BACK = arg('--back') || process.env.TOHONG_BACK_REPO || '/home/user/tohong-back', ONLY = Number(arg('--only'));
@@ -26,17 +26,18 @@ async function poll(fn, ms = 4000) { const t0 = Date.now(); let v; while (Date.n
     const C = (W) => `/api/couples/${W.cid}`;
     if (ONLY === 1) {
       const W = await L.world(BACK, { guests: [{ side: 'trai', status: 'yes', count: 10 }] });
-      await W.putBudget((cats) => cats.push({ ...CUSTOM }));
+      await W.putBudget((cats) => { for (const c of cats) if (c.id === 'reserve') c.name = 'Quỹ dự phòng'; else if (c.id === 'decor') c.name = 'Hoa cưới'; cats.push({ ...CUSTOM }, { ...CUSTOM, id: 'c1700000000001', name: 'Dự phòng phát sinh' }); });   // đổi tên mẫu; tự đặt mang tên mẫu
       const h = await L.open(browser, base, W);
       try {
         if (!(await L.waitText(h.page, /ngày nữa/))) { bad('Trang chủ không hiện'); return; }
-        for (const id of [...MAU, CUSTOM.id]) {
+        for (const id of [...MAU, CUSTOM.id, 'c1700000000001']) {
           await L.goto(h.page, 'ngan-sach/' + id);
           const t = await L.waitText(h.page, /Mục con/i);
           if (!t) { bad(`mở hạng mục ${id}: không thấy mục "Mục con"`); continue; }
           const has = DELETE.test(t);
-          if (id === CUSTOM.id && !has) bad('hạng mục tự đặt phải có nút "Xoá hạng mục"');
-          if (id !== CUSTOM.id && has) bad(`hạng mục mẫu ${id} còn nút "Xoá hạng mục" (xoá xong bị tạo lại khi tải lại)`);
+          const tuDat = id.startsWith('c17');
+          if (tuDat && !has) bad(`hạng mục tự đặt ${id} (kể cả mang tên "Dự phòng phát sinh") phải có nút "Xoá hạng mục"`);
+          if (!tuDat && has) bad(`hạng mục mẫu ${id} (kể cả đã đổi tên) còn nút "Xoá hạng mục" (xoá xong bị tạo lại khi tải lại)`);
         }
       } finally { await h.ctx.close(); }
     }
@@ -61,20 +62,28 @@ async function poll(fn, ms = 4000) { const t0 = Date.now(); let v; while (Date.n
         if (s.budget.spent_tr !== sum(b.categories)) bad(`GET /summary budget.spent_tr=${s.budget.spent_tr}, tab (GET /budget) tổng ${sum(b.categories)}`);
       } finally { await h.ctx.close(); }
     }
-    if (ONLY === 3) { // dữ liệu cũ: ngân sách đã lưu không có Dự phòng
-      const W = await L.world(BACK, { guests: [{ side: 'trai', status: 'yes', count: 10 }] });
-      await W.putBudget((cats) => { const i = cats.findIndex(c => c.id === 'reserve'); if (i >= 0) cats.splice(i, 1); });
-      const h = await L.open(browser, base, W);
-      try {
-        if (!(await L.waitText(h.page, /ngày nữa/))) { bad('Trang chủ không hiện'); return; }
-        const b = await W.getBudget(), s = (await W.call('GET', `${C(W)}/summary`)).json;
-        if (s.budget.spent_tr !== sum(b.categories)) bad(`GET /summary budget.spent_tr=${s.budget.spent_tr}, GET /budget (cái tab hiện) tổng ${sum(b.categories)}`);
-        await L.goto(h.page, 'ngan-sach'); const t = await L.waitText(h.page, /ĐÃ PHÂN BỔ/); const hd = tabHeader(t);
-        if (!hd) { bad('không đọc được dòng "Đã phân bổ" của tab'); return; }
-        await L.goto(h.page, 'trang-chu');
-        const r = await poll(async () => { const tx = (await L.tiles(h.page))['Ngân sách'] || ''; const st = STATUS.exec(tx); return { ok: !!st && st[1] === hd.status, tx }; });
-        if (!r.ok) bad(`ô Ngân sách ở Trang chủ ghi ${JSON.stringify(r.tx)}, tab ghi "${hd.alloc}tr / ${hd.total}tr ${hd.status}"; hai bên phải cùng trạng thái`);
-      } finally { await h.ctx.close(); }
+    if (ONLY === 3) { // "cùng một sự thật": mọi trạng thái dữ liệu, spent_tr và trạng thái ô Ngân sách bằng cái GET /budget đưa cho tab
+      const cases = [
+        ['ngân sách đã lưu thiếu Dự phòng (dữ liệu cũ)', {}, async (W) => { await W.putBudget((cats) => { const i = cats.findIndex(c => c.id === 'reserve'); if (i >= 0) cats.splice(i, 1); }); }],
+        ['chưa từng lưu ngân sách (như sau onboarding)', { noBudget: true }, async () => {}],
+        ['tổng đã lưu lệch tổng hồ sơ (hồ sơ đổi 300 -> 500 sau khi lưu)', {}, async (W) => { await W.call('PATCH', `/api/couples/${W.cid}`, { budget: 500 }); }],
+        ['thiếu Dự phòng và tổng lệch hồ sơ', {}, async (W) => { await W.putBudget((cats) => { const i = cats.findIndex(c => c.id === 'reserve'); if (i >= 0) cats.splice(i, 1); }); await W.call('PATCH', `/api/couples/${W.cid}`, { budget: 200 }); }],
+      ];
+      for (const [label, wo, setup] of cases) {
+        const W = await L.world(BACK, { guests: [{ side: 'trai', status: 'yes', count: 10 }], ...wo });
+        await setup(W);
+        const h = await L.open(browser, base, W);
+        try {
+          if (!(await L.waitText(h.page, /ngày nữa/))) { bad(`${label}: Trang chủ không hiện`); continue; }
+          const b = await W.getBudget(), s = (await W.call('GET', `${C(W)}/summary`)).json;
+          if (s.budget.spent_tr !== sum(b.categories)) bad(`${label}: GET /summary budget.spent_tr=${s.budget.spent_tr}, GET /budget (cái tab hiện) tổng ${sum(b.categories)}`);
+          await L.goto(h.page, 'ngan-sach'); const t = await L.waitText(h.page, /ĐÃ PHÂN BỔ/); const hd = tabHeader(t);
+          if (!hd) { bad(`${label}: không đọc được dòng "Đã phân bổ" của tab`); continue; }
+          await L.goto(h.page, 'trang-chu');
+          const r = await poll(async () => { const tx = (await L.tiles(h.page))['Ngân sách'] || ''; const st = STATUS.exec(tx); return { ok: !!st && st[1] === hd.status, tx }; });
+          if (!r.ok) bad(`${label}: ô Ngân sách Trang chủ ghi ${JSON.stringify(r.tx)}, tab ghi "${hd.alloc}tr / ${hd.total}tr ${hd.status}"; phải cùng trạng thái`);
+        } finally { await h.ctx.close(); }
+      }
     }
   });
   if (fails.length) { console.log('FAIL ' + fails.join(' | ')); process.exit(1); }
