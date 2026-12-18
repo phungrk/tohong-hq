@@ -1,6 +1,6 @@
 {
   "task": "T-295",
-  "at": "2026-12-18T02:51",
+  "at": "2026-12-18T02:57",
   "verdict": "RED",
   "tiers": {
     "1": "hành vi",
@@ -12,7 +12,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-295/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 1",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 3688,
+      "ms": 3574,
       "out": "FAIL hạng mục mẫu reserve (kể cả đã đổi tên) còn nút \"Xoá hạng mục\" (xoá xong bị tạo lại khi tải lại)",
       "tier": 1
     },
@@ -20,7 +20,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-295/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 2",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 2937,
+      "ms": 2841,
       "out": "PASS\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY",
       "tier": 1
     },
@@ -28,15 +28,15 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-295/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 3",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 16216,
-      "out": "AIL ngân sách đã lưu thiếu Dự phòng (dữ liệu cũ): GET /summary budget.spent_tr=282, GET /budget (cái tab hiện) tổng 300 | ngân sách đã lưu thiếu Dự phòng (dữ liệu cũ): ô Ngân sách Trang chủ ghi \"Ngân sách 300tr Còn 18tr\", tab ghi \"300tr / 300tr Cân đối\"; phải cùng trạng thái | chưa từng lưu ngân sách (như sau onboarding): GET /summary budget.spent_tr=0, GET /budget (cái tab hiện) tổng 300 | chưa từng lưu ngân sách (như sau onboarding): ô Ngân sách Trang chủ ghi \"Ngân sách 300tr Còn 300tr\", tab ghi \"300tr / 300tr Cân đối\"; phải cùng trạng thái | thiếu Dự phòng và tổng lệch hồ sơ: GET /summary budget.spent_tr=188, GET /budget (cái tab hiện) tổng 200 | thiếu Dự phòng và tổng lệch hồ sơ: ô Ngân sách Trang chủ ghi \"Ngân sách 200tr Còn 12tr\", tab ghi \"200tr / 200tr Cân đối\"; phải cùng trạng thái",
+      "ms": 20969,
+      "out": "h (như sau onboarding): ô Ngân sách Trang chủ ghi \"Ngân sách 300tr Còn 300tr\", tab ghi \"300tr / 300tr Cân đối\"; phải cùng trạng thái | c: tổng đã lưu 300 lệch tổng hồ sơ 500 (dựng bằng ghi thẳng budget.json): GET /summary budget.spent_tr=300, GET /budget (cái tab hiện) tổng 500 | c: tổng đã lưu 300 lệch tổng hồ sơ 500 (dựng bằng ghi thẳng budget.json): ô Ngân sách Trang chủ ghi \"Ngân sách 500tr Còn 200tr\", tab ghi \"500tr / 500tr Cân đối\"; phải cùng trạng thái | d: thiếu Dự phòng và tổng đã lưu 300 lệch hồ sơ 500 (ghi thẳng budget.json): GET /summary budget.spent_tr=282, GET /budget (cái tab hiện) tổng 500 | d: thiếu Dự phòng và tổng đã lưu 300 lệch hồ sơ 500 (ghi thẳng budget.json): ô Ngân sách Trang chủ ghi \"Ngân sách 500tr Còn 218tr\", tab ghi \"500tr / 500tr Cân đối\"; phải cùng trạng thái",
       "tier": 1
     },
     {
       "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 54,
+      "ms": 53,
       "out": "PASS không có secret trong file git theo dõi",
       "tier": 2
     },
@@ -44,7 +44,7 @@
       "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 185,
+      "ms": 178,
       "out": "PASS sổ cái đọc được",
       "tier": 2
     },
@@ -52,7 +52,7 @@
       "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 21,
+      "ms": 24,
       "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
       "tier": 2
     },
@@ -60,7 +60,7 @@
       "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 32,
+      "ms": 31,
       "out": "PASS selftest 3 ca; 37 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
       "tier": 2
     },
@@ -68,7 +68,7 @@
       "eval": "eval/invariants/planner/inv-001-vite-dev-chi-qua-helper.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1182,
+      "ms": 1193,
       "out": "PASS mọi eval dựng máy chủ vite đều qua eval/_lib/vite_dev.cjs (vite build vẫn được phép)",
       "tier": 2
     },
@@ -76,15 +76,15 @@
       "eval": "eval/invariants/planner/inv-002-vite-dev-cache-rieng-don-sach.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2003,
-      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-Jewa1C/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
+      "ms": 1977,
+      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-jBQrE1/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-003-helper-dung-config-vite-chon.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1119,
+      "ms": 1112,
       "out": "PASS helper bọc đúng file cấu hình vite tự chọn: (a) chỉ .cts -> vite chọn vite.config.cts; (b) .cjs + .mts -> vite chọn vite.config.cjs; (c) .js + .ts (đối chứng) -> vite chọn vite.config.js; (d) vite khác thứ tự (.cts đầu), .js + .cts -> vite chọn vite.config.cts",
       "tier": 2
     },
@@ -92,15 +92,15 @@
       "eval": "eval/invariants/planner/inv-004-vite-dev-khong-config-van-cache-rieng.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 890,
-      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-RvXZnf/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
+      "ms": 896,
+      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-Zx4pmJ/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-005-worker-back-khoi-dong-trong-workerd.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1701,
+      "ms": 1864,
       "out": "PASS Worker khởi động trong workerd (flags=[]), /api/admin 403, export nội bộ ký đúng",
       "tier": 2
     },
@@ -108,7 +108,7 @@
       "eval": "eval/invariants/planner/inv-006-workflow-lenh-qua-tee-phai-pipefail.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 89,
+      "ms": 92,
       "out": "PASS mọi bước có ống sau chương trình của repo đều chạy dưới pipefail",
       "tier": 2
     },
@@ -116,7 +116,7 @@
       "eval": "eval/invariants/planner/inv-007-worker-nen-duoi-1mb.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1087,
+      "ms": 1151,
       "out": "PASS (worker.js nén 759481 byte)",
       "tier": 2
     },
@@ -124,7 +124,7 @@
       "eval": "eval/invariants/planner/front/budget/inv-001-mot-con-so-cho-khoan-vendor.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 8618,
+      "ms": 8706,
       "out": "ok  [TC1] photography: có khoản vendor lưu ở máy chủ với số hữu hạn\n  ok  [TC1] photography: số ở dòng khoản vendor trong Mục con = số lưu 12\n  ok  [TC1] photography: dòng hạng mục ở danh sách chỉ hiện đúng số lưu 12 làm tiền chi\n  ok  [TC1] venue: có khoản vendor lưu ở máy chủ với số hữu hạn\n  ok  [TC1] venue: số ở dòng khoản vendor trong Mục con = số lưu 126\n  ok  [TC1] venue: dòng hạng mục ở danh sách chỉ hiện đúng số lưu 126 làm tiền chi\n  ok  [TC1] tổng \"Đã chốt\" = tổng số lưu của các khoản vendor (138)\nPASS",
       "tier": 2
     },
@@ -132,7 +132,7 @@
       "eval": "eval/invariants/planner/front/budget/inv-002-khong-doan-so-khi-thieu-dau-vao.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 7703,
+      "ms": 7775,
       "out": "ok  [TC2] thiếu số khách: số lưu của khoản vendor là 0 hoặc không có\n  ok  [TC2] thiếu số khách: màn chi tiết không có NaN/undefined/Infinity\n  ok  [TC2] thiếu số khách: dòng hạng mục không hiện số tiền chi nào\n  ok  [TC2] thiếu số khách: danh sách Ngân sách không có NaN/undefined/Infinity\n  ok  [TC2] vendor chưa có giá: số lưu của khoản vendor là 0 hoặc không có\n  ok  [TC2] vendor chưa có giá: màn chi tiết không có NaN/undefined/Infinity\n  ok  [TC2] vendor chưa có giá: dòng hạng mục không hiện số tiền chi nào\n  ok  [TC2] vendor chưa có giá: danh sách Ngân sách không có NaN/undefined/Infinity\nPASS",
       "tier": 2
     },
@@ -140,7 +140,7 @@
       "eval": "eval/invariants/planner/front/budget/inv-003-mo-man-khong-dung-du-lieu-chung.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 26949,
+      "ms": 27055,
       "out": "] máy chốt Y, máy chủ chỉ có khoản X của vendor khác: app đã tải xong (dòng \"Nhà hàng X của máy kia\" hiện trong Mục con)\n  ok  [TC3] máy chốt Y, máy chủ chỉ có khoản X của vendor khác: không thêm/xoá khoản, không đổi gì ngoài amt của khoản trùng vendor đang chốt\n  ok  [TC3] máy chốt Y, máy chủ chỉ có khoản X của vendor khác: sau khi về danh sách vẫn không thêm/xoá/đổi khoản\n  ok  [TC3] máy chốt Y, máy chủ có khoản Y cũ: app đã tải xong (dòng \"Nhà hàng Hoa Sen\" hiện trong Mục con)\n  ok  [TC3] máy chốt Y, máy chủ có khoản Y cũ: không thêm/xoá khoản, không đổi gì ngoài amt của khoản trùng vendor đang chốt\n  ok  [TC3] máy chốt Y, máy chủ có khoản Y cũ: sau khi về danh sách vẫn không thêm/xoá/đổi khoản\n  ok  [TC3] chụp ảnh: mở màn không thêm/xoá khoản, chỉ có thể đổi amt khoản vendor trùng\nPASS",
       "tier": 2
     },
@@ -148,7 +148,7 @@
       "eval": "eval/invariants/planner/front/budget/inv-004-lop-cach-hoat-dong-la-hop-thoai.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 34518,
+      "ms": 34394,
       "out": "k  photography: mở lớp không đổi địa chỉ\n  ok  photography: Back đóng lớp, vẫn ở hạng mục\n  ok  photography: đóng bằng Escape: lớp đóng, không còn role=dialog, vẫn ở hạng mục\n  ok  photography: sau khi đóng bằng Escape, Back MỘT lần rời hạng mục về #/ngan-sach (không có bước chết)\n  ok  photography: đóng bằng chạm vùng tối: lớp đóng, không còn role=dialog, vẫn ở hạng mục\n  ok  photography: sau khi đóng bằng chạm vùng tối, Back MỘT lần rời hạng mục về #/ngan-sach (không có bước chết)\n  ok  photography: đóng bằng Đóng: lớp đóng, không còn role=dialog, vẫn ở hạng mục\n  ok  photography: sau khi đóng bằng Đóng, Back MỘT lần rời hạng mục về #/ngan-sach (không có bước chết)\n  ok  1280px: chạm ngoài khung app đóng lớp\n  ok  không có PUT/POST nào ra API trong lúc mở và đóng lớp (mọi cách đóng)\nPASS",
       "tier": 2
     },
@@ -156,7 +156,7 @@
       "eval": "eval/invariants/planner/front/budget/inv-005-ghi-lai-du-toan-khong-xoa-khoan-ghi-xen.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 11333,
+      "ms": 11020,
       "out": "PASS",
       "tier": 2
     },
@@ -164,7 +164,7 @@
       "eval": "eval/invariants/planner/front/budget/inv-006-nut-tim-so-khop-du-toan-doc-du.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 9174,
+      "ms": 9047,
       "out": "PASS",
       "tier": 2
     },
@@ -172,7 +172,7 @@
       "eval": "eval/invariants/planner/front/budget/inv-007-nut-tim-ten-dai-khong-tran-320-360.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 8622,
+      "ms": 8506,
       "out": "PASS",
       "tier": 2
     },
@@ -180,7 +180,7 @@
       "eval": "eval/invariants/planner/front/budget/inv-008-so-tien-le-dau-phay-khong-dau-0.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 21191,
+      "ms": 21330,
       "out": "PASS",
       "tier": 2
     },
@@ -188,7 +188,7 @@
       "eval": "eval/invariants/planner/front/budget/inv-009-the-ngan-sach-chat-moi-hang-co-so-tien.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 1816,
+      "ms": 1931,
       "out": "PASS",
       "tier": 2
     },
@@ -196,7 +196,7 @@
       "eval": "eval/invariants/planner/front/budget/inv-010-gia-vendor-rong-khong-tr-tro.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 7096,
+      "ms": 7189,
       "out": "PASS",
       "tier": 2
     },
@@ -204,7 +204,7 @@
       "eval": "eval/invariants/planner/front/budget/inv-011-so-phan-bo-rong-cung-so-the-chat.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 5821,
+      "ms": 5858,
       "out": "PASS",
       "tier": 2
     },
@@ -212,7 +212,7 @@
       "eval": "eval/invariants/planner/front/budget/inv-012-ghi-du-toan-khong-ep-hang-muc-khong-chinh.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 12635,
+      "ms": 12543,
       "out": "PASS",
       "tier": 2
     },
@@ -220,7 +220,7 @@
       "eval": "eval/invariants/planner/front/budget/inv-013-chinh-hang-muc-so-la-gui-so-json.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 18662,
+      "ms": 18519,
       "out": "PASS",
       "tier": 2
     }
