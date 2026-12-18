@@ -1,6 +1,6 @@
 {
   "task": "T-290",
-  "at": "2026-12-16T00:38",
+  "at": "2026-12-18T01:40",
   "verdict": "GREEN",
   "tiers": {
     "1": "hành vi",
@@ -12,7 +12,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-285/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 1",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 30314,
+      "ms": 29466,
       "out": "PASS",
       "tier": 1
     },
@@ -20,7 +20,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-285/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 2",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 6716,
+      "ms": 4604,
       "out": "PASS",
       "tier": 1
     },
@@ -28,7 +28,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-285/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 3",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 20595,
+      "ms": 19710,
       "out": "PASS\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY",
       "tier": 1
     },
@@ -36,7 +36,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-285/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 4",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 11982,
+      "ms": 9732,
       "out": "PASS",
       "tier": 1
     },
@@ -44,7 +44,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-285/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only 5",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 2667,
+      "ms": 1914,
       "out": "PASS",
       "tier": 1
     },
@@ -52,7 +52,7 @@
       "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 73,
+      "ms": 11054,
       "out": "PASS không có secret trong file git theo dõi",
       "tier": 2
     },
@@ -60,7 +60,7 @@
       "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 272,
+      "ms": 183,
       "out": "PASS sổ cái đọc được",
       "tier": 2
     },
@@ -68,7 +68,7 @@
       "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 33,
+      "ms": 23,
       "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
       "tier": 2
     },
@@ -76,7 +76,7 @@
       "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 51,
+      "ms": 33,
       "out": "PASS selftest 3 ca; 37 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
       "tier": 2
     },
@@ -84,7 +84,7 @@
       "eval": "eval/invariants/planner/inv-001-vite-dev-chi-qua-helper.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1570,
+      "ms": 1234,
       "out": "PASS mọi eval dựng máy chủ vite đều qua eval/_lib/vite_dev.cjs (vite build vẫn được phép)",
       "tier": 2
     },
@@ -92,15 +92,15 @@
       "eval": "eval/invariants/planner/inv-002-vite-dev-cache-rieng-don-sach.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2367,
-      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-vT8rRg/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
+      "ms": 1971,
+      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-QTz8a4/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-003-helper-dung-config-vite-chon.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1223,
+      "ms": 1114,
       "out": "PASS helper bọc đúng file cấu hình vite tự chọn: (a) chỉ .cts -> vite chọn vite.config.cts; (b) .cjs + .mts -> vite chọn vite.config.cjs; (c) .js + .ts (đối chứng) -> vite chọn vite.config.js; (d) vite khác thứ tự (.cts đầu), .js + .cts -> vite chọn vite.config.cts",
       "tier": 2
     },
@@ -108,15 +108,15 @@
       "eval": "eval/invariants/planner/inv-004-vite-dev-khong-config-van-cache-rieng.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 924,
-      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-Mmf8hR/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
+      "ms": 889,
+      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-rP5Yhd/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-005-worker-back-khoi-dong-trong-workerd.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2360,
+      "ms": 5911,
       "out": "PASS Worker khởi động trong workerd (flags=[]), /api/admin 403, export nội bộ ký đúng",
       "tier": 2
     },
@@ -124,7 +124,7 @@
       "eval": "eval/invariants/planner/inv-006-workflow-lenh-qua-tee-phai-pipefail.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 121,
+      "ms": 139,
       "out": "PASS mọi bước có ống sau chương trình của repo đều chạy dưới pipefail",
       "tier": 2
     },
@@ -132,9 +132,49 @@
       "eval": "eval/invariants/planner/inv-007-worker-nen-duoi-1mb.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1423,
+      "ms": 1120,
       "out": "PASS (worker.js nén 759481 byte)",
       "tier": 2
+    },
+    {
+      "eval": "eval/T-290/adv-01.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 4164,
+      "out": "PASS\nPASS\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY",
+      "tier": 3
+    },
+    {
+      "eval": "eval/T-290/adv-02.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 13295,
+      "out": "PASS",
+      "tier": 3
+    },
+    {
+      "eval": "eval/T-290/adv-03.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 29302,
+      "out": "PASS",
+      "tier": 3
+    },
+    {
+      "eval": "eval/T-290/adv-04.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 40458,
+      "out": "PASS",
+      "tier": 3
+    },
+    {
+      "eval": "eval/T-290/adv-05.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 149,
+      "out": "PASS",
+      "tier": 3
     }
   ],
   "hint": ""
