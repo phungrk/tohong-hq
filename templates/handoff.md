@@ -11,7 +11,7 @@ cost: "$0.00"
 reversible: yes
 ---
 Đã làm: ...
-Diff hành vi (Capu đọc mục này ở bậc B/C, không đọc code):
+Diff hành vi (Capu đọc mục này ở bậc B/C, không đọc code; ADR-201: chỉ gạch đầu dòng, mỗi dòng một ý, tối đa ~20 từ, không đoạn văn, không thuật ngữ code):
   - Trước: <người dùng thấy gì>
   - Sau: <người dùng thấy gì>
   - Không đổi: <những gì vẫn như cũ>
