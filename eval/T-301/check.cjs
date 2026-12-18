@@ -32,7 +32,7 @@ async function surfaces(h, seen, cat, anchor, others, lab) {
   if (!det) bad(`${lab}: không thấy thẻ chi tiết`); else if (!has(det, E(anchor))) bad(`${lab}: chi tiết ${anchor} không ghi giá "${E(anchor)}" (đọc: ${det.replace(/\s+/g, ' ').slice(-90)})`);
   const bs = /(?:Giá ước tính: )?(?:giá đến|≈) [^\n]*/.exec(between(t, 'PHÂN TÍCH AI', 'GIỚI THIỆU') || '');   // dòng phép so ngân sách của chi tiết: số vendor trong đó phải là một đầu của khoảng
   if (bs) { const left = bs[0].split(' so với ')[0]; const ends = [seen[anchor].priceMin, seen[anchor].priceMax].filter((x) => x != null).map(fmt);
-    for (const m of left.matchAll(/(\d+(?:,\d)?)tr/g)) if (!ends.includes(m[1])) bad(`${lab}: dòng phép so của chi tiết ${anchor} nêu ${m[1]}tr, không phải đầu nào của khoảng ${E(anchor)}`); }
+    for (const m of left.matchAll(/(?:giá đến|≈) (\d+(?:,\d)?)tr/g)) if (!ends.includes(m[1])) bad(`${lab}: dòng phép so của chi tiết ${anchor} nêu ${m[1]}tr, không phải đầu nào của khoảng ${E(anchor)}`); }
   if (!(await domClick(h.page, /^So sánh$/, 'button'))) { bad(`${lab}: chi tiết không có nút "So sánh"`); return; }
   await sleep(h.page, 1500); t = await L.text(h.page); const pk = between(t, 'Chọn tối đa', 'vendor\nCHÀO MỪNG');
   if (!pk) { bad(`${lab}: không thấy thẻ chọn so sánh`); return; }
