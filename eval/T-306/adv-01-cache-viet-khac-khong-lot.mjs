@@ -34,12 +34,12 @@ for (const [k, s] of Object.entries(VARIANTS)) {
   const b = await seeded(s); if (!b) { bad("không dựng được cache"); break; }
   const r = await openDetail(M, U, { bucket: b, reply: clean }); const out = r.body?.match?.whyThisVendor || "";
   if (CLAIM.test(norm(out))) bad(`cache cũ [${k}] lọt ra cho vendor chưa xác nhận: ${JSON.stringify(out.slice(0, 80))}`);
-  const b2 = await seeded("Em thấy bạn sẽ hợp với nơi này, phong cách đẹp.");
-  // LLM mới tự chế câu khẳng định lịch dạng biến thể: phải bị loại
-  const ov = {}; const r2 = await openDetail(M, U, { bucket: b2, reply: () => s });
+  // LLM mới tự chế câu khẳng định lịch dạng biến thể: ép sinh lại bằng cache cũ chữ chuẩn, câu mới phải bị loại
+  const b2 = await seeded("Còn lịch 20.3 nên rất hợp với bạn.");
+  const r2 = await openDetail(M, U, { bucket: b2, reply: () => s });
   const out2 = r2.body?.match?.whyThisVendor || "";
+  if (r2.calls.length !== 1) bad(`LLM mới [${k}]: mong 1 lượt sinh lại, thấy ${r2.calls.length}`);
   if (CLAIM.test(norm(out2))) bad(`LLM mới [${k}] lọt ra cho vendor chưa xác nhận: ${JSON.stringify(out2.slice(0, 80))}`);
-  void ov;
 }
 { // đối chứng: lịch thật giữ câu cache dạng NFD
   const b = await seeded(VARIANTS.nfd); const r = await openDetail(M, C, { bucket: b, reply: clean });
