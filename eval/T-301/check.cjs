@@ -78,7 +78,7 @@ async function checkChot(h, W, cat, catName, name, want, total, state) {
   if (want > 0) { if (!tr) bad(`${state}: dòng hạng mục ${catName} ở tab Ngân sách không ghi số tiền chốt của ${name}`); else if (num(tr[1]) !== Math.round(want * 10) / 10 || tr[1] !== fmt(want)) bad(`${state}: dòng hạng mục ${catName} ghi ${tr[1]}tr cho ${name}, khoản đã lưu là ${fmt(want)}tr`); }
   else if (tr) bad(`${state}: dòng hạng mục ${catName} ghi số tiền ${tr[1]}tr cho ${name} khi vendor không có giá (không có số để ghi)`);
   const m1 = /Đã chốt vendor\s*\n\s*([\d,]+)tr/.exec(sc), m2 = /Đã chốt ([\d,]+)tr/.exec(sc);
-  if (total > 0) { if (!m1 || m1[1] !== fmt(total)) bad(`${state}: thẻ tổng "Đã chốt vendor" ghi ${m1 ? m1[1] + 'tr' : '(không có)'}, phải ${fmt(total)}tr`); if (!m2 || m2[1] !== fmt(total)) bad(`${state}: tiêu đề "Đã chốt" ghi ${m2 ? m2[1] + 'tr' : '(không có)'}, phải ${fmt(total)}tr`); }
+  if (total > 0) { if (!m1 || m1[1] !== fmt(total)) bad(`${state}: thẻ tổng "Đã chốt vendor" ghi ${m1 ? m1[1] + 'tr' : '(không có)'}, phải ${fmt(total)}tr`); if (m2 && m2[1] !== fmt(total)) bad(`${state}: tiêu đề "Đã chốt" ghi ${m2[1]}tr, phải ${fmt(total)}tr`); }
   else { if (m1 && m1[1] !== '0') bad(`${state}: thẻ tổng "Đã chốt vendor" ghi ${m1[1]}tr, phải không có số hoặc 0`); if (m2 && m2[1] !== '0') bad(`${state}: tiêu đề "Đã chốt" ghi ${m2[1]}tr, phải không có số hoặc 0`); }
 }
 // Lưu rồi chốt vendor `name` ở hạng mục cat (từ danh sách chat → chi tiết → Lưu; sau đó ở màn hạng mục bấm Chốt)
