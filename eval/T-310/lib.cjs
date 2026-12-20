@@ -1,9 +1,11 @@
 // T-310 eval tầng 1. Dựng tohong-front bằng vite dev, mount <AuthGate/> thật; GIẢ Clerk (module @clerk/clerk-react bị thay bằng bản giả
 // mô phỏng HỢP ĐỒNG của Clerk: prop nào thì Clerk làm gì) và GIẢ /api/* bằng page.route. Không mạng ngoài, không khoá thật, không gọi Clerk thật.
-// Hợp đồng bản giả (nguồn: types @clerk/shared 3.47.7 trong node_modules; phần chưa kiểm được với Clerk thật nằm ở checklist UAT):
-//  - SignIn có chân hộp "Không có tài khoản? Đăng ký" (ẩn nếu appearance.elements.footerAction.display = 'none').
-//    Bấm liên kết đó: withSignUp=true thì mở form đăng ký ngay trong component; nếu không có thì đi tới signUpUrl (prop của SignIn, rồi của ClerkProvider),
-//    địa chỉ chỉ-có-hash hay cùng nguồn thì ở lại app (app tự dựng <SignUp>), địa chỉ khác nguồn thì rời app; không có signUpUrl thì sang Account Portal.
+// Hợp đồng bản giả (nguồn: types @clerk/shared 3.47.7 trong node_modules; và mã clerk-js 5.128.3 = bản latest-v5 mà clerk-react 5 nạp lúc chạy,
+// do adversary T-311 đọc: useSignInContext tính isCombinedFlow = withSignUp, và SignInStart chỉ vẽ dòng "Không có tài khoản? Đăng ký" khi !isCombinedFlow):
+//  - withSignUp=true => màn GỘP "đăng nhập hoặc đăng ký": KHÔNG có liên kết/nút "Đăng ký" của Clerk (nên trái điều 1 của spec, trừ khi app tự vẽ lối vào "Đăng ký").
+//  - Không có withSignUp: SignIn có chân hộp "Không có tài khoản? Đăng ký" (ẩn nếu appearance.elements.footerAction.display = 'none').
+//    Bấm liên kết đó đi tới signUpUrl (prop của SignIn, rồi của ClerkProvider): địa chỉ chỉ-có-hash hay cùng nguồn thì ở lại app (app tự dựng <SignUp> theo hash),
+//    địa chỉ khác nguồn thì rời app; không có signUpUrl thì sang Account Portal.
 //  - <SignUp> là form đăng ký (email + mã, Google), dùng được ở bất cứ đâu app đặt nó.
 //  - Xong đăng nhập/đăng ký (email hay Google), Clerk chuyển trang tới địa chỉ quay về: force > fallback, prop của component > prop của ClerkProvider;
 //    KHÔNG khai thì về '/' (types Clerk: @default '/'). Khai địa chỉ khác nguồn thì rời app. Nguyên nhân Google dừng ở Account Portal ở UAT NL-23 chưa tái hiện được offline:
@@ -79,10 +81,9 @@ export function SignIn(props) {
     R.createElement('div', null, L('dividerText')),
     R.createElement('button', { 'data-testid': 'fake-signin-submit', onClick: () => { state.signedIn = true; state.userId = 'user_A'; save(); finish('in', props, 'email'); } }, L('formButtonPrimary')),
     R.createElement('span', null, L('signIn.start.actionText')),
-    !hideFooter(props) && R.createElement('a', { href: '#', 'data-testid': 'fake-signup-link', onClick: (ev) => { ev.preventDefault();
+    !hideFooter(props) && props.withSignUp !== true && R.createElement('a', { href: '#', 'data-testid': 'fake-signup-link', onClick: (ev) => { ev.preventDefault();
       const url = props.signUpUrl || (cp.provider && cp.provider.signUpUrl);
-      if (props.withSignUp === true) setView('up');
-      else if (typeof url === 'string' && url) go(url, 'signUpUrl');
+      if (typeof url === 'string' && url) go(url, 'signUpUrl');
       else go(PORTAL + '/sign-up', 'portal'); } }, L('signIn.start.actionLink')));
 }
 export function SignUp(props) { cp.signUp = props; return R.createElement(SignUpForm, { props, via: 'signup' }); }
