@@ -44,7 +44,7 @@ async function t2(b, base) { // tiêu chí 2: email + mã xác minh trong modal,
   if (await h.page.evaluate(() => window.__fakeClerk.signedIn)) bad('mã sai mà vẫn đăng nhập (bản giả lỗi)');
   await h.page.locator('[data-testid=fake-code]').fill('424242'); await h.page.locator('[data-testid=fake-code-submit]').click();
   await h.page.waitForTimeout(1500);
-  if (portalHit(h) || originOf(h.page) !== base) { bad(`đăng ký xong trang không ở Tơ Hồng: ${h.page.url()} (URL quay về sau đăng ký phải cấu hình, không để Clerk tự chọn)`); return; }
+  if (portalHit(h) || originOf(h.page) !== base) { bad(`đăng ký xong trang không ở Tơ Hồng: ${h.page.url()} (địa chỉ quay về trỏ ra ngoài app)`); return; }
   if (!(await signedInApp(h))) { bad('đăng ký xong không vào app như người đã đăng nhập (không thấy nút "Mở menu", hoặc modal còn mở)'); return; }
   await h.page.waitForTimeout(800);
   const cl = h.log.claims;
@@ -57,7 +57,7 @@ async function t3(b, base) { // tiêu chí 3: Google quay về Tơ Hồng, cả 
     const g = h.page.locator(signup ? '[data-testid=fake-google-signup]' : '[data-testid=fake-google]');
     if (!(await g.count())) { bad(`${tag}: không thấy nút Google trong modal`); continue; }
     await g.click(); await h.page.waitForTimeout(1800);
-    if (portalHit(h) || originOf(h.page) !== base) { bad(`${tag}: quay về không ở Tơ Hồng mà ở ${h.page.url()} (URL quay về sau Google phải cấu hình rõ cho cả đăng nhập lẫn đăng ký)`); continue; }
+    if (portalHit(h) || originOf(h.page) !== base) { bad(`${tag}: quay về không ở Tơ Hồng mà ở ${h.page.url()} (địa chỉ quay về trỏ ra ngoài app)`); continue; }
     if (!(await signedInApp(h))) { bad(`${tag}: quay về Tơ Hồng nhưng không thấy app ở trạng thái đã đăng nhập`); continue; }
     await h.page.waitForTimeout(600);
     if (h.log.claims.length !== 1 || h.log.claims[0].body.guestToken !== G1) bad(`${tag}: phải gộp dữ liệu khách đúng một lần; thấy ${JSON.stringify(h.log.claims)}`);
