@@ -1,9 +1,13 @@
 // T-310 eval tầng 1. Dựng tohong-front bằng vite dev, mount <AuthGate/> thật; GIẢ Clerk (module @clerk/clerk-react bị thay bằng bản giả
 // mô phỏng HỢP ĐỒNG của Clerk: prop nào thì Clerk làm gì) và GIẢ /api/* bằng page.route. Không mạng ngoài, không khoá thật, không gọi Clerk thật.
-// Hợp đồng bản giả (nguồn: types @clerk/shared 3.47.7 trong node_modules + hành vi UAT NL-23; phần chưa kiểm được với Clerk thật nằm ở checklist UAT):
-//  - Liên kết "Đăng ký" trong SignIn: có withSignUp=true thì mở form đăng ký NGAY TRONG component; không có thì sang Account Portal (accounts.eval.invalid).
-//  - Xong đăng nhập/đăng ký (email hoặc Google), Clerk chuyển trang tới URL quay về: force > fallback, prop của component > prop của ClerkProvider;
-//    KHÔNG cấu hình thì coi là Account Portal (đúng điều Capu thấy ở UAT NL-23: Google dừng ở Account Portal).
+// Hợp đồng bản giả (nguồn: types @clerk/shared 3.47.7 trong node_modules; phần chưa kiểm được với Clerk thật nằm ở checklist UAT):
+//  - SignIn có chân hộp "Không có tài khoản? Đăng ký" (ẩn nếu appearance.elements.footerAction.display = 'none').
+//    Bấm liên kết đó: withSignUp=true thì mở form đăng ký ngay trong component; nếu không có thì đi tới signUpUrl (prop của SignIn, rồi của ClerkProvider),
+//    địa chỉ chỉ-có-hash hay cùng nguồn thì ở lại app (app tự dựng <SignUp>), địa chỉ khác nguồn thì rời app; không có signUpUrl thì sang Account Portal.
+//  - <SignUp> là form đăng ký (email + mã, Google), dùng được ở bất cứ đâu app đặt nó.
+//  - Xong đăng nhập/đăng ký (email hay Google), Clerk chuyển trang tới địa chỉ quay về: force > fallback, prop của component > prop của ClerkProvider;
+//    KHÔNG khai thì về '/' (types Clerk: @default '/'). Khai địa chỉ khác nguồn thì rời app. Nguyên nhân Google dừng ở Account Portal ở UAT NL-23 chưa tái hiện được offline:
+//    eval chỉ bắt được địa chỉ quay về trỏ ra ngoài app; phần còn lại là UAT (checklist).
 //  - Chữ trong modal lấy từ prop localization của ClerkProvider (khoá giống Clerk: signIn.start.title…), thiếu khoá thì rơi về tiếng Anh.
 const path = require('path'), fs = require('fs'), { createRequire } = require('module');
 const { startViteDev } = require('../_lib/vite_dev.cjs');
@@ -40,18 +44,18 @@ const BOX = { background: '#fff', color: '#111', minWidth: 300, padding: 20, bor
 const isAbs = (u) => /^https?:/i.test(u);
 const pick = (...v) => v.find((x) => typeof x === 'string' && x);
 // Chuyển trang theo hợp đồng; ghi dấu vết để eval biết đã đi đâu.
-const go = (url, via) => { state.trail.push({ via, url }); save(); location.assign(url); };
+const go = (url, via) => { state.trail.push({ via, url }); save(); if (url.startsWith('#')) location.hash = url; else location.assign(url); };
 const finish = (kind, props, via) => {
   const P = cp.provider || {}; const pp = props || {};
   const target = kind === 'in'
     ? pick(pp.forceRedirectUrl, P.signInForceRedirectUrl, pp.fallbackRedirectUrl, P.signInFallbackRedirectUrl, pp.afterSignInUrl, P.afterSignInUrl, pp.redirectUrl)
     : (via === 'signup' ? pick(pp.forceRedirectUrl, P.signUpForceRedirectUrl, pp.fallbackRedirectUrl, P.signUpFallbackRedirectUrl, pp.afterSignUpUrl, P.afterSignUpUrl) : pick(pp.signUpForceRedirectUrl, P.signUpForceRedirectUrl, pp.signUpFallbackRedirectUrl, P.signUpFallbackRedirectUrl, pp.afterSignUpUrl, P.afterSignUpUrl));
-  go(target || PORTAL + '/default-redirect', via);
+  go(target || '/', via);
 };
 function SignUpForm({ props, via }) {
   const [step, setStep] = R.useState('email'); const [err, setErr] = R.useState('');
   const e = R.useRef(null), c = R.useRef(null);
-  return R.createElement('div', { 'data-testid': 'fake-signup', style: BOX },
+  return R.createElement('div', { 'data-testid': 'fake-signup', 'data-fake-clerk': '1', style: BOX },
     R.createElement('h1', null, step === 'email' ? L('signUp.start.title') : L('signUp.emailCode.title')),
     step === 'email' && R.createElement(R.Fragment, null,
       R.createElement('button', { 'data-testid': 'fake-google-signup', onClick: () => { state.signedIn = true; state.userId = 'user_G'; state.trail.push({ via: 'google-signup', url: 'google' }); finish('up', props, via === 'signup' ? 'signup' : 'google-signup'); } }, L('socialButtonsBlockButton', { provider: 'Google' })),
@@ -65,18 +69,20 @@ function SignUpForm({ props, via }) {
 export function ClerkProvider({ children, ...props }) { cp.provider = props; window.__cpProps = Object.keys(props); return R.createElement(R.Fragment, null, children); }
 export function SignedIn({ children }) { return useS().startsWith('in:') ? R.createElement(R.Fragment, null, children) : null; }
 export function SignedOut({ children }) { return useS() === 'out' ? R.createElement(R.Fragment, null, children) : null; }
+const hideFooter = (p) => { const el = p.appearance && p.appearance.elements; const d = (x) => x && (x.display === 'none'); return !!el && (d(el.footerAction) || d(el.footer) || el.footerAction === 'hidden'); };
 export function SignIn(props) {
   cp.signIn = props; const [view, setView] = R.useState('in');
   if (view === 'up') return R.createElement(SignUpForm, { props, via: 'signin' });
-  return R.createElement('div', { 'data-testid': 'fake-signin', style: BOX },
+  return R.createElement('div', { 'data-testid': 'fake-signin', 'data-fake-clerk': '1', style: BOX },
     R.createElement('h1', null, L('signIn.start.title')), R.createElement('p', null, L('signIn.start.subtitle')),
     R.createElement('button', { 'data-testid': 'fake-google', onClick: () => { state.signedIn = true; state.userId = 'user_A'; state.trail.push({ via: 'google', url: 'google' }); finish('in', props, 'google'); } }, L('socialButtonsBlockButton', { provider: 'Google' })),
     R.createElement('div', null, L('dividerText')),
     R.createElement('button', { 'data-testid': 'fake-signin-submit', onClick: () => { state.signedIn = true; state.userId = 'user_A'; save(); finish('in', props, 'email'); } }, L('formButtonPrimary')),
     R.createElement('span', null, L('signIn.start.actionText')),
-    R.createElement('a', { href: '#', 'data-testid': 'fake-signup-link', onClick: (ev) => { ev.preventDefault();
+    !hideFooter(props) && R.createElement('a', { href: '#', 'data-testid': 'fake-signup-link', onClick: (ev) => { ev.preventDefault();
+      const url = props.signUpUrl || (cp.provider && cp.provider.signUpUrl);
       if (props.withSignUp === true) setView('up');
-      else if (typeof props.signUpUrl === 'string' && props.signUpUrl) go(props.signUpUrl, 'signUpUrl');
+      else if (typeof url === 'string' && url) go(url, 'signUpUrl');
       else go(PORTAL + '/sign-up', 'portal'); } }, L('signIn.start.actionLink')));
 }
 export function SignUp(props) { cp.signUp = props; return R.createElement(SignUpForm, { props, via: 'signup' }); }
@@ -139,6 +145,14 @@ async function openModal(h) {
 }
 // Phần tử có nằm trong một lớp phủ cố định (modal) che khung nhìn không.
 const inModal = (page, sel) => page.evaluate((s) => { let e = document.querySelector(s); if (!e) return false; while (e && e !== document.body) { const cs = getComputedStyle(e); if (cs.position === 'fixed') { const r = e.getBoundingClientRect(); return r.width >= innerWidth * 0.9 && r.height >= innerHeight * 0.9; } e = e.parentElement; } return false; }, sel);
+// Lối vào đăng ký THEO CHỮ NHÌN THẤY: một nút hoặc liên kết tên đúng "Đăng ký" nằm trong lớp phủ (modal) chứa khung Clerk; không theo testid của bản giả.
+async function signUpEntry(page) {
+  const handle = await page.evaluateHandle(() => { let e = document.querySelector('[data-fake-clerk]'); while (e && e !== document.body) { if (getComputedStyle(e).position === 'fixed') return e; e = e.parentElement; } return null; });
+  const el = handle.asElement(); if (!el) return null;
+  const cands = await el.$$('a, button, [role=button], [role=link]');
+  for (const c of cands) { const t = ((await c.innerText().catch(() => '')) || '').trim(); if (t === 'Đăng ký' && await c.isVisible()) return c; }
+  return null;
+}
 const originOf = (page) => { try { return new URL(page.url()).origin; } catch { return ''; } };
 async function run(REPO, fn) {
   process.env.VITE_CLERK_PUBLISHABLE_KEY = 'pk_test_eval_fake_not_a_key';
@@ -146,4 +160,4 @@ async function run(REPO, fn) {
   const browser = await loadPlaywright(REPO).chromium.launch();
   try { return await fn(browser, dev.url); } finally { await browser.close(); await dev.stop(); }
 }
-module.exports = { open, openModal, inModal, originOf, run, G1, VALID_GUEST, PORTAL, loadLoc };
+module.exports = { open, openModal, inModal, signUpEntry, originOf, run, G1, VALID_GUEST, PORTAL, loadLoc };

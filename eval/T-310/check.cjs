@@ -3,7 +3,7 @@
 // Clerk giả theo hợp đồng ghi ở lib.cjs: eval đo HÀNH VI NHÌN THẤY với cấu hình app dựng (chuyển trang, form trong modal, chữ), không khoá tên hàm hay cách cài.
 // Không tự động được (cần Clerk thật): eval/T-310/checklist.md (Capu UAT).
 const fs = require('fs'), path = require('path');
-const { open, openModal, inModal, originOf, run, G1, PORTAL, loadLoc } = require('./lib.cjs');
+const { open, openModal, inModal, signUpEntry, originOf, run, G1, PORTAL, loadLoc } = require('./lib.cjs');
 const a = process.argv.slice(2), arg = n => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : null; };
 const REPO = arg('--repo') || process.env.TOHONG_FRONT_REPO || '/home/user/tohong-front', ONLY = Number(arg('--only'));
 const HQ = path.resolve(__dirname, '..', '..');
@@ -16,7 +16,9 @@ const signedInApp = async (h) => { try { await h.page.getByRole('button', { name
 async function toSignUp(h) {
   if (!(await openModal(h))) { bad(NOMODAL); return false; }
   if (!(await inModal(h.page, '[data-testid=fake-signin]'))) bad('khung đăng nhập không nằm trong lớp phủ phủ kín màn hình (modal)');
-  await h.page.locator('[data-testid=fake-signup-link]').click(); await h.page.waitForTimeout(600);
+  const entry = await signUpEntry(h.page);
+  if (!entry) { bad('người mới không thấy lối vào ghi đúng chữ "Đăng ký" (nút hoặc liên kết) trong modal; màn gộp "đăng nhập hoặc đăng ký" không có chữ đó thì không đạt'); return false; }
+  await entry.click(); await h.page.waitForTimeout(700);
   return true;
 }
 
@@ -67,6 +69,7 @@ async function t4(b, base) { // tiêu chí 4: chữ trong modal tiếng Việt
   const loc = loadLoc(REPO);
   if (!loc || !loc.vi) { bad('repo chưa có gói @clerk/localizations (cần bản 3.x, cùng thế hệ @clerk/clerk-react 5); chưa cài hoặc không có viVN'); return; }
   let pk; try { pk = JSON.parse(fs.readFileSync(path.join(REPO, 'package.json'), 'utf8')); } catch { pk = {}; }
+  // Phần package.json dưới đây kiểm RÀNG BUỘC của spec (thế hệ gói chữ), không phải hành vi; hành vi là phần đo chữ ở dưới.
   const dep = (pk.dependencies || {})['@clerk/localizations'];
   if (!dep) bad('package.json chưa khai @clerk/localizations trong dependencies (cài sạch sẽ mất bản dịch)');
   else if (!/^[\^~]?3\./.test(dep)) bad(`@clerk/localizations "${dep}" không cùng thế hệ với @clerk/clerk-react 5 (cần 3.x; bản 4.x dành cho clerk-react 6)`);
@@ -78,27 +81,33 @@ async function t4(b, base) { // tiêu chí 4: chữ trong modal tiếng Việt
   const leaves = (o, pre = '') => Object.entries(o || {}).flatMap(([k, x]) => typeof x === 'string' ? [[pre + k, x]] : x && typeof x === 'object' ? leaves(x, pre + k + '.') : []);
   const get = (o, p) => p.split('.').reduce((r, k) => (r == null ? r : r[k]), o);
   const KEYS = ['signIn.start.title', 'signIn.start.subtitle', 'signIn.start.actionText', 'signIn.start.actionLink', 'signUp.start.title', 'signUp.start.actionText', 'signUp.start.actionLink', 'signUp.emailCode.title', 'signUp.emailCode.formTitle', 'signUp.emailCode.resendButton', 'formButtonPrimary', 'socialButtonsBlockButton', 'dividerText', 'formFieldLabel__emailAddress', 'formFieldLabel__password'];
-  for (const k of KEYS) { const v = get(L, k), e = get(loc.en, k); if (typeof v !== 'string' || !v) bad(`localization thiếu khoá ${k}`); else if (v === e || !VI_RE.test(v) && !/^[A-Za-z\s{}|]*$/.test('') ) { if (v === e) bad(`khoá ${k} vẫn là tiếng Anh: "${v}"`); } }
+  for (const k of KEYS) { const v = get(L, k), e = get(loc.en, k); if (typeof v !== 'string' || !v) bad(`localization thiếu khoá ${k}`); else if (v === e) bad(`khoá ${k} vẫn là tiếng Anh: "${v}"`); }
   const lv = leaves(L); const en = Object.fromEntries(leaves(loc.en)); const same = lv.filter(([k, v]) => en[k] === v).length;
   if (lv.length < 500) bad(`localization chỉ có ${lv.length} chuỗi (cần cả gói tiếng Việt, ≥ 500); bản chữ thiếu sẽ rơi về tiếng Anh`);
   else if (same / lv.length > 0.03) bad(`${same}/${lv.length} chuỗi localization còn giống tiếng Anh (> 3%)`);
   // Chữ thật hiện trong modal ở ba màn: đăng nhập, đăng ký, nhập mã.
   const modalText = () => h.page.evaluate(() => { let e = document.querySelector('[data-testid=fake-signin],[data-testid=fake-signup]'); while (e && e.parentElement && e.parentElement !== document.body) e = e.parentElement; return e ? e.innerText : ''; });
   const screens = [['đăng nhập', await modalText()]];
-  await h.page.locator('[data-testid=fake-signup-link]').click(); await h.page.waitForTimeout(500);
+  { const en = await signUpEntry(h.page); if (!en) { bad('không thấy lối vào "Đăng ký" để kiểm chữ màn đăng ký'); return; } await en.click(); await h.page.waitForTimeout(600); }
   screens.push(['đăng ký', await modalText()]);
   if (await h.page.locator('[data-testid=fake-signup-email]').count()) { await h.page.locator('[data-testid=fake-signup-email]').fill('x@example.invalid'); await h.page.locator('[data-testid=fake-signup-submit]').click(); await h.page.waitForTimeout(400); screens.push(['nhập mã', await modalText()]); }
   for (const [n, t] of screens) { const m = EN_RE.exec(t); if (m) bad(`màn ${n}: còn chữ tiếng Anh "${m[0]}"`); if (!VI_RE.test(t)) bad(`màn ${n}: không thấy chữ tiếng Việt nào`); }
   if (!/Đăng ký/.test(screens[0][1])) bad('màn đăng nhập không có chữ "Đăng ký"');
 }
-function t5() { // tiêu chí 5: spec có mục "Việc của Capu" đủ các bước
+function t5() { // tiêu chí 5: spec có mục "Việc của Capu" đủ bước, viết theo ADR-201 (gạch đầu dòng, ngắn, không thuật ngữ code)
   const dir = path.join(HQ, 'products'); const f = fs.readdirSync(dir).find(x => /^T-310-.*\.md$/.test(x));
   if (!f) { bad('chưa có products/T-310-*.md'); return; }
   const t = fs.readFileSync(path.join(dir, f), 'utf8'); const m = /^## Việc của Capu\s*$([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(t);
   if (!m) { bad('spec không có mục "## Việc của Capu"'); return; }
-  const s = m[1]; const bullets = s.split('\n').filter(l => /^\s*(-|\d+\.)\s+\S/.test(l));
-  if (bullets.length < 8) bad(`mục "Việc của Capu" chỉ có ${bullets.length} gạch đầu dòng (cần từng bước, ≥ 8)`);
-  for (const [name, re] of [['tên miền', /tên miền/i], ['DNS', /DNS/], ['khoá công khai mới (publishable)', /publishable|pk_live|khoá công khai/i], ['khoá bí mật mới', /bí mật|secret/i], ['chỗ đặt khoá', /Vercel|biến môi trường|VITE_CLERK_PUBLISHABLE_KEY/i], ['Google cần khoá riêng', /Google[\s\S]{0,200}(Client ID|khoá riêng|Cloud Console)/i], ['chi phí', /chi phí|miễn phí|\$\d/i], ['nguồn tài liệu Clerk', /clerk\.com\/docs/], ['mức tự tin', /tự tin|~\d+%/i], ['back đổi CLERK_ISSUER', /CLERK_ISSUER/], ['tài khoản cũ không sang', /(tài khoản|người dùng)[\s\S]{0,160}(không (tự )?(chuyển|sang|mang)|mất|tách)/i]]) if (!re.test(s)) bad(`mục "Việc của Capu" thiếu: ${name}`);
+  const s = m[1]; const lines = s.split('\n').filter(l => l.trim());
+  const bullets = lines.filter(l => /^\s*(-|\d+\.)\s+\S/.test(l));
+  if (bullets.length < 12) bad(`mục "Việc của Capu" chỉ có ${bullets.length} gạch đầu dòng (cần từng bước, mỗi dòng một ý, ≥ 12)`);
+  const words = (l) => l.replace(/^\s*(-|\d+\.)\s+/, '').split(/\s+/).filter(Boolean).length;
+  const long = lines.filter(l => !/^\s*(-|\d+\.)\s+/.test(l) ? words(l) > 30 : words(l) > 28);
+  if (long.length) bad(`${long.length} dòng dài quá ~25 từ (ADR-201), vd: "${long[0].trim().slice(0, 60)}…"`);
+  const code = lines.filter(l => !/^\s*-\s*Tên biến:/.test(l)).filter(l => /`|npx|wrangler|\.toml|\.md\b|\.cjs|\.jsx?\b|[A-Z]{3,}_[A-Z_]{2,}/.test(l));
+  if (code.length) bad(`${code.length} dòng có thuật ngữ code (ADR-201; ngoại lệ duy nhất là dòng "Tên biến: …"), vd: "${code[0].trim().slice(0, 60)}…"`);
+  for (const [name, re] of [['tên miền', /tên miền/i], ['bản ghi DNS', /DNS/], ['khoá công khai mới', /khoá công khai/i], ['khoá bí mật mới', /khoá bí mật/i], ['nơi đặt khoá ở web', /nơi chạy web|Vercel/i], ['Google cần khoá riêng', /Google[\s\S]{0,200}khoá riêng|khoá riêng[\s\S]{0,200}Google/i], ['chi phí', /chi phí|miễn phí/i], ['nguồn tài liệu Clerk', /clerk\.com\/docs/], ['mức tự tin', /tự tin/i], ['đổi địa chỉ xác thực ở máy chủ', /địa chỉ xác thực/i], ['danh sách quản trị', /quản trị/i], ['người dùng cũ không sang', /người dùng[\s\S]{0,160}(không (tự )?(chuyển|sang|mang)|mất|tách)/i]]) if (!re.test(s)) bad(`mục "Việc của Capu" thiếu: ${name}`);
 }
 async function t6(b, base) { // tiêu chí phạm vi: không phá cái cũ
   const h = await open(b, base, REPO);
