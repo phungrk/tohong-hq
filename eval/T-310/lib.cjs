@@ -1,0 +1,149 @@
+// T-310 eval tầng 1. Dựng tohong-front bằng vite dev, mount <AuthGate/> thật; GIẢ Clerk (module @clerk/clerk-react bị thay bằng bản giả
+// mô phỏng HỢP ĐỒNG của Clerk: prop nào thì Clerk làm gì) và GIẢ /api/* bằng page.route. Không mạng ngoài, không khoá thật, không gọi Clerk thật.
+// Hợp đồng bản giả (nguồn: types @clerk/shared 3.47.7 trong node_modules + hành vi UAT NL-23; phần chưa kiểm được với Clerk thật nằm ở checklist UAT):
+//  - Liên kết "Đăng ký" trong SignIn: có withSignUp=true thì mở form đăng ký NGAY TRONG component; không có thì sang Account Portal (accounts.eval.invalid).
+//  - Xong đăng nhập/đăng ký (email hoặc Google), Clerk chuyển trang tới URL quay về: force > fallback, prop của component > prop của ClerkProvider;
+//    KHÔNG cấu hình thì coi là Account Portal (đúng điều Capu thấy ở UAT NL-23: Google dừng ở Account Portal).
+//  - Chữ trong modal lấy từ prop localization của ClerkProvider (khoá giống Clerk: signIn.start.title…), thiếu khoá thì rơi về tiếng Anh.
+const path = require('path'), fs = require('fs'), { createRequire } = require('module');
+const { startViteDev } = require('../_lib/vite_dev.cjs');
+function loadPlaywright(REPO) {
+  for (const t of [process.env.PLAYWRIGHT_PATH, path.join(REPO, 'node_modules/playwright'), '/opt/node-tools/node_modules/playwright', 'playwright'].filter(Boolean)) { try { return createRequire(path.join(REPO, 'x.js'))(t); } catch { /* tiếp */ } }
+  console.log('FAIL không tìm thấy playwright'); process.exit(2);
+}
+const HTML = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script type="module" src="/__t310.jsx"></script></body></html>`;
+const JSX = `import React, { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+window.__React = React;
+import '/src/index.css';
+const { AuthGate } = await import('/src/AuthGate.jsx');
+createRoot(document.getElementById('root')).render(<StrictMode><AuthGate /></StrictMode>);
+`;
+const FILES = { '__t310.html': HTML, '__t310.jsx': JSX };
+const PORTAL = 'http://accounts.eval.invalid';
+
+const FAKE_CLERK = `
+const R = window.__React, KEY = '__fc', PORTAL = ${JSON.stringify(PORTAL)}, CODE = '424242';
+const EN = window.__fcEn || {};
+const load = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch { return {}; } };
+const state = Object.assign({ signedIn: false, userId: null, trail: [] }, load());
+const save = () => sessionStorage.setItem(KEY, JSON.stringify(state));
+const listeners = new Set(); const emit = () => { save(); listeners.forEach((f) => f()); };
+const sub = (f) => { listeners.add(f); return () => listeners.delete(f); };
+const useS = () => R.useSyncExternalStore(sub, () => (state.signedIn ? 'in:' + state.userId : 'out'));
+const cp = (window.__cp = window.__cp || { provider: null, signIn: null, signUp: null });
+const get = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
+const L = (k, vars) => { let s = get(cp.provider && cp.provider.localization, k); if (typeof s !== 'string') s = get(EN, k); if (typeof s !== 'string') s = k; return s.replace(/\\{\\{(\\w+)(\\|\\w+)?\\}\\}/g, (_, n) => (vars && vars[n]) || ({ applicationName: 'Tơ Hồng' })[n] || ''); };
+const users = {}; const userObj = (id) => users[id] || (users[id] = { id, fullName: 'Người dùng ' + id, primaryEmailAddress: { emailAddress: id + '@example.invalid' } });
+window.__fakeClerk = { get signedIn() { return state.signedIn; }, get trail() { return state.trail; }, get cp() { return cp; } };
+const BOX = { background: '#fff', color: '#111', minWidth: 300, padding: 20, borderRadius: 12 };
+const isAbs = (u) => /^https?:/i.test(u);
+const pick = (...v) => v.find((x) => typeof x === 'string' && x);
+// Chuyển trang theo hợp đồng; ghi dấu vết để eval biết đã đi đâu.
+const go = (url, via) => { state.trail.push({ via, url }); save(); location.assign(url); };
+const finish = (kind, props, via) => {
+  const P = cp.provider || {}; const pp = props || {};
+  const target = kind === 'in'
+    ? pick(pp.forceRedirectUrl, P.signInForceRedirectUrl, pp.fallbackRedirectUrl, P.signInFallbackRedirectUrl, pp.afterSignInUrl, P.afterSignInUrl, pp.redirectUrl)
+    : (via === 'signup' ? pick(pp.forceRedirectUrl, P.signUpForceRedirectUrl, pp.fallbackRedirectUrl, P.signUpFallbackRedirectUrl, pp.afterSignUpUrl, P.afterSignUpUrl) : pick(pp.signUpForceRedirectUrl, P.signUpForceRedirectUrl, pp.signUpFallbackRedirectUrl, P.signUpFallbackRedirectUrl, pp.afterSignUpUrl, P.afterSignUpUrl));
+  go(target || PORTAL + '/default-redirect', via);
+};
+function SignUpForm({ props, via }) {
+  const [step, setStep] = R.useState('email'); const [err, setErr] = R.useState('');
+  const e = R.useRef(null), c = R.useRef(null);
+  return R.createElement('div', { 'data-testid': 'fake-signup', style: BOX },
+    R.createElement('h1', null, step === 'email' ? L('signUp.start.title') : L('signUp.emailCode.title')),
+    step === 'email' && R.createElement(R.Fragment, null,
+      R.createElement('button', { 'data-testid': 'fake-google-signup', onClick: () => { state.signedIn = true; state.userId = 'user_G'; state.trail.push({ via: 'google-signup', url: 'google' }); finish('up', props, via === 'signup' ? 'signup' : 'google-signup'); } }, L('socialButtonsBlockButton', { provider: 'Google' })),
+      R.createElement('label', null, L('formFieldLabel__emailAddress'), R.createElement('input', { 'data-testid': 'fake-signup-email', ref: e, type: 'email' })),
+      R.createElement('button', { 'data-testid': 'fake-signup-submit', onClick: () => { if (e.current && e.current.value) setStep('code'); } }, L('formButtonPrimary'))),
+    step === 'code' && R.createElement(R.Fragment, null,
+      R.createElement('label', null, L('signUp.emailCode.formTitle'), R.createElement('input', { 'data-testid': 'fake-code', ref: c, inputMode: 'numeric' })),
+      R.createElement('button', { 'data-testid': 'fake-code-submit', onClick: () => { if (c.current && c.current.value === CODE) { state.signedIn = true; state.userId = 'user_NEW'; save(); finish('up', props, via === 'signup' ? 'signup' : 'email-code'); } else setErr('Mã chưa đúng'); } }, L('formButtonPrimary')),
+      err && R.createElement('div', { role: 'alert' }, err)));
+}
+export function ClerkProvider({ children, ...props }) { cp.provider = props; window.__cpProps = Object.keys(props); return R.createElement(R.Fragment, null, children); }
+export function SignedIn({ children }) { return useS().startsWith('in:') ? R.createElement(R.Fragment, null, children) : null; }
+export function SignedOut({ children }) { return useS() === 'out' ? R.createElement(R.Fragment, null, children) : null; }
+export function SignIn(props) {
+  cp.signIn = props; const [view, setView] = R.useState('in');
+  if (view === 'up') return R.createElement(SignUpForm, { props, via: 'signin' });
+  return R.createElement('div', { 'data-testid': 'fake-signin', style: BOX },
+    R.createElement('h1', null, L('signIn.start.title')), R.createElement('p', null, L('signIn.start.subtitle')),
+    R.createElement('button', { 'data-testid': 'fake-google', onClick: () => { state.signedIn = true; state.userId = 'user_A'; state.trail.push({ via: 'google', url: 'google' }); finish('in', props, 'google'); } }, L('socialButtonsBlockButton', { provider: 'Google' })),
+    R.createElement('div', null, L('dividerText')),
+    R.createElement('button', { 'data-testid': 'fake-signin-submit', onClick: () => { state.signedIn = true; state.userId = 'user_A'; save(); finish('in', props, 'email'); } }, L('formButtonPrimary')),
+    R.createElement('span', null, L('signIn.start.actionText')),
+    R.createElement('a', { href: '#', 'data-testid': 'fake-signup-link', onClick: (ev) => { ev.preventDefault();
+      if (props.withSignUp === true) setView('up');
+      else if (typeof props.signUpUrl === 'string' && props.signUpUrl) go(props.signUpUrl, 'signUpUrl');
+      else go(PORTAL + '/sign-up', 'portal'); } }, L('signIn.start.actionLink')));
+}
+export function SignUp(props) { cp.signUp = props; return R.createElement(SignUpForm, { props, via: 'signup' }); }
+export function SignInButton({ children }) { return children || null; }
+export function useAuth() { const s = useS(); return { isLoaded: true, isSignedIn: s.startsWith('in:'), getToken: async () => (state.signedIn ? 'clerk_' + state.userId : null) }; }
+export function useUser() { const s = useS(); return { isLoaded: true, isSignedIn: s.startsWith('in:'), user: s.startsWith('in:') ? userObj(state.userId) : null }; }
+export function useClerk() { return { signOut: async () => { state.signedIn = false; state.userId = null; emit(); } }; }
+export default {};
+`;
+
+const G1 = 'guest_11111111-1111-4111-8111-111111111111';
+const VALID_GUEST = /^guest_[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+function loadLoc(REPO) { // en-US của gói localizations của repo (nếu chưa cài thì null: eval 4 sẽ báo FAIL rõ ràng)
+  try { const r = createRequire(path.join(REPO, 'x.js')); return { en: r('@clerk/localizations').enUS, vi: r('@clerk/localizations').viVN }; } catch { return null; }
+}
+async function open(browser, base, REPO, { seed = { th_guest_token: G1, th_user: JSON.stringify({ brideName: 'Tuyết ZQ', groomName: 'Khoa ZQ', city: 'TP.HCM', weddingY: 2027, weddingM: 8 }) }, viewport = { width: 390, height: 780 } } = {}) {
+  const ctx = await browser.newContext({ viewport });
+  const log = { reqs: [], hosts: new Set(), claims: [] };
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+  const json = (route, status, body) => route.fulfill({ status, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const loc = loadLoc(REPO);
+  await ctx.route('**/*', async (route) => {
+    const req = route.request(), u = new URL(req.url()), m = req.method();
+    log.hosts.add(u.hostname);
+    if (/clerk_clerk-react|@clerk\/clerk-react/.test(u.pathname)) return route.fulfill({ status: 200, headers: { 'content-type': 'text/javascript', 'cache-control': 'no-store' }, body: FAKE_CLERK });
+    if (u.origin === base && req.resourceType() === 'document' && (u.pathname === '/' || u.pathname === '/index.html')) return route.continue({ url: base + '/__t310.html' });
+    if (u.hostname.endsWith('.eval.invalid')) return route.fulfill({ status: 200, headers: { 'content-type': 'text/html' }, body: '<html><body>nơi khác (giả)</body></html>' });
+    if (u.pathname.startsWith('/api/') && u.origin !== base) {
+      if (m === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+      const auth = (req.headers()['authorization'] || '').replace(/^Bearer /, '');
+      let body = null; try { body = JSON.parse(req.postData() || 'null'); } catch { /* không có thân */ }
+      log.reqs.push({ m, p: u.pathname, auth, body });
+      if (u.pathname === '/api/claim' && m === 'POST') { log.claims.push({ auth, body }); return json(route, 200, { claimed: 1 }); }
+      const clerk = /^clerk_(user_\w+)$/.exec(auth);
+      if (u.pathname === '/api/me' && m === 'GET') return clerk ? json(route, 200, { couples: [{ couple_id: 'c_' + clerk[1], role: 'owner' }] }) : (VALID_GUEST.test(auth) ? json(route, 200, { couples: [{ couple_id: 'c_guest', role: 'owner' }] }) : json(route, 401, { error: 'unauthorized' }));
+      if (/^\/api\/couples\/[^/]+\/summary$/.test(u.pathname)) return json(route, 200, { profile: { bride_name: 'Tuyết', groom_name: 'Khoa', wedding_date: '2027-08-20', city: 'TP.HCM' }, days_left: 200, total_days: 365, done_days: 165, budget: { total_tr: 0, spent_tr: 0 }, guests: { capacity: 0, total: 0, yes: 0, pending: 0, no: 0 }, timeline: { total: 0, done: 0 }, vendors: { confirmed: 0, shortlisted: 0, empty: 0 } });
+      if (/\/conversations/.test(u.pathname)) return json(route, 200, { conversations: [] });
+      return json(route, m === 'GET' ? 404 : 200, m === 'GET' ? { error: 'not_found' } : {});
+    }
+    return (u.origin === base || req.url().startsWith('data:') || req.url().startsWith('blob:')) ? route.continue() : route.abort();
+  });
+  const page = await ctx.newPage(); page.setDefaultTimeout(8000);
+  const errors = []; page.on('pageerror', (e) => errors.push(String(e.message || e)));
+  await page.addInitScript(({ seed, en }) => { window.__fcEn = en; try { if (!sessionStorage.getItem('__seeded')) { sessionStorage.setItem('__seeded', '1'); for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); } } catch (e) {} }, { seed, en: loc ? loc.en : {} });
+  await page.goto(`${base}/__t310.html`);
+  return { ctx, page, log, errors, loc, base };
+}
+// Mở modal đăng nhập từ chế độ khách: bấm nút "Đăng ký miễn phí"/"Đăng nhập" của app (không biết tên hàm). Trả true nếu hộp Clerk (giả) hiện.
+async function openModal(h) {
+  const { page } = h;
+  await page.waitForTimeout(800);
+  for (const name of [/Đăng ký miễn phí/, /^Đăng nhập$/, /Đăng nhập/, /Đăng ký/]) {
+    const b = page.getByRole('button', { name }).first();
+    if (await b.count() && await b.isVisible().catch(() => false)) { await b.click().catch(() => {}); await page.waitForTimeout(300); if (await page.locator('[data-testid=fake-signin]').count()) return true; }
+  }
+  const menu = page.getByRole('button', { name: 'Mở menu' }).first();
+  if (await menu.count()) { await menu.click().catch(() => {}); await page.waitForTimeout(400);
+    for (const name of [/Đăng nhập/, /Đăng ký/]) { const b = page.getByRole('button', { name }).first(); if (await b.count() && await b.isVisible().catch(() => false)) { await b.click().catch(() => {}); await page.waitForTimeout(300); if (await page.locator('[data-testid=fake-signin]').count()) return true; } } }
+  return !!(await page.locator('[data-testid=fake-signin]').count());
+}
+// Phần tử có nằm trong một lớp phủ cố định (modal) che khung nhìn không.
+const inModal = (page, sel) => page.evaluate((s) => { let e = document.querySelector(s); if (!e) return false; while (e && e !== document.body) { const cs = getComputedStyle(e); if (cs.position === 'fixed') { const r = e.getBoundingClientRect(); return r.width >= innerWidth * 0.9 && r.height >= innerHeight * 0.9; } e = e.parentElement; } return false; }, sel);
+const originOf = (page) => { try { return new URL(page.url()).origin; } catch { return ''; } };
+async function run(REPO, fn) {
+  process.env.VITE_CLERK_PUBLISHABLE_KEY = 'pk_test_eval_fake_not_a_key';
+  const dev = await startViteDev({ repo: REPO, files: FILES }).catch(e => { console.log('FAIL không dựng được vite: ' + e.message); process.exit(2); });
+  const browser = await loadPlaywright(REPO).chromium.launch();
+  try { return await fn(browser, dev.url); } finally { await browser.close(); await dev.stop(); }
+}
+module.exports = { open, openModal, inModal, originOf, run, G1, VALID_GUEST, PORTAL, loadLoc };
