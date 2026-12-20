@@ -11,4 +11,4 @@ Mỗi dòng: làm gì → thấy gì thì ĐẠT. Ghi ĐẠT/KHÔNG ĐẠT + ả
 - [ ] U5. Đăng xuất, rồi bấm "Đăng nhập với Google" trong modal bằng tài khoản Google đã dùng với Tơ Hồng → ĐẠT nếu sang Google rồi QUAY VỀ Tơ Hồng, đã đăng nhập.
 - [ ] U6. Cửa sổ ẩn danh mới, "Tiếp tục với Google" bằng tài khoản Google CHƯA từng dùng với Tơ Hồng → ĐẠT nếu quay về Tơ Hồng đã đăng nhập, không dừng ở trang tài khoản của Clerk.
 - [ ] U7. Chữ trong modal ở ba màn (đăng nhập, đăng ký, nhập mã) → ĐẠT nếu là tiếng Việt: tiêu đề, nhãn ô, nút, dòng "Không có tài khoản? Đăng ký", "Gửi lại mã". Ghi lại mọi chữ tiếng Anh còn thấy; các chữ sau là CHẤP NHẬN ĐƯỢC, không tính lỗi: nhãn "Development mode", chữ "Secured by Clerk", thông báo lỗi do máy chủ Clerk trả về (vd email đã tồn tại).
-- [ ] U8. Kiểm tra (không còn để quyết): trong modal phải có lối vào ghi đúng chữ "Đăng ký". Nếu chỉ có màn "đăng nhập hoặc đăng ký" gộp mà không có chữ đó thì KHÔNG ĐẠT, báo Chief of Staff.
+- [ ] U8. Kiểm tra: trong modal phải có lối vào ghi đúng chữ "Đăng ký" (của Clerk hay của app). Màn "đăng nhập hoặc đăng ký" gộp (cách `withSignUp`) không có chữ đó thì KHÔNG ĐẠT; báo Chief of Staff.

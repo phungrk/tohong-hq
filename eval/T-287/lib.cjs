@@ -49,6 +49,7 @@ const useS = () => R.useSyncExternalStore(sub, snap);
 export function ClerkProvider({ children }) { return R.createElement(R.Fragment, null, children); }
 export function SignedIn({ children }) { return useS().startsWith('in:') ? R.createElement(R.Fragment, null, children) : null; }
 export function SignedOut({ children }) { return useS() === 'out' ? R.createElement(R.Fragment, null, children) : null; }
+export function SignUp() { return R.createElement('div', { 'data-testid': 'fake-signup' }, 'Hộp đăng ký (giả)'); }
 export function SignIn() { return R.createElement('div', { 'data-testid': 'fake-signin' }, 'Hộp đăng nhập (giả)'); }
 export function useAuth() { const s = useS(); return { isLoaded: s !== 'loading', isSignedIn: s.startsWith('in:'), getToken: async () => (state.signedIn ? 'clerk_' + state.userId : null) }; }
 export function useUser() { const s = useS(); return { isLoaded: s !== 'loading', isSignedIn: s.startsWith('in:'), user: s.startsWith('in:') ? userObj(state.userId) : null }; }
