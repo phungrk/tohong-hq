@@ -1,7 +1,7 @@
 {
   "task": "T-311",
-  "at": "2026-12-20T16:18",
-  "verdict": "GREEN",
+  "at": "2026-12-20T16:29",
+  "verdict": "RED",
   "tiers": {
     "1": "hành vi",
     "2": "bất biến vùng planner/front/auth",
@@ -12,7 +12,7 @@
       "eval": "node eval/T-310/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 1",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 3257,
+      "ms": 3216,
       "out": "PASS",
       "tier": 1
     },
@@ -20,7 +20,7 @@
       "eval": "node eval/T-310/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 2",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 6634,
+      "ms": 7020,
       "out": "PASS",
       "tier": 1
     },
@@ -28,7 +28,7 @@
       "eval": "node eval/T-310/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 3",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 9612,
+      "ms": 9777,
       "out": "PASS",
       "tier": 1
     },
@@ -36,7 +36,7 @@
       "eval": "node eval/T-310/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 4",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 3575,
+      "ms": 4002,
       "out": "PASS",
       "tier": 1
     },
@@ -44,7 +44,7 @@
       "eval": "node eval/T-310/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 6",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 7405,
+      "ms": 7388,
       "out": "PASS",
       "tier": 1
     },
@@ -52,7 +52,7 @@
       "eval": "node eval/T-310/check.cjs --only 5",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 31,
+      "ms": 41,
       "out": "PASS",
       "tier": 1
     },
@@ -60,7 +60,7 @@
       "eval": "node eval/T-311/adv-01.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\"",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 845,
+      "ms": 906,
       "out": "PASS clerk-js 5.128.3: modal không gộp, chân hộp \"Đăng ký\" của Clerk hiện (withSignUp=false, signUpUrl=false)",
       "tier": 1
     },
@@ -68,7 +68,7 @@
       "eval": "node eval/T-311/adv-02.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\"",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 630,
+      "ms": 929,
       "out": "PASS clerk-js 5.128.3: SignIn routing=hash, SignUp routing=hash; không bước nào quay qua Account Portal theo mã Clerk thật",
       "tier": 1
     },
@@ -76,7 +76,7 @@
       "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 64,
+      "ms": 79,
       "out": "PASS không có secret trong file git theo dõi",
       "tier": 2
     },
@@ -84,7 +84,7 @@
       "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 311,
+      "ms": 405,
       "out": "PASS sổ cái đọc được",
       "tier": 2
     },
@@ -92,7 +92,7 @@
       "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 25,
+      "ms": 38,
       "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
       "tier": 2
     },
@@ -100,7 +100,7 @@
       "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 38,
+      "ms": 55,
       "out": "PASS selftest 3 ca; 38 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
       "tier": 2
     },
@@ -108,7 +108,7 @@
       "eval": "eval/invariants/planner/inv-001-vite-dev-chi-qua-helper.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1413,
+      "ms": 2155,
       "out": "PASS mọi eval dựng máy chủ vite đều qua eval/_lib/vite_dev.cjs (vite build vẫn được phép)",
       "tier": 2
     },
@@ -116,15 +116,15 @@
       "eval": "eval/invariants/planner/inv-002-vite-dev-cache-rieng-don-sach.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2407,
-      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-YCdTL8/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
+      "ms": 2280,
+      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-DMZM7B/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-003-helper-dung-config-vite-chon.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1536,
+      "ms": 1190,
       "out": "PASS helper bọc đúng file cấu hình vite tự chọn: (a) chỉ .cts -> vite chọn vite.config.cts; (b) .cjs + .mts -> vite chọn vite.config.cjs; (c) .js + .ts (đối chứng) -> vite chọn vite.config.js; (d) vite khác thứ tự (.cts đầu), .js + .cts -> vite chọn vite.config.cts",
       "tier": 2
     },
@@ -132,15 +132,15 @@
       "eval": "eval/invariants/planner/inv-004-vite-dev-khong-config-van-cache-rieng.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 903,
-      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-nV1m3Z/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
+      "ms": 898,
+      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-LVGZfi/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-005-worker-back-khoi-dong-trong-workerd.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2036,
+      "ms": 2035,
       "out": "PASS Worker khởi động trong workerd (flags=[]), /api/admin 403, export nội bộ ký đúng",
       "tier": 2
     },
@@ -148,7 +148,7 @@
       "eval": "eval/invariants/planner/inv-006-workflow-lenh-qua-tee-phai-pipefail.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 142,
+      "ms": 115,
       "out": "PASS mọi bước có ống sau chương trình của repo đều chạy dưới pipefail",
       "tier": 2
     },
@@ -156,7 +156,7 @@
       "eval": "eval/invariants/planner/inv-007-worker-nen-duoi-1mb.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1247,
+      "ms": 1241,
       "out": "PASS (worker.js nén 762205 byte)",
       "tier": 2
     },
@@ -172,7 +172,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-001-back-chi-nhan-token-khach-dung-dang.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 170,
+      "ms": 221,
       "out": " bật): POST /api/admin/members-list với token \"xguest_a3bb189e-8bf9-488\" -> đúng 403 {\"error\":\"forbidden\"}\n  ok  1f (DEV_AUTH_BYPASS bật): từ chối admin với \"xguest_a3bb189e-8bf9-488\" không ghi kho, không gọi mạng\n  ok  1f (DEV_AUTH_BYPASS bật): GET /api/admin/me với token \"guest_a3bb189e-8bf9-4888\" -> đúng 403 {\"error\":\"forbidden\"}\n  ok  1f (DEV_AUTH_BYPASS bật): GET /api/admin/members-summary với token \"guest_a3bb189e-8bf9-4888\" -> đúng 403 {\"error\":\"forbidden\"}\n  ok  1f (DEV_AUTH_BYPASS bật): POST /api/admin/members-list với token \"guest_a3bb189e-8bf9-4888\" -> đúng 403 {\"error\":\"forbidden\"}\n  ok  1f (DEV_AUTH_BYPASS bật): từ chối admin với \"guest_a3bb189e-8bf9-4888\" không ghi kho, không gọi mạng\n  ok  1e (DEV_AUTH_BYPASS bật): guest_fallback không bao giờ nhận được danh sách couple\nPASS",
       "tier": 2
     },
@@ -180,7 +180,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-002-front-khong-gui-token-khach-co-dinh.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 19406,
+      "ms": 19882,
       "out": "g guest_<uuid v4>, không phải guest_fallback\n  ok  1c [absent]: tải lại trang (phiên mới) -> token khác\n  ok  1d [absent]: phiên 2 cũng chỉ dùng một token\n  ok  1a [setThrows]: phiên 1 có yêu cầu API (>=1) và mọi yêu cầu mang cùng một token\n  ok  1b [setThrows]: token đúng dạng guest_<uuid v4>, không phải guest_fallback\n  ok  1c [setThrows]: tải lại trang (phiên mới) -> token khác\n  ok  1d [setThrows]: phiên 2 cũng chỉ dùng một token\n  ok  1f [http: không có randomUUID, có getRandomValues]: app vẫn chạy, token đúng dạng v4, khác sau tải lại\n  ok  1g [không có cả randomUUID lẫn getRandomValues]: không yêu cầu API nào mang token khách sai dạng hay guest_fallback (hoặc không gửi gì, hoặc chỉ mang token hợp lệ)\n  ok  1e [throws]: 5 trình duyệt khác nhau -> 5 token khác nhau, đều đúng dạng\nPASS",
       "tier": 2
     },
@@ -188,7 +188,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-003-claim-chi-nhan-guesttoken-dung-dang.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 149,
+      "ms": 257,
       "out": "k  2g: claim guestToken \"guest_x\" -> 400\n  ok  2g: claim guestToken \"guest_A3BB189E-8BF9-4888\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e-8bf9-1888\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e-8bf9-4888\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e8bf9488899\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e-8bf9-4888\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e-8bf9-4888\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e-8bf9-4888\" -> 400\n  ok  2g: claim thân {} -> 400\n  ok  2g: claim thân {\"guestToken\":null} -> 400\n  ok  2g: claim thân {\"guestToken\":123} -> 400\n  ok  2g: claim thân {\"guestToken\":\"\"} -> 400\n  ok  2h: claim sai dạng không ghi gì, dữ liệu guest_fallback còn nguyên, user Clerk mới không có couple\n  ok  2h: user Clerk thứ hai không thấy couple nào\nPASS",
       "tier": 2
     },
@@ -196,7 +196,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-004-dang-xuat-sach-moi-ly-do.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 35763,
+      "ms": 36404,
       "out": "PASS\nPASS",
       "tier": 2
     },
@@ -204,10 +204,18 @@
       "eval": "eval/invariants/planner/front/auth/inv-005-token-khach-gop-hoac-bo-khong-quay-lai.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 131541,
+      "ms": 131736,
       "out": "PASS\nPASS",
       "tier": 2
+    },
+    {
+      "eval": "eval/T-311/adv-03.cjs",
+      "kind": "node",
+      "status": "FAIL",
+      "ms": 3945,
+      "out": "FAIL trở về từ Google ở #/sso-callback (chưa đăng nhập): không component Clerk nào được dựng để hoàn tất đăng nhập/đăng ký (đã dựng: không có); hash sau khi app dựng: \"#/trang-chu\". Người dùng ở lại chế độ khách, chưa đăng nhập (spec T-310 điều 3).",
+      "tier": 3
     }
   ],
-  "hint": ""
+  "hint": "code"
 }
