@@ -16,8 +16,8 @@ export const ids = {};
 export async function setup() {
   const dir = stampedBack({ mut: (arr) => {
     const [r1, hn] = makeTwins(arr, "venue", 2); // T-275: twin thay cho lọc pool (cùng tính chất: HCMC, isVerified, rating 0, styles [], đủ 12 tháng)
-    Object.assign(r1, { priceMin: 3.9, priceMax: 3.9, priceSource: "legacy_marry", priceAsOf: "2026-06", capacity: { min: 1, max: 2e9 } }); ids.R1 = r1.id;
-    Object.assign(hn, { city: "Hà Nội", priceMin: 3.9, priceMax: 3.9, priceSource: "legacy_marry", priceAsOf: "2026-06", capacity: { min: 1, max: 2e9 } }); ids.HN = hn.id; // vendor Hà Nội duy nhất
+    Object.assign(r1, { priceMin: 3.9, priceMax: 3.9, priceSource: "legacy_marry", priceAsOf: "2026-06", capacity: { min: 1, max: 2e9 }, availabilitySource: "vendor_confirmed" }); ids.R1 = r1.id; // ADR-210 (T-332): nguồn lịch thật theo T-300/inv-020, 12 tháng giữ nguyên
+    Object.assign(hn, { city: "Hà Nội", priceMin: 3.9, priceMax: 3.9, priceSource: "legacy_marry", priceAsOf: "2026-06", capacity: { min: 1, max: 2e9 }, availabilitySource: "vendor_confirmed" }); ids.HN = hn.id; // vendor Hà Nội duy nhất; ADR-210 (T-332): nguồn lịch thật
   } });
   const M = await loadModules(dir);
   M.dir = dir;
