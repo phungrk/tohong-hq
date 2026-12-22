@@ -1,6 +1,6 @@
 {
   "task": "T-320",
-  "at": "2026-12-22T07:08",
+  "at": "2026-12-22T07:26",
   "verdict": "RED",
   "tiers": {
     "1": "hành vi",
@@ -12,7 +12,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-320/check.cjs --only 1",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 6573,
+      "ms": 6720,
       "out": "FAIL dòng \"Việc xem ngày\" phải có đúng một nút \"Sửa việc Việc xem ngày\" (thấy 0)",
       "tier": 1
     },
@@ -20,7 +20,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-320/check.cjs --only 2",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 9483,
+      "ms": 8424,
       "out": "FAIL không có nút \"Sửa việc Việc chụp ảnh\" trên dòng",
       "tier": 1
     },
@@ -28,7 +28,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-320/check.cjs --only 3",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 6473,
+      "ms": 6317,
       "out": "FAIL mốc \"Đón dâu thử\" phải có đúng một nút \"Sửa mốc Đón dâu thử\"",
       "tier": 1
     },
@@ -36,7 +36,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-320/check.cjs --only 4",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 9041,
+      "ms": 8621,
       "out": "FAIL không có nút \"Sửa việc Việc chụp ảnh\" trên dòng",
       "tier": 1
     },
@@ -44,7 +44,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-320/check.cjs --only 5",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 9900,
+      "ms": 9352,
       "out": "FAIL không có nút \"Sửa việc Việc dài 15\" trên dòng",
       "tier": 1
     },
@@ -52,7 +52,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-320/check.cjs --only 6",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 27096,
+      "ms": 34436,
       "out": "FAIL [đổi sang 23/05/2027 (không tải lại)] \"9–6 tháng trước cưới\" phải Đã qua, đang Đang làm; \"5–3 tháng trước cưới\" phải Đang làm, đang không chữ | [23/05] dòng \"N việc trong giai đoạn hiện tại\" chưa theo giai đoạn mới | [đổi sang 23/03/2027 (không tải lại)] \"9–6 tháng trước cưới\" phải Đã qua, đang Đang làm; \"5–3 tháng trước cưới\" phải Đang làm, đang không chữ | [23/03] dòng \"N việc trong giai đoạn hiện tại\" chưa theo giai đoạn mới | hộp \"Thêm việc\" còn liệt kê giai đoạn đã qua | việc thêm mới (chọn sẵn) không vào giai đoạn Đang làm: [[\"12–10 tháng trước cưới\",[\"Việc xem ngày\",\"Việc đặt cọc\"]],[\"9–6 tháng trước cưới\",[\"Việc chụp ảnh\",\"Việc thử váy\",\"Việc mua nhẫn\",\"Việc mới thêm\"]],[\"5–3 tháng trước cưới\",[\"Việc in thiệp\"]],[\"Sau cưới\",[\"Việc lại mặt\"]]]",
       "tier": 1
     },
@@ -60,15 +60,111 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-320/check_chat.mjs",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 322,
-      "out": "FAIL đang ở 9–6, trạng thái lưu đúng: việc vào [\"12–10 tháng trước cưới\"], phải vào \"9–6 tháng trước cưới\" | đổi ngày cưới về gần, trạng thái lưu cũ: việc vào [\"12–10 tháng trước cưới\"], phải vào \"5–3 tháng trước cưới\" | đổi ngày cưới ra xa, trạng thái lưu cũ: việc vào [\"12–10 tháng trước cưới\"], phải vào \"9–6 tháng trước cưới\" | còn đúng 180 ngày: việc vào [\"12–10 tháng trước cưới\"], phải vào \"5–3 tháng trước cưới\" | còn 181 ngày: việc vào [\"12–10 tháng trước cưới\"], phải vào \"9–6 tháng trước cưới\" | ngày cưới đã qua: việc vào [\"12–10 tháng trước cưới\"], phải vào \"Sau cưới\" | có giai đoạn tên lạ: theo trạng thái lưu: việc vào [\"12–10 tháng trước cưới\"], phải vào \"Việc nhà mình\"",
+      "ms": 332,
+      "out": "ổi ngày cưới ra xa, trạng thái lưu cũ: việc vào [\"12–10 tháng trước cưới\"], phải vào \"9–6 tháng trước cưới\" | còn đúng 180 ngày: việc vào [\"12–10 tháng trước cưới\"], phải vào \"5–3 tháng trước cưới\" | còn 181 ngày: việc vào [\"12–10 tháng trước cưới\"], phải vào \"9–6 tháng trước cưới\" | ngày cưới đã qua: việc vào [\"12–10 tháng trước cưới\"], phải vào \"Sau cưới\" | có giai đoạn tên lạ: theo trạng thái lưu: việc vào [\"12–10 tháng trước cưới\"], phải vào \"Việc nhà mình\" | đổi ngày cưới qua chat: việc vào [\"12–10 tháng trước cưới\"], phải vào \"5–3 tháng trước cưới\" | xoá ngày cưới qua chat: theo trạng thái lưu: việc vào [\"12–10 tháng trước cưới\"], phải vào \"9–6 tháng trước cưới\" | hồ sơ lệch hai trường ngày: dùng ngày cưới hiệu lực: việc vào [\"12–10 tháng trước cưới\"], phải vào \"5–3 tháng trước cưới\"",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-$PWD/../tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-$PWD/../tohong-back}\" node eval/invariants/planner/back/inv-001-tien-to-du-lieu-couple-dong.mjs",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 317,
+      "out": "PASS tiền tố dữ liệu couple đóng (64 chuỗi khoá tĩnh, kho: R2 CHAT_DATA + KV RATE_LIMIT, luồng động trên worker thật)",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-$PWD/../tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-$PWD/../tohong-back}\" node eval/invariants/planner/back/chat/inv-006-chat-khong-tieu-han-muc-ghi-kv.mjs",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 17844,
+      "out": "ok webhook+PostHog: hạn mức ghi KV ngoài rl:* \n  ok không webhook: hạn mức ghi KV ngoài rl:* \nPASS",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-$PWD/../tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-$PWD/../tohong-back}\" node eval/invariants/planner/back/chat/inv-012-chat-khong-lo-chu-ky-thuat.mjs",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 636,
+      "out": "hữ kỹ thuật\n  ok R1 nhãn agent, đoạn nguyên: bỏ trọn đơn vị, phần còn lại đúng\n  ok R1 nhãn agent, đoạn 3: bỏ trọn đơn vị, phần còn lại đúng\n  ok R2 khối debug, đoạn nguyên: bỏ trọn đơn vị, phần còn lại đúng\n  ok R2 khối debug, đoạn 3: bỏ trọn đơn vị, phần còn lại đúng\n  ok R2 rào json, đoạn nguyên: bỏ trọn đơn vị, phần còn lại đúng\n  ok R2 rào json, đoạn 3: bỏ trọn đơn vị, phần còn lại đúng\n  ok R3 JSON trần, đoạn nguyên: bỏ trọn đơn vị, phần còn lại đúng\n  ok R3 JSON trần, đoạn 3: bỏ trọn đơn vị, phần còn lại đúng\n  ok đứt giữa khối debug: mọi điểm cắt sạch\n  ok đứt giữa rào json: mọi điểm cắt sạch\n  ok đối chứng OUTPUT FORMAT, đoạn nguyên: giữ nguyên từng byte\n  ok đối chứng OUTPUT FORMAT, đoạn 3: giữ nguyên từng byte\n  ok ACTION sau rào json: một sự kiện action đúng, chữ hiện sạch\nPASS",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-$PWD/../tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-$PWD/../tohong-back}\" node eval/invariants/planner/back/chat/inv-013-luong-dut-khong-lo-manh-marker-action.mjs",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 242,
+      "out": "hữ lưu: đúng lời tư vấn, không mảnh marker (\"Mình thêm khách cho anh chị nhé.\\n\")\n  ok đứt giữa tiền tố marker, đoạn 3: không có sự kiện action\n  ok đứt giữa khối ACTION chưa đóng, đoạn 0, chữ hiện: đúng lời tư vấn, không mảnh marker (\"Mình thêm khách cho anh chị nhé.\\n\")\n  ok đứt giữa khối ACTION chưa đóng, đoạn 0, chữ lưu: đúng lời tư vấn, không mảnh marker (\"Mình thêm khách cho anh chị nhé.\\n\")\n  ok đứt giữa khối ACTION chưa đóng, đoạn 0: không có sự kiện action\n  ok đứt giữa khối ACTION chưa đóng, đoạn 3, chữ hiện: đúng lời tư vấn, không mảnh marker (\"Mình thêm khách cho anh chị nhé.\\n\")\n  ok đứt giữa khối ACTION chưa đóng, đoạn 3, chữ lưu: đúng lời tư vấn, không mảnh marker (\"Mình thêm khách cho anh chị nhé.\\n\")\n  ok đứt giữa khối ACTION chưa đóng, đoạn 3: không có sự kiện action\nPASS",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-$PWD/../tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-$PWD/../tohong-back}\" bash eval/invariants/planner/profile/inv-002-ghi-khong-mat-doc-khong-ghi.sh",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 276,
+      "out": "PASS đọc không ghi R2 hồ sơ; mọi đường ghi giữ mọi khoá và giá trị ngoài thông tin vừa ghi",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-$PWD/../tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-$PWD/../tohong-back}\" bash eval/invariants/planner/front/home/inv-001-dem-nguoc-theo-ngay-lich-gio-vn.sh",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 8266,
+      "out": "PASS",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-$PWD/../tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-$PWD/../tohong-back}\" bash eval/invariants/planner/front/home/inv-005-ghi-loi-khong-ket-bo-dem-cho.sh",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 16200,
+      "out": "PASS",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-$PWD/../tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-$PWD/../tohong-back}\" bash eval/invariants/planner/front/layout/inv-006-cham-ngoai-khung-chi-dong-lop-tren.sh",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 7390,
+      "out": "ok  [1280] sheet Kết nối mở chồng trên sheet vendor\n  ok  [1280] chạm ngoài khung lần 1: sheet Kết nối đóng\n  ok  [1280] chạm ngoài khung lần 1: sheet vendor bên dưới vẫn mở\n  ok  [1280] chạm ngoài khung lần 2: sheet vendor đóng\nPASS",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-$PWD/../tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-$PWD/../tohong-back}\" bash eval/invariants/planner/front/layout/inv-009-lop-mo-khoa-cuon-nen.sh",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 18904,
+      "out": "\"Cách hoạt động\" (trang con Nhà hàng): nằm trong vùng nhìn thấy, dính đáy vùng nhìn thấy theo bề rộng khung\n  ok  [TC5] Hộp thoại \"Cách hoạt động\" (trang con Nhà hàng): vừa mở nền không nhảy (scrollY 80 so với 80; mốc \"Cách hoạt động\" 188 so với 188)\n  ok  [TC5] Hộp thoại \"Cách hoạt động\" (trang con Nhà hàng): lăn khi lớp đang mở thì nền đứng yên (scrollY 80, mốc 188)\n  ok  [TC5] Hộp thoại \"Cách hoạt động\" (trang con Nhà hàng): đóng được\n  ok  [TC5] Hộp thoại \"Cách hoạt động\" (trang con Nhà hàng): đóng xong giữ đúng vị trí cũ, không nhảy (scrollY 80 so với 80; mốc 188 so với 188)\n  ok  [TC5] Hộp thoại \"Cách hoạt động\" (trang con Nhà hàng): đóng xong lăn lại bình thường (scrollY 120)\n  ok  [TC5] Hộp thoại \"Cách hoạt động\" (trang con Nhà hàng): đóng xong không để lại khung con đang cuộn\nPASS",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-$PWD/../tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-$PWD/../tohong-back}\" bash eval/invariants/planner/front/navigation/inv-001-thu-tu-back-mot-buoc.sh",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 6304,
+      "out": "ch sub=false lớp=-\n  ok  [1] Forward 2: lại trang con Ảnh  :: hash=#/ngan-sach/photography tab=Ngân sách sub=true lớp=-\n  ok  [1] không lỗi trang khi đi qua các bước\n  ok  [1] đang ở danh mục Ảnh  :: hash=#/ngan-sach/photography tab=Ngân sách sub=true lớp=-\n  ok  [1] chạm tab Ngân sách khi đang ở trang con: sang #/ngan-sach, trang con đóng  :: hash=#/ngan-sach tab=Ngân sách sub=false lớp=-\n  ok  [1] chạm tab Ngân sách ở trang con: thêm đúng một bước  :: history.length 5, mong 5\n  ok  [1] rồi Back: về lại danh mục Ảnh  :: hash=#/ngan-sach/photography tab=Ngân sách sub=true lớp=-\n  ok  [1] nút \"Quay lại\" của trang con: về #/ngan-sach  :: hash=#/ngan-sach tab=Ngân sách sub=false lớp=-\n  ok  [1] rồi Back: về Trang chủ (không có bước thừa)  :: hash=#/trang-chu tab=Trang chủ sub=false lớp=-\nPASS",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-$PWD/../tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-$PWD/../tohong-back}\" bash eval/invariants/planner/front/navigation/inv-002-back-dong-lop-tren-truoc.sh",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 40935,
+      "out": "tory.length 4, mong 4\n  ok  [2] Paywall (chat trả 402): Back chỉ đóng lớp này, tab và địa chỉ không đổi  :: hash=#/trang-chu tab=Trang chủ sub=false lớp=chat\n  ok  [2] Paywall (chat trả 402): mở lại (kịch bản đóng bằng giao diện)  :: hash=#/trang-chu tab=Trang chủ sub=false lớp=chat+paywall\n  ok  [2] Paywall (chat trả 402): đóng bằng giao diện  :: hash=#/trang-chu tab=Trang chủ sub=false lớp=chat\n  ok  [2] Paywall (chat trả 402): Back sau khi đóng: đóng lớp bên dưới (chat), không bước chết  :: hash=#/trang-chu tab=Trang chủ sub=false lớp=-\n  ok  [2] tải lại khi mở ngăn kéo: ngăn kéo đóng, vẫn ở Ngân sách  :: hash=#/ngan-sach tab=Ngân sách sub=false lớp=-\n  ok  [2] rồi Back: về Trang chủ ngay (không bước chết)  :: hash=#/trang-chu tab=Trang chủ sub=false lớp=-\n  ok  [2] không lỗi trang\nPASS",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-$PWD/../tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-$PWD/../tohong-back}\" bash eval/invariants/planner/front/navigation/inv-007-khoi-phuc-vi-tri-cuon.sh",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 18184,
+      "out": "hung: 1754,1754,1754,1754,1754)\n  ok  [TC4] Back về Kế hoạch: đúng vị trí (1754 so với 1754)\n  ok  [TC4] Back về một bước Ngân sách cũ: dùng vị trí rời gần nhất của trang đó (313 so với 313)\n  ok  [TC4] Back về Trang chủ: đúng vị trí (123 so với 123)\n  ok  [TC4] Forward tới Ngân sách: đúng vị trí (313 so với 313)\n  ok  [TC4] Mở trang con: bắt đầu ở đầu trang (scrollY 0)\n  ok  [TC4] Trang con cuộn được (scrollY 140)\n  ok  [TC4] Back từ trang con: danh sách về đúng vị trí (70 so với 70)\n  ok  [TC4] Forward vào trang con: đúng vị trí (140 so với 140)\n  ok  [TC4] Nút \"Quay lại\" của trang con: danh sách về đúng vị trí (70 so với 70)\n  ok  [TC4] Từ trang con sang tab Trang chủ: đúng vị trí Trang chủ (123 so với 123)\n  ok  [TC4] Chạm lại tab Ngân sách: danh sách đúng vị trí cũ (70 so với 70)\nPASS",
       "tier": 1
     },
     {
       "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 84,
+      "ms": 87,
       "out": "PASS không có secret trong file git theo dõi",
       "tier": 2
     },
@@ -76,7 +172,7 @@
       "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 282,
+      "ms": 315,
       "out": "PASS sổ cái đọc được",
       "tier": 2
     },
@@ -84,7 +180,7 @@
       "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 36,
+      "ms": 37,
       "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
       "tier": 2
     },
@@ -92,7 +188,7 @@
       "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 49,
+      "ms": 48,
       "out": "PASS selftest 3 ca; 38 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
       "tier": 2
     },
@@ -100,7 +196,7 @@
       "eval": "eval/invariants/planner/inv-001-vite-dev-chi-qua-helper.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1861,
+      "ms": 1682,
       "out": "PASS mọi eval dựng máy chủ vite đều qua eval/_lib/vite_dev.cjs (vite build vẫn được phép)",
       "tier": 2
     },
@@ -108,15 +204,15 @@
       "eval": "eval/invariants/planner/inv-002-vite-dev-cache-rieng-don-sach.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2781,
-      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-NSTvkJ/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
+      "ms": 2842,
+      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-hppeHj/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-003-helper-dung-config-vite-chon.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1681,
+      "ms": 1931,
       "out": "PASS helper bọc đúng file cấu hình vite tự chọn: (a) chỉ .cts -> vite chọn vite.config.cts; (b) .cjs + .mts -> vite chọn vite.config.cjs; (c) .js + .ts (đối chứng) -> vite chọn vite.config.js; (d) vite khác thứ tự (.cts đầu), .js + .cts -> vite chọn vite.config.cts",
       "tier": 2
     },
@@ -124,15 +220,15 @@
       "eval": "eval/invariants/planner/inv-004-vite-dev-khong-config-van-cache-rieng.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1026,
-      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-FcFMzN/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
+      "ms": 1179,
+      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-jjYnDS/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-005-worker-back-khoi-dong-trong-workerd.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 3556,
+      "ms": 3231,
       "out": "PASS Worker khởi động trong workerd (flags=[]), /api/admin 403, export nội bộ ký đúng",
       "tier": 2
     },
@@ -140,7 +236,7 @@
       "eval": "eval/invariants/planner/inv-006-workflow-lenh-qua-tee-phai-pipefail.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 169,
+      "ms": 147,
       "out": "PASS mọi bước có ống sau chương trình của repo đều chạy dưới pipefail",
       "tier": 2
     },
@@ -148,7 +244,7 @@
       "eval": "eval/invariants/planner/inv-007-worker-nen-duoi-1mb.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2466,
+      "ms": 1711,
       "out": "PASS (worker.js nén 762205 byte)",
       "tier": 2
     },
@@ -156,7 +252,7 @@
       "eval": "eval/invariants/planner/inv-008-file-tam-eval-khong-vao-git-front-back.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 64,
+      "ms": 40,
       "out": "PASS không có file tạm của eval (__t<số>*, __nonce-*, __vite-cfg-*) trong git: /home/user/wt/t316-critic-front, /home/user/tohong-back",
       "tier": 2
     }
