@@ -44,7 +44,11 @@ async function world(browser, base, { alloc = {}, ovr = {}, saved = null } = {})
 // Đoạn khung chat (sau thanh tab dưới, trước lời chào onboarding)
 const chat = async (h) => { const t = await L.text(h.page); const i = t.indexOf('\nKhách mời\n'); const j = t.indexOf('CHÀO MỪNG'); return t.slice(i > 0 ? i : 0, j > 0 ? j : undefined); };
 const listNames = (seen) => seen._last.slice(0, 5);
-async function showList(h, cat, seen) { await openList(h, cat); if (!(await L.waitText(h.page, /Chạm card/, 9000))) stop('danh sách vendor ' + cat + ' không hiện'); await wait(h, 2500); return chat(h); }
+// Mở danh sách: không chờ chữ tiêu đề thẻ (tiêu đề đổi khi không vendor nào vừa dự toán)
+async function showList(h, cat, seen) {
+  await L.goto(h.page, 'ngan-sach/' + cat); if (!(await L.waitText(h.page, /Mục con/i))) stop('không mở được hạng mục ' + cat);
+  if (!(await domClick(h.page, /^Tìm /, 'button'))) stop('không thấy nút "Tìm" ở hạng mục ' + cat);
+  if (!(await L.waitText(h.page, /Chạm card/, 9000))) stop('danh sách vendor ' + cat + ' không hiện'); await wait(h, 2500); return chat(h); }
 function rowOf(list, name, names) { return after(list, name, names.filter((x) => x !== name).concat(['Chạm card'])); }
 async function openDetail(h, name) {
   if (!(await domClick(h.page, new RegExp('^' + esc(name))))) stop('không mở được chi tiết ' + name);
