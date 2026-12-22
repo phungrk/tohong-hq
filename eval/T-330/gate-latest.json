@@ -1,6 +1,6 @@
 {
   "task": "T-330",
-  "at": "2026-12-22T09:05",
+  "at": "2026-12-22T09:28",
   "verdict": "GREEN",
   "tiers": {
     "1": "hành vi",
@@ -12,7 +12,7 @@
       "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" node eval/T-319/check.cjs --only 1",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 20666,
+      "ms": 18120,
       "out": "PASS",
       "tier": 1
     },
@@ -20,7 +20,7 @@
       "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" node eval/T-319/check.cjs --only 2",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 10214,
+      "ms": 9746,
       "out": "PASS",
       "tier": 1
     },
@@ -28,7 +28,7 @@
       "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" node eval/T-319/check.cjs --only 3",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 14941,
+      "ms": 14428,
       "out": "PASS",
       "tier": 1
     },
@@ -36,7 +36,7 @@
       "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" node eval/T-319/check.cjs --only 4",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 42737,
+      "ms": 40811,
       "out": "PASS",
       "tier": 1
     },
@@ -44,7 +44,7 @@
       "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" node eval/T-319/check.cjs --only 5",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 14092,
+      "ms": 13069,
       "out": "PASS",
       "tier": 1
     },
@@ -52,7 +52,7 @@
       "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" node eval/T-319/check.cjs --only 6",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 16829,
+      "ms": 16065,
       "out": "PASS",
       "tier": 1
     },
@@ -60,7 +60,7 @@
       "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" node eval/T-319/check.cjs --only 7",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 9944,
+      "ms": 9720,
       "out": "PASS\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY",
       "tier": 1
     },
@@ -68,7 +68,7 @@
       "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" bash eval/T-319/regress.sh",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 122491,
+      "ms": 120804,
       "out": "PASS",
       "tier": 1
     },
@@ -76,7 +76,7 @@
       "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 94,
+      "ms": 95,
       "out": "PASS không có secret trong file git theo dõi",
       "tier": 2
     },
@@ -84,7 +84,7 @@
       "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 270,
+      "ms": 427,
       "out": "PASS sổ cái đọc được",
       "tier": 2
     },
@@ -92,7 +92,7 @@
       "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 33,
+      "ms": 41,
       "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
       "tier": 2
     },
@@ -100,7 +100,7 @@
       "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 44,
+      "ms": 54,
       "out": "PASS selftest 3 ca; 38 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
       "tier": 2
     },
@@ -108,7 +108,7 @@
       "eval": "eval/invariants/planner/inv-001-vite-dev-chi-qua-helper.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1787,
+      "ms": 1742,
       "out": "PASS mọi eval dựng máy chủ vite đều qua eval/_lib/vite_dev.cjs (vite build vẫn được phép)",
       "tier": 2
     },
@@ -116,15 +116,15 @@
       "eval": "eval/invariants/planner/inv-002-vite-dev-cache-rieng-don-sach.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2739,
-      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-cy7KgH/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
+      "ms": 2504,
+      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-UUYvxt/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-003-helper-dung-config-vite-chon.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1711,
+      "ms": 1631,
       "out": "PASS helper bọc đúng file cấu hình vite tự chọn: (a) chỉ .cts -> vite chọn vite.config.cts; (b) .cjs + .mts -> vite chọn vite.config.cjs; (c) .js + .ts (đối chứng) -> vite chọn vite.config.js; (d) vite khác thứ tự (.cts đầu), .js + .cts -> vite chọn vite.config.cts",
       "tier": 2
     },
@@ -132,15 +132,15 @@
       "eval": "eval/invariants/planner/inv-004-vite-dev-khong-config-van-cache-rieng.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 991,
-      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-Bt3Rl9/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
+      "ms": 945,
+      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-BKpSLW/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-005-worker-back-khoi-dong-trong-workerd.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2711,
+      "ms": 2575,
       "out": "PASS Worker khởi động trong workerd (flags=[]), /api/admin 403, export nội bộ ký đúng",
       "tier": 2
     },
@@ -148,7 +148,7 @@
       "eval": "eval/invariants/planner/inv-006-workflow-lenh-qua-tee-phai-pipefail.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 121,
+      "ms": 119,
       "out": "PASS mọi bước có ống sau chương trình của repo đều chạy dưới pipefail",
       "tier": 2
     },
@@ -156,7 +156,7 @@
       "eval": "eval/invariants/planner/inv-007-worker-nen-duoi-1mb.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1848,
+      "ms": 1571,
       "out": "PASS (worker.js nén 762205 byte)",
       "tier": 2
     },
@@ -164,7 +164,7 @@
       "eval": "eval/invariants/planner/inv-008-file-tam-eval-khong-vao-git-front-back.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 40,
+      "ms": 32,
       "out": "PASS không có file tạm của eval (__t<số>*, __nonce-*, __vite-cfg-*) trong git: /home/user/wt/t330-front, /home/user/tohong-back",
       "tier": 2
     },
@@ -172,7 +172,7 @@
       "eval": "eval/invariants/planner/front/onboarding/inv-001-chua-co-couple-luon-co-loi-ra.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 14245,
+      "ms": 13780,
       "out": "/ 3\"\n  ok  1b: quay lại tới \"BƯỚC 1 / 3\"\n  ok  1b: bước 1 thấy tên đã nhập (An, Bình)\n  ok  1f: tích 4 ảnh và sang màn kết quả gu\n  ok  1f: reload ở màn kết quả gu -> onboarding mở lại ở màn gu (không phải màn kết quả)\n  ok  1c: th_user thiếu tên cô dâu/chú rể + chưa có couple -> mở onboarding ở màn chào\n  ok  1d: th_user không phải JSON + chưa có couple -> mở onboarding ở màn chào\n  ok  1e: th_user có tên, thiếu các trường khác + chưa có couple -> mở onboarding ở màn gu\n# tiêu chí 2\n  ok  2: bấm \"Bỏ qua\" ở màn gu sau reload -> onboarding đóng\n  ok  2: đúng 1 couple được tạo\n  ok  2: đúng 1 lần ghi hồ sơ, mang ngân sách 300, tên An/Bình, gu rỗng\n  ok  2: trang không bị tải lại\n  ok  2: tab Ngân sách có hạng mục từ hồ sơ vừa lưu (không reload)\n  ok  2: tab Kế hoạch có việc (không rỗng)\nPASS",
       "tier": 2
     },
@@ -180,7 +180,7 @@
       "eval": "eval/invariants/planner/front/onboarding/inv-002-me-loi-khong-bat-onboarding-khong-tao-couple.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 9787,
+      "ms": 9731,
       "out": "# tiêu chí 3\n  ok  3(http500): /api/me lỗi, có th_user -> onboarding không hiện trong 2,5 giây\n  ok  3(http500): có nút \"Thử lại\" nhìn thấy\n  ok  3(http500): không gọi tạo couple hay ghi hồ sơ\n  ok  3(http500): thử lại ra có couple -> thấy ngân sách, onboarding vẫn không hiện\n  ok  3(http500): thử lại ra \"chưa có couple\" -> onboarding mở ở màn gu\n  ok  3(abort): /api/me lỗi, có th_user -> onboarding không hiện trong 2,5 giây\n  ok  3(abort): có nút \"Thử lại\" nhìn thấy\n  ok  3(abort): không gọi tạo couple hay ghi hồ sơ\n  ok  3(abort): thử lại ra có couple -> thấy ngân sách, onboarding vẫn không hiện\n  ok  3(abort): thử lại ra \"chưa có couple\" -> onboarding mở ở màn gu\nPASS",
       "tier": 2
     },
@@ -188,7 +188,7 @@
       "eval": "eval/invariants/planner/front/onboarding/inv-003-da-co-couple-khong-thay-onboarding.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 9675,
+      "ms": 9350,
       "out": "# tiêu chí 4\n  ok  4: đã có couple, có th_user -> onboarding không hiện lúc nào trong 2,5 giây (kể cả lúc chờ /api/me)\n  ok  4: đã có couple, có th_user -> thấy dữ liệu ngân sách của couple\n  ok  4: đã có couple, có th_user -> không gọi tạo couple\n  ok  4: đã có couple, không có th_user -> onboarding không hiện lúc nào trong 2,5 giây (kể cả lúc chờ /api/me)\n  ok  4: đã có couple, không có th_user -> thấy dữ liệu ngân sách của couple\n  ok  4: đã có couple, không có th_user -> không gọi tạo couple\n  ok  4: đã có couple, th_user hỏng -> onboarding không hiện lúc nào trong 2,5 giây (kể cả lúc chờ /api/me)\n  ok  4: đã có couple, th_user hỏng -> thấy dữ liệu ngân sách của couple\n  ok  4: đã có couple, th_user hỏng -> không gọi tạo couple\nPASS",
       "tier": 2
     },
@@ -196,7 +196,7 @@
       "eval": "eval/invariants/planner/front/onboarding/inv-004-luu-loi-khong-bi-nuot.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 16228,
+      "ms": 15018,
       "out": "# tiêu chí 5\n  ok  5a: tạo couple được nhưng ghi hồ sơ lỗi -> thấy \"Chưa lưu được hồ sơ\" và onboarding vẫn mở\n  ok  5a: bấm \"Thử lại\" -> lưu xong, onboarding đóng\n  ok  5a: thử lại dùng lại couple đã tạo (tổng 1 POST /api/couples, 2 lần ghi hồ sơ, lần cuối mang ngân sách 300)\n  ok  5a: tab Ngân sách có dữ liệu sau khi thử lại thành công\n  ok  5b: tạo couple lỗi -> thấy \"Chưa lưu được hồ sơ\", onboarding vẫn mở\n  ok  5b: \"Thử lại\" tạo couple và lưu xong, trên server đúng 1 couple\n  ok  5c: lúc đang lưu thấy chữ \"Đang lưu\" và onboarding còn mở\n  ok  5c: bấm đôi liên tiếp -> chỉ tạo 1 couple và ghi hồ sơ 1 lần\n  ok  5d: lỗi lưu rồi reload (server vẫn chưa có couple) -> onboarding mở lại ở màn gu\nPASS",
       "tier": 2
     },
@@ -204,7 +204,7 @@
       "eval": "eval/invariants/planner/front/onboarding/inv-005-khong-couple-thu-hai-khong-ghi-de.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 6454,
+      "ms": 6133,
       "out": "# tiêu chí 6\n  ok  6: không có th_user, /api/me lỗi -> onboarding mở ở màn chào\n  ok  6: lưu khi /api/me còn lỗi -> thấy \"Chưa lưu được hồ sơ\", onboarding còn mở, chưa tạo couple\n  ok  6: /api/me hồi phục (trả couple có sẵn) + \"Thử lại\" -> onboarding đóng\n  ok  6: không tạo couple mới và KHÔNG ghi hồ sơ đè lên couple có sẵn (0 POST, 0 PATCH)\n  ok  6: màn Ngân sách hiện hồ sơ có sẵn (700), không phải dữ liệu vừa nhập (300)\n# tiêu chí 8\n  ok  8: /api/me đầu trả rỗng + th_user dùng được -> onboarding mở ở màn gu\n  ok  8: hoàn tất khi /api/me lúc đó đã trả couple đã gộp -> onboarding đóng, 0 POST /api/couples, 0 PATCH\n  ok  8: thấy hồ sơ của couple đã gộp (700), không phải dữ liệu vừa nhập\nPASS",
       "tier": 2
     },
@@ -212,7 +212,7 @@
       "eval": "eval/invariants/planner/front/onboarding/inv-006-may-tung-co-couple-mo-sach-khong-mat-du-lieu-khac.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 30155,
+      "ms": 29222,
       "out": "PASS",
       "tier": 2
     },
@@ -220,7 +220,7 @@
       "eval": "eval/invariants/planner/front/onboarding/inv-007-man-ket-qua-gu-dung-ten-gu.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 6594,
+      "ms": 5540,
       "out": "PASS",
       "tier": 2
     }
