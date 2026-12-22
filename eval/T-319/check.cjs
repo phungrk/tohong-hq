@@ -105,11 +105,24 @@ async function shown(page, label) {
   return `${m}/${y}`;
 }
 const offs = async (page, label, want) => { for (const [n, loc] of [['Tháng trước', btnPrevM], ['Năm trước', btnPrevY], ['Tháng sau', btnNextM], ['Năm sau', btnNextY]]) if (n in want && (await loc(page).isDisabled()) !== want[n]) bad(`${label}: nút "${n}" phải ${want[n] ? 'tắt' : 'bật'}`); };
-const dayColor = (page, d) => dayBtn(page, d, 12, 2026).evaluate((b) => getComputedStyle(b.firstElementChild || b).color);
+// "Không chọn được": có thuộc tính tắt hoặc aria-disabled. "Mờ": đo thứ người dùng thấy ở chữ số (màu chữ, độ trong suốt hiệu dụng), không đo cách cài.
+const dayOff = (page, d) => dayBtn(page, d, 12, 2026).evaluate((b) => b.disabled || b.getAttribute('aria-disabled') === 'true');
+const dayLook = (page, d) => dayBtn(page, d, 12, 2026).evaluate((b, label) => {
+  const leaf = [b, ...b.querySelectorAll('*')].find((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim() === label)) || b;
+  let opacity = 1; for (let e = leaf; e; e = e.parentElement) opacity *= Number(getComputedStyle(e).opacity);
+  return { color: getComputedStyle(leaf).color, opacity };
+}, String(d));
+const pressedDays = (page) => page.locator('button[aria-pressed="true"][aria-label*=" tháng "]').evaluateAll((x) => x.map((e) => e.getAttribute('aria-label')).join(','));
 async function checkCal(page, where) {
   await toMonth(page, 12, 2026);
-  for (const [d, off] of [[1, true], [15, true], [16, false], [31, false]]) if ((await dayBtn(page, d, 12, 2026).isDisabled()) !== off) bad(`${where}: ngày ${d}/12/2026 phải ${off ? 'bị khoá' : 'chọn được'} (hôm nay giờ VN là 16/12)`);
-  if ((await dayColor(page, 15)) === (await dayColor(page, 17))) bad(`${where}: ngày đã qua phải hiện mờ (khác màu ngày chọn được)`);
+  for (const [d, off] of [[1, true], [15, true], [16, false], [31, false]]) if ((await dayOff(page, d)) !== off) bad(`${where}: ngày ${d}/12/2026 phải ${off ? 'bị khoá' : 'chọn được'} (hôm nay giờ VN là 16/12)`);
+  await sleep(page, 400); // chờ hiệu ứng mở lịch xong
+  const past = await dayLook(page, 15), normal = await dayLook(page, 17);
+  if (past.color === normal.color && !(past.opacity <= 0.6 && normal.opacity >= 0.9)) bad(`${where}: ngày đã qua phải hiện mờ (khác màu chữ, hoặc độ trong suốt <= 0,6 khi ngày thường >= 0,9); đo được 15: ${past.color} x ${past.opacity.toFixed(2)}, 17: ${normal.color} x ${normal.opacity.toFixed(2)}`);
+  const before = await pressedDays(page);
+  await dayBtn(page, 15, 12, 2026).scrollIntoViewIfNeeded();
+  const r = await dayBtn(page, 15, 12, 2026).boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await sleep(page, 200);
+  if (!(await calOpen(page)) || (await pressedDays(page)) !== before) bad(`${where}: bấm ngày đã qua 15/12 không được đổi ngày đang chọn`);
   await shown(page, where);
   await offs(page, `${where}, tháng 12/2026`, { 'Tháng trước': true, 'Năm trước': true, 'Tháng sau': false, 'Năm sau': false });
   const opt = await monthSel(page).locator('option').evaluateAll((o) => o.map((x) => x.disabled));
@@ -166,6 +179,7 @@ async function c2(browser, base) {
     await openHomeCal(f.page);
     if (!(await dayBtn(f.page, 10, 5, 2035).count())) bad('ngày đã lưu 10/05/2035: lịch phải mở ở tháng 5/2035');
     else if ((await shown(f.page, 'ngày đã lưu 2035-05-10')) !== '5/2035') bad('ngày đã lưu 10/05/2035: lịch phải ở 5/2035');
+    else if (!(await btnNextY(f.page).isDisabled())) bad('ngày đã lưu 10/05/2035 (xa hơn năm nay + 5): "Năm sau" phải tắt ở năm 2035');
   } finally { await f.ctx.close(); }
 }
 
