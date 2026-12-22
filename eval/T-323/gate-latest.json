@@ -1,6 +1,6 @@
 {
   "task": "T-323",
-  "at": "2026-12-22T06:15",
+  "at": "2026-12-22T06:20",
   "verdict": "GREEN",
   "tiers": {
     "1": "hành vi",
@@ -12,7 +12,7 @@
       "eval": "cd \"${TOHONG_HQ:-/home/user/tohong-hq}\" && node eval/T-318/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 1",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 5798,
+      "ms": 5151,
       "out": "PASS",
       "tier": 1
     },
@@ -20,7 +20,7 @@
       "eval": "cd \"${TOHONG_HQ:-/home/user/tohong-hq}\" && node eval/T-318/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 2",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 6541,
+      "ms": 5761,
       "out": "PASS",
       "tier": 1
     },
@@ -28,7 +28,7 @@
       "eval": "cd \"${TOHONG_HQ:-/home/user/tohong-hq}\" && node eval/T-318/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 3",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 6413,
+      "ms": 6556,
       "out": "PASS",
       "tier": 1
     },
@@ -36,7 +36,7 @@
       "eval": "cd \"${TOHONG_HQ:-/home/user/tohong-hq}\" && node eval/T-318/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 4",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 37610,
+      "ms": 38727,
       "out": "PASS",
       "tier": 1
     },
@@ -44,7 +44,7 @@
       "eval": "cd \"${TOHONG_HQ:-/home/user/tohong-hq}\" && node eval/T-318/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 5",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 17293,
+      "ms": 21077,
       "out": "PASS",
       "tier": 1
     },
@@ -52,7 +52,7 @@
       "eval": "cd \"${TOHONG_HQ:-/home/user/tohong-hq}\" && node eval/T-318/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 6",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 5293,
+      "ms": 5837,
       "out": "PASS",
       "tier": 1
     },
@@ -60,7 +60,7 @@
       "eval": "cd \"${TOHONG_HQ:-/home/user/tohong-hq}\" && node eval/T-318/back_check.mjs --repo \"${TOHONG_BACK_REPO:-/home/user/tohong-back}\"",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 174,
+      "ms": 218,
       "out": "PASS",
       "tier": 1
     },
@@ -68,7 +68,7 @@
       "eval": "cd \"${TOHONG_HQ:-/home/user/tohong-hq}\" && node eval/T-318/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 7",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 29690,
+      "ms": 30859,
       "out": "PASS",
       "tier": 1
     },
@@ -76,7 +76,7 @@
       "eval": "cd \"${TOHONG_HQ:-/home/user/tohong-hq}\" && node eval/T-318/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 8",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 25732,
+      "ms": 24978,
       "out": "PASS",
       "tier": 1
     },
@@ -92,7 +92,7 @@
       "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 288,
+      "ms": 248,
       "out": "PASS sổ cái đọc được",
       "tier": 2
     },
@@ -100,7 +100,7 @@
       "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 41,
+      "ms": 29,
       "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
       "tier": 2
     },
@@ -108,7 +108,7 @@
       "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 49,
+      "ms": 47,
       "out": "PASS selftest 3 ca; 38 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
       "tier": 2
     },
@@ -116,7 +116,7 @@
       "eval": "eval/invariants/planner/inv-001-vite-dev-chi-qua-helper.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1721,
+      "ms": 2022,
       "out": "PASS mọi eval dựng máy chủ vite đều qua eval/_lib/vite_dev.cjs (vite build vẫn được phép)",
       "tier": 2
     },
@@ -124,15 +124,15 @@
       "eval": "eval/invariants/planner/inv-002-vite-dev-cache-rieng-don-sach.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2470,
-      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-SkzUT1/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
+      "ms": 2791,
+      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-k4rEi2/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-003-helper-dung-config-vite-chon.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1606,
+      "ms": 1663,
       "out": "PASS helper bọc đúng file cấu hình vite tự chọn: (a) chỉ .cts -> vite chọn vite.config.cts; (b) .cjs + .mts -> vite chọn vite.config.cjs; (c) .js + .ts (đối chứng) -> vite chọn vite.config.js; (d) vite khác thứ tự (.cts đầu), .js + .cts -> vite chọn vite.config.cts",
       "tier": 2
     },
@@ -140,15 +140,15 @@
       "eval": "eval/invariants/planner/inv-004-vite-dev-khong-config-van-cache-rieng.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 950,
-      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-VfqYOY/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
+      "ms": 939,
+      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-7GxV27/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-005-worker-back-khoi-dong-trong-workerd.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2814,
+      "ms": 2782,
       "out": "PASS Worker khởi động trong workerd (flags=[]), /api/admin 403, export nội bộ ký đúng",
       "tier": 2
     },
@@ -156,7 +156,7 @@
       "eval": "eval/invariants/planner/inv-006-workflow-lenh-qua-tee-phai-pipefail.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 150,
+      "ms": 163,
       "out": "PASS mọi bước có ống sau chương trình của repo đều chạy dưới pipefail",
       "tier": 2
     },
@@ -164,7 +164,7 @@
       "eval": "eval/invariants/planner/inv-007-worker-nen-duoi-1mb.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1623,
+      "ms": 1909,
       "out": "PASS (worker.js nén 762205 byte)",
       "tier": 2
     },
@@ -172,7 +172,7 @@
       "eval": "eval/invariants/planner/inv-008-file-tam-eval-khong-vao-git-front-back.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 44,
+      "ms": 34,
       "out": "PASS không có file tạm của eval (__t<số>*, __nonce-*, __vite-cfg-*) trong git: /home/user/wt/t323-front, /home/user/tohong-back",
       "tier": 2
     }
