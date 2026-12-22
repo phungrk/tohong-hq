@@ -370,6 +370,15 @@ async function c5(browser, base) {
     if (await banner(page)) bad('chốt vendor khác cùng hạng mục thành công mà câu báo cũ còn');
     if ((await ids(W, 'photography')).sort().join() !== 'i1,i2,vendor_vb') bad(`chốt B sau lần huỷ lỗi: máy chủ có [${await ids(W, 'photography')}], phải [i1,i2,vendor_vb]`);
   });
+  // hai thao tác lỗi ở hai hạng mục: cả hai được trả lại, một "Thử lại" làm lại cả hai
+  await failThen(browser, base, 'huỷ chốt A rồi M đều lỗi', unCard, async ({ W, page, net }) => {
+    await openCat(page, 'makeup'); await card(page, M.name, 'chot'); await page.waitForTimeout(2000);
+    if (!(await hasSub(page, M.name))) bad(`lần lỗi thứ hai: khoản ${M.name} không hiện lại`);
+    net.mode = 'ok';
+    await btn(page, RETRY).click(); await net.settle(); await reload(page, 'makeup');
+    if ((await ids(W, 'photography')).join() !== 'i1,i2' || (await ids(W, 'makeup')).length) bad(`"Thử lại" sau hai lần lỗi phải làm lại cả hai; máy chủ có [${await ids(W, 'photography')}] và [${await ids(W, 'makeup')}]`);
+    if (await banner(page)) bad('sau "Thử lại" hai thao tác, câu báo còn đó');
+  });
   // đang có số sửa tay chưa lưu: số đó được giữ, không có "Đóng", "Thử lại" lưu cả hai
   const s = await boot(browser, base);
   try {
