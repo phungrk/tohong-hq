@@ -101,6 +101,7 @@ Chat thêm việc mà không nêu tên một giai đoạn đang có: việc vào
 - Repo: `phungrk/tohong-front`, `phungrk/tohong-back` · Nhánh: `t-320-ke-hoach-sua-xoa` · Vùng: `planner/front/plan`.
 - Bất biến đã đọc, không mâu thuẫn: `_shared/`, `planner/`, `planner/front/loading`, và các bất biến ngoài vùng `plan` mà thay đổi này chạm tới, **đăng ký vào danh sách eval của việc** (gate của vùng không tự chạy chúng): `planner/back` INV-001; `planner/back/chat` INV-006, 012, 013; `planner/profile` INV-002; `planner/front/home` INV-001, 005; `planner/front/layout` INV-006, 009; `planner/front/navigation` INV-001, 002, 007.
 - `planner/profile` INV-001 không đăng ký vì đang đỏ sẵn trên main (chip "Còn lịch" của thẻ vendor không hiện), đã báo Chief of Staff. Phần H9 cần (ngày cưới hiệu lực) đo ở eval 7.
+- Khung báo cuộn bên trong (H6b) cùng dạng ngoại lệ `planner/front/layout` INV-007 mà ADR-208 cho màn Khách mời; áp cho màn Kế hoạch cần Chief of Staff ghi ADR.
 - Lớp phủ và lịch sử theo cách app đang dùng (`nav.js`, chạm ngoài khung).
 - Không đổi tên giai đoạn, không thêm mẫu, không thêm hạn riêng cho việc (bảng `e` giữ nguyên như spec T-321 điều 3).
 - Không chạm: payment, auth, định dạng `timeline.json`, thành phần được bảo vệ của chat.
