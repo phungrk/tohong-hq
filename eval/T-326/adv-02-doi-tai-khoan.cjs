@@ -1,5 +1,5 @@
 // adv-02: đổi người không qua tải lại: A đang giữ câu -> B đăng nhập thẳng (không qua bước chưa đăng nhập), và A hết hạn -> B đăng nhập tại chỗ.
-const L = require('./adv-lib.cjs');
+const L = require('./lib-adv.cjs');
 L.run('adv-02', async (nh) => {
   for (const via of ['thẳng', 'qua hết hạn']) {
     const h = await nh({ auth: { startUser: 'user_A', mode: 'spa' } }), tag = `A sang B (${via})`;

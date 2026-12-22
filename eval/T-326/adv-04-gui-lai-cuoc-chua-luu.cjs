@@ -1,6 +1,6 @@
 // adv-04: "Gửi lại" ở cuộc chưa lưu (c5 chỉ đo cuộc cũ). Mong đợi: một yêu cầu, không kèm mã cuộc cũ; được nhận thì hết dấu,
 // câu hiện một lần; cuộc vừa tạo mở lại sau tải lại vẫn một lần, không dấu.
-const L = require('./adv-lib.cjs');
+const L = require('./lib-adv.cjs');
 L.run('adv-04', async (nh) => {
   const h = await nh(); await L.openChat(h); await L.dismiss(h);
   await L.send(h, L.QN); await L.dismiss(h); await L.expectUnanswered(h, [L.QN], 'cuộc chưa lưu');
