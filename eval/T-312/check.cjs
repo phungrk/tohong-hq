@@ -214,6 +214,16 @@ const RUN = {
         if (!o && !fits(w)) bad(`${cat} ${B}tr: ${n} (giá từ ${fmt(low(seen[n]) ?? 0)}tr, vừa dự toán) phải giữ điểm % và nhãn phù hợp (đọc: ${w.slice(0, 90)})`); }
       if (cat !== 'transport' && !over) stop(`${cat} ${B}tr: danh sách đầu không có vendor vượt để thử`);
       if (cat === 'transport' && names.every((n) => low(seen[n]) > B)) stop('transport 3tr: danh sách đầu không có vendor vừa');
+      if (cat === 'transport') {   // so sánh lẫn lộn: một vendor vừa + một vendor vượt (Saigon Limo, từ 4,3tr)
+        const fit = names.find((n) => low(seen[n]) <= B), limo = all.find((v) => v.name === 'Saigon Limo'); if (!limo || !(low(limo) > B)) stop('không còn vendor vượt "Saigon Limo" để thử');
+        await openDetail(h, fit); const pk = await openPicker(h);
+        const w = after(pk, limo.name, seen._last.filter((x) => x !== limo.name)); if (w == null) stop('thẻ chọn không có Saigon Limo');
+        if (!OVER.test(w) || /\d\s*%/.test(w)) bad(`thẻ chọn so sánh: Saigon Limo phải ghi "Vượt dự toán", không % (đọc: ${w.slice(0, 60)})`);
+        const tb = await compare(h, [limo.name]);
+        if (!OVER.test(tb)) bad('bảng so sánh lẫn lộn: cột vendor vượt phải ghi "Vượt dự toán"');
+        if (/Saigon\s*\d+\s*%/.test(tb)) bad('bảng so sánh lẫn lộn: vendor vượt dự toán còn điểm % (đầu cột hoặc dòng xếp hạng)');
+        if (!/\d\s*%/.test(tb)) bad('bảng so sánh lẫn lộn: vendor vừa dự toán phải giữ điểm %');
+      }
       await h.ctx.close();
     }
   },

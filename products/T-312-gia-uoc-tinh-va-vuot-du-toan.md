@@ -1,0 +1,101 @@
+# Spec T-312: Giá đoán ghi "(ước tính)"; vendor vượt dự toán không được gọi là "phù hợp"
+
+## Ý định
+UAT lần 3 (TC-VEN-04, TC-VEN-15): không đưa con số như chắc chắn khi không có nguồn; không vendor nào vừa dự toán thì nói rõ, không gợi ý như thể phù hợp. Nguồn: `board/T-312.md`.
+
+**Chờ Capu trước khi giao Engineering:** điều 1 đảo một phần ADR-099 (Capu đã bỏ nhãn giá, kể cả nhãn báo giá đoán). Spec viết theo phương án đề xuất: chỉ thêm chữ "(ước tính)", không nêu nguồn, không ngày.
+
+## Bằng chứng
+Đo trên front main `1f55f37` + code thật back main `4db308a`, pool vendor thật (UAT chạy front `720aef9`; hai hiện tượng vẫn tái hiện trên main).
+- **VEN-04 tái hiện.** Trong 50 vendor chụp ảnh TP.HCM đã xác minh của pool, 25 có cùng khoảng mẫu `estimate_category` 5–16,2tr. Danh sách chat, thẻ chọn, bảng so sánh, đầu thẻ chi tiết, "Vendor đã lưu" và sheet đều ghi "5tr–16,2tr" trơn. Chỗ duy nhất báo là đoán: dòng phép so ở chi tiết ("Giá ước tính: …").
+- Khoảng mẫu chung còn ở hạng mục khác: trang điểm 224/233 (1,5–5tr), thiệp 62/64, ăn hỏi 50/58, xe hoa 21/22 (3–8tr).
+- **VEN-15 tái hiện.** Dự toán xe hoa 1tr: danh sách ghi 45% / 25% kèm chữ "Phù hợp", "PHÙ HỢP NHẤT", "đây là 5 lựa chọn sát nhu cầu nhất", giá 3tr–8tr. Vendor rẻ nhất toàn hạng mục từ 3tr. Điểm Ngân sách là 0% nhưng nhãn chữ chỉ suy từ tổng điểm (dưới 80 là "Phù hợp").
+- Lệnh tái hiện: các eval dưới đây, đỏ trên main.
+
+## Giả thuyết
+Nếu cặp đôi thấy chữ "(ước tính)" cạnh giá đoán và thấy "Vượt dự toán" thay cho "Phù hợp", thì họ không lấy giá đoán làm giá thật và không tưởng vendor quá tầm là gợi ý hợp. Chỉ số bảo vệ: số `vendor_viewed`/ngày và số lượt chốt vendor không giảm. Tự tin ~60% (chưa có dữ liệu người dùng thật; chỉ có UAT).
+
+## Hành vi (người dùng thấy gì)
+
+### Điều 1 · Giá đoán luôn kèm "(ước tính)"
+**Giá đoán** = giá back đánh dấu `price_basis` là `estimate_category` hoặc `estimate_default`. Mọi loại khác (`legacy_marry`, `verified`/`source_verified`, `admin`, `admin_verified`, không có `price_basis`) không là giá đoán.
+
+Chữ giá của vendor giá đoán = chữ giá `G(v)` của T-301, rồi một dấu cách và `(ước tính)`: "5tr–16,2tr (ước tính)", "3,2tr–7,3tr/bàn (ước tính)", "Đến 7tr (ước tính)", "Từ 3tr (ước tính)". **"Chưa có giá" không bao giờ kèm chữ này.** Vendor không phải giá đoán: chữ giá y như hiện nay, không có chữ "ước tính".
+
+Áp ở mọi chỗ in giá riêng của một vendor:
+1. hàng trong danh sách vendor ở chat;
+2. đầu thẻ chi tiết;
+3. hàng trong thẻ chọn so sánh;
+4. ô "Giá" của bảng so sánh;
+5. câu "Nếu ưu tiên tiết kiệm, X (…)" (theo vendor X);
+6. hàng "Vendor đã lưu" ở Ngân sách;
+7. dòng giá đầu sheet vendor đã lưu;
+8. câu "Giá hiện tại trên Tơ Hồng: …" trong sheet: thêm " (ước tính)" khi **giá hiện tại** là giá đoán. Phần "Bạn đã lưu lúc Xtr" giữ nguyên.
+
+Ở (6), (7): chữ "(ước tính)" đi theo loại giá lúc lưu. Vendor lưu **từ trước** thay đổi này (bản ghi không có loại giá) thì theo loại giá hiện tại do back trả; back không trả được thì không thêm chữ.
+
+Không thêm tên nguồn, ngày, icon hay nhãn nào khác. Số tiền trong ngân sách (khoản vendor, "Còn dư", "Đã chốt") không đổi và không kèm chữ này.
+
+### Điều 2 · Vendor "vượt dự toán"
+`B` = dự toán hạng mục mà back dùng để chấm điểm (đúng số ở "Theo dự toán Xtr" và dòng phép so).
+Một vendor **vượt** khi `B > 0` và **đầu thấp** của giá lớn hơn hẳn `B` (bằng `B` là chưa vượt). Nhà hàng giá theo bàn: đầu thấp nhân số bàn (`ceil(số khách / 10)`). Không có đầu thấp (chưa có giá, chỉ "Đến Ytr"), không có `B`, hoặc nhà hàng chưa có số khách thì **không** coi là vượt.
+
+Với vendor vượt:
+- danh sách, thẻ chọn so sánh, bảng so sánh (đầu cột và dòng "Phù hợp"): chữ **"Vượt dự toán"** thay cho điểm % và nhãn "Phù hợp / Khá phù hợp / Rất phù hợp"; không có dải "PHÙ HỢP NHẤT";
+- thẻ chi tiết: tiêu đề khối phân tích là "Phân tích AI · Vượt dự toán" (không "N% phù hợp"), không hiện câu nhận xét dưới các thanh điểm; các thanh điểm và dòng phép so giữ nguyên;
+- khối "Tơ Hồng tư vấn" của bảng so sánh chỉ xếp hạng vendor không vượt; không còn vendor nào không vượt thì không có khối đó, và bảng không có dòng "Phù hợp".
+
+Vendor không vượt: giữ nguyên điểm % và nhãn như hiện nay. Thứ tự danh sách và điểm số không đổi.
+
+### Điều 3 · Không vendor nào vừa dự toán
+Khi hạng mục có ít nhất một vendor và **mọi** vendor của hạng mục đều vượt (xét toàn bộ vendor mà back có thể trả cho cặp đôi, **kể cả những nơi chưa hiện trên danh sách**), thẻ danh sách hiện hai câu, với `m` = đầu thấp nhỏ nhất (nhà hàng: nhân số bàn), số viết theo khuôn chung ("1", "1,2"):
+
+> Chưa tìm thấy vendor phù hợp với dự toán {B}tr cho hạng mục này.
+> Giá thấp nhất hiện có từ {m}tr. Bạn thử tăng dự toán hạng mục lên ít nhất {m}tr.
+
+Ở trạng thái này:
+- các vendor vẫn được liệt kê bên dưới để tham khảo (mỗi hàng theo điều 2), nút xem thêm vẫn dùng được;
+- ngoài câu thứ nhất, thẻ danh sách không có chữ "phù hợp" nào (kể cả tiêu đề thẻ);
+- không hiện đoạn tóm tắt dưới danh sách ("… lựa chọn sát nhu cầu nhất …").
+
+Còn ít nhất một vendor không vượt thì không hiện hai câu trên, dù các hàng đang thấy đều vượt.
+
+Danh sách đã in trước đó giữ nguyên nội dung (như hiện nay); trạng thái tính theo dự toán của lần in đó.
+
+## Ràng buộc (vòi)
+- Repo: `phungrk/tohong-front` và `phungrk/tohong-back`. Back chỉ cần cho phép front biết điều kiện của điều 3 trên **toàn bộ** hạng mục (danh sách chỉ tải 5 nơi); tên trường do Engineering chọn.
+- Vùng: `planner/vendor/matching` (chạm `planner/front/budget` ở điều 1.6–1.8).
+- Không đổi: pool, giá, điểm, thứ tự, lọc, `price_label`/`price_basis`, admin, `budget.json`, số tiền chốt (ADR-200), số lần gọi LLM.
+- Không chạm payment, auth, schema, dữ liệu người dùng. Bậc **B**.
+- Bất biến đã đọc: `_shared/`; `planner/`; `planner/vendor/`; `planner/vendor/matching/`; `planner/front/budget` (inv-017). Không sửa bất biến nào. `planner/vendor/inv-003` (giá đoán không làm bằng chứng cho "Trong ngân sách"/"Rẻ hơn") giữ nguyên: spec này chỉ cho giá đoán làm cơ sở **cảnh báo** vượt, không làm cơ sở khen.
+- T-301 (một chữ giá ở mọi màn) giữ nguyên, chỉ thêm hậu tố. Eval T-301 `--only 1..3` xanh trên bản mẫu ở 2 và 3; `--only 1` đỏ như trên main vì lý do có sẵn ("back không trả vendor CEM Bridal Studio").
+
+## Tiêu chí chấp nhận và eval
+Chạy từ `/home/user/tohong-hq`; cần `node_modules` ở hai repo. Offline: vite dev + Chromium + code thật của back + pool thật. Chỉ đo chữ người dùng thấy.
+
+| # | Tiêu chí (có/không) | Eval |
+| --- | --- | --- |
+| 1 | Danh sách chat và chi tiết: giá đoán kèm "(ước tính)" (chụp ảnh, nhà hàng theo bàn, chỉ một đầu); giá có nguồn và "Chưa có giá" không kèm (điều 1.1–1.2) | `node eval/T-312/check.cjs --repo "${TOHONG_FRONT_REPO:-/home/user/tohong-front}" --back "${TOHONG_BACK_REPO:-/home/user/tohong-back}" --only 1` |
+| 2 | Thẻ chọn, bảng so sánh, câu tiết kiệm theo đúng quy tắc (điều 1.3–1.5) | `node eval/T-312/check.cjs --repo "${TOHONG_FRONT_REPO:-/home/user/tohong-front}" --back "${TOHONG_BACK_REPO:-/home/user/tohong-back}" --only 2` |
+| 3 | Vendor đã lưu, sheet, "Giá hiện tại", vendor lưu từ trước (điều 1.6–1.8) | `node eval/T-312/check.cjs --repo "${TOHONG_FRONT_REPO:-/home/user/tohong-front}" --back "${TOHONG_BACK_REPO:-/home/user/tohong-back}" --only 3` |
+| 4 | Không vendor nào vừa (xe hoa 1tr; nhà hàng 40tr, 200 khách): hai câu đúng chữ, không "phù hợp"/% ở danh sách, chi tiết, so sánh (điều 2, 3) | `node eval/T-312/check.cjs --repo "${TOHONG_FRONT_REPO:-/home/user/tohong-front}" --back "${TOHONG_BACK_REPO:-/home/user/tohong-back}" --only 4` |
+| 5 | Ngưỡng: còn vendor vừa (bằng dự toán; hoặc nằm ngoài 5 nơi đang hiện) thì không báo; chỉ vendor vượt mang "Vượt dự toán", kể cả khi so sánh lẫn lộn (điều 2, 3) | `node eval/T-312/check.cjs --repo "${TOHONG_FRONT_REPO:-/home/user/tohong-front}" --back "${TOHONG_BACK_REPO:-/home/user/tohong-back}" --only 5` |
+
+Đã kiểm: cả 5 đỏ trên main, đúng lý do; cả 5 xanh trên một bản mẫu dựng tạm ngoài repo (eval không đòi điều bất khả).
+
+Không có eval riêng cho: nhà hàng chưa có số khách; vendor chỉ có "Đến Ytr" với `Y > B` (cả hai: không coi là vượt); back không trả được loại giá cho vendor lưu từ trước.
+
+## Bất biến đề xuất (tầng 2)
+Chỉ rút khi Capu đồng ý và PR đã merge (ADR-028).
+- **planner/vendor · giá đoán không đứng trơn:** mọi chỗ app cặp đôi in giá riêng của vendor có `price_basis` estimate_* đều kèm "(ước tính)". Đo bằng `--only 1..3`.
+- **planner/vendor/matching · vượt thì không phù hợp:** vendor có đầu thấp vượt dự toán hạng mục không bao giờ mang điểm % hay chữ "phù hợp"; cả hạng mục đều vượt thì danh sách nói rõ. Đo bằng `--only 4..5`.
+
+## Không làm
+- TC-PAY-01, TC-ONB-06 (NL-09), NL-04.
+- Không ẩn vendor vượt, không đổi thứ tự hay điểm.
+- Không thêm nút mới; gợi ý điều chỉnh là câu chữ, dự toán chỉnh ở màn hạng mục như hiện nay.
+- Không đổi lời AI ở chat tự do, đường chat Python, tab Vendor không được gắn vào app.
+- Không bỏ tiền tố "Giá ước tính:" của dòng phép so.
+
+## Câu hỏi mở
+Capu: cho hiện chữ "(ước tính)" cạnh giá đoán không? (đề xuất: có)
