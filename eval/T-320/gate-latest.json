@@ -1,6 +1,6 @@
 {
   "task": "T-320",
-  "at": "2026-12-22T07:04",
+  "at": "2026-12-22T07:08",
   "verdict": "RED",
   "tiers": {
     "1": "hành vi",
@@ -12,7 +12,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-320/check.cjs --only 1",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 7879,
+      "ms": 6573,
       "out": "FAIL dòng \"Việc xem ngày\" phải có đúng một nút \"Sửa việc Việc xem ngày\" (thấy 0)",
       "tier": 1
     },
@@ -20,7 +20,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-320/check.cjs --only 2",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 9509,
+      "ms": 9483,
       "out": "FAIL không có nút \"Sửa việc Việc chụp ảnh\" trên dòng",
       "tier": 1
     },
@@ -28,7 +28,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-320/check.cjs --only 3",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 9268,
+      "ms": 6473,
       "out": "FAIL mốc \"Đón dâu thử\" phải có đúng một nút \"Sửa mốc Đón dâu thử\"",
       "tier": 1
     },
@@ -36,7 +36,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-320/check.cjs --only 4",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 10064,
+      "ms": 9041,
       "out": "FAIL không có nút \"Sửa việc Việc chụp ảnh\" trên dòng",
       "tier": 1
     },
@@ -44,7 +44,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-320/check.cjs --only 5",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 10928,
+      "ms": 9900,
       "out": "FAIL không có nút \"Sửa việc Việc dài 15\" trên dòng",
       "tier": 1
     },
@@ -52,7 +52,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-320/check.cjs --only 6",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 27608,
+      "ms": 27096,
       "out": "FAIL [đổi sang 23/05/2027 (không tải lại)] \"9–6 tháng trước cưới\" phải Đã qua, đang Đang làm; \"5–3 tháng trước cưới\" phải Đang làm, đang không chữ | [23/05] dòng \"N việc trong giai đoạn hiện tại\" chưa theo giai đoạn mới | [đổi sang 23/03/2027 (không tải lại)] \"9–6 tháng trước cưới\" phải Đã qua, đang Đang làm; \"5–3 tháng trước cưới\" phải Đang làm, đang không chữ | [23/03] dòng \"N việc trong giai đoạn hiện tại\" chưa theo giai đoạn mới | hộp \"Thêm việc\" còn liệt kê giai đoạn đã qua | việc thêm mới (chọn sẵn) không vào giai đoạn Đang làm: [[\"12–10 tháng trước cưới\",[\"Việc xem ngày\",\"Việc đặt cọc\"]],[\"9–6 tháng trước cưới\",[\"Việc chụp ảnh\",\"Việc thử váy\",\"Việc mua nhẫn\",\"Việc mới thêm\"]],[\"5–3 tháng trước cưới\",[\"Việc in thiệp\"]],[\"Sau cưới\",[\"Việc lại mặt\"]]]",
       "tier": 1
     },
@@ -60,7 +60,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-320/check_chat.mjs",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 384,
+      "ms": 322,
       "out": "FAIL đang ở 9–6, trạng thái lưu đúng: việc vào [\"12–10 tháng trước cưới\"], phải vào \"9–6 tháng trước cưới\" | đổi ngày cưới về gần, trạng thái lưu cũ: việc vào [\"12–10 tháng trước cưới\"], phải vào \"5–3 tháng trước cưới\" | đổi ngày cưới ra xa, trạng thái lưu cũ: việc vào [\"12–10 tháng trước cưới\"], phải vào \"9–6 tháng trước cưới\" | còn đúng 180 ngày: việc vào [\"12–10 tháng trước cưới\"], phải vào \"5–3 tháng trước cưới\" | còn 181 ngày: việc vào [\"12–10 tháng trước cưới\"], phải vào \"9–6 tháng trước cưới\" | ngày cưới đã qua: việc vào [\"12–10 tháng trước cưới\"], phải vào \"Sau cưới\" | có giai đoạn tên lạ: theo trạng thái lưu: việc vào [\"12–10 tháng trước cưới\"], phải vào \"Việc nhà mình\"",
       "tier": 1
     },
@@ -68,7 +68,7 @@
       "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 115,
+      "ms": 84,
       "out": "PASS không có secret trong file git theo dõi",
       "tier": 2
     },
@@ -76,7 +76,7 @@
       "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 287,
+      "ms": 282,
       "out": "PASS sổ cái đọc được",
       "tier": 2
     },
@@ -84,7 +84,7 @@
       "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 30,
+      "ms": 36,
       "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
       "tier": 2
     },
@@ -92,7 +92,7 @@
       "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 46,
+      "ms": 49,
       "out": "PASS selftest 3 ca; 38 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
       "tier": 2
     },
@@ -100,7 +100,7 @@
       "eval": "eval/invariants/planner/inv-001-vite-dev-chi-qua-helper.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1939,
+      "ms": 1861,
       "out": "PASS mọi eval dựng máy chủ vite đều qua eval/_lib/vite_dev.cjs (vite build vẫn được phép)",
       "tier": 2
     },
@@ -108,15 +108,15 @@
       "eval": "eval/invariants/planner/inv-002-vite-dev-cache-rieng-don-sach.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 3298,
-      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-xXnhoT/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
+      "ms": 2781,
+      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-NSTvkJ/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-003-helper-dung-config-vite-chon.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2203,
+      "ms": 1681,
       "out": "PASS helper bọc đúng file cấu hình vite tự chọn: (a) chỉ .cts -> vite chọn vite.config.cts; (b) .cjs + .mts -> vite chọn vite.config.cjs; (c) .js + .ts (đối chứng) -> vite chọn vite.config.js; (d) vite khác thứ tự (.cts đầu), .js + .cts -> vite chọn vite.config.cts",
       "tier": 2
     },
@@ -124,15 +124,15 @@
       "eval": "eval/invariants/planner/inv-004-vite-dev-khong-config-van-cache-rieng.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1316,
-      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-xqEd9O/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
+      "ms": 1026,
+      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-FcFMzN/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-005-worker-back-khoi-dong-trong-workerd.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 3688,
+      "ms": 3556,
       "out": "PASS Worker khởi động trong workerd (flags=[]), /api/admin 403, export nội bộ ký đúng",
       "tier": 2
     },
@@ -140,7 +140,7 @@
       "eval": "eval/invariants/planner/inv-006-workflow-lenh-qua-tee-phai-pipefail.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 124,
+      "ms": 169,
       "out": "PASS mọi bước có ống sau chương trình của repo đều chạy dưới pipefail",
       "tier": 2
     },
@@ -148,7 +148,7 @@
       "eval": "eval/invariants/planner/inv-007-worker-nen-duoi-1mb.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2747,
+      "ms": 2466,
       "out": "PASS (worker.js nén 762205 byte)",
       "tier": 2
     },
@@ -156,8 +156,8 @@
       "eval": "eval/invariants/planner/inv-008-file-tam-eval-khong-vao-git-front-back.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 43,
-      "out": "PASS không có file tạm của eval (__t<số>*, __nonce-*, __vite-cfg-*) trong git: /tmp/claude-0/-home-user/86243faa-8dbf-5631-b32b-051ad4d92b1e/scratchpad/t320-prod-main, /home/user/tohong-back",
+      "ms": 64,
+      "out": "PASS không có file tạm của eval (__t<số>*, __nonce-*, __vite-cfg-*) trong git: /home/user/wt/t316-critic-front, /home/user/tohong-back",
       "tier": 2
     }
   ],

@@ -50,7 +50,13 @@ async function showList(h, cat, seen) {
   await L.goto(h.page, 'ngan-sach/' + cat); if (!(await L.waitText(h.page, /Mục con/i))) stop('không mở được hạng mục ' + cat);
   if (!(await domClick(h.page, /^Tìm /, 'button'))) stop('không thấy nút "Tìm" ở hạng mục ' + cat);
   if (!(await L.waitText(h.page, /Chạm card/, 9000))) stop('danh sách vendor ' + cat + ' không hiện'); await wait(h, 2500); return chat(h); }
-function rowOf(list, name, names) { return after(list, name, names.filter((x) => x !== name).concat(['Chạm card'])); }
+// Đoạn chữ của một hàng; cắt "#N" và dải "PHÙ HỢP NHẤT" của hàng KẾ TIẾP (dải đứng trước tên hàng của nó)
+function rowOf(list, name, names) { const w = after(list, name, names.filter((x) => x !== name).concat(['Chạm card'])); return w == null ? null : w.replace(/\s*#\d+(\s*phù hợp nhất)?\s*$/i, ''); }
+const BAND = /phù hợp nhất/gi;
+// Câu "Giá thấp nhất…": hậu tố " (ước tính)" thuộc điều 1 (eval 1 đo), eval 4 chấp nhận có hoặc không
+const noFitLines = (B, m) => [new RegExp(esc(`Chưa tìm thấy vendor phù hợp với dự toán ${fmt(B)}tr cho hạng mục này.`)),
+  new RegExp(esc(`Giá thấp nhất hiện có từ ${fmt(m)}tr`) + '( \\(ước tính\\))?' + esc(`. Bạn thử tăng dự toán hạng mục lên ít nhất ${fmt(m)}tr.`))];
+const lowTotal = (cat, v) => low(v) * (perTable(cat, v) ? 20 : 1);   // thế giới thử: 200 khách = 20 bàn
 async function openDetail(h, name) {
   if (!(await domClick(h.page, new RegExp('^' + esc(name))))) stop('không mở được chi tiết ' + name);
   await wait(h, 2500); const t = await chat(h); const d = between(t, 'CHI TIẾT VENDOR', null); if (!d) stop('không thấy thẻ chi tiết'); return d;
@@ -122,6 +128,15 @@ const RUN = {
     for (const n of vn) { const w = rowOf(list, n, vn); if (w == null) bad(`danh sách nhà hàng không có ${n}`); else checkPrice(w, 'venue', seen[n], 'danh sách nhà hàng'); }
     const ve = vn.find((n) => isEst(seen[n])); checkPrice(headOf(await openDetail(h, ve)), 'venue', seen[ve], 'chi tiết nhà hàng');
     await h.ctx.close();
+    // điều 1 cho câu "Giá thấp nhất hiện có từ {m}tr": kèm "(ước tính)" khi mọi nơi có đầu thấp bằng m đều là giá đoán
+    for (const [cat, B] of [['transport', 1], ['venue', 40]]) {
+      const x = await world(browser, base, { alloc: { [cat]: B } }); const all = await allOf(x.W, cat);
+      const m = Math.min(...all.map((v) => lowTotal(cat, v))); const est = all.filter((v) => lowTotal(cat, v) === m).every(isEst);
+      const flat = (await showList(x.h, cat, x.seen)).replace(/\s+/g, ' ');
+      const want = `Giá thấp nhất hiện có từ ${fmt(m)}tr${est ? ' (ước tính)' : ''}. Bạn thử`;
+      if (!flat.includes(want)) bad(`${cat} ${B}tr: phải có "${want}…"`);
+      await x.h.ctx.close();
+    }
   },
   async 2(browser, base) {
     const { h, seen } = await world(browser, base);
@@ -181,9 +196,9 @@ const RUN = {
       const m = Math.min(...all.map((v) => low(v) * (cat === 'venue' && v.price_basis ? tables : 1)));
       if (!all.length || all.some((v) => low(v) == null) || !(m > B)) stop(`${cat}: dữ liệu không còn đúng ca "mọi vendor vượt ${B}tr" (thấp nhất ${m})`);
       const list = await showList(h, cat, seen); const flat = list.replace(/\s+/g, ' ');
-      const lines = [`Chưa tìm thấy vendor phù hợp với dự toán ${fmt(B)}tr cho hạng mục này.`, `Giá thấp nhất hiện có từ ${fmt(m)}tr. Bạn thử tăng dự toán hạng mục lên ít nhất ${fmt(m)}tr.`];
-      for (const s of lines) if (!flat.includes(s)) bad(`${cat} ${B}tr: danh sách thiếu câu "${s}"`);
-      const rest = lines.reduce((t, s) => t.replace(s, ''), flat);
+      const lines = noFitLines(B, m);
+      for (const re of lines) if (!re.test(flat)) bad(`${cat} ${B}tr: danh sách thiếu câu khớp /${re.source}/`);
+      const rest = lines.reduce((t, re) => t.replace(re, ''), flat);
       if (/phù hợp/i.test(rest)) bad(`${cat} ${B}tr: danh sách còn chữ "phù hợp" ngoài câu thông báo (đọc: ${/.{0,40}phù hợp.{0,30}/i.exec(rest)[0]})`);
       if (/sát nhu cầu/i.test(rest)) bad(`${cat} ${B}tr: còn đoạn tóm tắt "… lựa chọn sát nhu cầu nhất …"`);
       const names = listNames(seen); if (!names.length) stop(`${cat}: back không trả vendor`);
@@ -200,6 +215,19 @@ const RUN = {
       }
       await h.ctx.close();
     }
+    // Vendor vượt THẬT do dự toán đổi sau khi danh sách đã in: chi tiết và bảng so sánh theo đúng phản hồi mà điểm của chúng dùng (1tr), danh sách cũ giữ nguyên (6tr)
+    const { W, h, seen } = await world(browser, base);
+    const list = await showList(h, 'transport', seen); const names = listNames(seen);
+    if (names.some((n) => low(seen[n]) > 6) || /vượt dự toán/i.test(list)) bad('transport 6tr: mọi vendor đang hiện đều vừa, không được ghi "Vượt dự toán"');
+    await W.putBudget((cats) => { cats.find((c) => c.id === 'transport').allocated_tr = 1; });
+    const d = (await openDetail(h, names[1])).split('GIỚI THIỆU')[0];
+    if (!/so với 1tr/.test(d)) stop('chi tiết không chấm theo dự toán đã lưu 1tr');
+    if (!OVER.test(d) || /phù hợp/i.test(d)) bad(`dự toán đổi 6tr -> 1tr: chi tiết mở từ danh sách cũ phải ghi "Vượt dự toán", không "phù hợp" (đọc: ${d.replace(/\s+/g, ' ').slice(-200)})`);
+    const now = await chat(h); const old = now.slice(0, now.indexOf('CHI TIẾT VENDOR'));
+    if (OVER.test(old) || !/\d\s*%/.test(old)) bad('dự toán đổi 6tr -> 1tr: danh sách đã in phải giữ nguyên nội dung cũ');
+    const pk = await openPicker(h); if (!OVER.test(pk) || /\d\s*%/.test(pk)) bad('dự toán đổi 6tr -> 1tr: thẻ chọn so sánh mới phải ghi "Vượt dự toán", không %');
+    const tb = await compare(h, [names[2]]); if (!OVER.test(tb) || /\d\s*%/.test(tb) || /phù hợp/i.test(tb)) bad('dự toán đổi 6tr -> 1tr: bảng so sánh mới phải ghi "Vượt dự toán", không %, không "phù hợp"');
+    await h.ctx.close();
   },
   async 5(browser, base) {
     const fits = (w) => /\d\s*%/.test(w) && /phù hợp/i.test(w) && !OVER.test(w);
@@ -224,6 +252,53 @@ const RUN = {
         if (/Saigon\s*\d+\s*%/.test(tb)) bad('bảng so sánh lẫn lộn: vendor vượt dự toán còn điểm % (đầu cột hoặc dòng xếp hạng)');
         if (!/\d\s*%/.test(tb)) bad('bảng so sánh lẫn lộn: vendor vừa dự toán phải giữ điểm %');
       }
+      await h.ctx.close();
+    }
+    {   // M3: hai cột cùng điểm, một vượt: ô "Vượt dự toán" không mang dấu cao nhất
+      const { W, h, seen } = await world(browser, base, { alloc: { transport: 3 } });
+      const all = await allOf(W, 'transport'); await showList(h, 'transport', seen); const names = listNames(seen);
+      const limo = all.find((v) => v.name === 'Saigon Limo'), fit = all.find((v) => v.name === names[1]);
+      if (!limo || !fit || !(low(limo) > 3) || low(fit) > 3 || limo.match.totalScore !== fit.match.totalScore) stop('không còn cặp vượt/vừa cùng điểm');
+      await openDetail(h, fit.name); await openPicker(h); await compare(h, [limo.name]);
+      const r = await h.page.evaluate((score) => {
+        const cellOf = (e) => { while (e.parentElement && e.parentElement.innerText.trim() === e.innerText.trim()) e = e.parentElement; return e; };
+        const cells = (re) => [...new Set([...document.querySelectorAll('div,span,b')].filter((e) => e.offsetParent !== null && re.test(e.innerText.trim())).map(cellOf))];
+        const look = (e) => { const c = getComputedStyle(e); return { svg: !!e.querySelector('svg'), color: c.color, bg: c.backgroundColor }; };
+        return { over: cells(/^vượt dự toán$/i).map(look), win: cells(new RegExp('^' + score + '\\s*%$')).map(look).filter((x) => x.svg) };
+      }, fit.match.totalScore);
+      if (!r.over.length) bad('bảng so sánh lẫn lộn: không thấy ô "Vượt dự toán"');
+      else if (!r.win.length) bad(`bảng so sánh lẫn lộn: cột vừa dự toán phải giữ ${fit.match.totalScore}% kèm dấu cao nhất`);
+      else if (r.over.some((o) => o.svg || r.win.some((w) => w.bg === o.bg || w.color === o.color))) bad('bảng so sánh: ô "Vượt dự toán" mang dấu/màu của ô cao nhất');
+      await h.ctx.close();
+    }
+    {   // M1 dải "PHÙ HỢP NHẤT" sang nơi vừa đầu tiên; "chỉ có Đến Ytr" (Y > dự toán) không phải vượt
+      const { GENERATED_VENDOR_POOL: pool } = await import(require('url').pathToFileURL(require('path').join(BACK, 'lib/vendorPool.generated.js')).href);
+      const W0 = await L.world(BACK, { guests: GUESTS }); await W0.putBudget((c) => { c.find((x) => x.id === 'photography').allocated_tr = 4.5; });
+      const before = await match(W0, 'photography', '&limit=5'); const t = before.find((v, i) => i > 0 && isEst(v) && v.priceMin > 4.5); if (!t) stop('không có vendor ước tính để thử "Đến Ytr"');
+      const item = pool.find((v) => v.id === t.id), keep = item.priceMin;
+      try {
+        delete item.priceMin; item.priceMax = 7; const keepMax = t.priceMax;
+        try {
+          const { h, seen } = await world(browser, base, { alloc: { photography: 4.5 } });
+          const list = await showList(h, 'photography', seen); const names = listNames(seen);
+          if (!names.includes(t.name) || low(seen[t.name]) != null) stop('vendor "Đến 7tr" không nằm trong danh sách đầu');
+          const w = rowOf(list, t.name, names); if (!w.includes('Đến 7tr') || !fits(w)) bad(`${t.name} chỉ có "Đến 7tr", dự toán 4,5tr: không coi là vượt, phải giữ % và nhãn (đọc: ${(w || '').slice(0, 90)})`);
+          const firstFit = names.find((n) => !(low(seen[n]) > 4.5));
+          if (!(low(seen[names[0]]) > 4.5) || !firstFit) stop('ca dải: hạng 1 phải vượt và có nơi vừa phía sau');
+          const bands = list.match(BAND) || [];
+          if (bands.length !== 1 || !new RegExp('phù hợp nhất\\s+' + esc(firstFit), 'i').test(list)) bad(`dải "PHÙ HỢP NHẤT" phải đúng một, ở ${firstFit} (nơi vừa đầu tiên), thấy ${bands.length} dải`);
+          await h.ctx.close();
+        } finally { item.priceMax = keepMax; }
+      } finally { item.priceMin = keep; }
+    }
+    {   // nhà hàng chưa có số khách: không tính vượt
+      const W = await L.world(BACK, {}); await W.call('PATCH', `/api/couples/${W.cid}`, { guest_count: 0, couple: { guest_count: 0 } });
+      await W.putBudget((c) => { c.find((x) => x.id === 'venue').allocated_tr = 1; });
+      const probe = await match(W, 'venue', '&limit=5'); if (probe.some((v) => v.match.budgetBasis?.kind !== 'no_guests')) stop('không dựng được ca chưa có số khách');
+      const h = await L.open(browser, base, W); const seen = await hook(h, W); if (!(await L.waitText(h.page, /ngày nữa/))) stop('Trang chủ không hiện');
+      const list = await showList(h, 'venue', seen); const names = listNames(seen);
+      if (/vượt dự toán/i.test(list) || /Chưa tìm thấy vendor phù hợp/.test(list)) bad('nhà hàng chưa có số khách: không được ghi "Vượt dự toán" hay "Chưa tìm thấy vendor phù hợp"');
+      for (const n of names) { const w = rowOf(list, n, names); if (w == null || !fits(w)) bad(`nhà hàng chưa có số khách: ${n} phải giữ % và nhãn phù hợp`); }
       await h.ctx.close();
     }
   },

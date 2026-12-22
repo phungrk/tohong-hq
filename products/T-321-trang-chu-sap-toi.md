@@ -22,7 +22,7 @@ Nếu Trang chủ hiện 3 việc kế tiếp kèm hạn thì tỷ lệ mở tab
 
 **Nguồn dữ liệu (dùng chung với T-320).** "Sắp tới" là một góc nhìn chỉ đọc của đúng kế hoạch mà tab Kế hoạch hiện (tài liệu kế hoạch đã lưu của cặp đôi, thẻ "Chuẩn bị"). Không có danh sách việc thứ hai, không lưu thêm gì. Không lấy mốc của thẻ "Ngày cưới".
 
-1. **Chọn việc.** Bắt đầu từ giai đoạn mà tab Kế hoạch ghi "Đang làm", đi xuống theo thứ tự hiển thị, lấy tối đa **3** việc chưa tick, đúng thứ tự trong tab. Giai đoạn đứng trước giai đoạn "Đang làm" không được lấy. Không có giai đoạn nào "Đang làm" thì bắt đầu từ giai đoạn đầu tiên chưa qua.
+1. **Chọn việc.** Bắt đầu từ giai đoạn mà tab Kế hoạch đang ghi "Đang làm" tại lúc đó (tab chọn giai đoạn theo quy tắc nào thì Trang chủ theo đúng quy tắc đó; sau T-320 là H8, theo ngày cưới), đi xuống theo thứ tự hiển thị, lấy tối đa **3** việc chưa tick, đúng thứ tự trong tab. Giai đoạn đứng trước giai đoạn "Đang làm" không được lấy. Không có giai đoạn nào "Đang làm" thì bắt đầu từ giai đoạn đầu tiên chưa qua.
 2. **Mỗi dòng** có: tên việc (đúng chữ như trong Kế hoạch, tên dài thì cắt một dòng), tên giai đoạn của việc đó, và chữ hạn (nếu có).
 3. **Chữ hạn.** Hạn của một việc = ngày giai đoạn của nó kết thúc = ngày cưới trừ `e` ngày.
 
@@ -47,12 +47,13 @@ Nếu Trang chủ hiện 3 việc kế tiếp kèm hạn thì tỷ lệ mở tab
    - `R = 0`: "hạn hôm nay".
    - `R < 0`: "quá hạn".
    - Giai đoạn "Sau cưới", giai đoạn tên khác bảng trên, hoặc chưa có ngày cưới: dòng không có chữ hạn (việc vẫn hiện).
+   - "hạn hôm nay" và "quá hạn" chỉ xảy ra khi tab vẫn ghi "Đang làm" cho một giai đoạn đã tới hạn. Sau T-320, điều đó chỉ còn ở kế hoạch giữ trạng thái đã lưu (có giai đoạn tên ngoài bảng).
 4. **Hồ sơ mới và kế hoạch chưa lưu.**
    - Chưa có kế hoạch đã lưu (ví dụ chưa có ngày cưới, hoặc lần lưu đầu bị lỗi): dưới tiêu đề "Sắp tới" là đúng một dòng "Mở tab Kế hoạch để xem việc cần làm", không có việc nào, không có chữ hạn. Bấm vào thì mở tab Kế hoạch như điều 6.
    - App lưu xong kế hoạch lần đầu trong lúc người dùng đang ở Trang chủ: trong 6 giây kể từ khi mở app (khi lần lưu mất không quá 1,5 giây), dòng mời được thay bằng việc theo điều 1, không cần chuyển tab.
-   - Đổi ngày cưới sau khi kế hoạch đã lưu: vẫn là các việc đó, chỉ chữ hạn đổi.
+   - Đổi ngày cưới sau khi kế hoạch đã lưu: kế hoạch không được tạo lại. "Sắp tới" lấy việc từ giai đoạn mà tab Kế hoạch ghi "Đang làm" với ngày mới (điều 1), chữ hạn theo ngày mới.
    - Ô Kế hoạch và ba ô còn lại giữ hành vi hiện nay; T-321 không đổi và không đo (lần mở đầu của hồ sơ mới, ô Kế hoạch có thể còn ghi 0/0 tới khi chuyển tab).
-5. **Luôn mới.** Mỗi lần chuyển sang Trang chủ từ tab khác, trong 3 giây mục phản ánh kế hoạch hiện tại (tick, thêm, đổi tên, xoá), kể cả vừa tick rồi về ngay. Đổi ngày cưới trên Trang chủ thì chữ hạn đổi trong 3 giây, không cần rời màn.
+5. **Luôn mới.** Mỗi lần chuyển sang Trang chủ từ tab khác, trong 3 giây mục phản ánh kế hoạch hiện tại (tick, thêm, đổi tên, xoá), kể cả vừa tick rồi về ngay. Đổi ngày cưới trên Trang chủ thì danh sách việc (theo điều 1) và chữ hạn đổi trong 3 giây, không cần rời màn.
 6. **Bấm vào một dòng** (bất kỳ chỗ nào trên dòng): mở tab Kế hoạch ở thẻ "Chuẩn bị", kể cả khi trước đó người dùng để ở thẻ "Ngày cưới". Không tick, không sửa việc. Back một lần về Trang chủ. Vị trí cuộn theo quy tắc hiện có.
 7. **Ba trạng thái còn lại.**
    - **Không còn việc:** kế hoạch đã lưu nhưng không còn việc chưa tick từ giai đoạn bắt đầu: không hiện cả tiêu đề "Sắp tới".
@@ -64,7 +65,11 @@ Nếu Trang chủ hiện 3 việc kế tiếp kèm hạn thì tỷ lệ mở tab
 - Bất biến đã đọc: `_shared/`, `planner/`, `planner/front/home/` và các vùng con liên quan (`navigation/`, `layout/`, `loading/`). Không mâu thuẫn. Màn chờ không dựng "Sắp tới" (T-061).
 - Không chạm: payment, auth, định dạng `timeline.json`, dữ liệu người dùng; thành phần được bảo vệ của chat.
 - Bậc đề xuất: B (đúng board).
-- **Cho T-320:** (a) sửa/xoá việc ghi vào đúng kế hoạch đã lưu thì "Sắp tới" tự theo; (b) đổi cách chọn giai đoạn "Đang làm" theo ngày cưới thì "Sắp tới" theo giai đoạn tab hiển thị, không tính riêng; (c) đổi tên giai đoạn, thêm mẫu hay thêm hạn riêng từng việc thì phải cập nhật bảng ở điều 3 và `eval/T-321`; (d) nếu T-320 làm trạng thái "quá hạn" không còn xảy ra thì spec T-320 nêu rõ ca nào của eval 2 thay đổi.
+- **Với T-320** (`products/T-320-sua-xoa-viec-moc-giai-doan.md`, H8 và H10; merge theo thứ tự nào cũng được):
+  - Sửa/xoá việc ghi vào đúng kế hoạch đã lưu thì "Sắp tới" tự theo.
+  - Merge sau T-321: T-320 phải làm "Sắp tới" theo cùng giai đoạn "Đang làm" của H8 (H10). Merge trước: T-321 dùng H8 ngay.
+  - `eval/T-321` viết để đúng cả hai thứ tự. Ba ca hạn đã qua của eval 2 dùng kế hoạch có một giai đoạn tên ngoài bảng (H8 giữ trạng thái đã lưu), nên không ca nào phải đổi. Nếu T-320 bỏ quy tắc giữ trạng thái đó thì ba ca này phải sửa.
+  - Đổi tên giai đoạn, thêm mẫu hay thêm hạn riêng cho việc thì phải cập nhật bảng ở điều 3 và `eval/T-321`.
 
 ## Tiêu chí chấp nhận và eval
 Chạy từ `/home/user/tohong-hq`. Cần `npm ci` ở front và back. Server trong eval là code thật của back; đồng hồ cố định 02:00 ngày 16/12/2026 giờ VN.
@@ -91,12 +96,14 @@ Cả 5 eval đếm lệnh ghi kế hoạch: Trang chủ không được sinh l�
 - Đổi cách chọn giai đoạn "Đang làm" (T-320).
 - Hạn riêng từng việc, nhắc việc, thông báo.
 - Cuộn tới hay làm nổi việc vừa bấm.
-- Sửa lỗi việc thêm qua chat rơi vào giai đoạn đầu tiên thay vì giai đoạn "Đang làm" (`lib/actionExecutor.js` tìm trạng thái `in_progress`, app lưu `current`). Đã thấy khi đọc code, cần việc riêng.
+- Việc thêm qua chat vào sai giai đoạn: thuộc T-320 (H9).
 
 ## Sửa ở v2 (T-321-D1)
 - Điều 4: thay "hiện đúng những việc tab sẽ hiện" bằng quy tắc theo kế hoạch đã lưu; cấm Trang chủ ghi hoặc tự dựng kế hoạch.
 - Điều 7: đọc lỗi có một hành vi duy nhất (câu báo, "Thử lại"); eval không còn bỏ qua lỗi.
 - Ghi nhận khác với D1: kế hoạch không chỉ được tạo khi người dùng mở tab. Đo trên main: có 1 lệnh ghi kế hoạch khi chưa mở tab nào khác.
+
+- Theo spec T-320 (H8, H9): điều 1, 4, 5 theo giai đoạn "Đang làm" của tab với ngày hiện tại, thay câu "vẫn là các việc đó"; lỗi chat chuyển sang T-320.
 
 ## Câu hỏi mở
 Không.
