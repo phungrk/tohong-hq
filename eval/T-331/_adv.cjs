@@ -149,7 +149,7 @@ async function c3(browser, base) {
   } finally { await s.ctx.close(); }
 }
 
-/* 4. Đang gõ số mục con (chưa hết 800ms gộp) thì lần ghi huỷ chốt trả về: số đang gõ không bị đè (inv-017, H3). */
+/* 4. Vừa sửa số mục con (còn trong 800ms gộp) thì lần ghi huỷ chốt trả về: số đang gõ không bị đè (inv-017, H3). */
 async function c4(browser, base) {
   const s = await boot(browser, base); const { W, page, net } = s;
   try {
@@ -159,8 +159,8 @@ async function c4(browser, base) {
     const box = page.locator('input[inputmode="numeric"]'); let idx = -1;
     for (let i = 0; i < await box.count(); i++) if ((await box.nth(i).inputValue()) === '3') { idx = i; break; }
     if (idx < 0) throw new Error('không thấy ô mục con 3tr');
-    await box.nth(idx).click(); await box.nth(idx).press('End'); await page.keyboard.type('1'); // 31, không bấm Enter
-    await net.release('ok', 'ok');  // lần ghi huỷ chốt xong khi còn đang gộp
+    await box.nth(idx).click(); await box.nth(idx).press('End'); await page.keyboard.type('1'); await page.keyboard.press('Enter'); // 31, đã chốt ô, lần lưu đang gộp 800ms
+    await net.release('ok', 'ok');  // lần ghi huỷ chốt xong khi số 31 còn đang gộp
     await sleep(page, 200);
     const v1 = await box.nth(idx).inputValue().catch(() => '?');
     if (v1 !== '31') bad(`lần ghi huỷ chốt trả về lúc đang gõ: ô mục con thành ${v1}, phải 31`);

@@ -7,6 +7,7 @@
 // 4 = máy chủ chậm (3,5 giây): lưu số khách rồi về Trang chủ ngay, ô Khách mời ở Trang chủ phải đổi số mà không tải lại
 // 5 = lần ghi ngân sách gửi trước nhưng tới máy chủ sau lần lưu số khách: số khách vừa lưu không được quay về số cũ (INV-C)
 // 6 = lịch mở qua nửa đêm VN: ngày vừa thành "đã qua" không được gửi đi (Trang chủ và onboarding)
+// 7 = sau khi lưu số khách, hai lần ghi ngân sách rồi tải lại: bảng, Trang chủ, tab Ngân sách vẫn là số mới
 const path = require('path');
 const HQ = process.env.TOHONG_HQ || path.resolve(__dirname, '../..');
 const L = require(path.join(HQ, 'eval/T-285/lib.cjs'));
@@ -228,9 +229,28 @@ async function c6(browser, base) {
   } finally { await o.ctx.close(); }
 }
 
+/* ── 7. bảng ngân sách không còn giữ số khách (v2): mọi màn vẫn dùng số khách của hồ sơ sau khi ghi ngân sách ── */
+async function c7(browser, base) {
+  const s = await homeAs(browser, base, {}); const { W, page } = s;
+  try {
+    await guestsTab(page); await openEdit(page); await box(page).fill('420'); await dbtn(page, 'Lưu').click();
+    if (!(await gone(page))) { bad('lưu 420 không đóng ô sửa'); return; }
+    await L.goto(page, 'ngan-sach/photography'); await L.waitText(page, /Thêm mục con/iu);
+    const sl = page.getByRole('slider', { name: 'Dự toán' }); await sl.focus(); await page.keyboard.press('Home'); await sleep(page, 2000);
+    await page.keyboard.press('End'); await sleep(page, 2000);
+    const b = await W.getBudget(), sm = await profileOf(W);
+    if (b.guests !== 420 || sm.guests.capacity !== 420) bad(`ghi ngân sách hai lần sau khi lưu 420: bảng ngân sách đọc ${b.guests}, sức chứa ${sm.guests.capacity}, phải 420`);
+    await L.goto(page, 'trang-chu'); await page.reload(); await L.waitText(page, /ngày nữa/);
+    if (!(await until(page, async () => /420 sức chứa/.test((await L.tiles(page))['Khách mời'] || ''), 6000))) bad(`tải lại: ô Khách mời Trang chủ phải "420 sức chứa", thấy "${(await L.tiles(page))['Khách mời']}"`);
+    await L.goto(page, 'ngan-sach');
+    if (!(await L.waitText(page, /420 khách/u))) bad('tải lại: tab Ngân sách phải ghi "420 khách"');
+    if (await has(page, 'Chưa có số khách')) bad('tab Ngân sách không được ghi "Chưa có số khách"');
+  } finally { await s.ctx.close(); }
+}
+
 (async () => {
-  const fn = [c1, c2, c3, c4, c5, c6][ONLY - 1];
-  if (!fn) { console.log('FAIL thiếu --only 1..6'); process.exit(2); }
+  const fn = [c1, c2, c3, c4, c5, c6, c7][ONLY - 1];
+  if (!fn) { console.log('FAIL thiếu --only 1..7'); process.exit(2); }
   await L.run(REPO, async (browser, base) => {
     try { const w = await homeAs(browser, base, {}); await sleep(w.page, 2500); await w.ctx.close(); } catch { /* ca đo bên dưới sẽ báo */ }
     try { await fn(browser, base); } catch (e) { bad('dừng giữa chừng: ' + String(e.message || e).split('\n')[0]); } });
