@@ -2,6 +2,7 @@
 // provider LLM là fetch giả (Gemini SSE ghi sẵn), khoá giả, kho R2 giả. Không gọi LLM thật, không mạng.
 // Repo back: TOHONG_BACK_REPO, mặc định /home/user/tohong-back.
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -39,8 +40,10 @@ export const POOL = (await imp("lib/vendorPool.generated.js")).GENERATED_VENDOR_
 export const UAT = "Gợi ý 3 studio chụp ảnh phong cách Hàn ở Q7 dưới 20 triệu";
 export const PLAIN = "Gợi ý studio chụp ảnh dưới 20 triệu";
 
-export const RULE_AREA = "- Vị trí vendor: Tơ Hồng chỉ có thành phố của vendor, chưa lọc được theo quận/huyện; không nói hay ngụ ý vendor nào ở một quận/huyện, kể cả quận/huyện cặp đôi vừa hỏi.";
-export const RULE_STYLE = "- Phong cách vendor: chỉ gán cho một vendor phong cách ghi ở dòng \"Phong cách\" của chính vendor đó; không có thì nói chưa có dữ liệu phong cách.";
+/** Quy tắc H1: đúng một dòng mang tiền tố, có đủ các ý bắt buộc (câu chữ còn lại tự do). */
+export const RULE_AREA = { prefix: "- Vị trí vendor:", must: ["thành phố", "quận/huyện", "không nói"] };
+export const RULE_STYLE = { prefix: "- Phong cách vendor:", must: ["\"Phong cách\"", "chỉ", "chưa có dữ liệu"] };
+export const hasRule = (system, r) => { const l = (system || "").split("\n").filter((x) => x.startsWith(r.prefix)); return l.length === 1 && r.must.every((m) => l[0].includes(m)); };
 export const N_AREA = "Lưu ý: Tơ Hồng chưa lọc được theo quận/huyện, nên chưa xác nhận được bên nào ở khu vực anh chị hỏi.";
 export const nStyle = (label) => `Lưu ý: Tơ Hồng chưa tìm thấy bên nào có phong cách ${label} khớp các tiêu chí anh chị hỏi.`;
 export const N_NONE = "Lưu ý: Tơ Hồng chưa tìm thấy bên nào khớp các tiêu chí anh chị hỏi.";
@@ -49,14 +52,15 @@ export const LABELS = { korean: "Hàn Quốc", luxury: "sang trọng", rustic: "
 const COUPLE = "couple_20261201_t313aa", OWNER = "user_owner313";
 const subKey = `data/couples/${COUPLE}/subscription.json`;
 
-/** Một lượt chat. opts: message, parts, cut, style (gu trong hồ sơ), dealbreakers, trial. */
+/** Một lượt chat. opts: message, parts, cut, style (gu hồ sơ: chuỗi hoặc mảng), dealbreakers, trial. */
 export async function chat({ message, parts = ["Chào anh chị."], cut = false, style = null, dealbreakers = null, trial = false }) {
   plan = { parts, cut }; lastSystem = "";
   const bucket = new MemoryBucket();
   bucket.seedJson(`data/couples/${COUPLE}/members.json`, [{ user_id: OWNER, role: "owner" }]);
-  const prefs = [style ? `  style: ${style}` : "", dealbreakers ? `  dealbreakers: [${dealbreakers.join(", ")}]` : ""].filter(Boolean);
-  bucket.seedText(`data/couples/${COUPLE}/profile.yaml`,
-    `couple:\n  bride_name: Lan\n  groom_name: Minh\n  wedding_date: 2027-03-20\n  city: TP.HCM\nguest_count: 200\nbudget: 300000000\nfamilies: {}\n${prefs.length ? `preferences:\n${prefs.join("\n")}\n` : "preferences: {}\n"}`);
+  const prefs = [style ? (Array.isArray(style) ? `  style_tags: [${style.join(", ")}]` : `  style: ${style}`) : "", dealbreakers ? `  dealbreakers: [${dealbreakers.join(", ")}]` : ""].filter(Boolean);
+  const profileText =
+    `couple:\n  bride_name: Lan\n  groom_name: Minh\n  wedding_date: 2027-03-20\n  city: TP.HCM\nguest_count: 200\nbudget: 300000000\nfamilies: {}\n${prefs.length ? `preferences:\n${prefs.join("\n")}\n` : "preferences: {}\n"}`;
+  bucket.seedText(`data/couples/${COUPLE}/profile.yaml`, profileText);
   if (trial) bucket.seedJson(subKey, { plan: null, status: "trial", trial_messages_used: 1, trial_messages_total: 3, trial_extended: false, started_at: null, expires_at: null });
   const env = { CHAT_DATA: bucket, DEV_AUTH_BYPASS: "1", GEMINI_API_KEY: "khoa-gia-t313", PROVIDER_ORDER: "gemini", PROVIDER_RETRIES: "0", NODE_ENV: "production", DEBUG_MATCHING: "false" };
   const pending = [];
@@ -75,7 +79,8 @@ export async function chat({ message, parts = ["Chào anh chị."], cut = false,
     const walk = (x) => { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === "object") { if (x.role === "assistant" && typeof x.content === "string") contents.push(x.content); else Object.values(x).forEach(walk); } };
     try { walk(JSON.parse(String(v))); } catch {}
   }
-  return { events, visible, stored: contents.join("\n"), system: lastSystem, trialUsed: trial ? bucket.readJson(subKey)?.trial_messages_used : null };
+  const profileUnchanged = bucket.data.get(`data/couples/${COUPLE}/profile.yaml`) === profileText;
+  return { profileUnchanged, events, visible, stored: contents.join("\n"), system: lastSystem, trialUsed: trial ? bucket.readJson(subKey)?.trial_messages_used : null };
 }
 
 /** Danh sách ứng viên trong prompt: [{ name, lines, style, why }]. */
@@ -96,7 +101,29 @@ export function candidates(system) {
   return list;
 }
 export const vendorByName = (n) => POOL.find((v) => v.name === n && v.category === "photography");
-export const expectedStyle = (v) => { const l = (v.styles || []).map((t) => LABELS[t]).filter(Boolean); return l.length ? l.join(", ") : "chưa có dữ liệu"; };
+export const tagsOf = (v) => [...new Set((v.styles || []).map((t) => String(t).trim().toLowerCase()))];
+export const expectedStyle = (v) => { const l = tagsOf(v).map((t) => LABELS[t]).filter(Boolean); return l.length ? l.join(", ") : "chưa có dữ liệu"; };
+
+/** Ghép chat (buildChatContext như production) trên bản chép repo ở thư mục tạm với pool dựng; không ghi repo back. */
+export async function withPool(pool, { message, style = [] }) {
+  const t = fs.mkdtempSync(path.join(os.tmpdir(), "t313-"));
+  try {
+    for (const d of ["lib", "providers"]) if (fs.existsSync(path.join(BACK, d))) fs.cpSync(path.join(BACK, d), path.join(t, d), { recursive: true });
+    fs.cpSync(path.join(BACK, "test", "helpers"), path.join(t, "test", "helpers"), { recursive: true });
+    fs.cpSync(path.join(BACK, "package.json"), path.join(t, "package.json"));
+    if (fs.existsSync(path.join(BACK, "node_modules"))) fs.symlinkSync(fs.realpathSync(path.join(BACK, "node_modules")), path.join(t, "node_modules"));
+    fs.writeFileSync(path.join(t, "lib", "vendorPool.generated.js"), "export const GENERATED_VENDOR_POOL = " + JSON.stringify(pool) + ";\n");
+    const load = (x) => import(pathToFileURL(path.join(t, x)).href);
+    const [cc, mb, vo] = await Promise.all([load("lib/contextBuilder.js"), load("test/helpers/memoryBucket.js"), load("lib/vendorOverlay.js")]);
+    const bucket = new mb.MemoryBucket();
+    bucket.data.set("data/couples/c1/profile.yaml", JSON.stringify({ couple: { city: "HCMC", wedding_date: "2027-06-15" }, preferences: { style_tags: style }, guest_count: 200 }));
+    vo.resetOverlayCache();
+    const r = await cc.buildChatContext({ CHAT_DATA: bucket }, "c1", null, message, null, "u1");
+    return { system: r.systemPrompt, matches: (r.matchMetadata?.matches || []).map((m) => ({ id: m.vendor_id, s: m.final_score })) };
+  } finally { fs.rmSync(t, { recursive: true, force: true }); }
+}
+export const computeMatches = (await imp("lib/vendorMatcher.js")).computeMatches;
+export const BACK_DIR = BACK;
 
 const fails = [];
 export function check(ok, msg) { out(`${ok ? "  ok " : "  XX "}${msg}`); if (!ok) fails.push(msg); }
