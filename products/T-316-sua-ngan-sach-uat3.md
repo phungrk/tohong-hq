@@ -27,6 +27,7 @@ Từ dùng chung:
 - Tên mới hiện ở màn chi tiết và danh sách, còn nguyên sau tải lại. Đổi tên không đổi số, không đổi việc hạng mục có nút xoá hay không.
 
 ### H2. Mục con tự nhập cộng vào Dự toán
+- Chỉ áp cho thao tác trên màn Ngân sách, và chỉ khi tiền mục con thật sự đổi (đổi tên, hay thêm mục con 0tr, không đổi Dự toán).
 - Khi cặp đôi thêm, sửa tiền hoặc xoá một mục con tự nhập, Dự toán của hạng mục đổi đúng bằng phần chênh đó. Ví dụ Dự toán 30: thêm 5 thành 35, sửa 5 thành 99999 thành 100029, sửa về 5 thành 35, xoá thành 30.
 - "Đã phân bổ" và trạng thái "Cân đối / Còn / Vượt" đổi theo, ở tab và ở Trang chủ. Không giới hạn trên.
 - Dự toán không bao giờ nhỏ hơn S sau một lần sửa của cặp đôi. Công thức khi sửa mục con: Dự toán mới = số lớn hơn giữa S mới và (Dự toán cũ + phần chênh).
