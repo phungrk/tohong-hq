@@ -6,7 +6,8 @@
 // (b) một lệnh tick ở màn Kế hoạch đang bay (máy chủ chậm) thì tick một việc khác trong thẻ chat; cả hai lệnh thành công -> cả hai tick đều được lưu.
 const A = require('./lib/advlib.cjs');
 const openAI = async (page) => { await page.getByRole('button', { name: 'AI', exact: true }).filter({ visible: true }).first().click(); await A.sleep(700); };
-const chip = async (page) => { await page.getByRole('button', { name: /Checklist/ }).filter({ visible: true }).first().click(); await A.sleep(1500); };
+// chủ đề Checklist: gõ tên chủ đề rồi Enter như người dùng (cùng cách eval/T-298) -> thẻ Checklist hiện trước câu trả lời
+const chip = async (page) => { const i = page.getByLabel('Nhắn cho Tơ Hồng'); await i.fill('Checklist của mình thế nào?'); await i.press('Enter'); await A.sleep(2500); };
 const cardBtn = (page, name) => page.getByRole('button', { name: new RegExp(name) }).filter({ visible: true }).filter({ hasNotText: 'Sửa' });
 A.main(async (browser, base) => {
   // (a)
