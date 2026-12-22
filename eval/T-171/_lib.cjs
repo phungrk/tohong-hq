@@ -41,7 +41,7 @@ function App() {
 createRoot(document.getElementById('root')).render(<App />);
 `;
 
-/* Trạng thái server giả. Alpha: 3,9tr/bàn; Beta: 2tr/bàn. Số khách 200 -> 20 bàn: Alpha 78tr, Beta 40tr.
+/* Trạng thái server giả. Alpha: 1,9-3,9tr/bàn (ADR-207: đầu thấp x 20 bàn = 38tr, không vượt dự toán 40tr; điểm và phép so theo đầu cao 3,9); Beta: 2tr/bàn. Số khách 200 -> 20 bàn: Alpha 78tr, Beta 40tr.
  * Alpha: tổng điểm = 70 + 30 x điểm ngân sách (100 ở 90tr, 70 ở 40tr). Beta: 80 cố định. => đổi 90 -> 40 làm Alpha tụt xuống sau Beta. */
 function newServer() {
   const S = { venue: 90, guests: 200, totalTr: 200, putFail: null, patchFail: false, delayMatchMs: 0, calls: { match: 0, detail: 0, put: 0, patch: 0, budgetGet: 0 }, puts: [] };
@@ -50,12 +50,12 @@ function newServer() {
     const b = total <= cat ? 1 : total > cat * 1.2 ? 0 : 1 - (total / cat - 1) / 0.2;
     return { tables, total, cat, b, text: `≈ ${fmt(price)}tr/bàn × ${tables} bàn = ${fmt(total)}tr so với ${cat}tr tiệc cưới` };
   };
-  const V = (id, name, price, totalOf) => {
+  const V = (id, name, price, totalOf, low = price) => {
     const s = score(price);
-    return { id, name, category: 'venue', priceMin: price, priceMax: price, rating: 4.5, reviewCount: 3, city: 'HCMC', tags: ['modern'], photos: [], price_source: 'estimated', price_basis: 'legacy_marry', price_as_of: '2026-06', price_label: 'Giá marry.vn · 06/2026',
+    return { id, name, category: 'venue', priceMin: low, priceMax: price, rating: 4.5, reviewCount: 3, city: 'HCMC', tags: ['modern'], photos: [], price_source: 'estimated', price_basis: 'legacy_marry', price_as_of: '2026-06', price_label: 'Giá marry.vn · 06/2026',
       match: { totalScore: totalOf(s.b), scoreBreakdown: { budget: s.b, style: 0.5, availability: 1 }, reasons: [], budgetBasis: { kind: 'per_table', text: s.text } } };
   };
-  S.vendors = () => [V('t171_a', 'Alpha Hall', 3.9, (b) => Math.round(70 + 30 * b)), V('t171_b', 'Beta Hall', 2, () => 80)].sort((x, y) => y.match.totalScore - x.match.totalScore);
+  S.vendors = () => [V('t171_a', 'Alpha Hall', 3.9, (b) => Math.round(70 + 30 * b), 1.9), V('t171_b', 'Beta Hall', 2, () => 80)].sort((x, y) => y.match.totalScore - x.match.totalScore);
   S.budgetDoc = () => ({ total_tr: S.totalTr, guests: S.guests, mung_tr: 0, categories: [
     { id: 'venue', name: 'Nhà hàng tiệc cưới', allocated_tr: S.venue, items: [] }, { id: 'reserve', name: 'Dự phòng', allocated_tr: Math.max(0, S.totalTr - S.venue), items: [] }] });
   return S;
