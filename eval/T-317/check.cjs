@@ -10,6 +10,7 @@ const a = process.argv.slice(2), arg = n => { const i = a.indexOf(n); return i >
 const REPO = arg('--repo') || process.env.TOHONG_FRONT_REPO || '/home/user/tohong-front';
 const BACK = arg('--back') || process.env.TOHONG_BACK_REPO || '/home/user/tohong-back';
 const ONLY = Number(arg('--only'));
+console.error = console.warn = () => {}; // nhiễu của code back (không có khoá LLM) không được che dòng FAIL
 const fails = []; const bad = (m) => { if (fails.length < 14) fails.push(m); };
 const NOW = 1000; // "ngay" = trong 1 giây, khi máy chủ chưa trả lời
 

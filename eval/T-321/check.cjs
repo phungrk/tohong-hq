@@ -145,8 +145,15 @@ const clickTask = (page, name) => page.getByText(name, { exact: true }).filter({
         ['Sau cưới', plus(-10), 'Sau cưới', null], ['giai đoạn tên lạ', plus(281), 'Việc nhà mình', null], ['chưa có ngày cưới', null, P9, null],
       ];
       const names = ['Việc thử hạn một', 'Việc thử hạn hai'];
-      const one = async (tag, date, label, due, tz) => withApp(browser, base, { date, timeline: plan([[label, 'current', names]]) },
-        async (page) => { await expectRows(page, tag, names.map(n => [n, label, due]), names, 3000); }, { tag, openOpts: tz ? { tz } : undefined });
+      // Ca hạn đã qua: kế hoạch có thêm một giai đoạn tên ngoài bảng, nên tab Kế hoạch giữ trạng thái đã lưu (cả trước và sau T-320).
+      const EXTRA = 'Việc nhà mình', extra = 'Việc thử hạn ngoài bảng';
+      const one = async (tag, date, label, due, tz) => {
+        const stale = due === 'hạn hôm nay' || due === 'quá hạn';
+        const phases = [[label, 'current', names], ...(stale ? [[EXTRA, 'upcoming', [extra]]] : [])];
+        const want = [...names.map(n => [n, label, due]), ...(stale ? [[extra, EXTRA, null]] : [])];
+        await withApp(browser, base, { date, timeline: plan(phases) },
+          async (page) => { await expectRows(page, tag, want, [...names, extra], 3000); }, { tag, openOpts: tz ? { tz } : undefined });
+      };
       for (const [tag, date, label, due] of cases) { await one(tag, date, label, due); if (fails.length >= 3) break; }
       if (fails.length < 3) await one('thiết bị ở Los Angeles, còn 6 ngày theo giờ VN', plus(186), P9, 'còn 6 ngày', 'America/Los_Angeles');
     }
@@ -156,6 +163,26 @@ const clickTask = (page, name) => page.getByText(name, { exact: true }).filter({
         async (page) => { await expectRows(page, 'lấy từ giai đoạn Đang làm rồi giai đoạn sau, tối đa 3', [['Nay B2', P9, 'còn 14 tuần'], ['Nay B4', P9, 'còn 14 tuần'], ['Sau C1', P5, 'còn 31 tuần']], all); });
       await withApp(browser, base, { date: plus(281), timeline: plan([[P12, 'done', ['Qua A']], [P9, 'upcoming', ['Nay B1']]]) },
         async (page) => { await expectRows(page, 'không giai đoạn nào Đang làm', [['Nay B1', P9, 'còn 14 tuần']], all); });
+      // Trang chủ theo giai đoạn mà TAB đang ghi "Đang làm" (main: trạng thái đã lưu; sau T-320: theo ngày cưới).
+      const curOnTab = async (page, labels) => {
+        await L.goto(page, 'ke-hoach'); const t = await L.waitText(page, /Đang làm · \d+\/\d+/);
+        const ls = (t || '').split('\n').map(x => x.trim().toLowerCase()); const i = ls.findIndex(x => /^đang làm · /.test(x));
+        const found = labels.find(l => l.toLowerCase() === ls[i - 1]); await L.goto(page, 'trang-chu'); return found;
+      };
+      await withApp(browser, base, { date: plus(281), timeline: plan([[P12, 'current', ['Lệch A']], [P9, 'upcoming', ['Lệch B']]]) }, async (page) => {
+        const cur = await curOnTab(page, [P12, P9]); if (!cur) { bad('tab Kế hoạch không ghi "Đang làm" ở giai đoạn nào'); return; }
+        const want = cur === P12 ? [['Lệch A', P12, 'quá hạn'], ['Lệch B', P9, 'còn 14 tuần']] : [['Lệch B', P9, 'còn 14 tuần']];
+        await expectRows(page, `tab ghi "Đang làm" ở "${cur}"`, want, ['Lệch A', 'Lệch B']);
+      }, { tag: 'theo tab' });
+      await withApp(browser, base, { date: plus(281), timeline: plan([[P9, 'current', ['Đổi B']], [P5, 'upcoming', ['Đổi C']]]) }, async (page) => {
+        if (!(await expectRows(page, 'trước khi đổi ngày', [['Đổi B', P9, 'còn 14 tuần'], ['Đổi C', P5, 'còn 31 tuần']], ['Đổi B', 'Đổi C']))) return;
+        await pickDate(page, 15, 5, 2027); await sleep(3000); // còn 150 ngày: đã qua mốc của giai đoạn 9–6 tháng
+        const snap = await readSection(page, ['Đổi B', 'Đổi C']);
+        const cur = await curOnTab(page, [P9, P5]); if (!cur) { bad('tab Kế hoạch không ghi "Đang làm" sau khi đổi ngày'); return; }
+        const want = cur === P9 ? ['Đổi B', 'Đổi C'] : ['Đổi C'];
+        if (JSON.stringify(snap.rows.map(r => r.name)) !== JSON.stringify(want)) bad(`[đổi ngày cưới] tab ghi "Đang làm" ở "${cur}" nên 3 giây sau khi đổi, Trang chủ phải hiện ${JSON.stringify(want)}, đo được ${JSON.stringify(snap.rows.map(r => r.name))}`);
+        await expectRows(page, 'đổi ngày cưới, quay lại từ tab', cur === P9 ? [['Đổi B', P9, 'quá hạn'], ['Đổi C', P5, 'còn 12 tuần']] : [['Đổi C', P5, 'còn 12 tuần']], ['Đổi B', 'Đổi C']);
+      }, { tag: 'đổi ngày theo tab' });
       const none = async (tag, opts) => withApp(browser, base, opts, async (page) => {
         await sleep(1500); const t = await L.text(page);
         if (/sắp tới/i.test(t)) bad(`[${tag}] không còn việc nào mà vẫn hiện mục "Sắp tới"`);

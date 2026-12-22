@@ -14,6 +14,9 @@ const JSX = `import { StrictMode } from 'react';\nimport { createRoot } from 're
 const Q = 'Tráp ăn hỏi miền Bắc gồm những gì', Q2 = 'Nên đặt tiệc trước bao lâu', QN = 'Hỏi thử ở cuộc chưa lưu';
 const PAY = 'Mở khóa Tơ Hồng AI', UN = 'Chưa được trả lời', RE = 'Gửi lại';
 const OLD = 'Chuyện tráp cũ', OTHER = 'Chuyện khách mời';
+const AUTH_JSX = `import React, { StrictMode } from 'react';\nimport { createRoot } from 'react-dom/client';\nwindow.__React = React;\nimport '/src/index.css';\nconst { AuthGate } = await import('/src/AuthGate.jsx');\ncreateRoot(document.getElementById('root')).render(<StrictMode><AuthGate /></StrictMode>);\n`;
+const AUTH_HTML = HTML.replace('/__t315.jsx', '/__t315a.jsx');
+const FAKE_CLERK = require('./fake_clerk.cjs');
 class Fail extends Error {}
 const must = (c, m) => { if (!c) throw new Fail(m); };
 
@@ -24,16 +27,17 @@ function history(tag) {
 }
 
 async function open(browser, base, opts = {}) {
-  const S = { exhausted: true, extended: !!opts.extended, fail: null, seq: 0,
+  const S = { exhausted: true, extended: !!opts.extended, fail: null, seq: 0, claim: opts.claim || 200, task: 'ZQviec cu',
     convs: [{ id: 'conv-old', title: OLD }, { id: 'conv-two', title: OTHER }], msgs: { 'conv-old': history('A'), 'conv-two': history('B') } };
   const log = { chats: [], trials: 0, bodies: [] };
   const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, locale: 'vi-VN', timezoneId: 'Asia/Ho_Chi_Minh' });
   const page = await ctx.newPage(); page.setDefaultTimeout(6000);
-  await ctx.addInitScript(() => { try { localStorage.setItem('th_user', JSON.stringify({ brideName: 'A', groomName: 'B' })); } catch (e) {} });
+  await ctx.addInitScript((cfg) => { if (cfg) window.__fcCfg = cfg; try { localStorage.setItem('th_user', JSON.stringify({ brideName: 'A', groomName: 'B' })); } catch (e) {} }, opts.auth || null);
   const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
   const json = (r, status, body) => r.fulfill({ status, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify(body) });
-  await page.route('**/*', async (route) => {
+  await ctx.route('**/*', async (route) => {
     const req = route.request(), u = new URL(req.url()), m = req.method(), p = u.pathname;
+    if (/clerk_clerk-react|@clerk\/clerk-react/.test(u.pathname)) return route.fulfill({ status: 200, headers: { 'content-type': 'text/javascript', 'cache-control': 'no-store' }, body: FAKE_CLERK });
     if (u.origin !== base && req.postData()) log.bodies.push({ p, m, data: req.postData() });
     if (p.startsWith('/api/') && u.origin !== base) {
       if (m === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
@@ -42,6 +46,9 @@ async function open(browser, base, opts = {}) {
         budget: { total_tr: 0, spent_tr: 0 }, guests: { capacity: 0, total: 0, yes: 0, pending: 0, no: 0 }, timeline: { total: 0, done: 0 }, vendors: { confirmed: 0, shortlisted: 0, empty: 0 } });
       if (p === '/api/couples/c1/subscription' && m === 'GET') return json(route, 200, { subscription: { plan: null, status: 'trial', expires_at: null, trial_messages_total: 3, trial_messages_used: S.extended && S.exhausted ? 6 : 3, trial_extended: S.extended } });
       if (p === '/api/couples/c1/subscription/trial' && m === 'POST') { log.trials++; S.extended = true; S.exhausted = false; return json(route, 200, { subscription: {} }); }
+      if (p === '/api/claim') return S.claim === 200 ? json(route, 200, { claimed: 1 }) : json(route, S.claim, { error: 'boom' });
+      if (p === '/api/couples/c1/timeline') return json(route, 200, { phases: [{ id: 'p1', label: 'Chuẩn bị', status: 'active', tasks: [{ id: 't1', text: S.task, done: false }] }], rundown: [] });
+      if (p === '/api/couples/c1/guests') return json(route, 200, { guests: [{ id: 'g1', name: 'ZQkhach', side: 'bride', role: 'Bạn', count: 1, status: 'pending' }], capacity: null, summary: { total: 1, yes: 0, pending: 1, no: 0 } });
       if (p === '/api/couples/c1/upgrade-request') return json(route, 200, { upgrade: null });
       if (p === '/api/couples/c1/conversations') return json(route, 200, { conversations: S.convs });
       const mm = /^\/api\/couples\/c1\/conversations\/([^/]+)\/messages$/.exec(p);
@@ -62,8 +69,11 @@ async function open(browser, base, opts = {}) {
     }
     return (u.origin === base || /^(data|blob):/.test(req.url())) ? route.continue() : route.abort();
   });
-  await page.goto(`${base}/__t315.html`);
-  return { ctx, page, log, S };
+  const url = `${base}/${opts.auth ? '__t315a.html' : '__t315.html'}`;
+  await page.goto(url);
+  const h = { ctx, page, log, S };
+  h.addTab = async () => { const p = await ctx.newPage(); p.setDefaultTimeout(6000); await p.goto(url); return { ctx, page: p, log, S }; };
+  return h;
 }
 
 const wait = (h, ms = 700) => h.page.waitForTimeout(ms);
@@ -82,6 +92,46 @@ async function openConv(h, title) {
 async function newConv(h) {
   await h.page.getByRole('button', { name: 'Mở menu' }).first().click(); await wait(h, 400);
   await h.page.getByRole('button', { name: 'Cuộc trò chuyện mới' }).click(); await wait(h, 900);
+}
+const goHash = async (h, hash) => { await h.page.evaluate((x) => { location.hash = x; }, hash); await wait(h, 900); };
+const chatShown = (h) => h.page.evaluate(() => { const i = document.querySelector('input[aria-label="Nhắn cho Tơ Hồng"]'); if (!i) return false; const r = i.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0 && r.width > 0; });
+const reBtn = (h) => h.page.getByRole('button', { name: RE, exact: true });
+// Chạm đúp đúng vị trí nút (kể cả khi nút đã khoá): hai lần chạm thật cách nhau 40ms.
+async function doubleTap(h, loc) {
+  await loc.scrollIntoViewIfNeeded(); const b = await loc.boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+  await h.page.mouse.click(x, y); await wait(h, 40); await h.page.mouse.click(x, y); await wait(h, 300);
+}
+// Mọi chỗ lưu của trình duyệt (trừ kho riêng của Clerk giả) có chứa một trong các chuỗi.
+const stored = (h, words) => h.page.evaluate((words) => {
+  const out = [];
+  for (const s of [localStorage, sessionStorage]) for (let i = 0; i < s.length; i++) { const k = s.key(i); if (k === '__fc') continue; if (words.some((w) => (k + (s.getItem(k) || '')).includes(w))) out.push(k); }
+  return out;
+}, words);
+// Sau khi đăng xuất / khách đăng nhập: không còn câu ở bộ nhớ trình duyệt, ở cuộc mới, ở cuộc cũ, ở mạng.
+async function expectGone(h, where, since) {
+  const k = await stored(h, [Q, QN]);
+  must(!k.length, `${where}: chữ câu còn trong bộ nhớ trình duyệt (${k.join(',')})`);
+  await wait(h, 600);
+  if (!(await chatShown(h))) await openChat(h);
+  await dismiss(h);
+  const none = async (w) => { const t = await thread(h); must(!t.all.includes(Q) && !t.all.includes(QN) && !t.un.length && !t.re.length, `${w}: còn câu chưa trả lời trên màn hình`); };
+  await none(`${where}, cuộc đang mở`);
+  await closeChat(h); await openConv(h, OLD); await dismiss(h); await none(`${where}, mở cuộc cũ`);
+  await closeChat(h); await newConv(h); await dismiss(h); await none(`${where}, cuộc mới`);
+  const leak = h.log.bodies.slice(since).filter((b) => b.data.includes(Q) || b.data.includes(QN));
+  must(!leak.length, `${where}: chữ câu bị gửi tới ${leak.map((b) => b.p).join(',')}`);
+}
+// Hai câu chưa trả lời: một ở cuộc đã lưu, một ở cuộc chưa lưu (đang mở).
+async function holdTwo(h) {
+  await startOld(h); await send(h, Q); await dismiss(h); await expectUnanswered(h, [Q], 'trước khi đổi đăng nhập (cuộc cũ)');
+  await closeChat(h); await newConv(h); await dismiss(h); await send(h, QN); await dismiss(h); await expectUnanswered(h, [QN], 'trước khi đổi đăng nhập (cuộc mới)');
+}
+async function uiLogout(h) {
+  if (await chatShown(h)) await closeChat(h);
+  await h.page.getByRole('button', { name: 'Mở menu' }).first().click(); await wait(h, 400);
+  await h.page.getByRole('button', { name: /^Đăng xuất$/ }).click();
+  await h.page.getByRole('button', { name: /^Xác nhận đăng xuất$/ }).click(); await wait(h, 2500);
+  must(await h.page.evaluate(() => !window.__fakeClerk.signedIn), 'tiền đề: chưa đăng xuất được');
 }
 // Đóng màn gói để chuẩn bị ca (c1 kiểm riêng nút X). Chưa có nút X thì dùng Back để eval còn đo được tiêu chí của chính nó.
 async function dismiss(h) {
@@ -164,6 +214,19 @@ const CASES = {
       await send(h, Q); must(await paywall(h), `${tag}: gửi khi hết lượt mà không ra màn gói`);
       await clickClose(h, tag + ' lần hai');
       must(await uncovered(h, 'A trả lời cũ số 8'), `${tag}: sau lần đóng hai không đọc được`);
+    }
+    // X đúng bằng Back một bước: Trang chủ → Kế hoạch → chat (+ màn gói). Sau X: Back đóng chat, Back nữa về Trang chủ.
+    for (const again of [false, true]) {
+      const h = await nh(), tag = again ? 'màn gói hiện lại sau khi bị từ chối' : 'màn gói lúc mở chat';
+      await goHash(h, '#/ke-hoach'); await openChat(h); must(await paywall(h), `${tag}: không thấy màn gói`);
+      await clickClose(h, tag);
+      if (again) { await send(h, Q); must(await paywall(h), `${tag}: không thấy màn gói`); await clickClose(h, tag); }
+      must(await chatShown(h), `${tag}: sau X không còn ở khung chat`);
+      await h.page.goBack(); await wait(h);
+      must(!(await chatShown(h)), `${tag}: Back sau X không đóng chat (bước chết)`);
+      must(!(await paywall(h)) && h.page.url().endsWith('#/ke-hoach'), `${tag}: Back sau X đi quá một bước hoặc màn gói quay lại (${h.page.url()})`);
+      await h.page.goBack(); await wait(h);
+      must(h.page.url().endsWith('#/trang-chu'), `${tag}: Back lần hai không về Trang chủ (${h.page.url()})`);
     }
   },
   async 2(nh) {
@@ -259,6 +322,30 @@ const CASES = {
     h3.S.delay = 0; await closeChat(h3); await openConv(h3, OLD); await dismiss(h3);
     const t3 = await expectUnanswered(h3, [], 'rời cuộc khi đang gửi lại');
     must(t3.items.filter((i) => i.t === Q).length === 1, `rời cuộc khi đang gửi lại: câu hiện ${t3.items.filter((i) => i.t === Q).length} lần`);
+    // Chạm đúp: đúng một yêu cầu; nút khoá tới khi có kết quả, kể cả rời cuộc rồi quay lại
+    for (const accepted of [false, true]) {
+      const d = await nh(), tag = accepted ? 'chạm đúp (được nhận)' : 'chạm đúp (bị từ chối)';
+      await startOld(d); await send(d, Q); await dismiss(d);
+      d.S.exhausted = !accepted; d.S.delay = 7000;
+      const n0 = d.log.chats.length;
+      await doubleTap(d, reBtn(d));
+      must(d.log.chats.length === n0 + 1, `${tag}: ${d.log.chats.length - n0} yêu cầu, cần đúng 1`);
+      must(await reBtn(d).count() === 1 && await reBtn(d).isDisabled(), `${tag}: ngay sau khi bấm nút "${RE}" phải còn đó và bị vô hiệu`);
+      await closeChat(d); await openConv(d, OTHER); await dismiss(d); await closeChat(d); await openConv(d, OLD); await dismiss(d);
+      if (await reBtn(d).count()) { must(await reBtn(d).last().isDisabled(), `${tag}: rời cuộc rồi quay lại, nút "${RE}" bấm được khi yêu cầu cũ chưa xong`); await doubleTap(d, reBtn(d).last()); }
+      must(d.log.chats.length === n0 + 1, `${tag}: rời rồi quay lại gửi thêm được yêu cầu`);
+      await wait(d, 7000); await dismiss(d);
+      if (accepted) { d.S.delay = 0; await closeChat(d); await openConv(d, OLD); await dismiss(d); const t = await expectUnanswered(d, [], tag); must(t.items.filter((i) => i.t === Q).length === 1, `${tag}: câu không hiện đúng một lần`); }
+      else { await expectUnanswered(d, [Q], tag); must(await reBtn(d).isEnabled(), `${tag}: bị từ chối xong nút "${RE}" vẫn khoá`); }
+    }
+    // Đang có câu trả lời khác chạy: nút vô hiệu, bấm không gửi
+    const b = await nh(); await startOld(b); await send(b, Q); await dismiss(b);
+    b.S.exhausted = false; b.S.delay = 5000;
+    await send(b, Q2);
+    must(await reBtn(b).count() === 1 && await reBtn(b).isDisabled(), `đang có câu trả lời khác chạy mà nút "${RE}" không bị vô hiệu`);
+    const m0 = b.log.chats.length; await doubleTap(b, reBtn(b));
+    must(b.log.chats.length === m0, 'bấm nút bị khoá vẫn gửi yêu cầu');
+    await wait(b, 5000); must(await reBtn(b).isEnabled(), `câu kia xong mà nút "${RE}" vẫn khoá`);
     // cuộc chưa lưu được lưu nhờ một câu sau: câu chưa trả lời đi theo
     h = await nh(); await openChat(h); await dismiss(h); await send(h, QN); await dismiss(h);
     await expectUnanswered(h, [QN], 'cuộc chưa lưu');
@@ -282,12 +369,97 @@ const CASES = {
     must(h.log.chats.length === 2, 'có thêm lượt thì câu bị tự gửi');
     await expectUnanswered(h, [Q, Q2], 'sau khi thử thêm lượt');
   },
+  async 7(nh) {
+    const signed = { auth: { startUser: 'user_A', mode: 'spa' } };
+    // Cùng tab, hai kiểu đăng xuất của Clerk
+    for (const mode of ['spa', 'clerk5']) {
+      const h = await nh({ auth: { startUser: 'user_A', mode } }), tag = `đăng xuất cùng tab (${mode})`;
+      await holdTwo(h);
+      await h.page.reload(); await wait(h, 900); await openChat(h); await dismiss(h); await closeChat(h); await openConv(h, OLD); await dismiss(h);
+      await expectUnanswered(h, [Q], 'đang đăng nhập, tải lại app');
+      await closeChat(h); await newConv(h); await dismiss(h); await send(h, QN); await dismiss(h);
+      const since = h.log.bodies.length;
+      await uiLogout(h); await expectGone(h, tag, since);
+    }
+    { // Tab khác: tab 2 đang giữ câu trong bộ nhớ app, không tải lại
+      const h = await nh(signed), tag = 'đăng xuất ở tab khác';
+      await wait(h, 600); const t2 = await h.addTab(); await holdTwo(t2);
+      const since = h.log.bodies.length;
+      await uiLogout(h);
+      must(await t2.page.evaluate(() => !window.__fakeClerk.signedIn), 'tiền đề: tab 2 không nhận đăng xuất');
+      await expectGone(t2, tag, since);
+    }
+    { // Phiên hết hạn khi chat đang mở; và lời từ chối về muộn không được ghi lại
+      const h = await nh(signed), tag = 'phiên hết hạn';
+      await holdTwo(h);
+      h.S.delay = 6000; await closeChat(h); await openConv(h, OLD); await dismiss(h); await send(h, Q);
+      const since = h.log.bodies.length;
+      await h.page.evaluate(() => window.__fakeClerk.expire()); await wait(h, 800);
+      const k = await stored(h, [Q, QN]); must(!k.length, `${tag}: ngay khi hết hạn chữ câu vẫn còn (${k.join(',')})`);
+      await wait(h, 6500); h.S.delay = 0;
+      await expectGone(h, tag + ', sau lời từ chối muộn', since);
+    }
+  },
+  async 8(nh) {
+    const guest = { auth: { startUser: null, mode: 'spa' } };
+    // Khách: đóng được màn gói, câu được giữ qua tải lại, dưới khoá xoá được
+    const h = await nh(guest); await openChat(h); must(await paywall(h), 'khách: không thấy màn gói'); await clickClose(h, 'khách');
+    await closeChat(h); await openConv(h, OLD); await send(h, Q); await dismiss(h);
+    await h.page.reload(); await wait(h, 900); await openChat(h); await dismiss(h); await closeChat(h); await openConv(h, OLD); await dismiss(h);
+    await expectUnanswered(h, [Q], 'khách, sau tải lại');
+    const k = await stored(h, [Q]);
+    must(k.length && k.every((x) => x.startsWith('th_') && !['th_guest_token', 'th_anon_id', 'th_install_hint_off'].includes(x)), `khách: câu phải nằm ở khoá th_ không phải khoá thiết bị (thấy ${k.join(',') || 'không có'})`);
+    // Khách đăng nhập: tại chỗ (gộp được / gộp lỗi) và qua trang đăng nhập rồi quay về (tải lại)
+    for (const [way, claim] of [['tại chỗ', 200], ['tại chỗ', 500], ['quay về sau tải lại', 200], ['quay về sau tải lại', 500]]) {
+      const g = await nh({ ...guest, claim }), tag = `khách đăng nhập ${way}, gộp ${claim === 200 ? 'được' : 'lỗi'}`;
+      await holdTwo(g);
+      const since = g.log.bodies.length;
+      if (way === 'tại chỗ') await g.page.evaluate(() => window.__fakeClerk.signIn('user_A'));
+      else { await g.page.evaluate(() => sessionStorage.setItem('__fc', JSON.stringify({ signedIn: true, userId: 'user_A', signOutCalls: 0 }))); await g.page.reload(); }
+      await wait(g, 2500);
+      must(await g.page.evaluate(() => window.__fakeClerk.signedIn), 'tiền đề: chưa đăng nhập được');
+      await expectGone(g, tag, since);
+    }
+  },
+  async 9(nh) {
+    const h = await nh();
+    // Mở chat từ một màn (đặt ngữ cảnh theo màn) rồi mở cuộc cũ.
+    const openOldFrom = async (hash) => { await goHash(h, hash); await openChat(h); await dismiss(h); await closeChat(h); await openConv(h, OLD); await dismiss(h); };
+    const reloadTo = async (hash) => { await h.page.reload(); await wait(h, 900); await openOldFrom(hash); };
+    const KW = 'Danh sách khách mời còn thiếu ai';
+    // [câu, màn lúc hỏi, màn lúc gửi lại, chủ đề lúc đầu (null = không kèm)]
+    const rows = [[Q, '#/ke-hoach', '#/khach-moi', 'timeline'], [Q2, '#/trang-chu', '#/ke-hoach', null], [KW, '#/trang-chu', '#/ke-hoach', 'guests']];
+    let first = true;
+    for (const [text, from, to, mod] of rows) {
+      h.S.exhausted = true; h.S.task = 'ZQviec cu';
+      if (first) { await openOldFrom(from); first = false; } else await reloadTo(from);
+      await send(h, text); must(await paywall(h), `"${text}": không bị từ chối`); await dismiss(h);
+      const orig = h.log.chats.at(-1);
+      must((orig.context?.module ?? null) === mod, `tiền đề: "${text}" lúc đầu kèm ${orig.context?.module}`);
+      const t = await thread(h);
+      must(t.re.length === 1, `"${text}": cần đúng một nút "${RE}", thấy ${t.re.length}`);
+      const after = t.items.filter((i) => i.y > t.items.find((x) => x.t === text).b - 2).map((i) => i.t);
+      must(after.join('|') === `${UN}|${RE}`, `"${text}": dưới câu bị từ chối còn thứ khác (${after.join(', ')})`);
+      const kept = await stored(h, ['ZQviec', 'ZQkhach']);
+      must(!kept.length, `"${text}": dữ liệu ngữ cảnh bị lưu trên máy (${kept.join(',')})`);
+      h.S.task = 'ZQviec moi';
+      await reloadTo(to);
+      h.S.exhausted = false; const n = h.log.chats.length;
+      await reBtn(h).click(); await wait(h, 1300);
+      must(h.log.chats.length === n + 1, `"${text}": gửi lại không ra đúng một yêu cầu`);
+      const again = h.log.chats.at(-1);
+      must(again.message === text && again.conversationId === 'conv-old', `"${text}": gửi lại sai câu hoặc sai cuộc`);
+      must((again.context?.module ?? null) === mod, `"${text}": gửi lại từ ${to} kèm chủ đề ${again.context?.module ?? 'không'}, lúc đầu ${mod ?? 'không'}`);
+      if (mod === 'timeline') must(JSON.stringify(again.context).includes('ZQviec moi'), `"${text}": dữ liệu kèm theo không phải dữ liệu hiện tại`);
+      await closeChat(h);
+    }
+  },
 };
 
 (async () => {
   const n = arg('--only', null);
-  if (!CASES[n]) { console.log('FAIL cần --only 1..6'); process.exit(2); }
-  const dev = await startViteDev({ repo: REPO, files: { '__t315.html': HTML, '__t315.jsx': JSX } }).catch((e) => { console.log('FAIL không dựng được vite: ' + e.message); process.exit(2); });
+  if (!CASES[n]) { console.log('FAIL cần --only 1..9'); process.exit(2); }
+  const dev = await startViteDev({ repo: REPO, files: { '__t315.html': HTML, '__t315.jsx': JSX, '__t315a.html': AUTH_HTML, '__t315a.jsx': AUTH_JSX } }).catch((e) => { console.log('FAIL không dựng được vite: ' + e.message); process.exit(2); });
   const browser = await pw().chromium.launch();
   let rc = 0; const made = [];
   try {
