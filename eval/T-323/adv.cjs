@@ -165,6 +165,7 @@ const CASES = {
       let holdGet = false;
       await ctx.route(`**/api/couples/${CID}/guests`, async (route) => {
         if (route.request().method() !== 'GET' || !holdGet) return route.fallback();
+        holdGet = false; // chỉ giữ lần tải lại đầu tiên; các lần đọc sau đi thẳng
         const snap = JSON.stringify({ capacity: 200, guests: srv.guests, summary: summary(srv.guests) });
         heldGet.push(() => route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: snap }).catch(() => {}));
       });
@@ -184,9 +185,9 @@ const CASES = {
         if (!heldGet.length) stop(`${order}: chat AI thêm khách mà màn Khách mời không tải lại danh sách (không chạy được kịch bản)`);
         if (order === 'GET về trước PATCH') { heldGet.splice(0).forEach((f) => f()); await page.waitForTimeout(300); await srv.release(200); }
         else { await srv.release(200); await page.waitForTimeout(300); heldGet.splice(0).forEach((f) => f()); }
-        holdGet = false;
-        await page.waitForTimeout(500);
-        for (let i = 0; i < 3 && /Nhắn cho Tơ Hồng/.test(await text(page)); i++) await back(page);
+        await page.waitForTimeout(800);
+        await back(page); // đóng hộp chat AI (một lớp)
+        try { await page.getByText('Cô Ba Lan', { exact: true }).waitFor({ state: 'visible', timeout: 5000 }); } catch { stop(`${order}: sau khi tải lại không thấy danh sách khách`); }
         const want = summary(srv.guests); // máy chủ: Cô Ba Lan 5 người + Khách từ AI
         await counts(`${order}`, page, { total: want.total });
         const sub = await subOf(page, 'Cô Ba Lan');
