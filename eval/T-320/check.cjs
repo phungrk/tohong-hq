@@ -225,6 +225,20 @@ const CASES = {
       await rowText(page, 'Việc in thiệp').first().click(); await sleep(1500);
       let d = await W.saved();
       if (find(d, 'b1').text !== 'Việc chụp ảnh' || !find(d, 'c1').done) bad(`lần tick sau mang theo thay đổi đã lỗi hoặc mất tick: ${JSON.stringify([find(d, 'b1'), find(d, 'c1')])}`);
+      // tick / thêm mà lần ghi của chính nó lỗi: mất, màn trả về như đã lưu, không tự thử lại, lần ghi sau không mang theo
+      for (const [tag, st] of [['500', 500], ['mất mạng', 'net']]) {
+        const before = await total(page), w = W.writes;
+        W.plan.push(st); await rowText(page, 'Việc đặt cọc').first().click(); await sleep(3500);
+        if (W.writes !== w + 1) bad(`tick lỗi (${tag}): gửi ${W.writes - w} lệnh ghi, phải đúng 1 (không tự thử lại)`);
+        if ((await total(page)) !== before) bad(`tick lỗi (${tag}): màn còn ghi ${await total(page)}, phải về ${before}`);
+      }
+      W.plan.push(500);
+      await page.getByRole('button', { name: 'Thêm việc', exact: true }).filter({ visible: true }).first().click(); await sleep(500);
+      await page.getByPlaceholder('VD: Chốt số bàn với nhà hàng').fill('Việc thêm bị lỗi'); await page.getByRole('button', { name: 'Thêm vào kế hoạch' }).click(); await sleep(2500);
+      if (await count(page, 'Việc thêm bị lỗi')) bad('thêm việc lỗi mà dòng vẫn còn trên màn');
+      await rowText(page, 'Việc lại mặt').first().click(); await sleep(1800);
+      d = await W.saved();
+      if (find(d, 'a2').done || flat(d).some((t) => t.text === 'Việc thêm bị lỗi') || !find(d, 'd1').done) bad(`lần ghi sau mang theo tick/việc đã lỗi, hoặc mất tick mới: ${JSON.stringify([find(d, 'a2'), find(d, 'd1'), flat(d).length])}`);
       // xoá lỗi rồi thử lại
       await openEdit(page, 'Việc mua nhẫn'); await openConfirm(page); W.plan.push(500); await btn(CONF(page), 'Xoá').click();
       if (!(await appear(CONF(page).getByText(ERR_D)))) stop(`xoá lỗi không báo "${ERR_D}"`);
@@ -350,8 +364,15 @@ const CASES = {
         if (/sắp tới/i.test(home) && /2027/.test(`${year}`) && month < 9 && /Việc chụp ảnh|Việc mua nhẫn|Việc đặt cọc/.test(home)) bad(`[Trang chủ ${day}/${month}] "Sắp tới" còn việc của giai đoạn đã qua`);
         await L.goto(page, 'ke-hoach');
       };
+      // đổi ngày cưới không ghi kế hoạch từ bất kỳ đâu (tab Kế hoạch đã mở sẵn từ đầu)
+      const noWrite = async (tag, fn) => {
+        const w = W.writes, doc = JSON.stringify(await W.saved());
+        await fn(); await sleep(1800);
+        if (W.writes !== w) bad(`[${tag}] đổi ngày cưới mà đã gửi ${W.writes - w} lệnh ghi kế hoạch`);
+        if (JSON.stringify(await W.saved()) !== doc) bad(`[${tag}] đổi ngày cưới làm đổi kế hoạch đã lưu`);
+      };
       for (const m of [5, 3]) {
-        await setDate(23, m, 2027);
+        await noWrite(`đổi sang 23/0${m}/2027`, () => setDate(23, m, 2027));
         await expect(page, `đổi sang 23/0${m}/2027 (không tải lại)`, P5, [P12, P9], [AFTER]);
         if (!(await L.waitText(page, /1 việc trong giai đoạn hiện tại/, 2000))) bad(`[23/0${m}] dòng "N việc trong giai đoạn hiện tại" chưa theo giai đoạn mới`);
       }
@@ -364,7 +385,8 @@ const CASES = {
       await page.getByPlaceholder('VD: Chốt số bàn với nhà hàng').fill('Việc mới thêm'); await page.getByRole('button', { name: 'Thêm vào kế hoạch' }).click(); await sleep(1600);
       let d = await W.saved();
       if (!d.phases[2].tasks.some((t) => t.text === 'Việc mới thêm')) bad(`việc thêm mới (chọn sẵn) không vào giai đoạn Đang làm: ${JSON.stringify(d.phases.map((p) => [p.label, p.tasks.map((t) => t.text)]))}`);
-      await setDate(23, 9, 2027);
+      await noWrite('đổi về 23/09/2027', () => setDate(23, 9, 2027));
+      await noWrite('tải lại sau khi đổi ngày', async () => { await page.reload(); await L.waitText(page, /việc xong/, 15000); });
       await expect(page, 'đổi về 23/09/2027', P9, [P12], [P5, AFTER]);
       d = await W.saved();
       const want = flat(PLAN()).map((t) => [t.id, t.text, t.done]), got = flat(d).filter((t) => t.text !== 'Việc mới thêm').map((t) => [t.id, t.text, t.done]);
@@ -379,10 +401,26 @@ const CASES = {
       [M9, 226, 0], [M9, 225, 1], [M9, 150, 2], [M6, 121, 0], [M6, 120, 1], [M3, 71, 0], [M3, 70, 1], [M3, 56, 2], [M3, 42, 3], [M3, 28, 4], [M3, 14, 5], [M3, 400, 0],
     ];
     for (const [labels, r, i] of cases) {
-      await withApp(browser, base, { date: plus(r), timeline: mk(labels) }, async (page) => { await expect(page, `còn ${r} ngày, mẫu "${labels[0]}"`, labels[i], labels.slice(0, i), labels.slice(i + 1)); });
+      await withApp(browser, base, { date: plus(r), timeline: mk(labels) }, async (page, W) => {
+        await expect(page, `còn ${r} ngày, mẫu "${labels[0]}"`, labels[i], labels.slice(0, i), labels.slice(i + 1));
+        await sleep(1100); if (W.writes) bad(`[còn ${r} ngày] chỉ mở app mà đã ghi kế hoạch`);
+      });
       if (fails.length >= 4) return;
     }
     await withApp(browser, base, { date: plus(181), tz: 'America/Los_Angeles', timeline: mk(M12) }, async (page) => { await expect(page, 'thiết bị ở Los Angeles, còn 181 ngày theo giờ VN', P9, [P12], [P5]); });
+    // ngày cưới bị xoá sau khi đã lập kế hoạch: dùng trạng thái đã lưu, không ghi
+    const cleared = mk([P12, P9, P5]); cleared.phases[0].status = 'done'; cleared.phases[1].status = 'current';
+    await withApp(browser, base, { date: plus(97), timeline: cleared }, async (page, W) => {
+      await expect(page, 'trước khi xoá ngày cưới', P5, [P12, P9], []);
+      const doc = JSON.stringify(await W.saved());
+      const r = await W.setDate(null);
+      const c = (await W.call('GET', `/api/couples/${W.cid}`)).json;
+      if (r.status !== 200 || /\d{4}-\d{2}-\d{2}/.test(String(c?.couple?.couple?.wedding_date || c?.couple?.wedding_date || ''))) stop(`eval không xoá được ngày cưới (${r.status})`);
+      await page.reload(); await L.waitText(page, /việc xong/, 15000);
+      await expect(page, 'đã xoá ngày cưới', P9, [P12], [P5]);
+      await sleep(1100);
+      if (W.writes || JSON.stringify(await W.saved()) !== doc) bad('xoá ngày cưới / mở lại mà kế hoạch bị ghi');
+    });
     // không có ngày cưới / tên giai đoạn lạ: giữ trạng thái đã lưu
     const kept = mk([P12, P9, P5]); kept.phases[0].status = 'done'; kept.phases[1].status = 'upcoming'; kept.phases[2].status = 'current';
     await withApp(browser, base, { date: null, timeline: kept }, async (page) => { await expect(page, 'chưa có ngày cưới', P5, [P12], [P9]); });

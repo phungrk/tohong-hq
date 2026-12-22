@@ -266,7 +266,7 @@ const RUN = {
         const look = (e) => { const c = getComputedStyle(e); return { svg: !!e.querySelector('svg'), color: c.color, bg: c.backgroundColor }; };
         return { over: cells(/^vượt dự toán$/i).map(look), win: cells(new RegExp('^' + score + '\\s*%$')).map(look).filter((x) => x.svg) };
       }, fit.match.totalScore);
-      if (!r.over.length) bad('bảng so sánh lẫn lộn: không thấy ô "Vượt dự toán"');
+      if (r.over.length < 2) bad(`bảng so sánh lẫn lộn: cột vượt phải ghi "Vượt dự toán" ở cả đầu cột và dòng "Phù hợp" (thấy ${r.over.length} chỗ)`);
       else if (!r.win.length) bad(`bảng so sánh lẫn lộn: cột vừa dự toán phải giữ ${fit.match.totalScore}% kèm dấu cao nhất`);
       else if (r.over.some((o) => o.svg || r.win.some((w) => w.bg === o.bg || w.color === o.color))) bad('bảng so sánh: ô "Vượt dự toán" mang dấu/màu của ô cao nhất');
       await h.ctx.close();
