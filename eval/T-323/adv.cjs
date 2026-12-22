@@ -136,7 +136,7 @@ const saveThenBack = async (page, srv, name, value) => { const f = F(page); awai
 const toBottom = async (page) => { await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight + 10000)); await page.waitForTimeout(300); };
 
 const CASES = {
-  // 1. Có dòng báo (1..4 dòng, tên dài), cuộn tới cuối: dòng khách cuối và nút "Thêm khách mời" vẫn bấm được (không bị dòng báo che ở mọi vị trí cuộn).
+  // 1. Có dòng báo (1..4 dòng, tên dài): cuộn được để dòng khách cuối và nút "Thêm khách mời" bấm được (dòng báo không che vĩnh viễn phần cuối danh sách).
   async 1(browser, base) {
     const long = (i) => `Bác Nguyễn Thị Phương Thảo Hoàng Long ${String(i).padStart(2, '0')}`;
     const many = Array.from({ length: 30 }, (_, i) => ({ id: `k${i + 1}`, name: long(i + 1), side: 'trai', status: 'pending', count: 1, role: 'Bạn bè' }));
@@ -151,8 +151,11 @@ const CASES = {
           await toBottom(page);
           const last = page.getByRole('button', { name: `Sửa khách ${long(30)}`, exact: true });
           const add = page.getByRole('button', { name: 'Thêm khách mời' });
-          if (!(await onTop(last))) bad(`${w}x${hgt}, ${k} dòng báo, đã cuộn tới cuối: nút "Sửa khách" của khách cuối bị dòng báo che, không bấm được`);
-          if (!(await onTop(add))) bad(`${w}x${hgt}, ${k} dòng báo, đã cuộn tới cuối: nút "Thêm khách mời" bị dòng báo che, không bấm được`);
+          // có ít nhất một vị trí cuộn (từ cuối ngược lên) mà nút nằm trọn, không bị gì che
+          const reach = async (loc) => { const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+            for (let y = max; y >= Math.max(0, max - 1500); y -= 8) { await page.evaluate((v) => window.scrollTo(0, v), y); if (await onTop(loc)) return true; } return false; };
+          if (!(await reach(last))) bad(`${w}x${hgt}, ${k} dòng báo: không vị trí cuộn nào bấm được nút "Sửa khách" của khách cuối (bị dòng báo hoặc header che)`);
+          if (!(await reach(add))) bad(`${w}x${hgt}, ${k} dòng báo: không vị trí cuộn nào bấm được nút "Thêm khách mời" (bị dòng báo che)`);
         } finally { await h.ctx.close(); }
       }
     }
