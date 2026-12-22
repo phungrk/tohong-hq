@@ -155,7 +155,9 @@ async function c3(browser, base) {
     const del = () => page.getByRole('button', { name: /Xo[áa] hạng mục|Xóa hạng mục/u }).click();
     const cancel = page.getByRole('button', { name: /^\s*(Huỷ|Hủy)\s*$/u });
     const ok = page.getByRole('button', { name: /^\s*Xác nhận (xoá|xóa)\s*$/iu });
-    await openCat(page, CUSTOM);
+    await openTab(page);   // vào như người dùng: bấm dòng hạng mục trong danh sách
+    await page.getByText('Quà bưng tráp', { exact: true }).click();
+    await L.waitText(page, /Thêm mục con/iu);
     await del(); await page.waitForTimeout(1600);
     if (!(await exists())) { bad('bấm "Xoá hạng mục" là xoá ngay, không hỏi'); return; }
     if (!(await cancel.count()) || !(await ok.count())) { bad('không thấy câu hỏi có nút "Huỷ" và "Xác nhận xoá"'); return; }
@@ -237,7 +239,7 @@ async function c5(browser, base) {
   // chưa có số khách: không có dòng, không đoán
   const W = await L.world(BACK, { noBudget: true, budget: 300, guests: [] });
   const yaml = [...W.bucket.store?.keys?.() || []];
-  const n = await boot(browser, base, { setup: async (X) => { await dropGuests(X); } });
+  const n = await boot(browser, base, { setup: dropGuests });
   try {
     await openTab(n.page);
     const g = (await n.W.getBudget()).guests;
