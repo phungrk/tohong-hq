@@ -216,42 +216,41 @@ async function c5(browser, base) {
 
 /* ── 6. sửa số khách ở Khách mời ── */
 const editBtn = (page) => page.getByRole('button', { name: 'Sửa số khách dự kiến', exact: true });
-const dlg = (page) => page.getByRole('dialog', { name: 'Số khách dự kiến', exact: true });
-const box = (page) => dlg(page).getByRole('textbox', { name: 'Số khách dự kiến', exact: true });
-const dbtn = (page, n) => dlg(page).getByRole('button', { name: n, exact: true });
-const gone = (page) => until(page, async () => !(await dlg(page).isVisible()));
+const box = (page) => page.getByRole('textbox', { name: 'Số khách dự kiến', exact: true });
+const dbtn = (page, n) => page.getByRole('button', { name: n, exact: true });
+const gone = (page) => until(page, async () => !(await box(page).isVisible()));
 async function guestsTab(page) { await L.goto(page, 'khach-moi'); if (!(await L.waitText(page, /Sức chứa \d+ khách|Chưa đặt sức chứa/u))) throw new Error('không mở được tab Khách mời'); }
-async function openDlg(page) { await editBtn(page).click(); if (!(await until(page, () => dlg(page).isVisible()))) { throw new Error('bấm "Sửa số khách dự kiến" không mở khung'); } }
+async function openEdit(page) { await editBtn(page).click(); if (!(await until(page, () => box(page).isVisible()))) { throw new Error('bấm "Sửa số khách dự kiến" không mở ô sửa'); } }
 async function c6(browser, base) {
   const s = await home(browser, base, { guests: [{ side: 'trai', count: 3 }] }); const { W, page } = s;
   const cap = async () => (await profileOf(W)).guests.capacity;
   try {
     await guestsTab(page);
     if (!(await editBtn(page).count())) { bad('tab Khách mời không có nút "Sửa số khách dự kiến"'); return; }
-    await openDlg(page);
-    if ((await box(page).inputValue()) !== '200') bad('khung sửa phải điền sẵn số hiện tại 200');
+    await openEdit(page);
+    if ((await box(page).inputValue()) !== '200') bad('ô sửa phải điền sẵn số hiện tại 200');
     for (const v of ['', '0', '2001', '12,5', 'abc']) {
       await box(page).fill(v); await sleep(page, 150);
-      if (!(await dbtn(page, 'Lưu').isDisabled()) || !GUEST_ERR.test(await dlg(page).innerText())) bad(`khung sửa, "${v}": phải báo lỗi và tắt "Lưu"`);
+      if (!(await dbtn(page, 'Lưu').isDisabled()) || !(await has(page, GUEST_ERR))) bad(`ô sửa, "${v}": phải báo lỗi và tắt "Lưu"`);
+      await box(page).press('Enter');
     }
     await box(page).fill('350'); await dbtn(page, 'Huỷ').click();
-    if (!(await gone(page))) bad('"Huỷ" không đóng khung');
-    await openDlg(page); await box(page).fill('360'); await page.goBack();
-    if (!(await gone(page))) bad('nút Back không đóng khung');
-    if (!(await has(page, /Sức chứa 200 khách/u))) bad('Back khi khung mở: phải ở lại tab Khách mời');
-    await openDlg(page); await box(page).fill('370'); await page.mouse.click(5, 5);
-    if (!(await gone(page))) bad('chạm nền ngoài khung không đóng khung');
-    if (W.patches.length || (await cap()) !== 200) bad('Huỷ / Back / chạm ngoài không được ghi gì');
+    if (!(await gone(page))) bad('"Huỷ" không đóng ô sửa');
+    await openEdit(page);
+    if ((await box(page).inputValue()) !== '200') bad('mở lại sau "Huỷ": ô phải điền lại 200');
+    await box(page).fill('360'); await L.goto(page, 'trang-chu'); await sleep(page, 500); await guestsTab(page);
+    if (W.patches.length || (await cap()) !== 200) bad('số chưa hợp lệ + Enter / Huỷ / rời tab không được ghi gì');
+    if (await box(page).isVisible()) await dbtn(page, 'Huỷ').click();
     const h0 = W.handle;
     W.handle = async (route) => { if (route.request().method() === 'PATCH') return route.fulfill({ status: 500, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: '{"error":"x"}' }); return h0(route); };
-    await openDlg(page); await box(page).fill('345'); await dbtn(page, 'Lưu').click();
+    await openEdit(page); await box(page).fill('345'); await dbtn(page, 'Lưu').click();
     if (!(await until(page, async () => SAVE_ERR.test(await L.text(page))))) bad('lưu lỗi: phải hiện "Chưa lưu được số khách"');
-    if (!(await dlg(page).isVisible())) bad('lưu lỗi: khung phải ở lại');
+    if (!(await box(page).isVisible()) || (await box(page).inputValue()) !== '345') bad('lưu lỗi: ô sửa phải ở lại với số đang nhập');
     if (!(await has(page, /Sức chứa 200 khách/u))) bad('lưu lỗi: dòng sức chứa phải giữ 200');
     W.handle = h0;
-    if (await dlg(page).isVisible()) {
-      await dbtn(page, 'Lưu').click();
-      if (!(await gone(page))) bad('bấm "Lưu" lại sau lỗi: khung phải đóng');
+    if (await box(page).isVisible()) {
+      await box(page).press('Enter');
+      if (!(await gone(page))) bad('Enter (= "Lưu") sau lỗi: ô sửa phải đóng');
     }
     if (!(await until(page, async () => (await cap()) === 345 && await has(page, /Sức chứa 345 khách/u)))) bad(`lưu 345: server ${await cap()}, dòng phải ghi "Sức chứa 345 khách"`);
     const g = (await W.call('GET', `/api/couples/${W.cid}/guests`)).json.guests;
@@ -276,8 +275,8 @@ async function c7(browser, base) {
     await L.goto(page, 'ngan-sach'); if (!(await L.waitText(page, /200 khách/u))) throw new Error('tab Ngân sách không ghi "200 khách"');
     await guestsTab(page);
     if (!(await editBtn(page).count())) { bad('tab Khách mời không có nút "Sửa số khách dự kiến"'); return; }
-    await openDlg(page); await box(page).fill('420'); await dbtn(page, 'Lưu').click();
-    if (!(await gone(page))) { bad('lưu 420 không đóng khung'); return; }
+    await openEdit(page); await box(page).fill('420'); await dbtn(page, 'Lưu').click();
+    if (!(await gone(page))) { bad('lưu 420 không đóng ô sửa'); return; }
     if (!(await until(page, async () => (await W.getBudget()).guests === 420))) bad(`bảng ngân sách phải ghi 420 khách, thấy ${(await W.getBudget()).guests}`);
     await L.goto(page, 'trang-chu');
     if (!(await until(page, async () => /420 sức chứa/.test((await L.tiles(page))['Khách mời'] || '')))) bad(`ô Khách mời ở Trang chủ phải ghi "420 sức chứa", thấy "${(await L.tiles(page))['Khách mời']}"`);
@@ -296,7 +295,10 @@ async function c7(browser, base) {
 (async () => {
   const fn = [c1, c2, c3, c4, c5, c6, c7][ONLY - 1];
   if (!fn) { console.log('FAIL thiếu --only 1..7'); process.exit(2); }
-  await L.run(REPO, async (browser, base) => { try { await fn(browser, base); } catch (e) { bad('dừng giữa chừng: ' + String(e.message || e).split('\n')[0]); } });
+  await L.run(REPO, async (browser, base) => {
+    // làm nóng vite (cacheDir mới mỗi lần chạy): lần tải đầu có thể tự tải lại trang khi tối ưu thư viện
+    try { const w = await home(browser, base); await sleep(w.page, 2500); await w.ctx.close(); } catch { /* ca đo bên dưới sẽ báo */ }
+    try { await fn(browser, base); } catch (e) { bad('dừng giữa chừng: ' + String(e.message || e).split('\n')[0]); } });
   if (fails.length) { console.log('FAIL ' + fails.join(' | ')); process.exit(1); }
   console.log('PASS'); process.exit(0);
 })();
