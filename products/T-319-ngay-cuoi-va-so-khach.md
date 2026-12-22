@@ -1,6 +1,6 @@
 # Spec T-319: Ngày cưới đã qua và số khách dự kiến (TC-ONB-03, TC-ONB-05)
 
-> v2 (sau `handoffs/T-319-D1.md`: lịch không lùi trước tháng hiện tại; cảnh báo theo vai trò; chốt lúc đang lưu, rời tab, tải lại ở màn gu) · v1
+> v3 (sau `handoffs/T-319-D2.md`: nghĩa của "mờ" và "không chọn được", ô chọn tháng/năm, bản nháp) · v2 (sau `handoffs/T-319-D1.md`: lịch không lùi trước tháng hiện tại; cảnh báo theo vai trò; chốt lúc đang lưu, rời tab, tải lại ở màn gu) · v1
 
 ## Ý định
 Capu (board/T-319, UAT lần 3): không lưu ngày cưới đã qua mà không cảnh báo; cặp đôi đặt được đúng số khách của mình và sửa được sau onboarding.
@@ -26,9 +26,10 @@ Nếu khoá ngày đã qua và cho nhập số khách bất kỳ thì hồ sơ �
   - Nút "Năm trước" tắt khi cùng tháng ở năm trước đó nằm trước tháng hiện tại (ví dụ hôm nay 12/2026: tắt ở 1/2027, bật ở 12/2027).
   - Trong năm nay, ô chọn tháng tắt các tháng đã qua.
   - Đang xem một tháng có số nhỏ hơn tháng hiện tại ở năm sau mà chọn năm nay ở ô năm: lịch về tháng hiện tại.
-- Trong tháng hiện tại, ngày trước hôm nay hiện mờ và không chọn được. Hôm nay và các ngày sau chọn được.
+- Trong tháng hiện tại, ngày trước hôm nay hiện mờ và không chọn được. Hôm nay và các ngày sau chọn được. "Mờ" = chữ số khác màu ngày chọn được, hoặc nhạt đi (độ trong suốt nhìn thấy không quá 0,6). "Không chọn được" = nút ở trạng thái tắt, bấm không đổi ngày đang chọn.
+- Ô chọn tháng và ô chọn năm giữ như hiện có (ô chọn, nhãn tháng Th1…Th12).
 - **Ô tháng và ô năm luôn ghi đúng tháng, năm của lưới ngày đang hiện.**
-- Danh sách năm chạy từ năm nay đến năm nay + 5; nếu ngày đang lưu chưa qua và xa hơn thì đến năm của ngày đó. "Tháng sau" tắt ở tháng 12 của năm cuối; "Năm sau" tắt ở năm cuối.
+- Danh sách năm chạy từ năm nay đến năm nay + 5; nếu ngày đang lưu (hoặc trong bản nháp) chưa qua và xa hơn thì đến năm của ngày đó. "Tháng sau" tắt ở tháng 12 của năm cuối; "Năm sau" tắt ở năm cuối.
 - Ngày đang lưu (hoặc trong bản nháp) chưa qua: lịch mở ở tháng đó, ngày đó được chọn sẵn (như hiện có).
 - Ngày đang lưu (hoặc trong bản nháp) đã qua: lịch mở ở tháng hiện tại, không ngày nào được chọn, nút "Chọn" tắt cho tới khi chạm một ngày.
 - Tên các nút giữ như hiện có: `D tháng M năm Y`, "Tháng trước", "Tháng sau", "Năm trước", "Năm sau", "Chọn", "Huỷ".
