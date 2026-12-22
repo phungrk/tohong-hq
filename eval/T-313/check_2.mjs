@@ -26,4 +26,24 @@ for (const w of NO) {
   const r = await chat({ message: q("ở Q7"), parts: ["Chào anh chị.\n"], cut: true });
   check(r.visible === `${N_AREA}\n\nChào anh chị.\n`, "đứt sau chữ AI: câu báo đứng trước chữ đã hiện");
 }
+// Lượt vừa tìm vendor theo quận vừa thêm khoản. Dòng số là của T-314: có (khi T-314 đã vào code) hoặc chưa có đều đạt.
+const action = `<<<ACTION_START>>>\n${JSON.stringify({ type: "add_budget_item", category_name: "Chụp ảnh", name: "Gói chụp", amount_tr: 25 })}\n<<<ACTION_END>>>`;
+const gop = async (text) => {
+  const r = await chat({ message: "Đặt gói chụp ảnh ở Q7 25 triệu", parts: [text + action] });
+  check(r.events.some((e) => e.name === "action" && e.data?.success === true), "tiền đề: lượt gộp có thêm khoản thành công");
+  return r;
+};
+const TAB = "(Tab Ngân sách: [^\\n]*)?";
+{
+  const text = "Dạ em thêm khoản này. ";
+  const r = await gop(text);
+  for (const [w, s] of [["hiện", r.visible], ["lưu", r.stored]]) {
+    const head = `${N_AREA}\n\n${text}`;
+    check(s.startsWith(head) && new RegExp(`^\\s*${TAB}\\s*$`).test(s.slice(head.length)), `lượt gộp, chữ ${w}: câu báo, lời AI, dòng số (nếu có) ở cuối (${JSON.stringify(s)})`);
+  }
+}
+{ // AI chỉ trả khối action, không có chữ: không câu báo; nhiều nhất là dòng số của T-314
+  const r = await gop("");
+  for (const [w, s] of [["hiện", r.visible], ["lưu", r.stored]]) check(new RegExp(`^\\s*${TAB}\\s*$`).test(s), `chỉ có action, chữ ${w}: không câu báo (${JSON.stringify(s)})`);
+}
 done();
