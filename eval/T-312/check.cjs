@@ -37,7 +37,6 @@ async function world(browser, base, { alloc = {}, ovr = {}, saved = null } = {})
   if (Object.keys(alloc).length) await W.putBudget((cats) => { for (const [k, v] of Object.entries(alloc)) cats.find((c) => c.id === k).allocated_tr = v; });
   if (saved) W.localVendors(typeof saved === 'function' ? await saved(W) : saved);
   const h = await L.open(browser, base, W); const seen = await hook(h, W, ovr);
-  if (process.env.T312_DEBUG) { h.page.on('load', () => console.log('LOAD')); h.page.on('console', (m) => console.log('CONSOLE', m.text().slice(0, 200))); }
   if (!(await L.waitText(h.page, /ngày nữa/))) stop('Trang chủ không hiện');
   return { W, h, seen };
 }
