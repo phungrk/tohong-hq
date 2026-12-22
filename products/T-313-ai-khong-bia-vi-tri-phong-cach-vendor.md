@@ -54,6 +54,8 @@ Bộ ghép không chạy được (lỗi, hoặc thiếu dữ liệu hồ sơ b�
 
 **H6. Không làm dính chữ.** Chữ hiện và chữ lưu = các câu báo (nếu có) + đúng từng ký tự lời AI (ngoài những phần bộ lọc T-298 đã bỏ và khối ACTION), với mọi cách cắt đoạn của luồng.
 
+**Ngoại lệ cho T-314.** Ở lượt thêm khoản ngân sách thành công, máy chủ còn nối sau lời AI dòng số `Tab Ngân sách: …` theo T-314 điều 3 (cách một dòng trống). Dòng đó không thuộc phép so "đúng từng ký tự" ở trên và không chịu H4, H5 của spec này: T-314 quyết khi nào nó xuất hiện, kể cả khi AI không viết chữ nào. Eval T-313 không chạy lượt nào có khối ACTION.
+
 ## Ràng buộc (vòi)
 - Repo: `phungrk/tohong-back` · Nhánh: `t-313-ai-khong-bia` · Vùng: `planner/back/chat`
 - Bất biến đã đọc: `_shared/`, `planner/`, `planner/back/`, `planner/back/chat/` (inv-001 đến inv-013). Không vi phạm; đã chạy 14 bất biến chat/back trên một bản cài đặt nháp, đều xanh. inv-012 (chữ ngoài R1-R4 đi nguyên) vẫn giữ vì câu báo chỉ xuất hiện ở lượt nêu quận, gu không có vendor, hoặc 0 ứng viên.
@@ -78,7 +80,7 @@ Eval 6: phần "lượt không câu báo" đã xanh trên main (chốt chặn h�
 ## Bất biến đề xuất (tầng 2)
 - INV-A (check_3): mọi ứng viên vendor đưa vào prompt chat có dòng `Phong cách` đúng bằng nhãn các thẻ hiệu lực của nó; không chữ nào trong khối ứng viên gán cho vendor một phong cách ngoài các thẻ đó.
 - INV-B (check_1): prompt chat không nêu thuộc tính vendor (quận, phong cách, lịch, giá) mà dữ liệu không có. Phần chạy được hiện nay: quận/huyện.
-- INV-C (check_2): chữ do máy chủ tự chèn vào chat không xuất hiện khi AI chưa trả chữ nào.
+- INV-C (check_2): ba câu báo ở H4 không xuất hiện khi AI chưa trả chữ nào. Không áp cho dòng số của T-314.
 
 ## Không làm
 - Thu thập hoặc lọc theo quận/huyện; đọc quận từ `description`.
