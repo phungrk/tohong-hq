@@ -45,7 +45,7 @@ Từ dùng chung:
 - Hiện "Chưa lưu được dự toán" cùng hai nút "Thử lại" và "Đóng".
 - Câu báo có ở hạng mục và ở tab; rời hạng mục rồi quay lại vẫn còn. Tải lại trang thì câu báo mất.
 - Câu báo tắt khi: "Thử lại" thành công; hoặc bấm "Đóng".
-- Mọi thao tác vendor mới trong cùng hạng mục — chốt, huỷ chốt, bỏ, kể cả với chính vendor vừa lỗi — bỏ thao tác lỗi của hạng mục đó: câu báo tắt, "Thử lại" của hạng mục đó không còn. Thao tác mới được lưu theo hàng ghi như mọi thao tác khác.
+- Mọi thao tác vendor mới trong cùng hạng mục — chốt, huỷ chốt, bỏ, kể cả với chính vendor vừa lỗi — bỏ thao tác lỗi của hạng mục đó: câu báo tắt, "Thử lại" của hạng mục đó không còn. Thao tác mới được lưu theo hàng ghi như mọi thao tác khác. (còn thao tác lỗi ở hạng mục khác thì câu báo ở lại cho các thao tác đó, và "Thử lại" chỉ làm lại các thao tác đó)
 - "Thử lại" làm lại mọi thao tác lỗi đang báo, theo thứ tự bấm. "Đóng" chỉ tắt câu báo.
 - Thao tác ở hạng mục khác vẫn lưu bình thường, không kéo theo thao tác lỗi; câu báo còn.
 - Đang có số sửa tay chưa lưu (câu báo sẵn có của màn): số đó vẫn trên màn, chỉ thao tác vendor được trả lại; không có "Đóng"; "Thử lại" lưu cả hai.
