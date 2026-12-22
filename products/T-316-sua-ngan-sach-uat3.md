@@ -6,7 +6,7 @@ Capu (22/12, sau UAT lần 3 ngày 21/12): sửa các ca fail TC-BUD-04, 06, 07 
 ## Bằng chứng
 Đối chiếu trên tohong-front main 1f55f37 và tohong-back main 4db308a (UAT chạy 720aef9). Cả ba ca còn nguyên.
 - BUD-04 đổi tên: màn chi tiết hạng mục hiện tên là chữ thường, chạm không sửa được (eval 1 đỏ). Hạng mục tự thêm vì thế mãi tên "Hạng mục mới".
-- BUD-04 mục con: thêm hay sửa tiền mục con không đổi Dự toán hạng mục và tổng (eval 2 đỏ: thêm 5tr, vẫn 30/300).
+- BUD-04 mục con: thêm hay sửa tiền mục con không đổi Dự toán hạng mục và tổng (eval 2 đỏ: mục con cộng lại 35tr, Dự toán vẫn 30, tổng vẫn 300).
 - BUD-04 xoá: "Xoá hạng mục" xoá ngay (eval 3 đỏ). Nút này chỉ có ở hạng mục tự thêm (T-297).
 - BUD-07: Tuần trăng mật lên 150 thì Dự phòng 18 xuống 0 (chỉ rút được 18); về 0 thì trả đủ 150. Tổng 300, sau một vòng thành 432 (eval 4 đỏ). Ca UAT 401, lên 533 khớp 401 + 150 - 18.
 - BUD-06: dòng "Tiền mừng dự kiến" đã có khung trong màn nhưng chỉ hiện khi số đã lưu `mung_tr` > 0, và không nơi nào tính số đó (eval 5 đỏ).
@@ -26,7 +26,7 @@ Từ dùng chung:
 - Để trống, chỉ có khoảng trắng, hoặc bấm Esc: giữ tên cũ.
 - Tên mới hiện ở màn chi tiết và danh sách, còn nguyên sau tải lại. Đổi tên không đổi số, không đổi việc hạng mục có nút xoá hay không.
 
-### H2. Mục con tự nhập cộng vào Dự toán
+### H2. Mục con tự nhập tính vào Dự toán và tổng
 - **Luật L (CHỜ CAPU, Câu 1; mặc định tạm B):** khi tiền mục con tự nhập đổi (thêm, sửa tiền, xoá), Dự toán mới = số lớn hơn giữa Dự toán cũ và S mới.
   - Ví dụ Dự toán 30: chia thành 3 mục con 10tr thì vẫn 30; thêm mục con thứ tư 5tr thì thành 35.
   - Nhập 99999tr thì thành 100029 (99999 + 30 của ba mục kia). Sửa về 5 thì Dự toán **không tự giảm**; cặp đôi kéo thanh hoặc Reset.
@@ -52,7 +52,7 @@ Từ dùng chung:
 - N thuộc về cặp đôi đang dùng (tài khoản hay khách), không bao giờ áp cho cặp đôi khác trên cùng máy.
 - Đăng xuất vì bất kỳ lý do nào (nút, tab khác, phiên hết hạn) thì N bị xoá (planner/front/auth INV-004). Khách mới sau đó có N = 0; đăng nhập lại cùng tài khoản cũng có N = 0.
 - Kết quả: lên rồi về đúng số cũ thì Dự phòng và "Đã phân bổ" đúng như trước, kể cả khi đang "Vượt" sẵn, và kể cả khi tải lại trang giữa chừng trên cùng máy, cùng trình duyệt. Ví dụ 401: lên 150 thành 533 (Dự phòng 0), về 0 thành 401 (Dự phòng 18).
-- Mục con thêm vào Tuần trăng mật theo H2 (cộng vào tổng), không rút hay trả Dự phòng.
+- Mục con thêm vào Tuần trăng mật theo Luật L của H2, không rút hay trả Dự phòng.
 - Đổi máy, xoá dữ liệu trình duyệt, đăng xuất, hoặc số đã kéo từ trước khi có bản này: N = 0 (giảm bao nhiêu trả bấy nhiêu, như luật hiện có). Mở tab mới hay đóng rồi mở lại trình duyệt không làm mất N.
 
 ### H5. Tiền mừng dự kiến
