@@ -12,7 +12,7 @@ const REPO = arg('--repo') || process.env.TOHONG_FRONT_REPO || '/home/user/tohon
 const BACK = arg('--back') || process.env.TOHONG_BACK_REPO || '/home/user/tohong-back';
 const ONLY = Number(arg('--only'));
 console.error = console.warn = () => {}; // nhiễu của code back (không có khoá LLM) không được che dòng FAIL
-const fails = []; const bad = (m) => { if (fails.length < 14) fails.push(m); };
+const fails = []; const bad = (m) => { if (fails.length < 30) fails.push(m); };
 const NOW = 1000; // "ngay" = trong 1 giây, khi máy chủ chưa trả lời
 
 const V = (id, name, p) => ({ id, name, priceTotal: p, priceMin: p, priceMax: p });
@@ -277,8 +277,23 @@ async function c4(browser, base) {
 }
 
 /* ── 5. ghi lỗi ── */
-const BANNER = /Chưa lưu được dự toán/u, RETRY = /^\s*Thử lại\s*$/u, CLOSE = /^\s*Đóng\s*$/u;
+const BANNER = /Chưa lưu được dự toán/u, RETRY = /^\s*Thử lại\s*$/u;
 const banner = async (page) => BANNER.test(await L.text(page));
+/** Nút "Đóng" của chính câu báo (app còn nút "Đóng" khác ở chỗ khác): nút cùng khối với câu báo và "Thử lại". */
+async function closeBtn(page) {
+  const found = await page.evaluate(() => {
+    document.querySelectorAll('[data-e317c]').forEach((e) => e.removeAttribute('data-e317c'));
+    const name = (b) => ((b.getAttribute('aria-label') || b.innerText || '')).trim();
+    for (const r of [...document.querySelectorAll('button')].filter((b) => b.offsetParent !== null && name(b) === 'Thử lại')) {
+      let e = r.parentElement;
+      while (e && !(e.innerText || '').includes('Chưa lưu được dự toán')) e = e.parentElement;
+      const c = e && [...e.querySelectorAll('button')].find((b) => name(b) === 'Đóng');
+      if (c) { c.setAttribute('data-e317c', '1'); return true; }
+    }
+    return false;
+  });
+  return found ? page.locator('[data-e317c]') : null;
+}
 /** Màn đã trở về đúng bản máy chủ lưu: khoản A hiện lại, thẻ còn và ở trạng thái đã chốt. */
 async function restored(label, W, page) {
   await openCat(page, 'photography');
@@ -337,8 +352,9 @@ async function c5(browser, base) {
     (s) => retried('bỏ vendor đang chốt (chi tiết)', s, false));
   // Đóng
   await failThen(browser, base, 'huỷ chốt ở chi tiết', (p) => sheet(p, A.name, /^\s*(Huỷ|Hủy) chốt\s*$/u), async ({ W, page, net }) => {
-    if (!(await btn(page, CLOSE).count())) { bad('câu báo không có nút "Đóng"'); return; }
-    await btn(page, CLOSE).click(); await page.waitForTimeout(500);
+    const close = await closeBtn(page);
+    if (!close) { bad('câu báo không có nút "Đóng"'); return; }
+    await close.click(); await page.waitForTimeout(500);
     if (await banner(page)) bad('bấm "Đóng" mà câu báo còn');
     await openTab(page); await openCat(page, 'photography');
     if (await banner(page)) bad('đã "Đóng", quay lại thì câu báo hiện lại');
@@ -366,7 +382,7 @@ async function c5(browser, base) {
     await unCard(page);
     if (!(await until(page, async () => (await hasSub(page, A.name)) && (await daChotHere(page)), 4000))) bad(`huỷ chốt lỗi khi còn số chưa lưu: khoản ${A.name} không hiện lại`);
     if ((await duToan(page)) !== v) bad(`huỷ chốt lỗi: số Dự toán chưa lưu ${v}tr bị mất (màn ${await duToan(page)}tr)`);
-    if (await btn(page, CLOSE).count()) bad('còn số sửa tay chưa lưu thì câu báo không được có "Đóng"');
+    if (await closeBtn(page)) bad('còn số sửa tay chưa lưu thì câu báo không được có "Đóng"');
     net.mode = 'ok';
     await btn(page, RETRY).click(); await net.settle(); await reload(page, 'photography');
     const c = await catOf(W, 'photography');

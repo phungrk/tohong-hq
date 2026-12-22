@@ -36,6 +36,7 @@ async function start(browser, base, { date = plus(281), timeline = PLAN(), width
   const real = W.handle;
   W.handle = async (route) => {
     const req = route.request();
+    if (/\/timeline\/suggestions$/.test(new URL(req.url()).pathname) && req.method() === 'GET') return route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ source: 'ai', suggestions: [{ id: 'sg1', time: '15:30', label: 'Gợi ý thử', reason: 'thử', tag: 'Tiệc' }] }) });
     if (req.method() !== 'PUT' || !/\/timeline$/.test(new URL(req.url()).pathname)) return real(route);
     W.writes++;
     const apply = async (p) => {
@@ -76,6 +77,19 @@ async function openEdit(page, name, k = 'việc', nth = 0) {
 async function openConfirm(page, k = 'việc') {
   await btn(EDIT(page, k), `Xoá ${k}`).click();
   if (!(await appear(CONF(page, k)))) stop(`bấm "Xoá ${k}" không hiện hộp hỏi lại "Xoá ${k} này?"`);
+}
+// phần tử thật sự nhìn thấy: ở tâm của nó không có gì che
+const onTop = (loc) => loc.last().evaluate((e) => { const r = e.getClientRects()[0] || e.getBoundingClientRect(), h = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!h && (h === e || e.contains(h)); }, null, { timeout: 1500 }).catch(() => false);
+// đưa phần tử vào giữa màn rồi bấm (dòng báo được phép che tạm, không được che vĩnh viễn)
+const tap = async (loc) => { await loc.first().evaluate((e) => e.scrollIntoView({ block: 'center' })); await sleep(150); await loc.first().click(); };
+// câu báo đúng chữ, nằm trong khung nhìn, không bị che
+async function line(page, msg, tag) {
+  const all = page.getByText(msg, { exact: true }); const t0 = Date.now();
+  for (;;) {
+    for (let i = 0; i < await all.count(); i++) if (await onTop(all.nth(i))) return;
+    if (Date.now() - t0 > 3000) break; await sleep(150);
+  }
+  bad(`[${tag}] không thấy câu "${msg}" trong khung nhìn`);
 }
 async function twice(page, loc) { const b = await loc.boundingBox(); const x = b.x + b.width / 2, y = b.y + b.height / 2; await page.mouse.click(x, y); await sleep(40); await page.mouse.click(x, y); }
 // tiêu đề giai đoạn: { note: 'Đang làm'|'Đã qua'|'Đã xong'|'', done, total }
@@ -225,20 +239,84 @@ const CASES = {
       await rowText(page, 'Việc in thiệp').first().click(); await sleep(1500);
       let d = await W.saved();
       if (find(d, 'b1').text !== 'Việc chụp ảnh' || !find(d, 'c1').done) bad(`lần tick sau mang theo thay đổi đã lỗi hoặc mất tick: ${JSON.stringify([find(d, 'b1'), find(d, 'c1')])}`);
-      // tick / thêm mà lần ghi của chính nó lỗi: mất, màn trả về như đã lưu, không tự thử lại, lần ghi sau không mang theo
-      for (const [tag, st] of [['500', 500], ['mất mạng', 'net']]) {
+      // tick / bỏ tick lỗi: tick về như đã lưu, có dòng báo, không tự thử lại
+      const saidTick = (k, n) => `Chưa lưu được thay đổi cho ${k} ${n}. Vui lòng thử lại.`;
+      for (const [tag, st, name] of [['tick, 500', 500, 'Việc đặt cọc'], ['bỏ tick, mất mạng', 'net', 'Việc xem ngày']]) {
         const before = await total(page), w = W.writes;
-        W.plan.push(st); await rowText(page, 'Việc đặt cọc').first().click(); await sleep(3500);
-        if (W.writes !== w + 1) bad(`tick lỗi (${tag}): gửi ${W.writes - w} lệnh ghi, phải đúng 1 (không tự thử lại)`);
-        if ((await total(page)) !== before) bad(`tick lỗi (${tag}): màn còn ghi ${await total(page)}, phải về ${before}`);
+        W.plan.push(st); await tap(rowText(page, name)); await sleep(3500);
+        if (W.writes !== w + 1) bad(`${tag}: gửi ${W.writes - w} lệnh ghi, phải đúng 1 (không tự thử lại)`);
+        if ((await total(page)) !== before) bad(`${tag}: màn còn ghi ${await total(page)}, phải về ${before}`);
+        await line(page, saidTick('việc', name), tag);
       }
-      W.plan.push(500);
-      await page.getByRole('button', { name: 'Thêm việc', exact: true }).filter({ visible: true }).first().click(); await sleep(500);
-      await page.getByPlaceholder('VD: Chốt số bàn với nhà hàng').fill('Việc thêm bị lỗi'); await page.getByRole('button', { name: 'Thêm vào kế hoạch' }).click(); await sleep(2500);
-      if (await count(page, 'Việc thêm bị lỗi')) bad('thêm việc lỗi mà dòng vẫn còn trên màn');
-      await rowText(page, 'Việc lại mặt').first().click(); await sleep(1800);
+      if ((await btn(page, 'Đóng báo').count()) !== 2) bad('hai lỗi phải có hai dòng báo, mỗi dòng một nút "Đóng báo"');
+      await L.goto(page, 'trang-chu'); await L.goto(page, 'ke-hoach'); await sleep(300);
+      if ((await btn(page, 'Đóng báo').count()) !== 2) bad('chuyển tab làm mất dòng báo');
+      await btn(page, 'Đóng báo').first().click(); await sleep(300);
+      if ((await btn(page, 'Đóng báo').count()) !== 1) bad('"Đóng báo" phải chỉ bỏ đúng một dòng');
+      // thêm việc lỗi: hộp còn mở, giữ chữ và giai đoạn đã chọn, dòng không vào danh sách
+      const title = () => page.getByPlaceholder('VD: Chốt số bàn với nhà hàng'), addBtn = () => page.getByRole('button', { name: 'Thêm vào kế hoạch', exact: true });
+      const openAdd = async () => { await tap(page.getByRole('button', { name: 'Thêm việc', exact: true }).filter({ visible: true })); await sleep(500); };
+      const saidAdd = (k, n) => `Chưa thêm được ${k} ${n}. Vui lòng thử lại.`;
+      await openAdd(); await title().fill('Việc thêm mới'); await page.getByRole('button', { name: new RegExp(`^${P5}`) }).filter({ visible: true }).first().click();
+      for (const [tag, st] of [['thêm việc, 500', 500], ['thêm việc, mất mạng', 'net']]) {
+        W.plan.push(st); await addBtn().click(); await sleep(2000);
+        if (!(await onTop(title()))) stop(`${tag}: hộp "Thêm việc" phải còn mở`);
+        if ((await title().inputValue()) !== 'Việc thêm mới') bad(`${tag}: ô tên không giữ chữ đã gõ`);
+        await line(page, saidAdd('việc', 'Việc thêm mới'), tag);
+        if (await count(page, 'Việc thêm mới')) bad(`${tag}: dòng vẫn vào danh sách`);
+      }
+      W.plan.push('hold'); const w2 = W.writes; await twice(page, addBtn()); await sleep(300);
+      if (W.writes !== w2 + 1) bad(`bấm thêm hai lần gửi ${W.writes - w2} lệnh ghi`);
+      if (!(await addBtn().isDisabled())) bad('đang chờ thêm mà nút thêm không khoá');
+      await page.mouse.click(5, 5); await sleep(400);
+      if (!(await onTop(title()))) stop('đang chờ thêm mà chạm lớp tối đóng hộp');
+      await W.release(200); await sleep(1200);
+      if (await onTop(title())) bad('thêm lại thành công mà hộp còn mở');
+      if ((await count(page, 'Việc thêm mới')) !== 1) bad('thêm lại thành công mà dòng không vào danh sách');
+      if (await btn(page, 'Đóng báo').count()) bad('lệnh ghi sau đó thành công mà dòng báo cũ chưa mất');
       d = await W.saved();
-      if (find(d, 'a2').done || flat(d).some((t) => t.text === 'Việc thêm bị lỗi') || !find(d, 'd1').done) bad(`lần ghi sau mang theo tick/việc đã lỗi, hoặc mất tick mới: ${JSON.stringify([find(d, 'a2'), find(d, 'd1'), flat(d).length])}`);
+      if (!d.phases[2].tasks.some((t) => t.text === 'Việc thêm mới')) bad('thử lại không giữ giai đoạn đã chọn');
+      if (find(d, 'a2').done || !find(d, 'a1').done) bad(`lần ghi sau mang theo tick đã lỗi: ${JSON.stringify([find(d, 'a1'), find(d, 'a2')])}`);
+      // đóng hộp thêm sau lỗi: câu và chữ mất; Back khi đang chờ rồi lỗi: dòng báo trên màn; lần ghi sau không mang theo
+      await openAdd(); await title().fill('Việc bỏ dở'); W.plan.push(500); await addBtn().click(); await sleep(1500);
+      await page.mouse.click(5, 5); await sleep(600);
+      if (await page.getByText(saidAdd('việc', 'Việc bỏ dở')).filter({ visible: true }).count() && await onTop(page.getByText(saidAdd('việc', 'Việc bỏ dở')))) bad('đóng hộp thêm sau lỗi mà câu báo còn');
+      await openAdd(); if ((await title().inputValue()) !== '') bad('mở lại hộp thêm sau khi đóng phải trống');
+      await title().fill('Việc bị back'); W.plan.push('hold'); await addBtn().click(); await sleep(200);
+      await page.goBack(); await sleep(600); if (await onTop(title())) stop('Back khi đang chờ thêm không đóng hộp');
+      await openAdd(); await title().fill('x'); if (!(await addBtn().isDisabled())) bad('còn lệnh thêm chưa trả lời mà hộp thêm mở mới không khoá nút thêm');
+      await page.goBack(); await sleep(600);
+      await W.release('net'); await line(page, saidAdd('việc', 'Việc bị back'), 'Back khi đang chờ thêm rồi lỗi');
+      if (await count(page, 'Việc bị back')) bad('thêm lỗi sau Back mà dòng vào danh sách');
+      await tap(rowText(page, 'Việc lại mặt')); await sleep(1800);
+      if (await btn(page, 'Đóng báo').count()) bad('tick sau đó lưu thành công mà dòng báo chưa mất');
+      d = await W.saved();
+      if (flat(d).some((t) => /bỏ dở|bị back/.test(t.text)) || !find(d, 'd1').done) bad('lần ghi sau mang theo việc thêm lỗi, hoặc mất tick mới');
+      // mốc: tick lỗi, thêm lỗi, thêm từ gợi ý lỗi
+      await page.getByRole('button', { name: /^Ngày cưới/ }).filter({ visible: true }).first().click(); await L.waitText(page, /\d+\/\d+ mốc/);
+      W.plan.push(500); await tap(rowText(page, 'Đón dâu thử')); await sleep(2500);
+      await line(page, saidTick('mốc', 'Đón dâu thử'), 'tick mốc, 500');
+      if (!(await L.waitText(page, /1\/3 mốc/, 2000))) bad('tick mốc lỗi mà dấu tick không về như đã lưu');
+      const mname = () => page.getByPlaceholder('VD: Cắt bánh cưới'), madd = () => page.getByRole('button', { name: 'Thêm vào timeline', exact: true });
+      await tap(page.getByRole('button', { name: 'Thêm mốc', exact: true }).filter({ visible: true })); await sleep(500);
+      await mname().fill('Mốc thêm mới'); await page.getByRole('button', { name: 'Lễ', exact: true }).filter({ visible: true }).last().click();
+      for (const [tag, st] of [['thêm mốc, 500', 500], ['thêm mốc, mất mạng', 'net']]) {
+        W.plan.push(st); await madd().click(); await sleep(2000);
+        if (!(await onTop(mname()))) stop(`${tag}: hộp "Thêm mốc" phải còn mở`);
+        if ((await mname().inputValue()) !== 'Mốc thêm mới') bad(`${tag}: ô tên không giữ chữ đã gõ`);
+        await line(page, saidAdd('mốc', 'Mốc thêm mới'), tag);
+        if ((await W.saved()).rundown.length !== 3 || !(await L.waitText(page, /\d\/3 mốc/, 1000))) bad(`${tag}: mốc lỗi vẫn vào danh sách`);
+      }
+      await madd().click(); await sleep(1500);
+      if (await onTop(mname())) bad('thêm mốc lại thành công mà hộp còn mở');
+      d = await W.saved();
+      if (d.rundown.length !== 4 || d.rundown.find((r) => r.name === 'Mốc thêm mới')?.tag !== 'Lễ' || d.rundown.find((r) => r.id === 'm1').done) bad(`thử lại thêm mốc sai (giữ loại đã chọn, không mang tick lỗi): ${JSON.stringify(d.rundown)}`);
+      W.plan.push(500); await tap(page.getByRole('button', { name: 'Thêm vào lịch', exact: true })); await sleep(2000);
+      await line(page, saidAdd('mốc', 'Gợi ý thử'), 'thêm mốc từ gợi ý, 500');
+      if (!(await page.getByRole('button', { name: 'Thêm vào lịch', exact: true }).count())) bad('thêm từ gợi ý lỗi mà gợi ý biến mất');
+      if ((await W.saved()).rundown.length !== 4) bad('thêm từ gợi ý lỗi mà mốc đã vào');
+      await page.getByRole('button', { name: /^Chuẩn bị/ }).filter({ visible: true }).first().click(); await sleep(400);
+      while (await btn(page, 'Đóng báo').count()) await btn(page, 'Đóng báo').first().click();
       // xoá lỗi rồi thử lại
       await openEdit(page, 'Việc mua nhẫn'); await openConfirm(page); W.plan.push(500); await btn(CONF(page), 'Xoá').click();
       if (!(await appear(CONF(page).getByText(ERR_D)))) stop(`xoá lỗi không báo "${ERR_D}"`);
@@ -280,6 +358,28 @@ const CASES = {
       await W.release(500);
       if (!(await appear(page.getByText(msgD).filter({ visible: true })))) bad(`lỗi xoá về sau khi Back không có dòng báo "${msgD}"`);
       if (!find(await W.saved(), 'c1')) bad('xoá lỗi mà việc đã mất');
+    });
+    // màn nhỏ, danh sách dài: dòng báo không đẩy danh sách, không che vĩnh viễn điều khiển
+    const long = PLAN(); long.phases[1].tasks = Array.from({ length: 30 }, (_, i) => task('k' + i, `Việc dài ${String(i + 1).padStart(2, '0')}`));
+    await withApp(browser, base, { timeline: long, width: 320, height: 568 }, async (page, W) => {
+      await rowText(page, 'Việc dài 15').first().evaluate((e) => e.scrollIntoView({ block: 'center' }));
+      const y = async () => { await sleep(300); return (await rowText(page, 'Việc dài 14').first().boundingBox()).y; };
+      const y0 = await y();
+      for (let i = 0; i < 4; i++) { W.plan.push(500); await rowText(page, 'Việc dài 15').first().click(); await sleep(1800); }
+      if (Math.abs((await y()) - y0) > 1) bad('dòng báo hiện ra làm danh sách nhảy/bị đẩy');
+      if ((await btn(page, 'Đóng báo').count()) !== 4) stop(`bốn lần lỗi phải có bốn dòng báo (thấy ${await btn(page, 'Đóng báo').count()})`);
+      if (!(await onTop(btn(page, 'Đóng báo')))) { await btn(page, 'Đóng báo').last().scrollIntoViewIfNeeded(); if (!(await onTop(btn(page, 'Đóng báo')))) bad('nút "Đóng báo" không với tới được'); }
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await sleep(300);
+      for (const [n, loc] of [['Thêm việc', page.getByRole('button', { name: 'Thêm việc', exact: true }).filter({ visible: true })], ['Sửa việc cuối', editBtn(page, 'Việc lại mặt')]]) {
+        let ok = await onTop(loc);
+        for (let dy = 0; !ok && dy < 6; dy++) { await page.mouse.wheel(0, -60); await sleep(150); ok = await onTop(loc); }
+        if (!ok) bad(`dòng báo che vĩnh viễn "${n}"`);
+      }
+      await rowText(page, 'Việc dài 15').first().evaluate((e) => e.scrollIntoView({ block: 'center' })); const y1 = await y();
+      for (let i = 0; i < 4; i++) { const b = btn(page, 'Đóng báo').first(); await b.click(); await sleep(150); }
+      if (Math.abs((await y()) - y1) > 1) bad('đóng dòng báo làm danh sách nhảy');
+      await L.goto(page, 'trang-chu'); await L.goto(page, 'ke-hoach');
+      if (await btn(page, 'Đóng báo').count()) bad('dòng đã đóng hiện lại');
     });
   },
   // 5. lớp, cuộn, kích thước, Back/Forward/tải lại

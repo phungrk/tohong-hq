@@ -40,14 +40,23 @@ Nếu sửa/xoá được và giai đoạn theo ngày cưới thì UAT lần sau
 - Lỗi: hộp hỏi lại còn mở, hiện "Chưa xoá được. Anh chị thử lại giúp em nhé.", dòng còn đó, bấm "Xoá" lại được.
 - Không có hoàn tác.
 
-### H5. Không mất, không sống lại
-- Khi mọi lệnh ghi đã có trả lời, kế hoạch đã lưu gồm mọi tick, bỏ tick, thêm, sửa, xoá **có lệnh ghi thành công** (kể cả tick ngay trước hay ngay sau khi gửi sửa/xoá), và không gồm thao tác nào có lệnh ghi lỗi.
-- Tick, bỏ tick, thêm việc, thêm mốc mà lệnh ghi của chính nó lỗi (trả lời không thành công hoặc mất mạng) thì mất: màn trả về như đã lưu, không báo gì, app không tự thử lại, lần ghi sau không mang theo. Các thao tác đi chung một lệnh ghi thì cùng mất. (Sửa/xoá lỗi thì báo theo H3, H4, H6.)
+### H5. Không mất, không sống lại; thao tác lỗi thì báo
+- Khi mọi lệnh ghi đã có trả lời, kế hoạch đã lưu gồm mọi tick, bỏ tick, thêm, sửa, xoá **có lệnh ghi thành công** (kể cả tick ngay trước hay ngay sau khi gửi sửa/xoá), và không gồm thao tác nào có lệnh ghi lỗi (trả lời không thành công hoặc mất mạng). App không tự thử lại, lần ghi sau không mang theo. Các thao tác đi chung một lệnh ghi thì cùng mất.
+- **Tick / bỏ tick lỗi** (việc hoặc mốc): dấu tick trở về như đã lưu, và hiện một dòng báo "Chưa lưu được thay đổi cho việc <tên>. Vui lòng thử lại." (mốc: "cho mốc <tên>"). Một lệnh ghi lỗi mang tick của nhiều dòng thì mỗi việc/mốc một dòng báo.
+- **Hộp "Thêm việc" / "Thêm mốc"** chờ máy chủ: hộp còn mở, nút thêm khoá, bấm nhiều lần chỉ gửi một lần ghi, nút đóng và chạm lớp tối không đóng hộp (Back vẫn đóng). Thành công: hộp đóng, dòng vào danh sách.
+- **Thêm lỗi**: dòng không vào danh sách; hộp còn mở, giữ nguyên chữ, giờ, loại, giai đoạn đã chọn; trong hộp hiện "Chưa thêm được việc <tên>. Vui lòng thử lại." (mốc: "Chưa thêm được mốc <tên>. …"); bấm thêm lại được. Người dùng đóng hộp thì câu và chữ mất, mở lại hộp trống.
+- **Thêm mốc từ gợi ý AI** ("Thêm vào lịch") lỗi: không thêm mốc, gợi ý còn đó, hiện dòng báo "Chưa thêm được mốc <tên>. Vui lòng thử lại."
 
 ### H6. Back khi đang chờ máy chủ
 - Back đóng đúng một hộp trên cùng; lệnh đã gửi vẫn chạy. Thành công: danh sách cập nhật, mọi hộp của dòng đó đóng.
-- Trong lúc còn một lệnh sửa/xoá chưa có trả lời, mọi hộp sửa đang mở hoặc mở mới đều khoá các ô, "Lưu" và "Xoá …"; "Huỷ" dùng được.
-- Lỗi về khi hộp đã gửi lệnh đã đóng: màn Kế hoạch hiện một dòng báo ngoài mọi hộp, đúng chữ "Chưa lưu được thay đổi cho việc <tên>. Vui lòng thử lại." hoặc "Chưa xoá được việc <tên>. Vui lòng thử lại." (mốc: thay "việc" bằng "mốc"; `<tên>` là tên đang lưu). Dòng báo có nút "Đóng báo", nằm trong khung nhìn, còn đó đến khi bấm nút hoặc tải lại. Dữ liệu trên màn như trước lệnh.
+- Trong lúc còn một lệnh sửa, xoá hay thêm chưa có trả lời, mọi hộp sửa hoặc hộp thêm đang mở hay mở mới đều khoá nút ghi ("Lưu", "Xoá …", nút thêm); hộp sửa khoá cả các ô. "Huỷ" dùng được.
+- Lỗi về khi hộp đã gửi lệnh đã đóng: hiện một dòng báo "Chưa lưu được thay đổi cho việc <tên>. Vui lòng thử lại.", "Chưa xoá được việc <tên>. Vui lòng thử lại." hoặc "Chưa thêm được việc <tên>. Vui lòng thử lại." (mốc: thay "việc" bằng "mốc"; `<tên>` là tên đang lưu, với thêm là tên đã gõ).
+
+### H6b. Dòng báo (dùng cho H5, H6)
+- Nằm trên màn Kế hoạch, ngoài mọi hộp; mỗi lỗi một dòng, mỗi dòng một nút "Đóng báo" chỉ bỏ dòng đó.
+- Trong khung nhìn ở mọi vị trí cuộn, không bị header hay thanh tab che. Không đẩy danh sách; hiện hay đóng không làm danh sách nhảy (trừ khi đang cuộn sát đáy). Không che vĩnh viễn điều khiển nào: cuộn hoặc đóng báo là bấm được.
+- Khung báo cao tối đa 30% màn, nhiều dòng thì cuộn trong khung (cùng mẫu T-318/T-323, ADR-208).
+- Còn đó tới khi: người dùng bấm "Đóng báo"; **hoặc** một thao tác ghi người dùng làm trên màn Kế hoạch **sau khi dòng đã hiện** được lưu thành công (khi đó mọi dòng hiện trước thao tác ấy mất); hoặc tải lại. Chuyển tab, mở/đóng hộp, chat ghi kế hoạch không làm mất.
 
 ### H7. Đóng hộp, kích thước màn, Back/Forward/tải lại
 - Khi không chờ máy chủ: "Huỷ", Escape, chạm lớp tối, chạm ngoài khung app, Back đều đóng đúng một hộp trên cùng (hỏi lại trước, rồi hộp sửa), không đổi trang, không gửi gì, bỏ giá trị chưa lưu (trừ "Huỷ"/đóng hộp hỏi lại như H4).
@@ -110,7 +119,7 @@ Chạy từ `/home/user/tohong-hq`. Cần `npm ci` ở front và back. Server tr
 | 1 | Sửa được việc; nút sửa và tick không lẫn nhau (H1–H3) | `E 1` |
 | 2 | Xoá được việc có hỏi lại, số đếm đúng, không quay lại (H4, H5) | `E 2` |
 | 3 | Sửa và xoá được mốc (H1–H4) | `E 3` |
-| 4 | Sửa/xoá lỗi được báo; thao tác ghi lỗi (cả tick, thêm) không sống lại; tick thành công không mất (H3–H6) | `E 4` |
+| 4 | Mọi thao tác ghi lỗi (sửa, xoá, tick, thêm) đều được báo đúng câu, không sống lại; tick thành công không mất (H3–H6b) | `E 4` |
 | 5 | Hộp đóng từng lớp, khoá cuộn, chừa 24px, Back/Forward/tải lại (H7) | `E 5` |
 | 6 | Giai đoạn theo ngày cưới, kể cả ngay sau khi đổi/xoá ngày, và không ghi kế hoạch (H8, H10) | `E 6` |
 | 7 | Việc thêm qua chat vào giai đoạn "Đang làm"; chat đổi/xoá ngày không ghi kế hoạch (H8, H9) | `node eval/T-320/check_chat.mjs` |
@@ -127,11 +136,15 @@ Số đo đỏ/xanh ghi ở `handoffs/T-320-v1.md`.
 - H5: chỉ tính thao tác có lệnh ghi thành công; nói rõ tick/thêm lỗi thì mất.
 - Đăng ký bất biến ngoài vùng vào eval của việc. H4: thêm câu về gợi ý AI.
 
+## Sửa ở v3 (T-320-D2)
+- H5: "mất và im lặng" thành "mất và có báo"; hộp thêm giữ chữ để thử lại; thêm H6b cho dòng báo. Eval 4 đo đúng câu, 500 và mất mạng.
+- `check_chat.mjs` có ca hồ sơ lưu hai ngày cưới khác nhau.
+
 ## Không làm
 - Chuyển việc sang giai đoạn khác; sửa/xoá giai đoạn; hoàn tác; kéo thả.
 - Tạo lại kế hoạch theo mẫu khác khi đổi ngày (mất việc người dùng đã sửa). Ví dụ kế hoạch theo tuần mà dời cưới ra xa một năm vẫn giữ các tên tuần.
 - Cảnh báo riêng cho việc chưa xong ở giai đoạn đã qua.
-- Việc riêng, thấy khi đọc code, chưa tái hiện: (a) chat thêm việc khi kế hoạch chưa từng lưu thì lần mở Kế hoạch đầu tiên tạo mẫu đè mất việc đó; (b) tick/thêm lưu lỗi thì không có thông báo.
+- Việc riêng, thấy khi đọc code, chưa tái hiện: chat thêm việc khi kế hoạch chưa từng lưu thì lần mở Kế hoạch đầu tiên tạo mẫu đè mất việc đó.
 
 ## Câu hỏi mở
 Không.
