@@ -1,0 +1,261 @@
+{
+  "task": "T-327",
+  "at": "2026-12-22T08:12",
+  "verdict": "GREEN",
+  "tiers": {
+    "1": "hành vi",
+    "2": "bất biến vùng planner/front/plan",
+    "3": "đối kháng"
+  },
+  "results": [
+    {
+      "eval": "cd /home/user/tohong-hq && node eval/T-320/check.cjs --only 1",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 14663,
+      "out": "PASS",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && node eval/T-320/check.cjs --only 2",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 14488,
+      "out": "PASS",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && node eval/T-320/check.cjs --only 3",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 11385,
+      "out": "PASS",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && node eval/T-320/check.cjs --only 4",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 66899,
+      "out": "PASS",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && node eval/T-320/check.cjs --only 5",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 37078,
+      "out": "PASS",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && node eval/T-320/check.cjs --only 6",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 77677,
+      "out": "PASS",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && node eval/T-320/check_chat.mjs",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 461,
+      "out": "PASS",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-$PWD/../tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-$PWD/../tohong-back}\" node eval/invariants/planner/back/inv-001-tien-to-du-lieu-couple-dong.mjs",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 380,
+      "out": "PASS tiền tố dữ liệu couple đóng (65 chuỗi khoá tĩnh, kho: R2 CHAT_DATA + KV RATE_LIMIT, luồng động trên worker thật)",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-$PWD/../tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-$PWD/../tohong-back}\" node eval/invariants/planner/back/chat/inv-006-chat-khong-tieu-han-muc-ghi-kv.mjs",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 19035,
+      "out": "ok webhook+PostHog: hạn mức ghi KV ngoài rl:* \n  ok không webhook: hạn mức ghi KV ngoài rl:* \nPASS",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-$PWD/../tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-$PWD/../tohong-back}\" node eval/invariants/planner/back/chat/inv-012-chat-khong-lo-chu-ky-thuat.mjs",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 886,
+      "out": "hữ kỹ thuật\n  ok R1 nhãn agent, đoạn nguyên: bỏ trọn đơn vị, phần còn lại đúng\n  ok R1 nhãn agent, đoạn 3: bỏ trọn đơn vị, phần còn lại đúng\n  ok R2 khối debug, đoạn nguyên: bỏ trọn đơn vị, phần còn lại đúng\n  ok R2 khối debug, đoạn 3: bỏ trọn đơn vị, phần còn lại đúng\n  ok R2 rào json, đoạn nguyên: bỏ trọn đơn vị, phần còn lại đúng\n  ok R2 rào json, đoạn 3: bỏ trọn đơn vị, phần còn lại đúng\n  ok R3 JSON trần, đoạn nguyên: bỏ trọn đơn vị, phần còn lại đúng\n  ok R3 JSON trần, đoạn 3: bỏ trọn đơn vị, phần còn lại đúng\n  ok đứt giữa khối debug: mọi điểm cắt sạch\n  ok đứt giữa rào json: mọi điểm cắt sạch\n  ok đối chứng OUTPUT FORMAT, đoạn nguyên: giữ nguyên từng byte\n  ok đối chứng OUTPUT FORMAT, đoạn 3: giữ nguyên từng byte\n  ok ACTION sau rào json: một sự kiện action đúng, chữ hiện sạch\nPASS",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-$PWD/../tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-$PWD/../tohong-back}\" node eval/invariants/planner/back/chat/inv-013-luong-dut-khong-lo-manh-marker-action.mjs",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 266,
+      "out": "hữ lưu: đúng lời tư vấn, không mảnh marker (\"Mình thêm khách cho anh chị nhé.\\n\")\n  ok đứt giữa tiền tố marker, đoạn 3: không có sự kiện action\n  ok đứt giữa khối ACTION chưa đóng, đoạn 0, chữ hiện: đúng lời tư vấn, không mảnh marker (\"Mình thêm khách cho anh chị nhé.\\n\")\n  ok đứt giữa khối ACTION chưa đóng, đoạn 0, chữ lưu: đúng lời tư vấn, không mảnh marker (\"Mình thêm khách cho anh chị nhé.\\n\")\n  ok đứt giữa khối ACTION chưa đóng, đoạn 0: không có sự kiện action\n  ok đứt giữa khối ACTION chưa đóng, đoạn 3, chữ hiện: đúng lời tư vấn, không mảnh marker (\"Mình thêm khách cho anh chị nhé.\\n\")\n  ok đứt giữa khối ACTION chưa đóng, đoạn 3, chữ lưu: đúng lời tư vấn, không mảnh marker (\"Mình thêm khách cho anh chị nhé.\\n\")\n  ok đứt giữa khối ACTION chưa đóng, đoạn 3: không có sự kiện action\nPASS",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-$PWD/../tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-$PWD/../tohong-back}\" bash eval/invariants/planner/profile/inv-002-ghi-khong-mat-doc-khong-ghi.sh",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 306,
+      "out": "PASS đọc không ghi R2 hồ sơ; mọi đường ghi giữ mọi khoá và giá trị ngoài thông tin vừa ghi",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-$PWD/../tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-$PWD/../tohong-back}\" bash eval/invariants/planner/front/home/inv-001-dem-nguoc-theo-ngay-lich-gio-vn.sh",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 11041,
+      "out": "PASS",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-$PWD/../tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-$PWD/../tohong-back}\" bash eval/invariants/planner/front/home/inv-005-ghi-loi-khong-ket-bo-dem-cho.sh",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 16074,
+      "out": "PASS",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-$PWD/../tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-$PWD/../tohong-back}\" bash eval/invariants/planner/front/layout/inv-006-cham-ngoai-khung-chi-dong-lop-tren.sh",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 7813,
+      "out": "ok  [1280] sheet Kết nối mở chồng trên sheet vendor\n  ok  [1280] chạm ngoài khung lần 1: sheet Kết nối đóng\n  ok  [1280] chạm ngoài khung lần 1: sheet vendor bên dưới vẫn mở\n  ok  [1280] chạm ngoài khung lần 2: sheet vendor đóng\nPASS",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-$PWD/../tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-$PWD/../tohong-back}\" bash eval/invariants/planner/front/layout/inv-009-lop-mo-khoa-cuon-nen.sh",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 21077,
+      "out": "\"Cách hoạt động\" (trang con Nhà hàng): nằm trong vùng nhìn thấy, dính đáy vùng nhìn thấy theo bề rộng khung\n  ok  [TC5] Hộp thoại \"Cách hoạt động\" (trang con Nhà hàng): vừa mở nền không nhảy (scrollY 80 so với 80; mốc \"Cách hoạt động\" 188 so với 188)\n  ok  [TC5] Hộp thoại \"Cách hoạt động\" (trang con Nhà hàng): lăn khi lớp đang mở thì nền đứng yên (scrollY 80, mốc 188)\n  ok  [TC5] Hộp thoại \"Cách hoạt động\" (trang con Nhà hàng): đóng được\n  ok  [TC5] Hộp thoại \"Cách hoạt động\" (trang con Nhà hàng): đóng xong giữ đúng vị trí cũ, không nhảy (scrollY 80 so với 80; mốc 188 so với 188)\n  ok  [TC5] Hộp thoại \"Cách hoạt động\" (trang con Nhà hàng): đóng xong lăn lại bình thường (scrollY 120)\n  ok  [TC5] Hộp thoại \"Cách hoạt động\" (trang con Nhà hàng): đóng xong không để lại khung con đang cuộn\nPASS",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-$PWD/../tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-$PWD/../tohong-back}\" bash eval/invariants/planner/front/navigation/inv-001-thu-tu-back-mot-buoc.sh",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 7480,
+      "out": "ch sub=false lớp=-\n  ok  [1] Forward 2: lại trang con Ảnh  :: hash=#/ngan-sach/photography tab=Ngân sách sub=true lớp=-\n  ok  [1] không lỗi trang khi đi qua các bước\n  ok  [1] đang ở danh mục Ảnh  :: hash=#/ngan-sach/photography tab=Ngân sách sub=true lớp=-\n  ok  [1] chạm tab Ngân sách khi đang ở trang con: sang #/ngan-sach, trang con đóng  :: hash=#/ngan-sach tab=Ngân sách sub=false lớp=-\n  ok  [1] chạm tab Ngân sách ở trang con: thêm đúng một bước  :: history.length 5, mong 5\n  ok  [1] rồi Back: về lại danh mục Ảnh  :: hash=#/ngan-sach/photography tab=Ngân sách sub=true lớp=-\n  ok  [1] nút \"Quay lại\" của trang con: về #/ngan-sach  :: hash=#/ngan-sach tab=Ngân sách sub=false lớp=-\n  ok  [1] rồi Back: về Trang chủ (không có bước thừa)  :: hash=#/trang-chu tab=Trang chủ sub=false lớp=-\nPASS",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-$PWD/../tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-$PWD/../tohong-back}\" bash eval/invariants/planner/front/navigation/inv-002-back-dong-lop-tren-truoc.sh",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 45010,
+      "out": "tory.length 4, mong 4\n  ok  [2] Paywall (chat trả 402): Back chỉ đóng lớp này, tab và địa chỉ không đổi  :: hash=#/trang-chu tab=Trang chủ sub=false lớp=chat\n  ok  [2] Paywall (chat trả 402): mở lại (kịch bản đóng bằng giao diện)  :: hash=#/trang-chu tab=Trang chủ sub=false lớp=chat+paywall\n  ok  [2] Paywall (chat trả 402): đóng bằng giao diện  :: hash=#/trang-chu tab=Trang chủ sub=false lớp=chat\n  ok  [2] Paywall (chat trả 402): Back sau khi đóng: đóng lớp bên dưới (chat), không bước chết  :: hash=#/trang-chu tab=Trang chủ sub=false lớp=-\n  ok  [2] tải lại khi mở ngăn kéo: ngăn kéo đóng, vẫn ở Ngân sách  :: hash=#/ngan-sach tab=Ngân sách sub=false lớp=-\n  ok  [2] rồi Back: về Trang chủ ngay (không bước chết)  :: hash=#/trang-chu tab=Trang chủ sub=false lớp=-\n  ok  [2] không lỗi trang\nPASS",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && TOHONG_FRONT_REPO=\"${TOHONG_FRONT_REPO:-$PWD/../tohong-front}\" TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-$PWD/../tohong-back}\" bash eval/invariants/planner/front/navigation/inv-007-khoi-phuc-vi-tri-cuon.sh",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 18660,
+      "out": "hung: 1807,1807,1807,1807,1807)\n  ok  [TC4] Back về Kế hoạch: đúng vị trí (1807 so với 1807)\n  ok  [TC4] Back về một bước Ngân sách cũ: dùng vị trí rời gần nhất của trang đó (313 so với 313)\n  ok  [TC4] Back về Trang chủ: đúng vị trí (123 so với 123)\n  ok  [TC4] Forward tới Ngân sách: đúng vị trí (313 so với 313)\n  ok  [TC4] Mở trang con: bắt đầu ở đầu trang (scrollY 0)\n  ok  [TC4] Trang con cuộn được (scrollY 140)\n  ok  [TC4] Back từ trang con: danh sách về đúng vị trí (70 so với 70)\n  ok  [TC4] Forward vào trang con: đúng vị trí (140 so với 140)\n  ok  [TC4] Nút \"Quay lại\" của trang con: danh sách về đúng vị trí (70 so với 70)\n  ok  [TC4] Từ trang con sang tab Trang chủ: đúng vị trí Trang chủ (123 so với 123)\n  ok  [TC4] Chạm lại tab Ngân sách: danh sách đúng vị trí cũ (70 so với 70)\nPASS",
+      "tier": 1
+    },
+    {
+      "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 99,
+      "out": "PASS không có secret trong file git theo dõi",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 315,
+      "out": "PASS sổ cái đọc được",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 53,
+      "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 57,
+      "out": "PASS selftest 3 ca; 38 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/inv-001-vite-dev-chi-qua-helper.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 2112,
+      "out": "PASS mọi eval dựng máy chủ vite đều qua eval/_lib/vite_dev.cjs (vite build vẫn được phép)",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/inv-002-vite-dev-cache-rieng-don-sach.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 2860,
+      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-8Eo4ht/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/inv-003-helper-dung-config-vite-chon.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 1929,
+      "out": "PASS helper bọc đúng file cấu hình vite tự chọn: (a) chỉ .cts -> vite chọn vite.config.cts; (b) .cjs + .mts -> vite chọn vite.config.cjs; (c) .js + .ts (đối chứng) -> vite chọn vite.config.js; (d) vite khác thứ tự (.cts đầu), .js + .cts -> vite chọn vite.config.cts",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/inv-004-vite-dev-khong-config-van-cache-rieng.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 961,
+      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-yFeRqv/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/inv-005-worker-back-khoi-dong-trong-workerd.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 3133,
+      "out": "PASS Worker khởi động trong workerd (flags=[]), /api/admin 403, export nội bộ ký đúng",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/inv-006-workflow-lenh-qua-tee-phai-pipefail.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 170,
+      "out": "PASS mọi bước có ống sau chương trình của repo đều chạy dưới pipefail",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/inv-007-worker-nen-duoi-1mb.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 1841,
+      "out": "PASS (worker.js nén 762749 byte)",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/inv-008-file-tam-eval-khong-vao-git-front-back.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 44,
+      "out": "PASS không có file tạm của eval (__t<số>*, __nonce-*, __vite-cfg-*) trong git: /home/user/wt/t327-front, /home/user/wt/t327-back",
+      "tier": 2
+    }
+  ],
+  "hint": ""
+}
