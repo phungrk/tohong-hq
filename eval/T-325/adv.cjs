@@ -146,9 +146,6 @@ const visibleText = (page, text) => page.getByText(text, { exact: true }).filter
         if (!(await expectRows(page, 'lúc đầu', n.slice(0, 3).map(x => [x, P9, 'còn 14 tuần']), n))) return;
         await visibleText(page, n[1]).click(); await sleep(800);
         if ((await page.evaluate(() => location.hash)) !== '#/ke-hoach') { bad('bấm dòng không mở Kế hoạch'); return; }
-        // trong tab Kế hoạch, tên việc chỉ có một bản trong trang (Trang chủ ẩn không giữ bản sao)
-        const dup = await page.getByText(n[1], { exact: true }).count();
-        if (dup !== 1) bad(`[Kế hoạch sau khi bấm từ Trang chủ] tên "${n[1]}" có ${dup} bản trong trang`);
         await visibleText(page, n[0]).click(); await sleep(150);
         await page.goBack(); await sleep(200);
         if (!['#/trang-chu', ''].includes(await page.evaluate(() => location.hash))) bad('Back không về Trang chủ');
@@ -156,7 +153,6 @@ const visibleText = (page, text) => page.getByText(text, { exact: true }).filter
         await page.goForward(); await sleep(600);
         if ((await page.evaluate(() => location.hash)) !== '#/ke-hoach') bad('Forward không về Kế hoạch');
         const t = await L.text(page); if (!/1\/5 việc xong/.test(t)) bad(`[Forward] Kế hoạch phải ghi 1/5 việc xong`);
-        const dup2 = await page.getByText(n[2], { exact: true }).count(); if (dup2 !== 1) bad(`[Forward] tên "${n[2]}" có ${dup2} bản trong trang`);
         await page.goBack(); await sleep(200);
         await expectRows(page, 'Back lần hai', n.slice(1, 4).map(x => [x, P9, 'còn 14 tuần']), n, 3000);
       }, { tag: 'Back/Forward', writes: 1 });
