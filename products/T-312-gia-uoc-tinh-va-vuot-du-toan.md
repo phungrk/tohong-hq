@@ -92,8 +92,8 @@ Còn ít nhất một vendor không vượt thì không hiện hai câu trên, d
 Danh sách đã in trước đó giữ nguyên nội dung (như hiện nay); trạng thái tính theo dự toán của lần in đó.
 
 ## Ràng buộc (vòi)
-- Repo: `phungrk/tohong-front` và `phungrk/tohong-back`. Back chỉ cần cho phép front biết điều kiện của điều 3 trên **toàn bộ** hạng mục (danh sách chỉ tải 5 nơi); tên trường do Engineering chọn.
-- Vùng: `planner/vendor/matching`; chỉ phần E chạm thêm `planner/front/budget` (điều 1.6–1.8). Back chỉ cần cho phần P (điều 3); phần E chỉ cần back cho biết loại giá thấp nhất ở điều 1.9.
+- Repo: `phungrk/tohong-front` và `phungrk/tohong-back`. Phần P cần back cho front biết điều kiện của điều 3 trên **toàn bộ** hạng mục (danh sách chỉ tải 5 nơi); phần E cần thêm back cho biết giá thấp nhất đó có phải giá đoán không (điều 1.9). Tên trường do Engineering chọn.
+- Vùng: `planner/vendor/matching`; chỉ phần E chạm thêm `planner/front/budget` (điều 1.6–1.8).
 - Không đổi: pool, giá, điểm, thứ tự, lọc, `price_label`/`price_basis`, admin, `budget.json`, số tiền chốt (ADR-200), số lần gọi LLM.
 - Không chạm payment, auth, schema, dữ liệu người dùng. Bậc **B**.
 - Bất biến đã đọc: `_shared/`; `planner/`; `planner/vendor/`; `planner/vendor/matching/`; `planner/front/budget`. **Không sửa khẳng định của bất biến nào.** Theo ADR-207, chỉ **dữ liệu** thế giới thử `eval/T-171/_lib.cjs` đổi: Alpha Hall thành 1,9–3,9tr/bàn (đầu thấp × 20 bàn = 38tr ≤ 40tr, không vượt; điểm và phép so vẫn theo đầu cao), để inv-006/inv-010 matching không vô tình đo "vượt". Thế giới thử đó không trả số `B`; vì vậy hành vi vượt đo bằng eval 4–5 của T-312 trên back thật, không dựa vào Alpha.
@@ -105,7 +105,7 @@ Chạy từ `/home/user/tohong-hq`; cần `node_modules` ở hai repo. Offline: 
 
 | # | Tiêu chí (có/không) | Eval |
 | --- | --- | --- |
-| 1 | (E) Danh sách chat và chi tiết: giá đoán kèm "(ước tính)" (chụp ảnh, nhà hàng theo bàn, chỉ một đầu); giá có nguồn và "Chưa có giá" không kèm ; câu "Giá thấp nhất" (điều 1.1–1.2, 1.9; cần phần P đã cài) | `node eval/T-312/check.cjs --repo "${TOHONG_FRONT_REPO:-/home/user/tohong-front}" --back "${TOHONG_BACK_REPO:-/home/user/tohong-back}" --only 1` |
+| 1 | (E) Danh sách chat và chi tiết: giá đoán kèm "(ước tính)" (chụp ảnh, nhà hàng theo bàn, chỉ một đầu); giá có nguồn và "Chưa có giá" không kèm; câu "Giá thấp nhất" (điều 1.1–1.2, 1.9; cần phần P đã cài) | `node eval/T-312/check.cjs --repo "${TOHONG_FRONT_REPO:-/home/user/tohong-front}" --back "${TOHONG_BACK_REPO:-/home/user/tohong-back}" --only 1` |
 | 2 | (E) Thẻ chọn, bảng so sánh, câu tiết kiệm theo đúng quy tắc (điều 1.3–1.5) | `node eval/T-312/check.cjs --repo "${TOHONG_FRONT_REPO:-/home/user/tohong-front}" --back "${TOHONG_BACK_REPO:-/home/user/tohong-back}" --only 2` |
 | 3 | (E) Vendor đã lưu, sheet, "Giá hiện tại", vendor lưu từ trước (điều 1.6–1.8) | `node eval/T-312/check.cjs --repo "${TOHONG_FRONT_REPO:-/home/user/tohong-front}" --back "${TOHONG_BACK_REPO:-/home/user/tohong-back}" --only 3` |
 | 4 | (P) Không vendor nào vừa (xe hoa 1tr; nhà hàng 40tr, 200 khách): hai câu đúng chữ, không "phù hợp"/% ở danh sách, chi tiết, so sánh; dự toán đổi 6tr → 1tr sau khi in danh sách thì chi tiết/so sánh mới ghi "Vượt dự toán", danh sách cũ giữ nguyên (điều 2, 3) | `node eval/T-312/check.cjs --repo "${TOHONG_FRONT_REPO:-/home/user/tohong-front}" --back "${TOHONG_BACK_REPO:-/home/user/tohong-back}" --only 4` |
