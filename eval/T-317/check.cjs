@@ -89,13 +89,22 @@ async function markCard(page, name) {
 }
 const hasCard = (page, name) => markCard(page, name);
 async function card(page, name, part) {
-  if (!(await markCard(page, name))) throw new Error(`không thấy thẻ vendor ${name}`);
+  if (!(await until(page, () => markCard(page, name), 5000))) throw new Error(`không thấy thẻ vendor ${name}`);
   await page.locator(`[data-e317="${part}"]`).click({ timeout: 4000 });
 }
 const btn = (page, re) => page.getByRole('button', { name: re });
 const CANCEL = /^\s*(Huỷ|Hủy)\s*$/u, OK = /^\s*Xác nhận (xoá|xóa)\s*$/iu;
 const asked = async (page, name) => new RegExp(`Bỏ\\s+${name}\\s+khỏi danh sách\\s*\\?`, 'u').test(await L.text(page));
 async function sheet(page, name, re) { await card(page, name, 'info'); await page.waitForTimeout(450); await btn(page, re).click({ timeout: 4000 }); }
+
+/* Làm nóng vite (tối ưu phụ thuộc lần đầu có thể tải lại trang giữa chừng): đi qua các màn một lượt trên thế giới bỏ đi. */
+async function warm(browser, base) {
+  const s = await boot(browser, base);
+  try {
+    for (const h of ['ngan-sach', 'ngan-sach/photography', 'trang-chu']) { await L.goto(s.page, h); await s.page.waitForTimeout(700); }
+    await openCat(s.page, 'photography'); await card(s.page, A.name, 'info'); await s.page.waitForTimeout(1500);
+  } catch { /* lỗi thật sẽ lộ ở lượt đo */ } finally { await s.ctx.close(); }
+}
 
 /* ── 1. luôn hỏi ── */
 async function c1(browser, base) {
@@ -171,7 +180,7 @@ async function c2(browser, base) {
   const s = await boot(browser, base, { venue: true }); const { W, page, net } = s;
   try {
     await openCat(page, 'venue'); await page.waitForTimeout(1500); await net.settle();
-    if (!(await hasSub(page, R.name))) throw new Error('không thấy khoản nhà hàng ban đầu');
+    if (!(await until(page, () => hasSub(page, R.name), 5000))) throw new Error('không thấy khoản nhà hàng ban đầu');
     net.hold(); await card(page, R.name, 'chot');
     if (!(await until(page, async () => !(await hasSub(page, R.name))))) bad('huỷ chốt nhà hàng: khoản còn trong Mục con khi máy chủ chưa trả lời');
     await net.release(); await net.settle(); await reload(page, 'venue');
@@ -255,7 +264,7 @@ async function c5(browser, base) {
 (async () => {
   const C = [c1, c2, c3, c4, c5][ONLY - 1];
   if (!C) { console.log('FAIL thiếu --only 1..5'); process.exit(2); }
-  try { await L.run(REPO, C); } catch (e) { bad(String(e.message || e).split('\n')[0]); }
+  try { await L.run(REPO, async (browser, base) => { await warm(browser, base); await C(browser, base); }); } catch (e) { bad(String(e.message || e).split('\n')[0]); }
   if (fails.length) { console.log('FAIL ' + fails.join(' | ')); process.exit(1); }
   console.log('PASS'); process.exit(0);
 })();
