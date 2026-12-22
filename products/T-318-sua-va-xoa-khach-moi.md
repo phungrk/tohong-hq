@@ -26,10 +26,10 @@ Nếu sửa và xoá được thì TC-GST-05/06 đạt ở UAT sau, và con số
 - Ba nút: "Lưu", "Huỷ", "Xoá khách". Nhấn Enter khi "Lưu" đang khoá thì không lưu.
 
 ### H3. Lưu
-- Bấm "Lưu": trong lúc chờ máy chủ, hộp còn mở, ba ô và "Lưu", "Huỷ", "Xoá khách" bị khoá (tên nút giữ nguyên), danh sách và tổng chưa đổi. Bấm nhiều lần chỉ gửi một lần ghi. Escape, chạm lớp tối, chạm ngoài khung không đóng hộp. Back vẫn đóng hộp (luật điều hướng), lần ghi vẫn chạy tiếp; thành công thì danh sách cập nhật, lỗi thì danh sách giữ nguyên, không cần báo.
+- Bấm "Lưu": trong lúc chờ máy chủ, hộp còn mở, ba ô và "Lưu", "Huỷ", "Xoá khách" bị khoá (tên nút giữ nguyên), danh sách và tổng chưa đổi. Bấm nhiều lần chỉ gửi một lần ghi. Escape, chạm lớp tối, chạm ngoài khung không đóng hộp. Back vẫn đóng hộp (luật điều hướng), lần ghi vẫn chạy tiếp; thành công thì danh sách cập nhật; lỗi thì theo H4c.
 - Thành công: hộp đóng; dòng khách ghi vai trò mới và số người mới (dạng cũ `<vai trò> · <n> người`, `n` = 1 thì chỉ ghi vai trò), nằm đúng nhóm bên mới; mọi tổng cập nhật ngay; tên và trạng thái không đổi; tải lại trang vẫn đúng.
 - Đang lọc "Nhà trai" mà đổi khách sang "Nhà gái" (hoặc ngược lại): bộ lọc giữ nguyên, dòng rời danh sách đang lọc.
-- Lỗi (mọi trả lời không thành công, kể cả mất mạng): hộp còn mở, hiện "Chưa lưu được. Anh chị thử lại giúp em nhé.", giữ giá trị đang gõ, danh sách và tổng không đổi; bấm "Lưu" lại được.
+- Lỗi (mọi trả lời không thành công, kể cả mất mạng) khi hộp đã bấm "Lưu" còn mở: hộp còn mở, hiện "Chưa lưu được. Anh chị thử lại giúp em nhé.", giữ giá trị đang gõ, danh sách và tổng không đổi; bấm "Lưu" lại được.
 - Không đổi gì rồi bấm "Lưu" (số người, vai trò sau khi bỏ khoảng trắng hai đầu, và bên đều bằng giá trị đang lưu, kể cả đã sửa rồi sửa về như cũ): hộp đóng ngay, **không gửi lệnh ghi nào**.
 
 ### H4. Xoá
@@ -38,7 +38,7 @@ Nếu sửa và xoá được thì TC-GST-05/06 đạt ở UAT sau, và con số
 - "Xoá": trong lúc chờ máy chủ, hai nút bị khoá, dòng khách còn đó, bấm nhiều lần chỉ gửi một lần xoá; Escape, chạm lớp tối, chạm ngoài khung không đóng hộp. Thành công: cả hai hộp đóng, dòng biến mất, mọi tổng giảm đúng theo số người của dòng đó; tải lại trang khách không quay lại.
 - Back lúc đang chờ xoá: đóng hộp hỏi lại, lệnh xoá đã gửi vẫn chạy; hộp sửa còn lại theo H4b. Back lần nữa: đóng hộp sửa, không đổi trang. Dù Back hay mở lại bao nhiêu lần, chỉ có đúng một lệnh xoá được gửi.
 - Máy chủ trả 404 cho lần xoá (khách đã bị xoá ở nơi khác): coi như xoá thành công.
-- Lỗi khác hoặc mất mạng: hộp hỏi lại còn mở, hiện "Chưa xoá được. Anh chị thử lại giúp em nhé.", dòng và tổng giữ nguyên.
+- Lỗi khác hoặc mất mạng khi hộp hỏi lại đã bấm "Xoá" còn mở: hộp hỏi lại còn mở, hiện "Chưa xoá được. Anh chị thử lại giúp em nhé.", dòng và tổng giữ nguyên.
 - Xoá khách cuối cùng: tổng "0 người" và hiện "Chưa có khách mời..." như hiện có.
 - Không có hoàn tác.
 
@@ -47,8 +47,20 @@ Nếu sửa và xoá được thì TC-GST-05/06 đạt ở UAT sau, và con số
 - Ba ô, "Lưu" và "Xoá khách" bị khoá; "Huỷ", Escape, chạm lớp tối, chạm ngoài khung, Back vẫn đóng hộp.
 - Hộp mở lại điền sẵn giá trị **đang lưu** (máy chủ đã nhận), không phải giá trị đang gửi.
 - Lần ghi thành công: mọi hộp của khách đó đóng, danh sách cập nhật (dòng đổi hoặc biến mất).
-- Lần ghi lỗi: hộp còn mở, mở khoá, giá trị đang lưu không đổi, không hiện dòng báo lỗi.
+- Hộp **còn lại** sau Back ở hộp hỏi lại giữ nguyên giá trị người dùng đang gõ, cả khi đang khoá và sau khi mở khoá.
+- Lần ghi lỗi: hộp còn mở và mở khoá; hộp mở lại vẫn hiện giá trị đang lưu, hộp còn lại vẫn hiện giá trị đang gõ; trong hộp không có dòng báo lỗi nào. Lỗi được báo theo H4c.
 - Hộp của khách khác không bị khoá, không bị đóng, không mất giá trị đang gõ.
+
+### H4c. Lỗi về sau khi đã Back
+Áp dụng khi hộp đã gửi lệnh ghi (hộp sửa với "Lưu", hộp hỏi lại với "Xoá") đã đóng vì Back trước khi máy chủ trả lời, rồi lần ghi lỗi (mọi trả lời không thành công, kể cả mất mạng; riêng xoá gặp 404 là thành công).
+- Màn Khách mời hiện một dòng báo, ngoài mọi hộp, đúng chữ:
+  - Sửa: "Chưa lưu được thay đổi cho khách <tên>. Vui lòng thử lại."
+  - Xoá: "Chưa xoá được khách <tên>. Vui lòng thử lại."
+- `<tên>` là tên đang hiện trên dòng của khách đó (đổi tên tại chỗ thì câu báo theo tên mới). Dữ liệu trên màn giữ như trước lần ghi.
+- Mỗi lần ghi lỗi một dòng báo, mỗi dòng có một nút tên trợ năng "Đóng báo"; bấm thì chỉ dòng đó mất.
+- Dòng báo không tự mất theo giờ. Nó mất khi bấm "Đóng báo" của nó, hoặc khi người dùng mở hộp sửa của bất kỳ khách nào (mất hết). Hộp đã mở sẵn từ trước lúc lỗi về không tính là mở: dòng báo vẫn hiện ra, nằm dưới lớp tối, và còn đó khi đóng hộp. Tải lại trang thì mất.
+- Đổi tên, đổi trạng thái, thêm khách, đổi bộ lọc, chuyển tab không làm mất dòng báo; lỗi về lúc đang ở tab khác thì quay lại Khách mời vẫn thấy.
+- Dòng báo nằm trong khung nhìn ở mọi vị trí cuộn, không bị header hay thanh tab che, và hiện hay đóng đều không làm danh sách nhảy.
 
 ### H5. Đóng hộp và kích thước màn hình
 - Khi không chờ máy chủ: "Huỷ", Escape, chạm lớp tối, chạm ngoài khung app (màn rộng), Back đều đóng **đúng một hộp trên cùng** (hỏi lại trước, rồi hộp sửa), không đổi trang, không gửi gì. Đóng hộp sửa thì bỏ mọi giá trị chưa lưu.
@@ -77,7 +89,7 @@ Nếu sửa và xoá được thì TC-GST-05/06 đạt ở UAT sau, và con số
 | 1 | Sửa được số người, vai trò, bên; hộp điền sẵn; dòng và mọi tổng đúng; tải lại còn; lọc theo bên đúng; tên và trạng thái không đổi (H1-H3) | `E 1` |
 | 2 | Giá trị không hợp lệ bị chặn kèm đúng câu báo, không gửi gì; vai trò chặn ở 40 ký tự khi gõ; không đổi gì thì không gửi lệnh ghi (H2, H3) | `E 2` |
 | 3 | Xoá có hỏi lại (tên, số người); Huỷ không xoá; Xoá thì dòng mất, tổng giảm, tải lại không quay lại; xoá hết thì "Chưa có khách mời" (H4) | `E 3` |
-| 4 | Lỗi và chờ máy chủ: không báo thành công giả, giữ giá trị, thử lại được, không gửi hai lần; 404 khi xoá = đã xoá; hộp mở lại hoặc còn lại lúc đang ghi thì khoá đúng; Back hai lần lúc xoá chỉ một lệnh xoá (H3, H4, H4b) | `E 4` |
+| 4 | Lỗi và chờ máy chủ: không báo thành công giả, giữ giá trị, thử lại được, không gửi hai lần; 404 khi xoá = đã xoá; hộp mở lại hoặc còn lại lúc đang ghi thì khoá đúng; Back hai lần lúc xoá chỉ một lệnh xoá; lỗi về sau Back được báo đúng câu trên màn Khách mời; hộp còn lại giữ giá trị đang gõ (H3, H4, H4b, H4c) | `E 4` |
 | 5 | Đóng hộp đúng một lớp mỗi lần, không đổi trang, không bước lịch sử chết; dải lớp tối 24 px ở 390x780 và 320x568; dùng được ở 320 px và trong khung ở 1280 px (H5) | `E 5` |
 | 6 | Đổi tên, đổi trạng thái, thêm khách, lọc vẫn chạy; dòng vừa thêm sửa và xoá được ngay | `E 6` |
 | 7 | Máy chủ thật lưu đúng sửa/xoá, Trang chủ đọc cùng tổng, người khác không xoá được (đã xanh trên main, giữ để chống lùi) | `cd "${TOHONG_HQ:-/home/user/tohong-hq}" && node eval/T-318/back_check.mjs --repo "${TOHONG_BACK_REPO:-/home/user/tohong-back}"` |
@@ -89,7 +101,7 @@ Eval front dùng máy chủ giả trong bộ nhớ theo đúng hợp đồng mà
 ## Bất biến đề xuất (tầng 2)
 - INV-A (`planner/front/guests`): sau mọi thêm, sửa, xoá, đổi trạng thái thành công, "N người" ở đầu màn = tổng hai nhóm = tổng số người các dòng máy chủ đang lưu. Đo bằng `E 1`, `E 3`, `E 6`.
 - INV-B (`planner/front/guests`): không có lần xoá khách nào được gửi khi người dùng chưa bấm "Xoá" ở hộp hỏi lại. Đo bằng `E 3`, `E 5`.
-- INV-C (`planner/front/guests`): sửa hay xoá mà máy chủ không nhận thì màn hình không hiện như đã làm. Đo bằng `E 4`. Phạm vi chỉ sửa trong hộp và xoá; đổi tên, đổi trạng thái hiện vẫn nuốt lỗi (xem Không làm).
+- INV-C (`planner/front/guests`): sửa hay xoá mà máy chủ không nhận thì màn hình không hiện như đã làm, và người dùng được báo: trong hộp đã gửi nếu hộp còn mở, không thì trên màn Khách mời bằng "Chưa lưu được thay đổi cho khách <tên>. Vui lòng thử lại." hoặc "Chưa xoá được khách <tên>. Vui lòng thử lại.". Đo bằng `E 4`. Phạm vi chỉ sửa trong hộp và xoá; đổi tên, đổi trạng thái hiện vẫn nuốt lỗi (xem Không làm).
 - Mở rộng phạm vi (không thay eval tầng 1): thêm hộp sửa vào lib của `navigation/inv-002`, `layout/inv-003`, `inv-005`, `inv-009` (cần Chief of Staff, ghi ADR).
 
 ## Không làm
@@ -102,6 +114,8 @@ Eval front dùng máy chủ giả trong bộ nhớ theo đúng hợp đồng mà
 
 ## Lịch sử sửa
 - v2 (T-318-D1): H5 "nền không trôi" và "24 px" trước không có eval chạy trong gate của việc, thêm `E 7`, đo 24 px ở hai cỡ trong `E 5`, thêm H6 + `E 8`. Chốt: chặn 40 ký tự khi gõ; không đổi gì thì không gửi; thêm H4b.
+
+- v3 (T-318-D2): lỗi về sau Back trước đây có thể im lặng, thêm H4c với hai câu báo cố định; chốt hộp còn lại giữ giá trị đang gõ. `E 4` đo cả hai.
 
 ## Câu hỏi mở
 không

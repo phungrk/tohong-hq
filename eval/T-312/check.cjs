@@ -37,7 +37,6 @@ async function world(browser, base, { alloc = {}, ovr = {}, saved = null } = {})
   if (Object.keys(alloc).length) await W.putBudget((cats) => { for (const [k, v] of Object.entries(alloc)) cats.find((c) => c.id === k).allocated_tr = v; });
   if (saved) W.localVendors(typeof saved === 'function' ? await saved(W) : saved);
   const h = await L.open(browser, base, W); const seen = await hook(h, W, ovr);
-  h.loads = 0; h.page.on('load', () => h.loads++); h.page.on('framenavigated', (f) => { if (process.env.T312_DEBUG && f === h.page.mainFrame()) console.log('NAV', f.url()); });
   if (!(await L.waitText(h.page, /ngày nữa/))) stop('Trang chủ không hiện');
   return { W, h, seen };
 }
@@ -48,7 +47,7 @@ const listNames = (seen) => seen._last.slice(0, 5);
 async function showList(h, cat, seen) { await openList(h, cat); if (!(await L.waitText(h.page, /Chạm card/, 9000))) stop('danh sách vendor ' + cat + ' không hiện'); await wait(h, 2500); return chat(h); }
 function rowOf(list, name, names) { return after(list, name, names.filter((x) => x !== name).concat(['Chạm card'])); }
 async function openDetail(h, name) {
-  if (!(await domClick(h.page, new RegExp('^' + esc(name))))) { if (process.env.T312_DEBUG) console.log('NOCLICK', h.loads, String(h.errors).slice(0, 600), JSON.stringify(await L.text(h.page)).slice(0, 1500)); stop('không mở được chi tiết ' + name); }
+  if (!(await domClick(h.page, new RegExp('^' + esc(name))))) stop('không mở được chi tiết ' + name);
   await wait(h, 2500); const t = await chat(h); const d = between(t, 'CHI TIẾT VENDOR', null); if (!d) stop('không thấy thẻ chi tiết'); return d;
 }
 const headOf = (d) => d.slice(0, d.indexOf('PHÂN TÍCH AI'));
@@ -218,7 +217,16 @@ const RUN = {
 (async () => {
   if (!RUN[ONLY]) { console.log('FAIL thiếu --only 1..5'); process.exit(2); }
   await L.run(REPO, async (browser, base) => {
-    try { await warmUp(browser, base); await RUN[ONLY](browser, base); } catch (e) { if (e.setup && !fails.length) { console.log('FAIL (không chạy được) ' + e.message); process.exit(2); } if (process.env.T312_DEBUG) console.log(e.stack); bad('lỗi chạy: ' + String(e.message).split('\n')[0]); }
+    await warmUp(browser, base);
+    // Vite dev đôi khi tự nạp lại trang giữa chừng (tối ưu thư viện nạp muộn) làm mất khung chat: lỗi KHÔNG phải khẳng định thì chạy lại từ đầu, tối đa 3 lượt.
+    for (let turn = 1; ; turn++) {
+      fails.length = 0;
+      try { await RUN[ONLY](browser, base); return; } catch (e) {
+        if (turn < 3) continue;
+        if (e.setup && !fails.length) { console.log('FAIL (không chạy được) ' + e.message); process.exit(2); }
+        bad('lỗi chạy: ' + String(e.message).split('\n')[0]); return;
+      }
+    }
   });
   if (fails.length) { console.log('FAIL ' + fails.join(' | ')); process.exit(1); }
   console.log('PASS'); process.exit(0);

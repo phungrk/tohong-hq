@@ -244,6 +244,7 @@ const CASES = {
         if (!(await seen(EDIT(page), SAVE_ERR))) stop(`lưu lỗi (${fail}) mà hộp không còn mở kèm "${SAVE_ERR}"`);
         if ((await f.count.inputValue()) !== '6') bad(`lưu lỗi (${fail}) làm mất giá trị đang gõ`);
       }
+      if (/Chưa (lưu được thay đổi cho|xoá được) khách/.test(await text(page))) bad('lỗi đã báo trong hộp thì không kèm dòng báo ngoài màn');
       await btn(EDIT(page), 'Huỷ').click();
       if (!(await gone(EDIT(page)))) stop('bấm "Huỷ" sau lỗi mà hộp không đóng');
       await counts('lưu lỗi rồi huỷ', page, { total: 7, trai: 3 });
@@ -297,7 +298,7 @@ const CASES = {
         if (!(await shown(EDIT(page)))) stop(`${tag}: hộp "Sửa khách" phải còn mở`);
         if (await btn(EDIT(page), 'Lưu').isDisabled() || await btn(EDIT(page), 'Xoá khách').isDisabled() || !(await f.count.isEditable())) bad(`${tag}: hộp chưa được mở khoá`);
         if (stored !== undefined && (await f.count.inputValue()) !== stored) bad(`${tag}: ô Số người phải là ${stored} (là ${await f.count.inputValue()})`);
-        const t = await EDIT(page).innerText(); if (t.includes(SAVE_ERR) || t.includes(DEL_ERR)) bad(`${tag}: hộp mở lại không được hiện dòng báo lỗi`);
+        const t = await EDIT(page).innerText(); if (t.includes(SAVE_ERR) || t.includes(DEL_ERR) || /Chưa (lưu được thay đổi cho|xoá được) khách/.test(t)) bad(`${tag}: hộp không được chứa dòng báo lỗi`);
       };
       const startSave = async (value) => { await openEdit(page, 'Chị Năm Hoa'); await f.count.fill(value); srv.writes.length = 0; srv.plan.PATCH.push('hold'); await btn(EDIT(page), 'Lưu').click(); await page.waitForTimeout(200); await page.goBack(); if (!(await gone(EDIT(page)))) stop('Back lúc đang lưu không đóng hộp'); await page.waitForTimeout(200); };
       await startSave('4'); await openEdit(page, 'Chị Năm Hoa'); await locked('mở lại khi đang lưu', '3');
@@ -331,6 +332,86 @@ const CASES = {
       if (!(await gone(EDIT(page)))) bad('xoá gặp 404 phải coi là đã xoá và đóng hộp');
       await page.waitForTimeout(150);
       if (await has(page, 'Chú Sáu Phát')) bad('xoá gặp 404 mà dòng vẫn còn');
+    } finally { await h.ctx.close(); }
+  },
+  // 4 (tiếp). lỗi về sau khi người dùng đã Back khỏi hộp gửi lệnh ghi: báo trên màn Khách mời
+  async '4n'(browser, base) {
+    const SAVE = (n) => `Chưa lưu được thay đổi cho khách ${n}. Vui lòng thử lại.`, DEL = (n) => `Chưa xoá được khách ${n}. Vui lòng thử lại.`;
+    const anyNotice = /Chưa (lưu được thay đổi cho|xoá được) khách/;
+    let h = await open(browser, base), { page, srv } = h, f = F(page);
+    const say = (s) => page.getByText(s, { exact: true });
+    const onTop = (loc) => loc.evaluate((el) => { const r = el.getClientRects()[0] || el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; if (!(r.width > 0 && r.left >= -0.5 && r.right <= innerWidth + 0.5 && r.top >= -0.5 && r.bottom <= innerHeight + 0.5)) return false; const t = document.elementFromPoint(x, y); return !!t && (el === t || el.contains(t)); });
+    const seen = async (tag, s) => { try { await say(s).waitFor({ state: 'visible', timeout: 2500 }); } catch { stop(`${tag}: im lặng, không thấy câu báo "${s}" trên màn Khách mời`); } if (!(await onTop(say(s)))) bad(`${tag}: câu báo nằm ngoài khung nhìn hoặc bị che`); };
+    const quiet = async (tag) => { await page.waitForTimeout(400); if (anyNotice.test(await text(page))) bad(`${tag}: không được có dòng báo ngoài màn`); };
+    const closeBtns = () => page.getByRole('button', { name: 'Đóng báo', exact: true });
+    const back = async () => { await page.goBack(); await page.waitForTimeout(350); };
+    const saveThenBack = async (name, value) => { await openEdit(page, name); await f.count.fill(value); srv.plan.PATCH.push('hold'); await btn(EDIT(page), 'Lưu').click(); await page.waitForTimeout(200); await back(); if (await shown(EDIT(page))) stop('Back lúc đang lưu không đóng hộp'); };
+    const deleteThenBack = async (name, typed) => { await openEdit(page, name); if (typed) await typed(); await openConfirm(page); srv.plan.DELETE.push('hold'); await btn(CONF(page), 'Xoá').click(); await page.waitForTimeout(200); await back(); if (await shown(CONF(page))) stop('Back lúc đang xoá không đóng hộp hỏi lại'); };
+    const cancel = async () => { await btn(EDIT(page), 'Huỷ').click(); await gone(EDIT(page)); await page.waitForTimeout(250); };
+    try {
+      await page.clock.install();
+      // sửa
+      for (const fail of [500, 'net']) {
+        await saveThenBack('Chị Năm Hoa', '4'); await quiet('máy chủ chưa trả lời');
+        await srv.release(fail); await seen(`lưu lỗi (${fail}) sau Back`, SAVE('Chị Năm Hoa'));
+        await page.clock.fastForward('10:00'); await page.waitForTimeout(300);
+        if (!(await say(SAVE('Chị Năm Hoa')).isVisible())) bad('dòng báo tự mất theo giờ');
+        if ((await subOf(page, 'Chị Năm Hoa')) !== 'Đồng nghiệp · 3 người') bad('lưu lỗi sau Back mà dòng khách đổi');
+        await counts('lưu lỗi sau Back', page, { total: 7, gai: 4 });
+        if ((await closeBtns().count()) !== 1 || !(await onTop(closeBtns()))) stop('dòng báo phải có đúng một nút "Đóng báo" bấm được');
+        await closeBtns().click(); await quiet('sau khi bấm "Đóng báo"');
+      }
+      // xoá lỗi khi hộp sửa còn mở: ô giữ giá trị đang gõ, không báo trong hộp, báo nằm dưới lớp tối
+      await deleteThenBack('Chị Năm Hoa', async () => { await f.count.fill('8'); await f.role.fill('Tạm gõ'); await f.side('Nhà trai').check({ force: true }); });
+      if ((await f.count.inputValue()) !== '8') bad('hộp còn lại sau Back phải giữ giá trị đang gõ trong lúc chờ');
+      await srv.release(500); await page.waitForTimeout(400);
+      if (!(await shown(EDIT(page)))) stop('xoá lỗi: hộp "Sửa khách" còn lại phải còn mở');
+      if ((await f.count.inputValue()) !== '8' || (await f.role.inputValue()) !== 'Tạm gõ' || !(await f.side('Nhà trai').isChecked())) bad(`xoá lỗi: hộp còn lại phải giữ giá trị đang gõ (8, "Tạm gõ", Nhà trai), đang là ${await f.count.inputValue()}, "${await f.role.inputValue()}"`);
+      if (!(await f.count.isEditable()) || await btn(EDIT(page), 'Xoá khách').isDisabled()) bad('xoá lỗi: hộp còn lại chưa mở khoá');
+      if (anyNotice.test(await EDIT(page).innerText())) bad('câu báo phải nằm ngoài hộp');
+      if (!(await say(DEL('Chị Năm Hoa')).count())) stop(`xoá lỗi sau Back: im lặng, không có câu "${DEL('Chị Năm Hoa')}"`);
+      if (await onTop(say(DEL('Chị Năm Hoa')))) bad('hộp đang mở thì dòng báo phải nằm dưới lớp tối');
+      await cancel(); await seen('đóng hộp còn lại', DEL('Chị Năm Hoa'));
+      if ((await subOf(page, 'Chị Năm Hoa')) !== 'Đồng nghiệp · 3 người') bad('xoá lỗi mà dòng khách đổi');
+      // đổi trạng thái không làm mất báo; mở hộp sửa của khách bất kỳ thì mất
+      await page.getByRole('button', { name: 'Sẽ tới' }).click(); await page.waitForTimeout(300); await seen('sau khi đổi trạng thái khách khác', DEL('Chị Năm Hoa'));
+      await openEdit(page, 'Cô Ba Lan'); await quiet('mở hộp sửa khách khác'); await cancel(); await quiet('đóng hộp đó');
+      // hai lần ghi cùng lỗi: hai dòng, đóng từng dòng
+      await saveThenBack('Chị Năm Hoa', '4'); await saveThenBack('Chú Sáu Phát', '2'); await srv.release('net');
+      await seen('hai lần lỗi', SAVE('Chị Năm Hoa')); await seen('hai lần lỗi', SAVE('Chú Sáu Phát'));
+      if ((await closeBtns().count()) !== 2) stop('hai dòng báo phải có hai nút "Đóng báo"');
+      await closeBtns().first().click(); await page.waitForTimeout(300);
+      const left = (await say(SAVE('Chị Năm Hoa')).count()) + (await say(SAVE('Chú Sáu Phát')).count());
+      if (left !== 1) bad(`bấm một "Đóng báo" phải còn đúng 1 dòng (còn ${left})`);
+      await openEdit(page, 'Anh Tư Minh'); await quiet('mở hộp sửa khi còn báo'); await cancel();
+      // mở lại hộp TRƯỚC khi lỗi về: báo vẫn có sau khi đóng hộp
+      await saveThenBack('Chị Năm Hoa', '4'); await openEdit(page, 'Chị Năm Hoa'); await srv.release(500); await page.waitForTimeout(400);
+      if ((await f.count.inputValue()) !== '3' || anyNotice.test(await EDIT(page).innerText())) bad('hộp mở lại phải hiện số đang lưu và không chứa câu báo');
+      await cancel(); await seen('lỗi về lúc hộp mở lại đang mở', SAVE('Chị Năm Hoa'));
+      await openEdit(page, 'Chị Năm Hoa'); await quiet('mở lại hộp sau khi đã báo'); await cancel();
+      // lỗi về lúc đang ở tab khác; đổi tên thì câu báo theo tên mới
+      await saveThenBack('Chị Năm Hoa', '4');
+      await page.getByRole('button', { name: 'Trang chủ', exact: true }).last().click(); await page.waitForTimeout(300); await srv.release(500); await page.waitForTimeout(400);
+      await quiet('ở Trang chủ');
+      await page.getByRole('button', { name: 'Khách mời', exact: true }).last().click(); await seen('quay lại Khách mời', SAVE('Chị Năm Hoa'));
+      await page.getByText('Chị Năm Hoa', { exact: true }).click(); await page.locator('input:focus').fill('Chị Năm Hồng'); await page.locator('input:focus').press('Enter');
+      await seen('đổi tên khi đang có báo', SAVE('Chị Năm Hồng'));
+      await openEdit(page, 'Cô Ba Lan'); await cancel();
+      // thành công hoặc 404 (xoá) sau Back: không báo
+      await saveThenBack('Chị Năm Hồng', '4'); await srv.release(200); await quiet('lưu thành công sau Back');
+      await deleteThenBack('Chị Năm Hồng'); await srv.release(404); await quiet('xoá gặp 404 sau Back');
+    } finally { await h.ctx.close(); }
+    // danh sách dài đã cuộn, màn nhỏ: báo nằm trong khung nhìn, không đẩy danh sách
+    const many = Array.from({ length: 30 }, (_, i) => ({ id: `k${i + 1}`, name: `Khách ${String(i + 1).padStart(2, '0')}`, side: 'trai', status: 'pending', count: 1, role: 'Bạn bè' }));
+    h = await open(browser, base, { seed: many, width: 320, height: 568 }); ({ page, srv } = h); f = F(page);
+    try {
+      await page.getByText('Khách 15', { exact: true }).evaluate((e) => e.scrollIntoView({ block: 'center' }));
+      const ref = page.getByText('Khách 14', { exact: true }), at = async () => { await page.waitForTimeout(350); return (await ref.boundingBox()).y; };
+      const y0 = await at();
+      await saveThenBack('Khách 15', '2'); await srv.release(500); await seen('320px, danh sách đã cuộn', SAVE('Khách 15'));
+      if (Math.abs((await at()) - y0) > 1) bad('dòng báo hiện ra làm danh sách nhảy');
+      if (!(await onTop(closeBtns()))) bad('320px: nút "Đóng báo" bị che hoặc ngoài màn');
+      await closeBtns().click(); if (Math.abs((await at()) - y0) > 1) bad('đóng báo làm danh sách nhảy');
     } finally { await h.ctx.close(); }
   },
   // 5. đóng hộp: mỗi lần một lớp, không đổi trang, không đổi dữ liệu, dùng được trên màn nhỏ và rộng
@@ -497,8 +578,12 @@ const CASES = {
   if (!CASES[ONLY]) { console.log('FAIL thiếu --only 1..8'); process.exit(2); }
   const dev = await startViteDev({ repo: REPO, files: { '__t318.html': HTML, '__t318.jsx': JSX } }).catch((e) => { console.log('FAIL không dựng được vite: ' + e.message); process.exit(2); });
   const browser = await loadPlaywright().chromium.launch();
-  try { await CASES[ONLY](browser, dev.url); }
-  catch (e) { if (!(e instanceof Stop)) bad(String(e.message || e).split('\n').slice(0, 3).join(' | ')); }
+  try {
+    for (const k of ONLY === 4 ? [4, '4n'] : [ONLY]) {
+      try { await CASES[k](browser, dev.url); }
+      catch (e) { if (!(e instanceof Stop)) bad(String(e.message || e).split('\n').slice(0, 3).join(' | ')); }
+    }
+  }
   finally { await browser.close(); await dev.stop(); }
   console.log(fails.length ? 'FAIL ' + fails.join('; ') : 'PASS');
   process.exit(fails.length ? 1 : 0);
