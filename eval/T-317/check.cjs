@@ -2,9 +2,10 @@
 // T-317 eval tầng 1. Dùng: node eval/T-317/check.cjs --repo <tohong-front> --back <tohong-back> --only <1..5>   (in PASS hoặc FAIL <lý do>; thoát 0/1; 2 = không chạy được)
 // Thế giới của T-285 (eval/T-285/lib.cjs): vite dev của front + Chromium + code THẬT của back (worker.fetch + R2 giả). Không mạng ngoài.
 // Chỉ đo chữ người dùng thấy, thao tác người dùng làm được và dữ liệu GET /budget. Spec: products/T-317-bo-luu-co-hoi-huy-chot-cap-nhat-ngay.md
-// "Máy chủ chậm" = mọi yêu cầu .../budget bị giữ lại cho tới khi eval thả; "máy chủ lỗi" = mọi yêu cầu .../budget trả 500.
+// "Máy chủ chậm" = mọi yêu cầu .../budget bị giữ lại cho tới khi eval thả (tiêu chí 2, 3).
+// "Câu trả lời bị giữ" = yêu cầu tới máy chủ ngay nhưng câu trả lời giữ lại (tiêu chí 4: lộ ca đọc bản cũ rồi ghi đè). "Máy chủ lỗi" = .../budget trả 500.
 // Nút X trên thẻ = nút không có chữ (chỉ biểu tượng) hoặc có nhãn trợ năng chứa "Bỏ", nằm cùng thẻ với nút "Chốt".
-// 1 = bỏ lưu luôn hỏi lại; 2 = huỷ chốt cập nhật ngay; 3 = xác nhận bỏ vendor đang chốt cập nhật ngay; 4 = thao tác tiếp khi máy chủ chưa xong; 5 = ghi lỗi thì báo và "Thử lại"
+// 1 = bỏ lưu luôn hỏi lại; 2 = huỷ chốt cập nhật ngay; 3 = xác nhận bỏ vendor đang chốt cập nhật ngay; 4 = thao tác chồng khi máy chủ chưa xong; 5 = ghi lỗi thì trả màn về bản đã lưu, báo, "Thử lại"/"Đóng"
 const L = require('../T-285/lib.cjs');
 const a = process.argv.slice(2), arg = n => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : null; };
 const REPO = arg('--repo') || process.env.TOHONG_FRONT_REPO || '/home/user/tohong-front';
@@ -39,11 +40,20 @@ async function boot(browser, base, { venue = false } = {}) {
   await h.page.route(/\/api\/couples\/[^/]+\/budget(\?.*)?$/, async (route) => {
     if (route.request().method() === 'OPTIONS') return route.fallback();
     if (net.mode === 'fail') return route.fulfill({ status: 500, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: '{"error":"eval"}' });
+    if (net.mode === 'holdReply') {
+      const req = route.request(), u = new URL(req.url()); let body; try { body = req.postDataJSON(); } catch { body = undefined; }
+      const r = await W.call(req.method(), u.pathname + u.search, body);
+      await new Promise((res) => net.held.push(res));
+      net.last = Date.now();
+      try { await route.fulfill({ status: r.status, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify(r.json === null ? {} : r.json) }); } catch { /* trang đã đóng */ }
+      return;
+    }
     if (net.mode === 'hold') await new Promise((r) => net.held.push(r));
     net.inflight++; net.last = Date.now();
     try { await route.fallback(); } catch { /* trang đã đóng */ } finally { net.inflight--; net.last = Date.now(); }
   });
   net.hold = () => { net.mode = 'hold'; };
+  net.holdReply = () => { net.mode = 'holdReply'; };
   net.release = async () => { net.mode = 'ok'; for (const r of net.held.splice(0)) { r(); await h.page.waitForTimeout(150); } };
   net.settle = async () => { const t0 = Date.now(); net.last = t0; while (Date.now() - t0 < 10000) { await h.page.waitForTimeout(250); if (!net.held.length && !net.inflight && Date.now() - net.last > 2500) return; } };
   return { W, net, ...h };
@@ -107,6 +117,8 @@ async function warm(browser, base) {
   } catch { /* lỗi thật sẽ lộ ở lượt đo */ } finally { await s.ctx.close(); }
 }
 
+const daChotHere = async (page) => { await page.waitForTimeout(800); return hasSub(page, A.name); }; // khoản còn đó sau khi việc trả lại đã yên
+
 /* ── 1. luôn hỏi ── */
 async function c1(browser, base) {
   const s = await boot(browser, base); const { W, page, net } = s;
@@ -126,6 +138,12 @@ async function c1(browser, base) {
       if (!(await asked(page, v.name))) { bad(`${label}: không hỏi "Bỏ ${v.name} khỏi danh sách?"`); continue; }
       if (!(await btn(page, CANCEL).count()) || !(await btn(page, OK).count())) { bad(`${label}: thiếu nút "Huỷ" hoặc "Xác nhận xoá"`); continue; }
       await untouched(label + ', đang hỏi', v.name);
+      await openTab(page); await openCat(page, 'photography');
+      await untouched(label + ', rời màn khi đang hỏi rồi quay lại', v.name);
+      await reload(page, 'photography');
+      await untouched(label + ', rời màn khi đang hỏi rồi tải lại', v.name);
+      if (via === 'x') await card(page, v.name, 'x'); else await sheet(page, v.name, /^\s*Bỏ khỏi danh sách\s*$/u);
+      await page.waitForTimeout(400);
       await btn(page, CANCEL).click(); await page.waitForTimeout(500);
       if (await asked(page, v.name)) bad(`${label}: bấm Huỷ mà câu hỏi còn đó`);
       await reload(page, 'photography');
@@ -157,6 +175,8 @@ async function immediate(browser, base, label, act, { keepCard }) {
     if ((await duToan(page)) !== dt) bad(`${label}: "Dự toán" đổi từ ${dt}tr thành ${await duToan(page)}tr`);
     await openTab(page);
     if (!(await until(page, async () => (await daChot(page)) === 15))) bad(`${label}: "Đã chốt vendor" còn ${await daChot(page)}tr (phải 15tr) khi máy chủ chưa trả lời`);
+    const row = keepCard ? 'Đang xem 2 vendor' : 'Đang xem 1 vendor';
+    if (!(await until(page, async () => (await L.text(page)).includes(row)))) bad(`${label}: dòng Chụp ảnh ở tab chưa hết trạng thái đã chốt (phải ghi "${row}")`);
     await openCat(page, 'photography');
     if (await hasSub(page, A.name)) bad(`${label}: rời hạng mục rồi quay lại thì khoản ${A.name} hiện lại`);
     if ((await hasCard(page, A.name)) !== keepCard) bad(`${label}: ${A.name} ${keepCard ? 'phải còn' : 'không được còn'} trong "Vendor đã lưu"`);
@@ -200,65 +220,157 @@ async function c3(browser, base) {
   await immediate(browser, base, 'xác nhận bỏ (từ màn chi tiết vendor)', async (p) => { await sheet(p, A.name, /^\s*Bỏ khỏi danh sách\s*$/u); await confirm(p); }, { keepCard: false });
 }
 
-/* ── 4. thao tác tiếp khi máy chủ chưa xong ── */
-async function c4(browser, base) {
-  let s = await boot(browser, base);
+/* ── 4. thao tác chồng khi câu trả lời máy chủ bị giữ ── */
+const items = async (W, id) => ((await catOf(W, id))?.items || []);
+const sig = async (W, id) => (await items(W, id)).map((i) => `${i.id}:${Number(i.amt)}`).sort().join(' ');
+async function slideUp(page) { const sl = page.getByRole('slider', { name: 'Dự toán' }); await sl.focus(); for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight'); }
+/** Huỷ chốt Studio Alpha rồi làm tiếp `then` khi câu trả lời còn bị giữ; sau cùng máy chủ, màn và màn sau tải lại đều phải khớp `want`. */
+async function overlap(browser, base, label, then, want) {
+  const s = await boot(browser, base); const { W, page, net } = s;
   try {
-    const { W, page, net } = s;
     await openCat(page, 'photography'); await page.waitForTimeout(600);
-    net.hold();
+    net.holdReply();
     await card(page, A.name, 'chot'); await page.waitForTimeout(200);
-    const slider = page.getByRole('slider', { name: 'Dự toán' }); await slider.focus();
-    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
-    const box = page.locator('input[inputmode="numeric"]');
-    const n = await box.count(); let edited = false;
-    for (let i = 0; i < n; i++) if ((await box.nth(i).inputValue()) === '3') { await box.nth(i).fill('7'); await box.nth(i).press('Enter'); edited = true; break; }
-    if (!edited) throw new Error('không tìm thấy ô tiền của mục con 3tr');
-    const want = await duToan(page);
+    const ctx = (await then(page, W, label)) || {};
     await page.waitForTimeout(1500);
     await net.release(); await net.settle();
-    for (const [when, f] of [['khi máy chủ trả lời xong', async () => {}], ['sau tải lại', () => reload(page, 'photography')]]) {
-      await f();
-      const c = await catOf(W, 'photography');
-      if (c.items.some((i) => i.id === 'vendor_va') || await hasSub(page, A.name)) bad(`huỷ chốt rồi sửa tiếp, ${when}: khoản ${A.name} sống lại`);
-      if (Number(c.allocated_tr) !== want || (await duToan(page)) !== want) bad(`huỷ chốt rồi kéo thanh, ${when}: Dự toán màn ${await duToan(page)} / lưu ${c.allocated_tr}, phải ${want}`);
-      if (Number(c.items.find((i) => i.id === 'i1')?.amt) !== 7) bad(`huỷ chốt rồi sửa mục con, ${when}: số mục con vừa sửa bị mất`);
-    }
-  } finally { await s.ctx.close(); }
-  s = await boot(browser, base);
-  try {
-    const { W, page, net } = s;
-    await openCat(page, 'photography'); await page.waitForTimeout(600);
-    net.hold();
-    await card(page, A.name, 'chot'); await page.waitForTimeout(300);
-    await card(page, A.name, 'chot'); await page.waitForTimeout(1500);
-    await net.release(); await net.settle();
-    for (const [when, f] of [['khi máy chủ trả lời xong', async () => {}], ['sau tải lại', () => reload(page, 'photography')]]) {
-      await f();
-      const got = ((await catOf(W, 'photography')).items || []).filter((i) => i.id === 'vendor_va');
-      if (got.length !== 1 || Number(got[0].amt) !== 20 || got[0].status !== 'confirmed') bad(`huỷ chốt rồi chốt lại ngay, ${when}: máy chủ có ${got.length} khoản ${A.name}, phải đúng 1 khoản 20tr đã chốt`);
-      if (!(await hasSub(page, A.name))) bad(`huỷ chốt rồi chốt lại ngay, ${when}: Mục con không có khoản ${A.name}`);
+    const exp = want(ctx);
+    for (const [when, re] of [['khi máy chủ trả lời xong', false], ['sau tải lại', true]]) {
+      for (const [cat, w] of Object.entries(exp.cats)) {
+        await openCat(page, cat); if (re) await reload(page, cat);
+        const got = await sig(W, cat), wantSig = [...w.ids].sort().join(' ');
+        if (got !== wantSig) bad(`${label}, ${when}: máy chủ lưu ${cat} [${got}], phải [${wantSig}]`);
+        for (const n of w.has || []) if (!(await hasSub(page, n))) bad(`${label}, ${when}: màn ${cat} mất mục con ${n}`);
+        for (const n of w.not || []) if (await hasSub(page, n)) bad(`${label}, ${when}: màn ${cat} còn mục con ${n}`);
+        if (w.duToan !== undefined && (Number((await catOf(W, cat)).allocated_tr) !== w.duToan || (await duToan(page)) !== w.duToan))
+          bad(`${label}, ${when}: Dự toán màn ${await duToan(page)} / lưu ${(await catOf(W, cat)).allocated_tr}, phải ${w.duToan}`);
+      }
+      await openTab(page);
+      if (!(await until(page, async () => (await daChot(page)) === exp.daChot, 3000))) bad(`${label}, ${when}: "Đã chốt vendor" ${await daChot(page)}tr, phải ${exp.daChot}tr`);
     }
   } finally { await s.ctx.close(); }
 }
+async function c4(browser, base) {
+  const goneA = { ids: ['i1:3', 'i2:4'], has: [MANUAL, CHAT], not: [A.name] };
+  await overlap(browser, base, 'huỷ chốt A rồi huỷ chốt M (hạng mục khác)', async (page, W, label) => {
+    await openCat(page, 'makeup'); await card(page, M.name, 'chot');
+    if (!(await until(page, async () => !(await hasSub(page, M.name))))) bad(`${label}: khoản ${M.name} không mất ngay khi thao tác trước còn chờ`);
+  }, () => ({ cats: { photography: goneA, makeup: { ids: [], not: [M.name] } }, daChot: 0 }));
+  await overlap(browser, base, 'huỷ chốt A rồi chốt B', async (page) => { await card(page, B.name, 'chot'); },
+    () => ({ cats: { photography: { ids: ['i1:3', 'i2:4', 'vendor_vb:25'], has: [B.name, MANUAL, CHAT], not: [A.name] }, makeup: { ids: ['vendor_vm:15'] } }, daChot: 40 }));
+  await overlap(browser, base, 'huỷ chốt A rồi kéo thanh và sửa mục con', async (page) => {
+    await slideUp(page);
+    const box = page.locator('input[inputmode="numeric"]'); const n = await box.count(); let ok = false;
+    for (let i = 0; i < n; i++) if ((await box.nth(i).inputValue()) === '3') { await box.nth(i).fill('7'); await box.nth(i).press('Enter'); ok = true; break; }
+    if (!ok) throw new Error('không tìm thấy ô tiền của mục con 3tr');
+    const v = await duToan(page); if (v === 30) throw new Error('thanh Dự toán không đổi');
+    return { v };
+  }, ({ v }) => ({ cats: { photography: { ...goneA, ids: ['i1:7', 'i2:4'], duToan: v } }, daChot: 15 }));
+  await overlap(browser, base, 'huỷ chốt A rồi "Bỏ" mục con, kéo thanh, Reset', async (page) => {
+    if (!(await until(page, async () => (await page.getByTitle('Bỏ').count()) === 2))) bad('huỷ chốt: phải còn đúng 2 mục con để bỏ tiếp');
+    await page.getByTitle('Bỏ').last().click();
+    await slideUp(page); await page.waitForTimeout(1000);
+    await page.getByRole('button', { name: /Reset/ }).click();
+  }, () => ({ cats: { photography: { ids: ['i1:3'], has: [MANUAL], not: [A.name, CHAT], duToan: 30 } }, daChot: 15 }));
+  await overlap(browser, base, 'huỷ chốt A rồi chốt lại A', async (page) => { await card(page, A.name, 'chot'); },
+    () => ({ cats: { photography: { ids: ['i1:3', 'i2:4', 'vendor_va:20'], has: [A.name, MANUAL, CHAT] } }, daChot: 35 }));
+}
 
 /* ── 5. ghi lỗi ── */
-async function c5(browser, base) {
+const BANNER = /Chưa lưu được dự toán/u, RETRY = /^\s*Thử lại\s*$/u, CLOSE = /^\s*Đóng\s*$/u;
+const banner = async (page) => BANNER.test(await L.text(page));
+/** Màn đã trở về đúng bản máy chủ lưu: khoản A hiện lại, thẻ còn và ở trạng thái đã chốt. */
+async function restored(label, W, page) {
+  await openCat(page, 'photography');
+  if (!(await until(page, () => hasSub(page, A.name), 3000))) bad(`${label}: khoản ${A.name} không hiện lại ở Mục con`);
+  if (!(await hasCard(page, A.name))) bad(`${label}: thẻ ${A.name} không trở lại danh sách`);
+  if (!(await ids(W, 'photography')).includes('vendor_va')) throw new Error('máy chủ giả không lỗi thật');
+  await openTab(page);
+  if (!(await until(page, async () => (await daChot(page)) === 35, 3000))) bad(`${label}: "Đã chốt vendor" ${await daChot(page)}tr, phải 35tr`);
+  if (/Đang xem \d vendor/u.test(await L.text(page))) bad(`${label}: hạng mục Chụp ảnh ở tab không trở về trạng thái đã chốt`);
+  await openCat(page, 'photography');
+}
+async function failThen(browser, base, label, act, fn) {
   const s = await boot(browser, base); const { W, page, net } = s;
   try {
     await openCat(page, 'photography'); await page.waitForTimeout(600);
     net.mode = 'fail';
-    await card(page, A.name, 'chot');
-    if (!(await L.waitText(page, /Chưa lưu được dự toán/u, 5000))) { bad('huỷ chốt khi máy chủ lỗi: không báo "Chưa lưu được dự toán"'); return; }
-    if (await hasSub(page, A.name)) bad('huỷ chốt khi máy chủ lỗi: khoản còn trên màn');
-    if (!(await btn(page, /^\s*Thử lại\s*$/u).count())) { bad('không có nút "Thử lại"'); return; }
-    if (!(await ids(W, 'photography')).includes('vendor_va')) throw new Error('máy chủ giả không lỗi thật');
+    await act(page);
+    if (!(await L.waitText(page, BANNER, 5000))) { bad(`${label} khi máy chủ lỗi: không báo "Chưa lưu được dự toán"`); return; }
+    await restored(`${label} khi máy chủ lỗi`, W, page);
+    if (!(await banner(page)) || !(await btn(page, RETRY).count())) { bad(`${label}: rời hạng mục rồi quay lại thì câu báo hoặc "Thử lại" biến mất`); return; }
+    await openTab(page); if (!(await banner(page))) bad(`${label}: tab Ngân sách không còn câu báo`);
+    await openCat(page, 'photography');
+    await fn(s);
+  } finally { await s.ctx.close(); }
+}
+/** Bấm "Thử lại" khi máy chủ ổn: thao tác được làm lại. */
+async function retried(label, { W, page, net }, keepCard) {
+  net.mode = 'ok';
+  await btn(page, RETRY).click(); await net.settle();
+  for (const when of ['sau "Thử lại"', 'sau "Thử lại" và tải lại']) {
+    if (when.includes('tải lại')) await reload(page, 'photography');
+    if ((await ids(W, 'photography')).join() !== 'i1,i2') bad(`${label}, ${when}: máy chủ có khoản [${await ids(W, 'photography')}], phải [i1,i2]`);
+    if (await hasSub(page, A.name)) bad(`${label}, ${when}: màn còn khoản ${A.name}`);
+    if ((await hasCard(page, A.name)) !== keepCard) bad(`${label}, ${when}: ${A.name} ${keepCard ? 'phải còn' : 'không được còn'} trong danh sách`);
+    if (await banner(page)) bad(`${label}, ${when}: câu báo còn đó`);
+  }
+}
+const confirmRemove = async (p) => { await p.waitForTimeout(300); if (!(await btn(p, OK).count())) throw new Error('không có câu hỏi "Xác nhận xoá" (xem tiêu chí 1)'); await btn(p, OK).click(); };
+async function c5(browser, base) {
+  const unCard = (p) => card(p, A.name, 'chot');
+  // huỷ chốt trên thẻ; thao tác khác hạng mục thành công thì câu báo vẫn còn
+  await failThen(browser, base, 'huỷ chốt trên thẻ', unCard, async (s) => {
+    const { W, page, net } = s;
     net.mode = 'ok';
-    await btn(page, /^\s*Thử lại\s*$/u).click(); await net.settle();
-    if ((await ids(W, 'photography')).join() !== 'i1,i2') bad(`sau "Thử lại" máy chủ có khoản [${await ids(W, 'photography')}], phải [i1,i2]`);
-    if (/Chưa lưu được dự toán/u.test(await L.text(page))) bad('sau "Thử lại" thành công, câu báo còn đó');
+    await openCat(page, 'makeup'); await card(page, M.name, 'chot'); await net.settle();
+    if ((await ids(W, 'makeup')).length) bad('sau một lần lỗi, huỷ chốt hạng mục khác không được lưu');
+    if (!(await ids(W, 'photography')).includes('vendor_va')) bad('huỷ chốt hạng mục khác đã lén lưu luôn thao tác lỗi trước đó');
+    await openCat(page, 'photography');
+    if (!(await hasSub(page, A.name)) || !(await banner(page))) { bad('huỷ chốt hạng mục khác làm mất khoản hoặc câu báo của thao tác lỗi'); return; }
+    await retried('huỷ chốt trên thẻ', s, true);
+  });
+  // bỏ vendor đang chốt, cả hai lối
+  await failThen(browser, base, 'bỏ vendor đang chốt (nút X)', async (p) => { await card(p, A.name, 'x'); await confirmRemove(p); },
+    (s) => retried('bỏ vendor đang chốt (nút X)', s, false));
+  await failThen(browser, base, 'bỏ vendor đang chốt (chi tiết)', async (p) => { await sheet(p, A.name, /^\s*Bỏ khỏi danh sách\s*$/u); await confirmRemove(p); },
+    (s) => retried('bỏ vendor đang chốt (chi tiết)', s, false));
+  // Đóng
+  await failThen(browser, base, 'huỷ chốt ở chi tiết', (p) => sheet(p, A.name, /^\s*(Huỷ|Hủy) chốt\s*$/u), async ({ W, page, net }) => {
+    if (!(await btn(page, CLOSE).count())) { bad('câu báo không có nút "Đóng"'); return; }
+    await btn(page, CLOSE).click(); await page.waitForTimeout(500);
+    if (await banner(page)) bad('bấm "Đóng" mà câu báo còn');
+    await openTab(page); await openCat(page, 'photography');
+    if (await banner(page)) bad('đã "Đóng", quay lại thì câu báo hiện lại');
+    net.mode = 'ok';
     await reload(page, 'photography');
-    if (await hasSub(page, A.name)) bad('tải lại thì khoản hiện lại');
+    await restored('sau "Đóng" và tải lại', W, page);
+    if (await banner(page)) bad('tải lại mà câu báo còn');
+  });
+  // thao tác vendor mới cùng hạng mục thay cho thao tác lỗi
+  await failThen(browser, base, 'huỷ chốt rồi chốt vendor khác', unCard, async ({ W, page, net }) => {
+    net.mode = 'ok';
+    await card(page, B.name, 'chot'); await net.settle();
+    if (await banner(page)) bad('chốt vendor khác cùng hạng mục thành công mà câu báo cũ còn');
+    if ((await ids(W, 'photography')).sort().join() !== 'i1,i2,vendor_vb') bad(`chốt B sau lần huỷ lỗi: máy chủ có [${await ids(W, 'photography')}], phải [i1,i2,vendor_vb]`);
+  });
+  // đang có số sửa tay chưa lưu: số đó được giữ, không có "Đóng", "Thử lại" lưu cả hai
+  const s = await boot(browser, base);
+  try {
+    const { W, page, net } = s;
+    await openCat(page, 'photography'); await page.waitForTimeout(600);
+    net.mode = 'fail';
+    await slideUp(page);
+    const v = await duToan(page);
+    if (!(await L.waitText(page, BANNER, 5000))) throw new Error('kéo thanh khi máy chủ lỗi: không có câu báo sẵn có');
+    await unCard(page);
+    if (!(await until(page, async () => (await hasSub(page, A.name)) && (await daChotHere(page)), 4000))) bad(`huỷ chốt lỗi khi còn số chưa lưu: khoản ${A.name} không hiện lại`);
+    if ((await duToan(page)) !== v) bad(`huỷ chốt lỗi: số Dự toán chưa lưu ${v}tr bị mất (màn ${await duToan(page)}tr)`);
+    if (await btn(page, CLOSE).count()) bad('còn số sửa tay chưa lưu thì câu báo không được có "Đóng"');
+    net.mode = 'ok';
+    await btn(page, RETRY).click(); await net.settle(); await reload(page, 'photography');
+    const c = await catOf(W, 'photography');
+    if (Number(c.allocated_tr) !== v || (await ids(W, 'photography')).join() !== 'i1,i2') bad(`"Thử lại" phải lưu cả số ${v}tr và việc huỷ chốt; máy chủ có ${c.allocated_tr}tr, [${await ids(W, 'photography')}]`);
   } finally { await s.ctx.close(); }
 }
 

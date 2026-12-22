@@ -49,7 +49,9 @@ const listNames = (seen) => seen._last.slice(0, 5);
 async function showList(h, cat, seen) {
   await L.goto(h.page, 'ngan-sach/' + cat); if (!(await L.waitText(h.page, /Mục con/i))) stop('không mở được hạng mục ' + cat);
   if (!(await domClick(h.page, /^Tìm /, 'button'))) stop('không thấy nút "Tìm" ở hạng mục ' + cat);
-  if (!(await L.waitText(h.page, /Chạm card/, 9000))) stop('danh sách vendor ' + cat + ' không hiện'); await wait(h, 2500); return chat(h); }
+  if (!(await L.waitText(h.page, /Chạm card/, 9000))) stop('danh sách vendor ' + cat + ' không hiện'); await wait(h, 2500);
+  const t = await chat(h); if (!t.includes('Chạm card') || listNames(seen).some((n) => !t.includes(n))) stop('danh sách vendor ' + cat + ' mất giữa chừng (trang tự nạp lại)');
+  return t; }
 // Đoạn chữ của một hàng; cắt "#N" và dải "PHÙ HỢP NHẤT" của hàng KẾ TIẾP (dải đứng trước tên hàng của nó)
 function rowOf(list, name, names) { const w = after(list, name, names.filter((x) => x !== name).concat(['Chạm card'])); return w == null ? null : w.replace(/\s*#\d+(\s*phù hợp nhất)?\s*$/i, ''); }
 const BAND = /phù hợp nhất/gi;
