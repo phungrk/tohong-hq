@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// T-318 eval tầng 1 (front). Dùng: node eval/T-318/check.cjs --repo <tohong-front> --only <1..6>
+// T-318 eval tầng 1 (front). Dùng: node eval/T-318/check.cjs --repo <tohong-front> --only <1..8>
 // In PASS hoặc FAIL <lý do>; thoát 0/1; 2 = không chạy được.
 // Offline: dựng app bằng vite dev, mount <AuthGate/> thật ở chế độ khách (Clerk giả), giả /api/* bằng máy chủ trong bộ nhớ
-// theo đúng hợp đồng back (lib/guestStore.js; eval 7 = back_check.mjs kiểm hợp đồng đó trên back thật). Mọi thứ đo qua chữ, vai trò trợ năng và thân yêu cầu.
+// theo đúng hợp đồng back (lib/guestStore.js; back_check.mjs kiểm hợp đồng đó trên back thật). Mọi thứ đo qua chữ, vai trò trợ năng và thân yêu cầu.
 const path = require('path'), { createRequire } = require('module');
 const { startViteDev } = require('../_lib/vite_dev.cjs');
 const argv = process.argv.slice(2), arg = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : null; };
@@ -45,8 +45,8 @@ const fails = []; const bad = (m) => fails.push(m);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const summary = (gs) => { const s = { yes: 0, pending: 0, no: 0, total: 0 }; for (const g of gs) { s.total += g.count; s[g.status] += g.count; } return s; };
 
-async function open(browser, base, { seed = SEED, width = 390, height = 780, start = '#/khach-moi' } = {}) {
-  const ctx = await browser.newContext({ viewport: { width, height } });
+async function open(browser, base, { seed = SEED, width = 390, height = 780, start = '#/khach-moi', touch = false } = {}) {
+  const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch });
   // srv.plan.PATCH / .DELETE: hàng đợi cách trả cho lần ghi kế tiếp: số HTTP | 'net' | 'hold' (treo tới khi gọi srv.release(status)).
   const srv = { guests: JSON.parse(JSON.stringify(seed)), writes: [], plan: { PATCH: [], DELETE: [] }, held: [] };
   srv.release = async (status = 200) => { const h = srv.held.splice(0); for (const f of h) await f(status); };
@@ -182,16 +182,24 @@ const CASES = {
       await page.waitForTimeout(400);
       if (srv.writes.length) bad(`giá trị không hợp lệ mà vẫn gửi ${srv.writes.length} lần ghi`);
       await f.role.fill(''); await f.role.pressSequentially('x'.repeat(45));
+      if ((await f.role.inputValue()) !== 'x'.repeat(40)) bad(`gõ 45 ký tự vào "Vai trò", ô phải chặn ở 40 (ô đang có ${(await f.role.inputValue()).length})`);
       await save.click();
       if (!(await gone(EDIT(page)))) stop('lưu giá trị hợp lệ mà hộp không đóng');
       const g = srv.guests.find((x) => x.id === 'g2');
       if (g.role !== 'x'.repeat(40)) bad(`vai trò gõ 45 ký tự phải lưu đúng 40 ký tự (lưu ${g.role.length})`);
       if (g.count !== 999) bad(`số người phải là 999 (là ${g.count})`);
       // không đổi gì rồi lưu: hộp đóng, dữ liệu không đổi
-      const before = JSON.stringify(srv.guests);
-      await openEdit(page, 'Chị Năm Hoa'); await btn(EDIT(page), 'Lưu').click();
-      if (!(await gone(EDIT(page)))) bad('không đổi gì, bấm "Lưu" mà hộp không đóng');
-      if (JSON.stringify(srv.guests) !== before) bad('không đổi gì mà dữ liệu đổi');
+      const unchanged = async (tag, edit) => {
+        await openEdit(page, 'Chị Năm Hoa'); await edit(); srv.writes.length = 0; srv.plan.PATCH.length = 0; srv.plan.PATCH.push(500);
+        await btn(EDIT(page), 'Lưu').click();
+        if (!(await gone(EDIT(page)))) stop(`${tag}, bấm "Lưu" mà hộp không đóng`);
+        await page.waitForTimeout(400);
+        if (srv.writes.length) bad(`${tag} mà vẫn gửi ${srv.writes.length} lần ghi`);
+      };
+      await unchanged('không đổi gì', async () => {});
+      await unchanged('đổi rồi đổi lại như cũ (vai trò chỉ thêm khoảng trắng hai đầu)', async () => {
+        await f.count.fill('9'); await f.count.fill('3'); await f.side('Nhà trai').check({ force: true }); await f.side('Nhà gái').check({ force: true }); await f.role.fill('  Đồng nghiệp ');
+      });
     } finally { await h.ctx.close(); }
   },
   // 3. xoá có hỏi lại
@@ -247,6 +255,7 @@ const CASES = {
       if (!(await shown(EDIT(page)))) stop('máy chủ chưa trả lời mà hộp đã đóng');
       if (!(await btn(EDIT(page), 'Lưu').isDisabled()) || !(await btn(EDIT(page), 'Huỷ').isDisabled()) || !(await btn(EDIT(page), 'Xoá khách').isDisabled())) bad('đang lưu mà "Lưu"/"Huỷ"/"Xoá khách" chưa bị khoá');
       await counts('đang lưu', page, { total: 7 });
+      if (await f.count.isEditable() || await f.role.isEditable() || await f.side('Nhà trai').isEnabled() || await f.side('Nhà gái').isEnabled()) bad('đang lưu mà ba ô chưa bị khoá');
       await page.keyboard.press('Escape'); await page.mouse.click(195, 8); await page.waitForTimeout(300);
       if (!(await shown(EDIT(page)))) bad('đang lưu mà Escape hoặc chạm lớp tối đóng được hộp');
       await srv.release(200);
@@ -277,14 +286,45 @@ const CASES = {
       await srv.release(200);
       if (!(await gone(EDIT(page)))) stop('xoá thành công mà hộp không đóng');
       if (writes(srv, 'DELETE').length !== 1) bad(`bấm "Xoá" hai lần liền gửi ${writes(srv, 'DELETE').length} lần, phải đúng 1`);
-      // Back lúc đang xoá: chỉ đóng hộp hỏi lại, lần xoá vẫn chạy; thành công thì dòng mất và hộp sửa đóng
-      await openEdit(page, 'Chị Năm Hoa'); await openConfirm(page); srv.plan.DELETE.push('hold'); await btn(CONF(page), 'Xoá').click(); await page.waitForTimeout(200);
-      await page.goBack(); if (!(await gone(CONF(page)))) stop('Back lúc đang xoá không đóng hộp hỏi lại');
-      if (!(await shown(EDIT(page))) || !(await btn(EDIT(page), 'Lưu').isDisabled()) || !(await btn(EDIT(page), 'Xoá khách').isDisabled())) bad('Back lúc đang xoá: hộp "Sửa khách" phải còn mở và khoá "Lưu"/"Xoá khách" tới khi máy chủ trả lời');
-      await srv.release(200);
-      if (!(await gone(EDIT(page)))) bad('Back lúc đang xoá rồi xoá thành công mà hộp "Sửa khách" không đóng');
+      // mở lại hộp của khách đang có lần ghi chưa xong
+      const locked = async (tag, stored) => {
+        for (const [n, loc] of [['ô Số người', f.count], ['ô Vai trò', f.role], ['chọn Nhà trai', f.side('Nhà trai')], ['chọn Nhà gái', f.side('Nhà gái')], ['nút "Lưu"', btn(EDIT(page), 'Lưu')], ['nút "Xoá khách"', btn(EDIT(page), 'Xoá khách')]]) if (await loc.isEnabled() && await loc.isEditable().catch(() => true)) bad(`${tag}: ${n} chưa bị khoá`);
+        if (await btn(EDIT(page), 'Huỷ').isDisabled()) bad(`${tag}: "Huỷ" phải bấm được`);
+        if (stored !== undefined && (await f.count.inputValue()) !== stored) bad(`${tag}: ô Số người phải là số đang lưu ${stored} (là ${await f.count.inputValue()})`);
+      };
+      const unlocked = async (tag, stored) => {
+        await page.waitForTimeout(250);
+        if (!(await shown(EDIT(page)))) stop(`${tag}: hộp "Sửa khách" phải còn mở`);
+        if (await btn(EDIT(page), 'Lưu').isDisabled() || await btn(EDIT(page), 'Xoá khách').isDisabled() || !(await f.count.isEditable())) bad(`${tag}: hộp chưa được mở khoá`);
+        if (stored !== undefined && (await f.count.inputValue()) !== stored) bad(`${tag}: ô Số người phải là ${stored} (là ${await f.count.inputValue()})`);
+        const t = await EDIT(page).innerText(); if (t.includes(SAVE_ERR) || t.includes(DEL_ERR)) bad(`${tag}: hộp mở lại không được hiện dòng báo lỗi`);
+      };
+      const startSave = async (value) => { await openEdit(page, 'Chị Năm Hoa'); await f.count.fill(value); srv.writes.length = 0; srv.plan.PATCH.push('hold'); await btn(EDIT(page), 'Lưu').click(); await page.waitForTimeout(200); await page.goBack(); if (!(await gone(EDIT(page)))) stop('Back lúc đang lưu không đóng hộp'); await page.waitForTimeout(200); };
+      await startSave('4'); await openEdit(page, 'Chị Năm Hoa'); await locked('mở lại khi đang lưu', '3');
+      await srv.release(500); await unlocked('lần lưu lỗi sau khi mở lại', '3');
+      await btn(EDIT(page), 'Huỷ').click(); await gone(EDIT(page)); await page.waitForTimeout(200);
+      await startSave('4'); await openEdit(page, 'Chị Năm Hoa'); await locked('mở lại khi đang lưu', '3');
+      await btn(EDIT(page), 'Huỷ').click(); if (!(await gone(EDIT(page)))) stop('"Huỷ" ở hộp mở lại không đóng hộp'); await page.waitForTimeout(200);
+      await openEdit(page, 'Chị Năm Hoa'); if (writes(srv, 'PATCH').length !== 1 || writes(srv, 'DELETE').length) bad('mở lại khi đang lưu mà gửi thêm lần ghi');
+      await srv.release(200); if (!(await gone(EDIT(page)))) bad('lần lưu thành công phải đóng hộp đang mở của khách đó');
+      await page.waitForTimeout(200); if ((await subOf(page, 'Chị Năm Hoa')) !== 'Đồng nghiệp · 4 người') bad('lần lưu thành công sau khi mở lại mà dòng chưa cập nhật');
+      // đang lưu khách này, mở khách khác: khách kia không bị khoá, không bị đóng
+      await startSave('5'); await openEdit(page, 'Chú Sáu Phát'); await f.count.fill('2');
+      if (await btn(EDIT(page), 'Lưu').isDisabled()) bad('đang lưu khách khác mà hộp của khách này bị khoá');
+      await srv.release(200); await page.waitForTimeout(400);
+      if (!(await shown(EDIT(page))) || (await f.count.inputValue()) !== '2') bad('lần lưu của khách khác làm đóng hộp hoặc mất giá trị đang gõ');
+      await btn(EDIT(page), 'Huỷ').click(); await gone(EDIT(page)); await page.waitForTimeout(200);
+      // đang xoá: Back hai lần, mở lại, không có lệnh xoá thứ hai
+      const startDelete = async () => { await openEdit(page, 'Chị Năm Hoa'); await openConfirm(page); srv.writes.length = 0; srv.plan.DELETE.push('hold'); await btn(CONF(page), 'Xoá').click(); await page.waitForTimeout(200); await page.goBack(); if (!(await gone(CONF(page)))) stop('Back lúc đang xoá không đóng hộp hỏi lại'); await page.waitForTimeout(200); await locked('Back lúc đang xoá'); await page.goBack(); if (!(await gone(EDIT(page)))) stop('Back lần hai lúc đang xoá không đóng hộp "Sửa khách"'); await page.waitForTimeout(200); if (new URL(page.url()).hash !== '#/khach-moi') stop('Back lần hai lúc đang xoá làm đổi trang'); };
+      await startDelete(); await openEdit(page, 'Chị Năm Hoa'); await locked('mở lại khi đang xoá', '5');
+      await srv.release('net'); await unlocked('lần xoá lỗi sau khi mở lại', '5');
+      await btn(EDIT(page), 'Huỷ').click(); await gone(EDIT(page)); await page.waitForTimeout(200);
+      await startDelete(); await openEdit(page, 'Chị Năm Hoa');
+      if (writes(srv, 'DELETE').length !== 1) bad(`Back hai lần rồi mở lại khi đang xoá: ${writes(srv, 'DELETE').length} lệnh xoá, phải đúng 1`);
+      await srv.release(200); if (!(await gone(EDIT(page)))) bad('lần xoá thành công phải đóng hộp đang mở của khách đó');
       await page.waitForTimeout(250);
-      if (await has(page, 'Chị Năm Hoa')) bad('Back lúc đang xoá rồi xoá thành công mà dòng vẫn còn');
+      if (await has(page, 'Chị Năm Hoa')) bad('Back hai lần lúc đang xoá rồi xoá thành công mà dòng vẫn còn');
+      if (writes(srv, 'DELETE').length !== 1) bad('có lệnh xoá thứ hai');
       // khách đã bị xoá ở nơi khác: 404 khi xoá coi là đã xoá
       await openEdit(page, 'Chú Sáu Phát'); await openConfirm(page); srv.guests = srv.guests.filter((g) => g.id !== 'g4'); srv.plan.DELETE.push(404);
       await btn(CONF(page), 'Xoá').click();
@@ -341,6 +381,20 @@ const CASES = {
       await noScroll('hộp sửa');
       await openConfirm(page); for (const n of ['Xoá', 'Huỷ']) await reach(`nút ${n} ở hộp hỏi lại`, btn(CONF(page), n));
     } finally { await h.ctx.close(); }
+    // dải lớp tối ≥ 24px phía trên hộp sửa, cả khi hộp cao nhất (đang hiện hai dòng báo)
+    for (const [width, height] of [[390, 780], [320, 568]]) {
+      h = await open(browser, base, { width, height }); ({ page, srv } = h); f = F(page);
+      try {
+        const tag = `${width}x${height}`;
+        await openEdit(page, 'Cô Ba Lan'); await f.count.fill(''); await f.role.fill(''); await page.waitForTimeout(400);
+        const b = await EDIT(page).boundingBox();
+        if (b.y < 24) bad(`${tag}: thân hộp "Sửa khách" cách mép trên ${Math.round(b.y)}px, phải ≥ 24px`);
+        for (const y of [2, 12, 23]) if (await EDIT(page).evaluate((el, [x, y]) => el.contains(document.elementFromPoint(x, y)), [width / 2, y])) bad(`${tag}: điểm cách mép trên ${y}px thuộc hộp, không phải lớp tối`);
+        await page.mouse.click(width / 2, 12);
+        if (!(await gone(EDIT(page)))) bad(`${tag}: chạm lớp tối cách mép trên 12px không đóng hộp "Sửa khách"`);
+        if (srv.writes.length) bad(`${tag}: chạm lớp tối mà có lần ghi`);
+      } finally { await h.ctx.close(); }
+    }
     // màn rộng: hộp nằm trong khung app, chạm ngoài khung đóng một lớp
     h = await open(browser, base, { width: 1280, height: 800 }); ({ page, srv } = h);
     try {
@@ -378,10 +432,69 @@ const CASES = {
       if (!(await has(page, 'Cô Ba Lan')) || (await has(page, 'Chị Năm Hoa'))) bad('bộ lọc Nhà trai không còn đúng');
     } finally { await h.ctx.close(); }
   },
+  // 7. nền không trôi khi hộp mở; đóng không nhảy vị trí cuộn
+  async 7(browser, base) {
+    const many = Array.from({ length: 30 }, (_, i) => ({ id: `k${i + 1}`, name: `Khách ${String(i + 1).padStart(2, '0')}`, side: i < 20 ? 'trai' : 'gai', status: 'pending', count: 1, role: 'Bạn bè' }));
+    for (const [width, height] of [[320, 568], [390, 780]]) {
+      const h = await open(browser, base, { seed: many, width, height, touch: true }), { page } = h, f = F(page), tag = `${width}x${height}`;
+      try {
+        const cdp = await h.ctx.newCDPSession(page);
+        const ref = page.getByText('Khách 14', { exact: true });
+        const at = async () => { await page.waitForTimeout(350); return (await ref.boundingBox()).y; };
+        const wheel = async (x, y, dy) => { await page.mouse.move(x, y); await page.mouse.wheel(0, dy); };
+        const swipe = async (x, y0, y1) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: y0 }] }); for (let k = 1; k <= 10; k++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y0 + (y1 - y0) * k / 10 }] }); await page.waitForTimeout(16); } await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
+        await page.getByText('Khách 15', { exact: true }).evaluate((e) => e.scrollIntoView({ block: 'center' }));
+        const y0 = await at();
+        if ((await page.evaluate(() => scrollY)) < 100) stop(`${tag}: không dựng được tình huống đã cuộn`);
+        const still = async (when) => { const y = await at(); if (Math.abs(y - y0) > 1) stop(`${tag}: ${when} thì nền trôi/nhảy ${Math.round(y - y0)}px`); };
+        const tryMove = async (where) => {
+          for (const dy of [500, -900]) { await wheel(width / 2, 8, dy); await still(`lăn chuột trên lớp tối (${where})`); await wheel(width / 2, height / 2, dy); await still(`lăn chuột giữa màn (${where})`); }
+          await swipe(width / 2, 4, 260); await still(`vuốt xuống từ lớp tối (${where})`);
+          await swipe(width / 2, 22, 1); await still(`vuốt lên trên lớp tối (${where})`);
+        };
+        const ways = { 'nút Huỷ': () => btn(EDIT(page), 'Huỷ').click(), 'phím Escape': () => page.keyboard.press('Escape'), 'chạm lớp tối': () => page.mouse.click(width / 2, 12), 'nút Back': () => page.goBack() };
+        for (const [name, close] of Object.entries(ways)) {
+          await openEdit(page, 'Khách 15'); await still('mở hộp');
+          if (name === 'nút Huỷ') { await tryMove('hộp sửa'); if (!(await shown(EDIT(page)))) await openEdit(page, 'Khách 15'); await openConfirm(page); await still('mở hộp hỏi lại'); await tryMove('hộp hỏi lại'); if (await shown(CONF(page))) await btn(CONF(page), 'Huỷ').click(); await gone(CONF(page)); await still('đóng hộp hỏi lại'); }
+          await close(); if (!(await gone(EDIT(page)))) stop(`${tag}: ${name} không đóng hộp`);
+          await still(`đóng hộp bằng ${name}`);
+        }
+        await openEdit(page, 'Khách 15'); await f.count.fill('2'); await btn(EDIT(page), 'Lưu').click(); if (!(await gone(EDIT(page)))) stop(`${tag}: lưu mà hộp không đóng`); await still('lưu xong');
+        await openEdit(page, 'Khách 15'); await openConfirm(page); await btn(CONF(page), 'Xoá').click(); if (!(await gone(EDIT(page)))) stop(`${tag}: xoá mà hộp không đóng`); await still('xoá xong');
+        await wheel(width / 2, height / 2, 120);
+        if (Math.abs((await at()) - y0) < 20) bad(`${tag}: đóng hết hộp mà trang không lăn lại được`);
+      } finally { await h.ctx.close(); }
+    }
+  },
+  // 8. tải lại / Back / Forward khi có hộp: không mở lại, không bước lịch sử chết
+  async 8(browser, base) {
+    const h = await open(browser, base, { start: '#/trang-chu' }), { page, srv } = h, f = F(page);
+    const hash = () => new URL(page.url()).hash, settle = () => page.waitForTimeout(500);
+    const toGuests = async () => { await page.getByRole('button', { name: 'Khách mời', exact: true }).last().click(); await page.getByText('Cô Ba Lan').first().waitFor({ state: 'visible', timeout: 20000 }); await settle(); };
+    const none = async (tag) => { await settle(); if (await shown(EDIT(page)) || await shown(CONF(page))) stop(`${tag}: hộp còn mở hoặc mở lại`); if (hash() !== '#/khach-moi') stop(`${tag}: phải ở màn Khách mời (đang ở ${hash()})`); };
+    const oneBack = async (tag) => { await page.goBack(); await settle(); if (hash() !== '#/trang-chu') stop(`${tag}: một lần Back phải về Trang chủ (đang ở ${hash()}), còn bước lịch sử chết`); };
+    const back = async () => { await page.goBack(); await settle(); };
+    const fwd = async () => { await page.goForward(); await settle(); };
+    const cases = {
+      'tải lại khi mở hộp sửa': async () => { await openEdit(page, 'Cô Ba Lan'); await settle(); await page.reload(); await page.getByText('Cô Ba Lan').first().waitFor({ state: 'visible', timeout: 20000 }); },
+      'tải lại khi mở hộp hỏi lại': async () => { await openEdit(page, 'Cô Ba Lan'); await openConfirm(page); await settle(); await page.reload(); await page.getByText('Cô Ba Lan').first().waitFor({ state: 'visible', timeout: 20000 }); },
+      'Back đóng hộp rồi Forward': async () => { await openEdit(page, 'Cô Ba Lan'); await settle(); await back(); await none('Back đóng hộp'); await fwd(); },
+      'đóng bằng Huỷ rồi Forward': async () => { await openEdit(page, 'Cô Ba Lan'); await btn(EDIT(page), 'Huỷ').click(); await settle(); await fwd(); },
+      'Back hai lần từ hộp hỏi lại rồi Forward hai lần': async () => { await openEdit(page, 'Cô Ba Lan'); await openConfirm(page); await settle(); await back(); await back(); await none('Back hai lần'); await fwd(); await none('Forward 1'); await fwd(); },
+      'lưu xong': async () => { await openEdit(page, 'Cô Ba Lan'); await f.role.fill('Bạn thân'); await btn(EDIT(page), 'Lưu').click(); await gone(EDIT(page)); },
+      'xoá xong': async () => { await openEdit(page, 'Chú Sáu Phát'); await openConfirm(page); await btn(CONF(page), 'Xoá').click(); await gone(EDIT(page)); },
+    };
+    try {
+      for (const [name, run] of Object.entries(cases)) {
+        await toGuests(); await run(); await none(name); await oneBack(name);
+      }
+      if (writes(srv, 'DELETE').length !== 1 || writes(srv, 'PATCH').length !== 1) bad(`tải lại/Back/Forward làm gửi thêm lần ghi (PATCH ${writes(srv, 'PATCH').length}, DELETE ${writes(srv, 'DELETE').length}; phải 1 và 1)`);
+    } finally { await h.ctx.close(); }
+  },
 };
 
 (async () => {
-  if (!CASES[ONLY]) { console.log('FAIL thiếu --only 1..6'); process.exit(2); }
+  if (!CASES[ONLY]) { console.log('FAIL thiếu --only 1..8'); process.exit(2); }
   const dev = await startViteDev({ repo: REPO, files: { '__t318.html': HTML, '__t318.jsx': JSX } }).catch((e) => { console.log('FAIL không dựng được vite: ' + e.message); process.exit(2); });
   const browser = await loadPlaywright().chromium.launch();
   try { await CASES[ONLY](browser, dev.url); }
