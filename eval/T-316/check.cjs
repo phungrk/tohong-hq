@@ -22,7 +22,7 @@ const CUSTOM = 'c1700000000000';
 
 /* ═══ CHỜ CAPU (inbox/capu/T-316-muc-con-va-tien-mung.md). Capu trả lời thì CHỈ sửa khối hằng số này (và dòng tương ứng trong spec). ═══ */
 // Câu 1, spec H2 "Luật L": Dự toán mới khi tiền mục con tự nhập đổi từ sCu sang sMoi. 'B' = mặc định tạm.
-const LUAT_MUC_CON = 'B';
+const LUAT_MUC_CON = 'A';
 // Câu 2, spec H5.
 const TY_LE_TOI = 0.75, MUC_LON = 1, MUC_KHAC = 0.5;
 const TP_LON = ['TP.HCM', 'TP HCM', 'HCM', 'Hồ Chí Minh', 'TP. Hồ Chí Minh', 'TP Hồ Chí Minh', 'Thành phố Hồ Chí Minh', 'Sài Gòn', 'Hà Nội'];
