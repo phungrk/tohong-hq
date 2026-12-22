@@ -271,7 +271,21 @@ const RUN = {
       else if (r.over.some((o) => o.svg || r.win.some((w) => w.bg === o.bg || w.color === o.color))) bad('bảng so sánh: ô "Vượt dự toán" mang dấu/màu của ô cao nhất');
       await h.ctx.close();
     }
-    {   // M1 dải "PHÙ HỢP NHẤT" sang nơi vừa đầu tiên; "chỉ có Đến Ytr" (Y > dự toán) không phải vượt
+    {   // M1: hạng 1 vượt, hạng sau vừa -> dải "PHÙ HỢP NHẤT" sang nơi vừa đầu tiên (xe hoa 4tr: Saigon Limo 4,3tr hạng trên, các nơi 3tr-8tr phía sau)
+      const { h, seen } = await world(browser, base, { alloc: { transport: 4 } });
+      const list = await showList(h, 'transport', seen); const names = listNames(seen); const firstFit = names.find((n) => !(low(seen[n]) > 4));
+      if (!(low(seen[names[0]]) > 4) || !firstFit) stop('ca dải: hạng 1 phải vượt và có nơi vừa phía sau');
+      const bands = list.match(BAND) || [];
+      if (bands.length !== 1 || !new RegExp('phù hợp nhất\\s+' + esc(firstFit), 'i').test(list)) bad(`dải "PHÙ HỢP NHẤT" phải đúng một, ở ${firstFit} (nơi vừa đầu tiên), thấy ${bands.length} dải`);
+      await h.ctx.close();
+    }
+    {   // không nơi nào đang hiện vừa dự toán (nơi vừa nằm ngoài danh sách) -> không có dải
+      const { h, seen } = await world(browser, base, { alloc: { makeup: 1.2 } });
+      const list = await showList(h, 'makeup', seen); if (listNames(seen).some((n) => !(low(seen[n]) > 1.2))) stop('ca không dải: danh sách đầu có nơi vừa');
+      if ((list.match(BAND) || []).length) bad('mọi nơi đang hiện đều vượt: không được có dải "PHÙ HỢP NHẤT"');
+      await h.ctx.close();
+    }
+    {   // "chỉ có Đến Ytr" (Y > dự toán) không phải vượt
       const { GENERATED_VENDOR_POOL: pool } = await import(require('url').pathToFileURL(require('path').join(BACK, 'lib/vendorPool.generated.js')).href);
       const W0 = await L.world(BACK, { guests: GUESTS }); await W0.putBudget((c) => { c.find((x) => x.id === 'photography').allocated_tr = 4.5; });
       const before = await match(W0, 'photography', '&limit=5'); const t = before.find((v, i) => i > 0 && isEst(v) && v.priceMin > 4.5); if (!t) stop('không có vendor ước tính để thử "Đến Ytr"');
@@ -283,10 +297,6 @@ const RUN = {
           const list = await showList(h, 'photography', seen); const names = listNames(seen);
           if (!names.includes(t.name) || low(seen[t.name]) != null) stop('vendor "Đến 7tr" không nằm trong danh sách đầu');
           const w = rowOf(list, t.name, names); if (!w.includes('Đến 7tr') || !fits(w)) bad(`${t.name} chỉ có "Đến 7tr", dự toán 4,5tr: không coi là vượt, phải giữ % và nhãn (đọc: ${(w || '').slice(0, 90)})`);
-          const firstFit = names.find((n) => !(low(seen[n]) > 4.5));
-          if (!(low(seen[names[0]]) > 4.5) || !firstFit) stop('ca dải: hạng 1 phải vượt và có nơi vừa phía sau');
-          const bands = list.match(BAND) || [];
-          if (bands.length !== 1 || !new RegExp('phù hợp nhất\\s+' + esc(firstFit), 'i').test(list)) bad(`dải "PHÙ HỢP NHẤT" phải đúng một, ở ${firstFit} (nơi vừa đầu tiên), thấy ${bands.length} dải`);
           await h.ctx.close();
         } finally { item.priceMax = keepMax; }
       } finally { item.priceMin = keep; }
