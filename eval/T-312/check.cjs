@@ -14,6 +14,7 @@ const fails = []; const bad = (m) => { if (!fails.includes(m)) fails.push(m); };
 const stop = (m) => { throw Object.assign(new Error(m), { setup: true }); };
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const GUESTS = [{ side: 'trai', status: 'yes', count: 10 }];
+const OVER = /vượt dự toán/i;   // CSS có thể viết hoa (innerText đổi theo)
 const wait = (h, ms) => h.page.waitForTimeout(ms);
 const isEst = (v) => v.price_basis === 'estimate_category' || v.price_basis === 'estimate_default';
 const low = (v) => (v.priceMin == null || v.priceMin === '' ? null : Number(v.priceMin));
@@ -187,21 +188,21 @@ const RUN = {
       if (/sát nhu cầu/i.test(rest)) bad(`${cat} ${B}tr: còn đoạn tóm tắt "… lựa chọn sát nhu cầu nhất …"`);
       const names = listNames(seen); if (!names.length) stop(`${cat}: back không trả vendor`);
       for (const n of names) { const w = rowOf(list, n, names); if (w == null) { bad(`${cat} ${B}tr: danh sách không còn ${n} để tham khảo`); continue; }
-        if (!w.includes('Vượt dự toán')) bad(`${cat} ${B}tr: hàng ${n} thiếu "Vượt dự toán" (đọc: ${w.slice(0, 80)})`); if (/\d\s*%/.test(w)) bad(`${cat} ${B}tr: hàng ${n} còn điểm %`); }
-      const d = await openDetail(h, names[0]); const dd = between(d, d.slice(0, 1), 'GIỚI THIỆU') || d;
-      if (!dd.includes('Vượt dự toán')) bad(`${cat} ${B}tr: chi tiết thiếu "Vượt dự toán"`);
+        if (!OVER.test(w)) bad(`${cat} ${B}tr: hàng ${n} thiếu "Vượt dự toán" (đọc: ${w.slice(0, 80)})`); if (/\d\s*%/.test(w)) bad(`${cat} ${B}tr: hàng ${n} còn điểm %`); }
+      const d = await openDetail(h, names[0]); const dd = d.split('GIỚI THIỆU')[0];
+      if (!OVER.test(dd)) bad(`${cat} ${B}tr: chi tiết thiếu "Vượt dự toán"`);
       if (/phù hợp/i.test(dd)) bad(`${cat} ${B}tr: chi tiết còn chữ "phù hợp" (đọc: ${/.{0,50}phù hợp.{0,20}/i.exec(dd)[0].replace(/\s+/g, ' ')})`);
       if (cat === 'transport') {
-        const pk = await openPicker(h); if (/\d\s*%/.test(pk) || /phù hợp/i.test(pk) || !pk.includes('Vượt dự toán')) bad('thẻ chọn so sánh: vendor vượt dự toán phải ghi "Vượt dự toán", không %, không chữ "phù hợp"');
+        const pk = await openPicker(h); if (/\d\s*%/.test(pk) || /phù hợp/i.test(pk) || !OVER.test(pk)) bad('thẻ chọn so sánh: vendor vượt dự toán phải ghi "Vượt dự toán", không %, không chữ "phù hợp"');
         const tb = await compare(h, [names[1], names[2]]);
-        if ((tb.match(/Vượt dự toán/g) || []).length < 3) bad('bảng so sánh: mỗi cột vendor vượt dự toán phải ghi "Vượt dự toán"');
+        if ((tb.match(/vượt dự toán/gi) || []).length < 3) bad('bảng so sánh: mỗi cột vendor vượt dự toán phải ghi "Vượt dự toán"');
         if (/phù hợp/i.test(tb) || /\d\s*%/.test(tb)) bad(`bảng so sánh: còn chữ "phù hợp" hoặc điểm % (đọc: ${(/.{0,40}(phù hợp|\d\s*%).{0,30}/i.exec(tb) || [''])[0].replace(/\s+/g, ' ')})`);
       }
       await h.ctx.close();
     }
   },
   async 5(browser, base) {
-    const fits = (w) => /\d\s*%/.test(w) && /phù hợp/i.test(w) && !w.includes('Vượt dự toán');
+    const fits = (w) => /\d\s*%/.test(w) && /phù hợp/i.test(w) && !OVER.test(w);
     for (const [cat, B] of [['transport', 3], ['makeup', 1.2], ['photography', 6]]) {
       const { W, h, seen } = await world(browser, base, { alloc: { [cat]: B } });
       const all = await allOf(W, cat); if (!all.some((v) => low(v) != null && low(v) <= B)) stop(`${cat}: không còn vendor nào vừa ${B}tr`);
@@ -209,7 +210,7 @@ const RUN = {
       if (/Chưa tìm thấy vendor phù hợp/.test(list)) bad(`${cat} ${B}tr: vẫn có vendor giá từ ≤ ${B}tr mà lại báo "Chưa tìm thấy vendor phù hợp"`);
       let over = 0;
       for (const n of names) { const w = rowOf(list, n, names); if (w == null) { bad(`danh sách không có ${n}`); continue; } const o = low(seen[n]) != null && low(seen[n]) > B; if (o) over++;
-        if (o && (!w.includes('Vượt dự toán') || /\d\s*%/.test(w) || /phù hợp/i.test(w))) bad(`${cat} ${B}tr: ${n} (giá từ ${fmt(low(seen[n]))}tr) phải ghi "Vượt dự toán", không %, không "phù hợp" (đọc: ${w.slice(0, 90)})`);
+        if (o && (!OVER.test(w) || /\d\s*%/.test(w) || /phù hợp/i.test(w))) bad(`${cat} ${B}tr: ${n} (giá từ ${fmt(low(seen[n]))}tr) phải ghi "Vượt dự toán", không %, không "phù hợp" (đọc: ${w.slice(0, 90)})`);
         if (!o && !fits(w)) bad(`${cat} ${B}tr: ${n} (giá từ ${fmt(low(seen[n]) ?? 0)}tr, vừa dự toán) phải giữ điểm % và nhãn phù hợp (đọc: ${w.slice(0, 90)})`); }
       if (cat !== 'transport' && !over) stop(`${cat} ${B}tr: danh sách đầu không có vendor vượt để thử`);
       if (cat === 'transport' && names.every((n) => low(seen[n]) > B)) stop('transport 3tr: danh sách đầu không có vendor vừa');
