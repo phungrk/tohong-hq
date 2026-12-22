@@ -74,7 +74,8 @@ const save = async (h, name) => {
   const ok = await h.page.evaluate(() => { const bs = [...document.querySelectorAll('button')].filter((b) => (b.innerText || '').trim() === 'Lưu' && b.offsetParent !== null); const b = bs[bs.length - 1]; if (b) { b.click(); return true; } return false; });
   if (!ok) stop('không lưu được ' + name); await wait(h, 700);
 };
-const catScreen = async (h, cat) => { await h.page.reload(); await L.waitText(h.page, /ngày nữa/); await L.goto(h.page, 'ngan-sach/' + cat); await L.waitText(h.page, /Mục con/i); await wait(h, 1500); const t = await L.text(h.page); return t.slice(0, t.indexOf('\nKhách mời\n') > 0 ? t.indexOf('\nKhách mời\n') : undefined); };
+const reload = async (h) => { for (let i = 0; i < 3; i++) { try { await h.page.reload(); break; } catch { await wait(h, 800); } } if (!(await L.waitText(h.page, /ngày nữa|Mục con/i, 10000))) stop('tải lại trang không lên'); };
+const catScreen = async (h, cat) => { await reload(h); await L.goto(h.page, 'ngan-sach/' + cat); await L.waitText(h.page, /Mục con/i); await wait(h, 1500); const t = await L.text(h.page); return t.slice(0, t.indexOf('\nKhách mời\n') > 0 ? t.indexOf('\nKhách mời\n') : undefined); };
 async function sheet(h, name) {
   if (!(await domClick(h.page, new RegExp('^' + esc(name)), 'button'))) stop('không mở được sheet của ' + name);
   await wait(h, 1200); const t = await L.text(h.page); const i = t.indexOf('Thêm mục con'), j = t.indexOf('Nhờ Tơ Hồng kết nối', i);
@@ -87,8 +88,14 @@ function pick(vendors) {
 
 // Làm nóng vite dev: lần tải đầu có thể tự nạp lại trang (tối ưu thư viện), làm mất khung chat giữa chừng.
 async function warmUp(browser, base) {
-  const W = await L.world(BACK, { guests: GUESTS }); const h = await L.open(browser, base, W);
-  try { await L.waitText(h.page, /ngày nữa/); await openList(h, 'photography'); await wait(h, 5000); } catch { /* chỉ làm nóng */ } finally { await h.ctx.close(); }
+  for (let i = 0; i < 2; i++) {   // hai lượt: lượt đầu để vite tối ưu xong mọi thư viện nạp muộn, lượt hai xác nhận
+    const W = await L.world(BACK, { guests: GUESTS }); const h = await L.open(browser, base, W);
+    try {
+      await L.waitText(h.page, /ngày nữa/); await openList(h, 'photography'); await wait(h, 3000);
+      await domClick(h.page, /^PEGASUS STUDIO/); await wait(h, 2000); await domClick(h.page, /^So sánh$/, 'button'); await wait(h, 1500);
+      await L.goto(h.page, 'ngan-sach/photography'); await wait(h, 2000);
+    } catch { /* chỉ làm nóng */ } finally { await h.ctx.close(); }
+  }
 }
 
 const RUN = {
@@ -97,7 +104,7 @@ const RUN = {
     const W0 = await L.world(BACK, { guests: GUESTS }); const mk = (await match(W0, 'makeup', '&limit=5')).map(rec);
     const uniq = mk.filter((v) => isEst(v) && mk.filter((x) => x.name === v.name).length === 1); if (uniq.length < 3) stop('5 vendor trang điểm đầu không đủ 3 ước tính khác tên');
     const ovr = { [uniq[1].name]: { priceMin: null, priceMax: null }, [uniq[2].name]: { priceMin: null, priceMax: 7 } };
-    const { h, seen } = await world(browser, base, { ovr });
+    const { h, seen } = await world(browser, base, { ovr, alloc: { venue: 200 } });
     let list = await showList(h, 'photography', seen); const names = listNames(seen);
     const { est, solid } = pick(names.map((n) => seen[n])); if (!est.length || !solid.length) stop('5 vendor chụp ảnh đầu không đủ hai loại giá');
     for (const n of names) { const w = rowOf(list, n, names); if (w == null) bad(`danh sách không có ${n}`); else checkPrice(w, 'photography', seen[n], 'danh sách chụp ảnh'); }
@@ -210,7 +217,7 @@ const RUN = {
 (async () => {
   if (!RUN[ONLY]) { console.log('FAIL thiếu --only 1..5'); process.exit(2); }
   await L.run(REPO, async (browser, base) => {
-    try { await warmUp(browser, base); await RUN[ONLY](browser, base); } catch (e) { if (e.setup && !fails.length) { console.log('FAIL (không chạy được) ' + e.message); process.exit(2); } bad('lỗi chạy: ' + String(e.message).split('\n')[0]); }
+    try { await warmUp(browser, base); await RUN[ONLY](browser, base); } catch (e) { if (e.setup && !fails.length) { console.log('FAIL (không chạy được) ' + e.message); process.exit(2); } if (process.env.T312_DEBUG) console.log(e.stack); bad('lỗi chạy: ' + String(e.message).split('\n')[0]); }
   });
   if (fails.length) { console.log('FAIL ' + fails.join(' | ')); process.exit(1); }
   console.log('PASS'); process.exit(0);
