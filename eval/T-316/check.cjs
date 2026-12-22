@@ -2,8 +2,16 @@
 // T-316 eval tầng 1. Dùng: node eval/T-316/check.cjs --repo <tohong-front> --back <tohong-back> --only <1..5>   (in PASS hoặc FAIL <lý do>; thoát 0/1; 2 = không chạy được)
 // Thế giới của T-285 (eval/T-285/lib.cjs): vite dev của front + Chromium + code THẬT của back (worker.fetch + R2 giả). Không mạng ngoài.
 // Chỉ đo chữ người dùng thấy, thao tác người dùng làm được và dữ liệu GET /budget. Spec: products/T-316-sua-ngan-sach-uat3.md
+// Eval 2 tìm ô tiền mục con theo inputmode="numeric" và nút xoá mục con theo title "Bỏ" (giao diện sẵn có).
 // 1 = đổi tên hạng mục; 2 = tiền mục con; 3 = xoá hạng mục có hỏi; 4 = Tuần trăng mật lên rồi về; 5 = Tiền mừng dự kiến
 const L = require('../T-285/lib.cjs');
+const T287 = require('../T-287/lib.cjs');
+const fs = require('fs'), path = require('path'), cp = require('child_process'), { createRequire } = require('module');
+const { startViteDev } = require('../_lib/vite_dev.cjs');
+function loadPlaywright(REPO) {
+  for (const t of [process.env.PLAYWRIGHT_PATH, path.join(REPO, 'node_modules/playwright'), '/opt/node-tools/node_modules/playwright', 'playwright'].filter(Boolean)) { try { return createRequire(path.join(REPO, 'x.js'))(t); } catch { /* tiếp */ } }
+  console.log('FAIL không tìm thấy playwright'); process.exit(2);
+}
 const a = process.argv.slice(2), arg = n => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : null; };
 const REPO = arg('--repo') || process.env.TOHONG_FRONT_REPO || '/home/user/tohong-front';
 const BACK = arg('--back') || process.env.TOHONG_BACK_REPO || '/home/user/tohong-back';
@@ -11,6 +19,29 @@ const ONLY = Number(arg('--only'));
 const fails = []; const bad = (m) => { if (fails.length < 14) fails.push(m); };
 const num = (s) => Number(String(s).replace(/\./g, '').replace(',', '.'));
 const CUSTOM = 'c1700000000000';
+
+/* ═══ CHỜ CAPU (inbox/capu/T-316-muc-con-va-tien-mung.md). Capu trả lời thì CHỈ sửa khối hằng số này (và dòng tương ứng trong spec). ═══ */
+// Câu 1, spec H2 "Luật L": Dự toán mới khi tiền mục con tự nhập đổi từ sCu sang sMoi. 'B' = mặc định tạm.
+const LUAT_MUC_CON = 'B';
+// Câu 2, spec H5.
+const TY_LE_TOI = 0.75, MUC_LON = 1, MUC_KHAC = 0.5;
+const TP_LON = ['TP.HCM', 'TP HCM', 'HCM', 'Hồ Chí Minh', 'TP. Hồ Chí Minh', 'TP Hồ Chí Minh', 'Thành phố Hồ Chí Minh', 'Sài Gòn', 'Hà Nội'];
+/* ═══ hết khối chờ Capu ═══ */
+const LUAT = { A: (cu, sCu, sMoi) => Math.max(sMoi, cu + (sMoi - sCu)), B: (cu, sCu, sMoi) => Math.max(cu, sMoi) }[LUAT_MUC_CON];
+const mungKyVong = (guests, city) => Math.floor(guests * TY_LE_TOI * (TP_LON.some((c) => c.toLowerCase() === String(city).trim().toLowerCase()) ? MUC_LON : MUC_KHAC) + 0.5 + 1e-9);
+/** Mô hình một hạng mục theo spec H2: d = Dự toán, mau = "Ban đầu", items = tiền các mục con tự nhập. */
+function moHinh(mau) {
+  const m = { d: mau, mau, items: [] };
+  const S = () => m.items.reduce((a, b) => a + b, 0);
+  const doiTien = (next) => { const cu = S(); m.items = next; if (S() !== cu) m.d = LUAT(m.d, cu, S()); };
+  m.them = (v) => doiTien([...m.items, v]);
+  m.sua = (i, v) => doiTien(m.items.map((x, k) => (k === i ? v : x)));
+  m.xoa = (i) => doiTien(m.items.filter((_, k) => k !== i));
+  m.keoVe0 = () => { m.d = S(); };
+  m.reset = () => { m.d = Math.max(m.mau, S()); };
+  m.resetTat = () => m.d === Math.max(m.mau, S());
+  return m;
+}
 
 async function boot(browser, base, { budget = 300, guests = 200, city = 'TP.HCM', setup } = {}) {
   const W = await L.world(BACK, { noBudget: true, budget, guests: [] });
@@ -99,49 +130,49 @@ async function slider(page, keys) { const s = page.getByRole('slider', { name: '
 const reset = async (page) => { await page.getByRole('button', { name: /Reset/ }).click(); await page.waitForTimeout(1300); };
 const resetDisabled = (page) => page.getByRole('button', { name: /Reset/ }).isDisabled();
 async function c2(browser, base) {
+  // T=300: Chụp ảnh "Ban đầu" 30. Kỳ vọng tính từ mô hình ở đầu file, không viết cứng.
   let s = await boot(browser, base);
   try {
-    const { W, page } = s;   // T=300: Chụp ảnh 30
-    await openCat(page, 'photography');
-    await addItem(page, 'Album', 5);
-    await expectState('thêm mục con 5', W, page, 'photography', 35, 305);
-    await openCat(page, 'photography'); await setItemAmount(page, 0, 99999);
-    await expectState('sửa mục con thành 99999', W, page, 'photography', 100029, 100299);
-    await openCat(page, 'photography'); await setItemAmount(page, 0, 5);
-    await expectState('sửa mục con về 5', W, page, 'photography', 35, 305);
-    await openCat(page, 'photography'); await addItem(page, 'Flycam', 7);
-    await expectState('thêm mục con thứ hai 7', W, page, 'photography', 42, 312);
-    await openCat(page, 'photography'); await slider(page, ['Home']);
-    await expectState('kéo thanh về 0 khi mục con là 12', W, page, 'photography', 12, 282);
-    await openCat(page, 'photography'); await reset(page);
-    await expectState('Reset (Ban đầu 30 > mục con 12)', W, page, 'photography', 30, 300);
-    await openCat(page, 'photography');
-    if (!(await resetDisabled(page))) bad('sau Reset nút Reset phải tắt');
-    await page.getByTitle('Bỏ').nth(1).click(); await page.waitForTimeout(1300);
-    await expectState('xoá mục con 7', W, page, 'photography', 23, 293);
-    await openCat(page, 'photography'); await setItemAmount(page, 0, 40);
-    await expectState('sửa mục con 5 thành 40', W, page, 'photography', 58, 328);
-    await openCat(page, 'photography'); await reset(page);
-    await expectState('Reset khi mục con 40 > Ban đầu 30', W, page, 'photography', 40, 310);
-    await openCat(page, 'photography');
-    if (!(await resetDisabled(page))) bad('mục con 40 > Ban đầu 30, Dự toán 40: nút Reset phải tắt');
+    const { W, page } = s;
+    const m = moHinh(30);
+    const buoc = async (label, act, apply) => { await openCat(page, 'photography'); await act(); apply(); await expectState(label, W, page, 'photography', m.d, 270 + m.d); };
+    const resetOff = async (label) => { await openCat(page, 'photography'); if ((await resetDisabled(page)) !== m.resetTat()) bad(`${label}: nút Reset phải ${m.resetTat() ? 'tắt' : 'bật'}`); };
+    // chia 30tr thành 3 x 10tr (ví dụ của Decision Request), rồi thêm cho vượt
+    for (const i of [1, 2, 3]) await buoc(`chia 30tr: mục con ${i} x 10`, () => addItem(page, 'Phần ' + i, 10), () => m.them(10));
+    await buoc('mục con thứ tư 5', () => addItem(page, 'Album', 5), () => m.them(5));
+    await buoc('sửa mục con thành 99999', () => setItemAmount(page, 3, 99999), () => m.sua(3, 99999));
+    await buoc('sửa mục con về 5', () => setItemAmount(page, 3, 5), () => m.sua(3, 5));
+    await buoc('kéo thanh về 0', () => slider(page, ['Home']), () => m.keoVe0());
+    await buoc('Reset khi tổng mục con 35 > Ban đầu 30', () => reset(page), () => m.reset());
+    await resetOff('sau Reset');
+    // nút "Bỏ" và ô số của mục con là giao diện sẵn có
+    await buoc('xoá mục con thứ tư', async () => { await page.getByTitle('Bỏ').nth(3).click(); await page.waitForTimeout(1300); }, () => m.xoa(3));
+    await buoc('xoá mục con thứ ba', async () => { await page.getByTitle('Bỏ').nth(2).click(); await page.waitForTimeout(1300); }, () => m.xoa(2));
+    await buoc('kéo thanh về 0 khi mục con 20', () => slider(page, ['Home']), () => m.keoVe0());
+    await buoc('Reset khi mục con 20 < Ban đầu 30', () => reset(page), () => m.reset());
+    await buoc('sửa mục con 10 thành 40', () => setItemAmount(page, 0, 40), () => m.sua(0, 40));
+    await resetOff('sau sửa 40');
     await page.reload(); await L.waitText(page, /Thêm mục con/iu);
-    await expectState('sau tải lại', W, page, 'photography', 40, 310);
+    await expectState('sau tải lại', W, page, 'photography', m.d, 270 + m.d);
     await page.goto(base + '/__t285-authed.html#/trang-chu'); await page.reload();
     const home = await L.waitText(page, /ngày nữa/);
     const tile = (await L.tiles(page))['Ngân sách'] || '';
-    if (!home || !/Vượt\s*10\s*tr/iu.test(tile)) bad(`Trang chủ: ô Ngân sách phải ghi "Vượt 10tr", thấy "${tile}"`);
+    const vuot = m.d - 30;
+    const re = vuot > 0 ? new RegExp(`Vượt\\s*${vuot}\\s*tr`, 'iu') : /Cân đối/iu;
+    if (!home || !re.test(tile)) bad(`Trang chủ: ô Ngân sách phải ghi "${vuot > 0 ? 'Vượt ' + vuot + 'tr' : 'Cân đối'}", thấy "${tile}"`);
   } finally { await s.ctx.close(); }
-  // khoản vendor không cộng thêm; Tuần trăng mật: mục con cộng vào tổng, không rút Dự phòng
+  // khoản vendor không làm đổi Dự toán; Tuần trăng mật: mục con không rút Dự phòng
   s = await boot(browser, base, { setup: async (W) => { await W.putBudget(); await W.confirmVendor('photography'); } });
   try {
     const { W, page } = s;
     await openCat(page, 'photography'); await setItemAmount(page, 0, 50);
     await expectState('sửa số khoản vendor', W, page, 'photography', 30, 300);
-    await openCat(page, 'photography'); await addItem(page, 'Album', 5);
-    await expectState('mục con cạnh khoản vendor', W, page, 'photography', 35, 305);
-    await openCat(page, 'honeymoon'); await addItem(page, 'Vé máy bay', 10);
-    await expectState('mục con ở Tuần trăng mật', W, page, 'honeymoon', 10, 315);
+    const m = moHinh(30);
+    await openCat(page, 'photography'); await addItem(page, 'Album', 45); m.them(45);
+    await expectState('mục con 45 cạnh khoản vendor 50', W, page, 'photography', m.d, 270 + m.d);
+    const h = moHinh(0);
+    await openCat(page, 'honeymoon'); await addItem(page, 'Vé máy bay', 10); h.them(10);
+    await expectState('mục con ở Tuần trăng mật', W, page, 'honeymoon', h.d, 270 + m.d + h.d);
     if ((await alloc(W, 'reserve')) !== 18) bad(`mục con ở Tuần trăng mật không được rút Dự phòng (thấy ${await alloc(W, 'reserve')}, phải 18)`);
   } finally { await s.ctx.close(); }
 }
@@ -204,9 +235,57 @@ async function c4(browser, base) {
   } finally { await s.ctx.close(); }
 }
 
+/* c) đăng xuất: N thuộc cặp đôi đang dùng và mất khi đăng xuất. Khung đăng nhập thật của app, Clerk giả của T-287, hai máy chủ giả (tài khoản / khách). */
+const FAKE_CLERK = /const FAKE_CLERK = `([\s\S]*?)\n`;/.exec(fs.readFileSync(path.join(__dirname, '../T-287/lib.cjs'), 'utf8'))[1];
+const AUTH_FILES = {
+  '__t316-auth.html': '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script type="module" src="/__t316-auth.jsx"></script></body></html>',
+  '__t316-auth.jsx': "import React, { StrictMode } from 'react';\nimport { createRoot } from 'react-dom/client';\nwindow.__React = React;\nimport '/src/index.css';\nconst { AuthGate } = await import('/src/AuthGate.jsx');\ncreateRoot(document.getElementById('root')).render(<StrictMode><AuthGate /></StrictMode>);\n",
+};
+async function c4SignOut() {
+  const dev = await startViteDev({ repo: REPO, files: AUTH_FILES });
+  const browser = await loadPlaywright(REPO).chromium.launch();
+  try {
+    const mk = async () => {
+      const W = await L.world(BACK, { noBudget: true, budget: 300, guests: [] });
+      await W.call('PATCH', `/api/couples/${W.cid}`, { couple: { city: 'TP.HCM' }, budget: 300, guest_count: 200 });
+      return W;
+    };
+    const A = await mk(), G = await mk();
+    if (A.cid === G.cid) throw new Error('hai cặp đôi giả trùng id');
+    await G.putBudget((cats) => { cats.find((c) => c.id === 'honeymoon').allocated_tr = 100; cats.find((c) => c.id === 'reserve').allocated_tr = 0; });
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh', locale: 'vi-VN' });
+    const page = await ctx.newPage(); page.setDefaultTimeout(8000);
+    await ctx.addInitScript((fixed) => { window.__fcCfg = { mode: 'spa', startUser: 'user_A' }; const Real = Date, off = fixed - Real.now(); class FDate extends Real { constructor(...x) { if (x.length === 0) super(Real.now() + off); else super(...x); } static now() { return Real.now() + off; } } window.Date = FDate; }, L.CLOCK_VN_0200);
+    await ctx.route('**/*', (route) => {
+      const req = route.request(), u = new URL(req.url());
+      if (/clerk_clerk-react|@clerk\/clerk-react/.test(u.pathname)) return route.fulfill({ status: 200, headers: { 'content-type': 'text/javascript', 'cache-control': 'no-store' }, body: FAKE_CLERK });
+      if (u.pathname.startsWith('/api/') && u.origin !== dev.url) return (/^Bearer clerk_/.test(req.headers().authorization || '') ? A : G).handle(route);
+      return (u.origin === dev.url || req.url().startsWith('data:') || req.url().startsWith('blob:')) ? route.continue() : route.abort();
+    });
+    await page.goto(`${dev.url}/__t316-auth.html`);
+    if (!(await L.waitText(page, /ngày nữa/, 10000))) throw new Error('đăng nhập giả: Trang chủ không hiện');
+    await openCat(page, 'honeymoon'); await slider(page, UP150);
+    await hm('c tài khoản lên 150', A, page, 150, 0, 432);
+    await openTab(page);
+    if (!(await T287.showLogout(page))) throw new Error('không thấy nút Đăng xuất');
+    await T287.LOGOUT(page).first().click(); await T287.CONFIRM(page).first().click(); await page.waitForTimeout(2500);
+    if (await page.evaluate(() => window.__fakeClerk.signedIn)) throw new Error('đăng xuất giả không xong');
+    // khách mới trên cùng máy: N = 0, nên giảm 100 thì trả đủ 100 về Dự phòng
+    await page.reload(); await L.waitText(page, /ngày nữa/, 10000);
+    await openCat(page, 'honeymoon'); await slider(page, ['Home']);
+    await hm('c đăng xuất rồi vào bằng khách mới (N phải là 0)', G, page, 0, 100, 300);
+    // cùng tài khoản đăng nhập lại: N đã bị xoá lúc đăng xuất
+    await page.evaluate(() => window.__fakeClerk.signIn('user_A')); await page.waitForTimeout(1500);
+    await page.reload(); await L.waitText(page, /ngày nữa/, 10000);
+    await openCat(page, 'honeymoon'); await slider(page, ['Home']);
+    await hm('c đăng nhập lại sau đăng xuất (N đã xoá)', A, page, 0, 150, 432);
+  } finally { await browser.close(); await dev.stop(); }
+}
+
 /* ── 5. tiền mừng ── */
 const MUNG = /Tiền mừng dự kiến\s*\n?\s*\+\s*([\d.,]+)\s*tr\s*→\s*thực\s*~\s*([\d.,]+)\s*tr/iu;
-async function mung(label, page, x, y) {
+async function mung(label, page, guests, city, total) {
+  const x = mungKyVong(guests, city), y = Math.max(0, total - x);
   await openTab(page);
   await until(page, async () => { const m = MUNG.exec(await L.text(page)); return !!m && num(m[1]) === x && num(m[2]) === y; }, 3000);
   const m = MUNG.exec(await L.text(page));
@@ -215,30 +294,30 @@ async function mung(label, page, x, y) {
 }
 async function c5(browser, base) {
   const cases = [
-    ['HCM 200 khách', { budget: 300, guests: 200, city: 'TP.HCM' }, 150, 150],
-    ['Hồ Chí Minh 100 khách', { budget: 300, guests: 100, city: 'Hồ Chí Minh' }, 75, 225],
-    ['Hà Nội 300 khách', { budget: 500, guests: 300, city: 'Hà Nội' }, 225, 275],
-    ['Đà Nẵng 200 khách', { budget: 300, guests: 200, city: 'Đà Nẵng' }, 75, 225],
-    ['Cần Thơ 101 khách (37,875 làm tròn 38)', { budget: 300, guests: 101, city: 'Cần Thơ' }, 38, 262],
-    ['mừng lớn hơn tổng', { budget: 200, guests: 500, city: 'TP.HCM' }, 375, 0],
-    ['số mừng cũ đã lưu 999 bị bỏ qua', { budget: 300, guests: 200, setup: async (W) => { const d = await W.getBudget(); await W.call('PUT', `/api/couples/${W.cid}/budget`, { categories: d.categories, total_tr: 300, guests: 200, mung_tr: 999 }); } }, 150, 150],
+    ['HCM 200 khách', 300, 200, 'TP.HCM'],
+    ['Hồ Chí Minh 100 khách', 300, 100, 'Hồ Chí Minh'],
+    ['sài gòn viết thường 100 khách', 300, 100, 'sài gòn'],
+    ['Hà Nội 300 khách', 500, 300, 'Hà Nội'],
+    ['Đà Nẵng 200 khách', 300, 200, 'Đà Nẵng'],
+    ['Cần Thơ 101 khách (làm tròn)', 300, 101, 'Cần Thơ'],
+    ['nhiều khách, ngân sách nhỏ (không âm)', 200, 500, 'TP.HCM'],
   ];
-  for (const [label, o, x, y] of cases) {
-    const s = await boot(browser, base, o);
-    try { await mung(label, s.page, x, y); } finally { await s.ctx.close(); }
+  for (const [label, budget, guests, city] of cases) {
+    const s = await boot(browser, base, { budget, guests, city });
+    try { await mung(label, s.page, guests, city, budget); } finally { await s.ctx.close(); }
   }
+  const old = await boot(browser, base, { setup: async (W) => { const d = await W.getBudget(); await W.call('PUT', `/api/couples/${W.cid}/budget`, { categories: d.categories, total_tr: 300, guests: 200, mung_tr: 999 }); } });
+  try { await mung('số mừng cũ đã lưu 999 bị bỏ qua', old.page, 200, 'TP.HCM', 300); } finally { await old.ctx.close(); }
   const s = await boot(browser, base);
   try {
     const { W, page } = s;
     await openCat(page, 'photography'); await slider(page, ['End']);   // Chụp ảnh 30 -> 300, tổng 570
-    await mung('tổng đổi', page, 150, 420);
+    await mung('tổng đổi', page, 200, 'TP.HCM', 570);
     await W.call('PATCH', `/api/couples/${W.cid}`, { guest_count: 100 });
     await page.reload(); await L.waitText(page, /Đã phân bổ|ngày nữa/iu);
-    await mung('số khách đổi còn 100', page, 75, 495);
+    await mung('số khách đổi còn 100', page, 100, 'TP.HCM', 570);
   } finally { await s.ctx.close(); }
   // chưa có số khách: không có dòng, không đoán
-  const W = await L.world(BACK, { noBudget: true, budget: 300, guests: [] });
-  const yaml = [...W.bucket.store?.keys?.() || []];
   const n = await boot(browser, base, { setup: dropGuests });
   try {
     await openTab(n.page);
@@ -263,6 +342,12 @@ async function dropGuests(W) {
     try { await fn(browser, url); }
     catch (e) { if (/strict mode|Timeout|intercepts/.test(e.message)) bad('thao tác không làm được: ' + e.message.split('\n')[0]); else throw e; }
   });
+  if (ONLY === 4) {
+    await c4SignOut().catch((e) => bad('ca đăng xuất không làm được: ' + e.message.split('\n')[0]));
+    // bể planner/front/auth không được gate chạy cho vùng budget: chạy INV-004 ở đây (sau khi đã đóng vite của eval này)
+    const r = cp.spawnSync('bash', [path.join(__dirname, '../invariants/planner/front/auth/inv-004-dang-xuat-sach-moi-ly-do.sh')], { encoding: 'utf8', env: { ...process.env, TOHONG_FRONT_REPO: REPO }, timeout: 300000 });
+    if (r.status !== 0) bad('auth INV-004 đỏ: ' + String(r.stdout || r.stderr).split('\n').filter((l) => /FAIL/.test(l)).join(' ').slice(0, 200));
+  }
   if (fails.length) { console.log('FAIL ' + fails.join(' | ')); process.exit(1); }
   console.log('PASS'); process.exit(0);
 })().catch(e => { console.log('FAIL (không chạy được) ' + e.message); process.exit(2); });
