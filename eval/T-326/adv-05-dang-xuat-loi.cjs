@@ -1,6 +1,6 @@
 // adv-05: đăng xuất lỗi (Clerk ném lỗi) đúng lúc một câu đang chờ server; sau đó đăng xuất lại thành công.
 // Mong đợi: không lộ chữ câu sau lần đăng xuất thành công (kể cả câu bị từ chối muộn), số yêu cầu chat không vượt số lần bấm.
-const L = require('./adv-lib.cjs');
+const L = require('./lib-adv.cjs');
 L.run('adv-05', async (nh) => {
   const h = await nh({ auth: { startUser: 'user_A', mode: 'spa', failOnce: true } });
   await L.holdTwo(h);

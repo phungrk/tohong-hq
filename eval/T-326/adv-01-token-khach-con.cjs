@@ -1,5 +1,5 @@
 // adv-01: khách gộp lỗi rồi đăng nhập, token khách còn trên máy. Câu của TÀI KHOẢN phải còn sau tải lại; câu của khách bỏ.
-const L = require('./adv-lib.cjs');
+const L = require('./lib-adv.cjs');
 L.run('adv-01', async (nh) => {
   const h = await nh({ auth: { startUser: null, mode: 'spa' }, claim: 500 });
   await h.ctx.addInitScript(() => { try { if (!localStorage.getItem('th_guest_token')) localStorage.setItem('th_guest_token', 'gtok-adv01'); } catch (e) {} });

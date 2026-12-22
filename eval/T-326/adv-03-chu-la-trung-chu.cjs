@@ -1,7 +1,7 @@
 // adv-03: chữ lạ (HTML/markdown/emoji, dài), gửi trùng chữ hai lần, chỉ dấu cách.
 // Mong đợi: hai câu riêng (spec "Gõ gửi hai lần là hai câu, kể cả trùng chữ"), hiện nguyên văn không chạy HTML,
 // gửi lại một câu thì câu kia vẫn giữ dấu; chỉ dấu cách thì không gửi, không giữ.
-const L = require('./adv-lib.cjs');
+const L = require('./lib-adv.cjs');
 const X = 'Tráp <img src=x onerror="window.__xss=1"> **đậm** 💍 ' + 'dài '.repeat(60).trim();
 L.run('adv-03', async (nh) => {
   const h = await nh(); await L.startOld(h);
