@@ -78,7 +78,7 @@ async function withApp(browser, base, opts, fn, { openOpts, before, writes = 0, 
   try {
     if (!(await homeReady(h.page))) { bad(`[${tag}] Trang chủ không hiện`); return; }
     await fn(h.page, W); await sleep(1200);
-    if (W.writes.length !== writes) bad(`[${tag}] có ${W.writes.length} lệnh ghi kế hoạch, chỉ được ${writes} (Trang chủ không được ghi kế hoạch)`);
+    if (W.writes.length !== writes) bad(`[${tag}] có ${W.writes.length} lệnh ghi kế hoạch, mong đúng ${writes} (Trang chủ không được ghi kế hoạch)`);
   } finally { await h.ctx.close(); }
 }
 /** Trang chủ ở trạng thái thông báo (dòng mời / lỗi): có tiêu đề "Sắp tới" và câu want, không có việc nào trong names. */
@@ -87,7 +87,7 @@ async function expectNotice(page, tag, want, names, ms = 6000) {
   if (!t) { bad(`[${tag}] Trang chủ không ghi "${want}"`); return false; }
   if (!/sắp tới/i.test(t)) bad(`[${tag}] thiếu tiêu đề "Sắp tới"`);
   for (const n of names) if (t.includes(n)) bad(`[${tag}] vẫn hiện việc "${n}"`);
-  if (/còn \d+ (tuần|ngày)(?! nữa)[^\n]*$/im.test(t.slice(t.search(/sắp tới/i)))) bad(`[${tag}] mục "Sắp tới" vẫn có chữ hạn`);
+  if (t.slice(Math.max(0, t.search(/sắp tới/i))).match(DUE)) bad(`[${tag}] mục "Sắp tới" vẫn có chữ hạn`);
   const other = want === INVITE ? ERR : INVITE; if (t.includes(other)) bad(`[${tag}] không được hiện "${other}"`);
   return true;
 }
