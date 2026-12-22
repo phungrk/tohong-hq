@@ -394,6 +394,25 @@ async function c5(browser, base) {
     if ((await ids(W, 'photography')).join() !== 'i1,i2' || (await ids(W, 'makeup')).length) bad(`"Thử lại" sau hai lần lỗi phải làm lại cả hai; máy chủ có [${await ids(W, 'photography')}] và [${await ids(W, 'makeup')}]`);
     if (await banner(page)) bad('sau "Thử lại" hai thao tác, câu báo còn đó');
   });
+  // lỗi ở hai hạng mục rồi thao tác mới ở một hạng mục: câu báo còn cho hạng mục kia, "Thử lại" chỉ làm lại thao tác của hạng mục kia
+  await failThen(browser, base, 'huỷ chốt A và M đều lỗi rồi chốt B', unCard, async ({ W, page, net }) => {
+    await openCat(page, 'makeup'); await card(page, M.name, 'chot'); await page.waitForTimeout(2000);
+    if (!(await hasSub(page, M.name))) bad(`lần lỗi thứ hai: khoản ${M.name} không hiện lại`);
+    net.mode = 'ok';
+    await openCat(page, 'photography'); await card(page, B.name, 'chot'); await net.settle();
+    const x = async () => (await ids(W, 'photography')).sort().join();
+    if ((await x()) !== 'i1,i2,vendor_vb') bad(`chốt B sau hai lần lỗi: máy chủ có [${await x()}], phải [i1,i2,vendor_vb]`);
+    if (!(await ids(W, 'makeup')).includes('vendor_vm')) bad('chốt B đã lén lưu thao tác lỗi của hạng mục khác');
+    if (!(await banner(page)) || !(await btn(page, RETRY).count())) { bad('chốt B làm mất câu báo hoặc "Thử lại" của hạng mục khác'); return; }
+    await btn(page, RETRY).click(); await net.settle();
+    for (const when of ['sau "Thử lại"', 'sau "Thử lại" và tải lại']) {
+      if (when.includes('tải lại')) await reload(page, 'photography');
+      if ((await x()) !== 'i1,i2,vendor_vb') bad(`${when}: hạng mục đã có thao tác mới bị "Thử lại" đổi, máy chủ có [${await x()}]`);
+      if ((await ids(W, 'makeup')).length) bad(`${when}: thao tác lỗi của hạng mục kia không được làm lại, máy chủ có [${await ids(W, 'makeup')}]`);
+      if (!(await hasSub(page, B.name)) || await hasSub(page, A.name)) bad(`${when}: màn Chụp ảnh sai khoản vendor`);
+      if (await banner(page)) bad(`${when}: câu báo còn đó`);
+    }
+  });
   // đang có số sửa tay chưa lưu: số đó được giữ, không có "Đóng", "Thử lại" lưu cả hai
   const s = await boot(browser, base);
   try {
