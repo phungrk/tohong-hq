@@ -171,13 +171,13 @@ const CASES = {
       });
       await ctx.route(`**/api/couples/${CID}/chat`, async (route) => {
         if (route.request().method() === 'OPTIONS') return route.fallback();
+        holdGet = true; // lần đọc danh sách kế tiếp = lần tải lại do hành động chat
         srv.guests.push({ id: 'ai1', name: 'Khách từ AI', side: 'trai', status: 'pending', count: 1, role: 'Bạn bè' });
         const ev = (e, d) => `event: ${e}\ndata: ${JSON.stringify(d)}\n\n`;
         route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'text/event-stream' }, body: ev('chunk', { text: 'Đã thêm khách.' }) + ev('action', { type: 'add_guest', success: true }) + ev('done', {}) }).catch(() => {});
       });
       try {
         await saveThenBack(page, srv, 'Cô Ba Lan', '5'); // 2 -> 5, PATCH treo, chưa ghi vào máy chủ
-        holdGet = true;
         await page.getByRole('button', { name: 'AI', exact: true }).first().click();
         const box = page.getByRole('textbox', { name: 'Nhắn cho Tơ Hồng' }); await box.waitFor({ state: 'visible', timeout: 6000 });
         await box.fill('thêm khách'); await page.getByRole('button', { name: 'Gửi tin nhắn' }).click();
