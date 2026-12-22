@@ -1,6 +1,6 @@
 {
   "task": "T-318",
-  "at": "2026-12-22T05:48",
+  "at": "2026-12-22T05:50",
   "verdict": "RED",
   "tiers": {
     "1": "hành vi",
@@ -12,7 +12,7 @@
       "eval": "cd \"${TOHONG_HQ:-/home/user/tohong-hq}\" && node eval/T-318/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 1",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 3598,
+      "ms": 2881,
       "out": "FAIL không có đúng một nút \"Sửa khách Cô Ba Lan\" trên dòng khách (thấy 0)",
       "tier": 1
     },
@@ -20,7 +20,7 @@
       "eval": "cd \"${TOHONG_HQ:-/home/user/tohong-hq}\" && node eval/T-318/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 2",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 3583,
+      "ms": 3242,
       "out": "FAIL không có đúng một nút \"Sửa khách Anh Tư Minh\" trên dòng khách (thấy 0)",
       "tier": 1
     },
@@ -28,7 +28,7 @@
       "eval": "cd \"${TOHONG_HQ:-/home/user/tohong-hq}\" && node eval/T-318/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 3",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 2176,
+      "ms": 2734,
       "out": "FAIL không có đúng một nút \"Sửa khách Chị Năm Hoa\" trên dòng khách (thấy 0)",
       "tier": 1
     },
@@ -36,7 +36,7 @@
       "eval": "cd \"${TOHONG_HQ:-/home/user/tohong-hq}\" && node eval/T-318/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 4",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 2011,
+      "ms": 2070,
       "out": "FAIL không có đúng một nút \"Sửa khách Cô Ba Lan\" trên dòng khách (thấy 0)",
       "tier": 1
     },
@@ -44,7 +44,7 @@
       "eval": "cd \"${TOHONG_HQ:-/home/user/tohong-hq}\" && node eval/T-318/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 5",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 2126,
+      "ms": 2490,
       "out": "FAIL không có đúng một nút \"Sửa khách Cô Ba Lan\" trên dòng khách (thấy 0)",
       "tier": 1
     },
@@ -52,7 +52,7 @@
       "eval": "cd \"${TOHONG_HQ:-/home/user/tohong-hq}\" && node eval/T-318/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 6",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 3344,
+      "ms": 4410,
       "out": "FAIL không có đúng một nút \"Sửa khách Dì Bảy Cúc\" trên dòng khách (thấy 0)",
       "tier": 1
     },
@@ -60,7 +60,7 @@
       "eval": "cd \"${TOHONG_HQ:-/home/user/tohong-hq}\" && node eval/T-318/back_check.mjs --repo \"${TOHONG_BACK_REPO:-/home/user/tohong-back}\"",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 178,
+      "ms": 174,
       "out": "PASS",
       "tier": 1
     },
@@ -68,7 +68,7 @@
       "eval": "cd \"${TOHONG_HQ:-/home/user/tohong-hq}\" && node eval/T-318/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 7",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 2460,
+      "ms": 3134,
       "out": "FAIL không có đúng một nút \"Sửa khách Khách 15\" trên dòng khách (thấy 0)",
       "tier": 1
     },
@@ -76,7 +76,7 @@
       "eval": "cd \"${TOHONG_HQ:-/home/user/tohong-hq}\" && node eval/T-318/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 8",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 2863,
+      "ms": 3116,
       "out": "FAIL không có đúng một nút \"Sửa khách Cô Ba Lan\" trên dòng khách (thấy 0)",
       "tier": 1
     },
@@ -84,7 +84,7 @@
       "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 79,
+      "ms": 98,
       "out": "PASS không có secret trong file git theo dõi",
       "tier": 2
     },
@@ -92,7 +92,7 @@
       "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 272,
+      "ms": 279,
       "out": "PASS sổ cái đọc được",
       "tier": 2
     },
@@ -100,7 +100,7 @@
       "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 31,
+      "ms": 36,
       "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
       "tier": 2
     },
@@ -108,7 +108,7 @@
       "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 49,
+      "ms": 51,
       "out": "PASS selftest 3 ca; 38 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
       "tier": 2
     },
@@ -116,7 +116,7 @@
       "eval": "eval/invariants/planner/inv-001-vite-dev-chi-qua-helper.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1677,
+      "ms": 1638,
       "out": "PASS mọi eval dựng máy chủ vite đều qua eval/_lib/vite_dev.cjs (vite build vẫn được phép)",
       "tier": 2
     },
@@ -124,15 +124,15 @@
       "eval": "eval/invariants/planner/inv-002-vite-dev-cache-rieng-don-sach.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2456,
-      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-SaXBcd/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
+      "ms": 2503,
+      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-x6tbyB/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-003-helper-dung-config-vite-chon.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1752,
+      "ms": 1482,
       "out": "PASS helper bọc đúng file cấu hình vite tự chọn: (a) chỉ .cts -> vite chọn vite.config.cts; (b) .cjs + .mts -> vite chọn vite.config.cjs; (c) .js + .ts (đối chứng) -> vite chọn vite.config.js; (d) vite khác thứ tự (.cts đầu), .js + .cts -> vite chọn vite.config.cts",
       "tier": 2
     },
@@ -140,15 +140,15 @@
       "eval": "eval/invariants/planner/inv-004-vite-dev-khong-config-van-cache-rieng.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 938,
-      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-UQAU6A/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
+      "ms": 957,
+      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-DY49gR/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-005-worker-back-khoi-dong-trong-workerd.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2796,
+      "ms": 3132,
       "out": "PASS Worker khởi động trong workerd (flags=[]), /api/admin 403, export nội bộ ký đúng",
       "tier": 2
     },
@@ -156,7 +156,7 @@
       "eval": "eval/invariants/planner/inv-006-workflow-lenh-qua-tee-phai-pipefail.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 129,
+      "ms": 133,
       "out": "PASS mọi bước có ống sau chương trình của repo đều chạy dưới pipefail",
       "tier": 2
     },
@@ -164,7 +164,7 @@
       "eval": "eval/invariants/planner/inv-007-worker-nen-duoi-1mb.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1537,
+      "ms": 1719,
       "out": "PASS (worker.js nén 762205 byte)",
       "tier": 2
     },
@@ -172,7 +172,7 @@
       "eval": "eval/invariants/planner/inv-008-file-tam-eval-khong-vao-git-front-back.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 34,
+      "ms": 52,
       "out": "PASS không có file tạm của eval (__t<số>*, __nonce-*, __vite-cfg-*) trong git: /home/user/tohong-front, /home/user/tohong-back",
       "tier": 2
     }

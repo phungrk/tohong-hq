@@ -48,7 +48,7 @@ const listNames = (seen) => seen._last.slice(0, 5);
 async function showList(h, cat, seen) { await openList(h, cat); if (!(await L.waitText(h.page, /Chạm card/, 9000))) stop('danh sách vendor ' + cat + ' không hiện'); await wait(h, 2500); return chat(h); }
 function rowOf(list, name, names) { return after(list, name, names.filter((x) => x !== name).concat(['Chạm card'])); }
 async function openDetail(h, name) {
-  if (!(await domClick(h.page, new RegExp('^' + esc(name))))) { if (process.env.T312_DEBUG) console.log('NOCLICK', h.loads, JSON.stringify(await L.text(h.page)).slice(0, 1500)); stop('không mở được chi tiết ' + name); }
+  if (!(await domClick(h.page, new RegExp('^' + esc(name))))) { if (process.env.T312_DEBUG) console.log('NOCLICK', h.loads, String(h.errors).slice(0, 600), JSON.stringify(await L.text(h.page)).slice(0, 1500)); stop('không mở được chi tiết ' + name); }
   await wait(h, 2500); const t = await chat(h); const d = between(t, 'CHI TIẾT VENDOR', null); if (!d) stop('không thấy thẻ chi tiết'); return d;
 }
 const headOf = (d) => d.slice(0, d.indexOf('PHÂN TÍCH AI'));
