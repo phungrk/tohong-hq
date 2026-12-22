@@ -1,0 +1,302 @@
+#!/usr/bin/env node
+// T-319 eval tầng 1. Dùng: node eval/T-319/check.cjs --only <1..7> [--repo <tohong-front>] [--back <tohong-back>]   (in PASS hoặc FAIL <lý do>; thoát 0/1; 2 = không chạy được)
+// Thế giới của T-285 (eval/T-285/lib.cjs): vite dev của front + Chromium + code THẬT của back (worker.fetch + R2 giả). Không mạng ngoài.
+// Đồng hồ cố định: 02:00 ngày 16/12/2026 giờ Việt Nam (= 15/12 19:00 UTC, máy ở America/Los_Angeles còn là ngày 15).
+// Chỉ đo chữ người dùng thấy, thao tác người dùng làm được và dữ liệu server. Spec: products/T-319-ngay-cuoi-va-so-khach.md
+// 1 = lịch khoá ngày đã qua; 2 = lịch mở khi ngày đã lưu đã qua; 3 = onboarding không lưu ngày đã qua; 4 = Trang chủ cảnh báo;
+// 5 = ô số khách ở onboarding; 6 = sửa số khách ở Khách mời; 7 = số khách mới đi khắp nơi.
+const L = require('../T-285/lib.cjs');
+const path = require('path'), { createRequire } = require('module');
+function loadPlaywright(REPO) {
+  for (const t of [process.env.PLAYWRIGHT_PATH, path.join(REPO, 'node_modules/playwright'), '/opt/node-tools/node_modules/playwright', 'playwright'].filter(Boolean)) { try { return createRequire(path.join(REPO, 'x.js'))(t); } catch { /* tiếp */ } }
+  console.log('FAIL không tìm thấy playwright'); process.exit(2);
+}
+const a = process.argv.slice(2), arg = (n) => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : null; };
+const REPO = path.resolve(arg('--repo') || process.env.TOHONG_FRONT_REPO || '/home/user/tohong-front');
+const BACK = path.resolve(arg('--back') || process.env.TOHONG_BACK_REPO || '/home/user/tohong-back');
+const ONLY = Number(arg('--only'));
+const LA = 'America/Los_Angeles', VN = 'Asia/Ho_Chi_Minh';
+const fails = []; const bad = (m) => { if (fails.length < 14) fails.push(m); };
+const PAST_MSG = 'Ngày cưới đã qua. Chọn ngày từ hôm nay trở đi.';
+const HOME_MSG = /Ngày cưới đã qua\. Chạm vào ngày để đổi nếu chưa đúng\./u;
+const GUEST_ERR = /Nhập số khách từ 1 đến 2000/u;
+const SAVE_ERR = /Chưa lưu được số khách/u;
+
+const sleep = (p, ms = 700) => p.waitForTimeout(ms);
+async function until(page, fn, ms = 4000) { const t0 = Date.now(); for (;;) { if (await fn()) return true; if (Date.now() - t0 > ms) return false; await page.waitForTimeout(100); } }
+const has = async (page, s) => { const t = await L.text(page); return typeof s === 'string' ? t.includes(s) : s.test(t); };
+const profileOf = async (W, cid = W.cid) => (await W.call('GET', `/api/couples/${cid}/summary`)).json;
+
+/* ── lịch ── */
+const dayBtn = (page, d, m, y) => page.getByRole('button', { name: `${d} tháng ${m} năm ${y}`, exact: true });
+const chon = (page) => page.getByRole('button', { name: 'Chọn', exact: true });
+const calOpen = async (page) => (await chon(page).count()) > 0;
+const pressedCount = (page) => page.locator('button[aria-pressed="true"][aria-label*=" tháng "]').count();
+const openHomeCal = async (page) => { await page.locator('button[title="Chỉnh sửa ngày cưới"], button:has-text("Chọn ngày")').first().click(); if (!(await until(page, () => calOpen(page)))) throw new Error('lịch ở Trang chủ không mở'); };
+const openObCal = async (page) => { await page.getByRole('button', { name: /^\d{2}\/\d{2}\/\d{4}/ }).first().click(); if (!(await until(page, () => calOpen(page)))) throw new Error('lịch ở onboarding không mở'); };
+const prevMonth = (page) => page.getByRole('button', { name: 'Tháng trước', exact: true }).click();
+const nextMonth = (page) => page.getByRole('button', { name: 'Tháng sau', exact: true }).click();
+async function toMonth(page, m, y) {
+  for (let i = 0; i < 24; i++) {
+    if (await dayBtn(page, 1, m, y).count()) return;
+    const label = await page.locator('button[aria-label^="1 tháng "]').first().getAttribute('aria-label');
+    const x = /tháng (\d+) năm (\d+)/.exec(label); const cur = +x[2] * 12 + +x[1];
+    if (cur > y * 12 + m) await prevMonth(page); else await nextMonth(page);
+  }
+  throw new Error(`lịch không tới được tháng ${m}/${y}`);
+}
+
+/* ── mở app ── */
+async function home(browser, base, o = {}, tz = VN) {
+  const W = await L.world(BACK, o); const h = await L.open(browser, base, W, { tz });
+  if (!(await L.waitText(h.page, /ngày nữa|Chọn ngày/))) throw new Error('Trang chủ không hiện');
+  return { W, ...h };
+}
+/** App với người chưa có couple: /api/me rỗng tới khi app tự tạo; POST/PATCH đi vào back thật và được ghi lại. draft = nháp th_user (null = máy sạch). */
+async function onboard(browser, base, { draft = null, tz = VN } = {}) {
+  const W = await L.world(BACK, {}); const S = { cid: null, posts: [], patches: [] };
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: tz, locale: 'vi-VN' });
+  const page = await ctx.newPage(); page.setDefaultTimeout(8000);
+  await ctx.addInitScript(([fixed, th]) => {
+    const Real = Date, off = fixed - Real.now();
+    class FDate extends Real { constructor(...x) { if (x.length === 0) super(Real.now() + off); else super(...x); } static now() { return Real.now() + off; } }
+    window.Date = FDate;
+    try { if (th && !localStorage.getItem('__seeded')) { localStorage.setItem('__seeded', '1'); localStorage.setItem('th_user', th); } } catch (e) {}
+  }, [L.CLOCK_VN_0200, draft ? JSON.stringify(draft) : null]);
+  const json = (route, b, status = 200) => route.fulfill({ status, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify(b) });
+  await page.route('**/*', async (route) => {
+    const req = route.request(), u = new URL(req.url()), m = req.method();
+    if (u.pathname.startsWith('/api/') && u.origin !== base) {
+      if (u.pathname === '/api/me' && m === 'GET') return json(route, { couples: S.cid ? [{ couple_id: S.cid, role: 'owner' }] : [] });
+      if (u.pathname === '/api/couples' && m === 'POST') { const body = req.postDataJSON(); S.posts.push(body); const r = await W.call('POST', '/api/couples', body); S.cid = r.json.couple.couple_id; return json(route, r.json, r.status); }
+      if (m === 'PATCH' && /^\/api\/couples\/[^/]+$/.test(u.pathname)) S.patches.push(req.postDataJSON());
+      return W.handle(route);
+    }
+    return (u.origin === base || req.url().startsWith('data:') || req.url().startsWith('blob:')) ? route.continue() : route.abort();
+  });
+  await page.goto(`${base}/__t285-authed.html`);
+  return { W, S, ctx, page };
+}
+const btn = (page, re) => page.getByRole('button', { name: re }).first();
+async function toStep2(page) {
+  await btn(page, /^Bắt đầu/).click(); await sleep(page, 300);
+  await page.getByPlaceholder('Tên cô dâu').fill('Mai'); await page.getByPlaceholder('Tên chú rể').fill('Đức');
+  await btn(page, /^Tiếp theo/).click(); await page.getByText('BƯỚC 2 / 3').first().waitFor();
+}
+const DRAFT = (d, m, y) => ({ userRole: 'groom', brideName: 'Mai', groomName: 'Đức', weddingD: d, weddingM: m, weddingY: y, city: 'Hà Nội', guests: 300, budget: 700 });
+const atGrid = async (page) => { await page.getByText(/BƯỚC 3 \/ 3/).first().waitFor(); await sleep(page, 400); };
+const atStep2 = (page) => until(page, () => has(page, 'BƯỚC 2 / 3'));
+
+/* ── 1. lịch khoá ngày đã qua ── */
+async function checkCal(page, where) {
+  await toMonth(page, 12, 2026);
+  for (const [d, off] of [[1, true], [15, true], [16, false], [31, false]]) if ((await dayBtn(page, d, 12, 2026).isDisabled()) !== off) bad(`${where}: ngày ${d}/12/2026 phải ${off ? 'bị khoá' : 'chọn được'} (hôm nay giờ VN là 16/12)`);
+  await prevMonth(page); await sleep(page, 200);
+  const open = await page.locator('button[aria-label*=" tháng 11 năm 2026"]:not([disabled])').count();
+  if (open) bad(`${where}: tháng 11/2026 còn ${open} ngày chọn được`);
+  await nextMonth(page); await nextMonth(page); await sleep(page, 200);
+  if (await dayBtn(page, 1, 1, 2027).isDisabled()) bad(`${where}: 01/01/2027 phải chọn được`);
+}
+async function c1(browser, base) {
+  for (const tz of [VN, LA]) {
+    const s = await home(browser, base, { date: '2027-03-14' }, tz);
+    try { await openHomeCal(s.page); await checkCal(s.page, `Trang chủ, máy ${tz}`); } finally { await s.ctx.close(); }
+    const o = await onboard(browser, base, { tz });
+    try { await toStep2(o.page); await openObCal(o.page); await checkCal(o.page, `Onboarding, máy ${tz}`); } finally { await o.ctx.close(); }
+  }
+}
+
+/* ── 2. lịch khi ngày đã lưu đã qua / chưa qua ── */
+async function c2(browser, base) {
+  for (const date of ['2026-12-15', '2026-10-05', '2025-03-20']) {
+    const s = await home(browser, base, { date }); const { W, page } = s;
+    try {
+      await openHomeCal(page);
+      if (!(await dayBtn(page, 16, 12, 2026).count())) { bad(`ngày đã lưu ${date}: lịch phải mở ở tháng 12/2026`); continue; }
+      const n = await pressedCount(page); if (n) bad(`ngày đã lưu ${date}: lịch không được chọn sẵn ngày nào (thấy ${n})`);
+      if (!(await chon(page).isDisabled())) { bad(`ngày đã lưu ${date}: nút "Chọn" phải tắt khi chưa chọn ngày`); continue; }
+      await dayBtn(page, 20, 12, 2026).click();
+      if (await chon(page).isDisabled()) { bad('đã chọn ngày 20/12: nút "Chọn" phải bật'); continue; }
+      await chon(page).click();
+      if (!(await until(page, async () => (await profileOf(W)).profile.wedding_date === '2026-12-20'))) bad(`ngày đã lưu ${date}: chọn 20/12/2026 không được lưu`);
+    } finally { await s.ctx.close(); }
+  }
+  const s = await home(browser, base, { date: '2027-03-14' });
+  try {
+    await openHomeCal(s.page);
+    if (!(await dayBtn(s.page, 14, 3, 2027).count()) || (await dayBtn(s.page, 14, 3, 2027).getAttribute('aria-pressed')) !== 'true') bad('ngày đã lưu 14/03/2027: lịch phải mở ở tháng 3/2027 với ngày 14 được chọn');
+    if (await chon(s.page).isDisabled()) bad('ngày đã lưu chưa qua: nút "Chọn" phải bật');
+  } finally { await s.ctx.close(); }
+}
+
+/* ── 3. onboarding không lưu ngày đã qua ── */
+async function c3(browser, base) {
+  for (const way of ['Bỏ qua', 'Vào Tơ Hồng']) {
+    const tz = way === 'Bỏ qua' ? LA : VN;
+    const o = await onboard(browser, base, { draft: DRAFT(15, 12, 2026), tz }); const { W, S, page } = o;
+    try {
+      await atGrid(page);
+      if (way === 'Bỏ qua') await btn(page, /Bỏ qua/).click();
+      else { const photos = page.locator('button:has(img)'); for (let i = 0; i < 4; i++) await photos.nth(i).click(); await btn(page, /^Xem Gu/).click(); await btn(page, /^Vào Tơ Hồng/).click(); }
+      await sleep(page, 1500);
+      if (S.posts.length || S.patches.length) { bad(`${way} với ngày 15/12/2026 (đã qua): vẫn gửi lệnh lưu hồ sơ`); continue; }
+      if (!(await atStep2(page))) { bad(`${way} với ngày đã qua: phải quay về bước 2`); continue; }
+      if (!(await has(page, PAST_MSG))) bad(`${way}: bước 2 phải hiện "${PAST_MSG}"`);
+      if (!(await btn(page, /^Tiếp theo/).isDisabled())) { bad(`${way}: "Tiếp theo" phải tắt khi ngày đã qua`); continue; }
+      await openObCal(page);
+      if (await pressedCount(page)) bad(`${way}: lịch không được chọn sẵn ngày đã qua`);
+      if (!(await chon(page).isDisabled())) bad(`${way}: "Chọn" phải tắt khi chưa chọn ngày`);
+      await toMonth(page, 12, 2026); await dayBtn(page, 16, 12, 2026).click(); await chon(page).click(); await sleep(page, 300);
+      if (await has(page, PAST_MSG)) bad(`${way}: chọn hôm nay rồi mà vẫn còn cảnh báo`);
+      if (await btn(page, /^Tiếp theo/).isDisabled()) { bad(`${way}: chọn hôm nay (16/12) thì "Tiếp theo" phải bật`); continue; }
+      await btn(page, /^Tiếp theo/).click(); await atGrid(page); await btn(page, /Bỏ qua/).click();
+      if (!(await until(page, async () => S.patches.length > 0 && !!S.cid))) { bad(`${way}: chọn ngày hợp lệ rồi vẫn không lưu được`); continue; }
+      await sleep(page, 500);
+      const sm = await profileOf(W, S.cid);
+      if (sm.profile.wedding_date !== '2026-12-16') bad(`${way}: ngày lưu phải là 2026-12-16, thấy ${sm.profile.wedding_date}`);
+      if (sm.profile.city !== 'Hà Nội' || sm.guests.capacity !== 300 || sm.profile.bride_name !== 'Mai') bad(`${way}: các thông tin khác của nháp phải giữ nguyên (thấy ${sm.profile.bride_name}, ${sm.profile.city}, ${sm.guests.capacity})`);
+    } finally { await o.ctx.close(); }
+  }
+  // nháp ngày đúng hôm nay: lưu thẳng, không bị chặn
+  const o = await onboard(browser, base, { draft: DRAFT(16, 12, 2026) });
+  try { await atGrid(o.page); await btn(o.page, /Bỏ qua/).click(); if (!(await until(o.page, async () => o.S.patches.length > 0))) bad('nháp ngày hôm nay (16/12): phải lưu được ngay'); } finally { await o.ctx.close(); }
+}
+
+/* ── 4. Trang chủ cảnh báo ── */
+async function c4(browser, base) {
+  for (const tz of [VN, LA]) for (const [date, past, days] of [['2026-12-15', true, 0], ['2025-11-02', true, 0], ['2026-12-16', false, 0], ['2026-12-17', false, 1]]) {
+    const s = await home(browser, base, { date }, tz); const { W, page } = s;
+    try {
+      await sleep(page, 500);
+      const t = await L.text(page);
+      if (HOME_MSG.test(t) !== past) bad(`[máy ${tz}] ngày cưới ${date}: Trang chủ ${past ? 'phải' : 'không được'} hiện "Ngày cưới đã qua. Chạm vào ngày để đổi nếu chưa đúng."`);
+      if (L.homeDays(t) !== days) bad(`[máy ${tz}] ngày cưới ${date}: phải ghi ${days} ngày nữa, thấy ${L.homeDays(t)}`);
+      if (/-\s*\d+\s*\n?\s*ngày/.test(t)) bad(`ngày cưới ${date}: Trang chủ hiện số ngày âm`);
+      if (W.patches.length || (await profileOf(W)).profile.wedding_date !== date) bad(`ngày cưới ${date}: mở Trang chủ không được tự đổi ngày đã lưu`);
+    } finally { await s.ctx.close(); }
+  }
+  const s = await home(browser, base, { date: '2026-12-10' });
+  try {
+    await openHomeCal(s.page); await toMonth(s.page, 1, 2027); await dayBtn(s.page, 9, 1, 2027).click(); await chon(s.page).click();
+    if (!(await until(s.page, async () => !HOME_MSG.test(await L.text(s.page))))) bad('đổi sang ngày tương lai: cảnh báo phải biến mất ngay');
+  } finally { await s.ctx.close(); }
+}
+
+/* ── 5. ô số khách ở onboarding ── */
+const guestBox = (page) => page.getByRole('textbox', { name: 'Số khách dự kiến', exact: true });
+const pill = (page, n) => page.getByRole('button', { name: String(n), exact: true });
+async function c5(browser, base) {
+  const o = await onboard(browser, base); const { W, S, page } = o;
+  try {
+    await toStep2(page);
+    if (!(await guestBox(page).count())) { bad('bước 2 không có ô nhập "Số khách dự kiến"'); return; }
+    if ((await guestBox(page).inputValue()) !== '200') bad('ô số khách mặc định phải là 200');
+    if (await has(page, '500+')) bad('không còn nút "500+" (bấm vào lưu đúng 500)');
+    for (const n of [80, 120, 150, 200, 300, 500]) {
+      await pill(page, n).click();
+      if ((await guestBox(page).inputValue()) !== String(n)) bad(`bấm nút ${n}: ô phải hiện ${n}`);
+      if ((await pill(page, n).getAttribute('aria-pressed')) !== 'true') bad(`bấm nút ${n}: nút phải ở trạng thái đang chọn`);
+    }
+    await guestBox(page).fill('135');
+    for (const n of [80, 120, 150, 200, 300, 500]) if ((await pill(page, n).getAttribute('aria-pressed')) === 'true') bad(`ô ghi 135: nút ${n} không được sáng`);
+    for (const v of ['', '0', '2001', '12,5', '-5', '1.000', 'abc']) {
+      await guestBox(page).fill(v); await sleep(page, 150);
+      if (!(await btn(page, /^Tiếp theo/).isDisabled()) || !(await has(page, GUEST_ERR))) bad(`số khách "${v}": phải hiện "Nhập số khách từ 1 đến 2000" và tắt "Tiếp theo"`);
+    }
+    for (const v of ['1', '2000', '135']) {
+      await guestBox(page).fill(v); await sleep(page, 150);
+      if ((await btn(page, /^Tiếp theo/).isDisabled()) || (await has(page, GUEST_ERR))) bad(`số khách "${v}" hợp lệ: không được báo lỗi, "Tiếp theo" phải bật`);
+    }
+    await btn(page, /^Tiếp theo/).click(); await atGrid(page); await btn(page, /Bỏ qua/).click();
+    if (!(await until(page, async () => S.patches.length > 0 && !!S.cid))) { bad('onboarding không lưu được'); return; }
+    await sleep(page, 500);
+    const got = (await profileOf(W, S.cid)).guests.capacity; if (got !== 135) bad(`nhập 135 khách: đã lưu ${got}`);
+  } finally { await o.ctx.close(); }
+}
+
+/* ── 6. sửa số khách ở Khách mời ── */
+const editBtn = (page) => page.getByRole('button', { name: 'Sửa số khách dự kiến', exact: true });
+const dlg = (page) => page.getByRole('dialog', { name: 'Số khách dự kiến', exact: true });
+const box = (page) => dlg(page).getByRole('textbox', { name: 'Số khách dự kiến', exact: true });
+const dbtn = (page, n) => dlg(page).getByRole('button', { name: n, exact: true });
+const gone = (page) => until(page, async () => !(await dlg(page).isVisible()));
+async function guestsTab(page) { await L.goto(page, 'khach-moi'); if (!(await L.waitText(page, /Sức chứa \d+ khách|Chưa đặt sức chứa/u))) throw new Error('không mở được tab Khách mời'); }
+async function openDlg(page) { await editBtn(page).click(); if (!(await until(page, () => dlg(page).isVisible()))) { throw new Error('bấm "Sửa số khách dự kiến" không mở khung'); } }
+async function c6(browser, base) {
+  const s = await home(browser, base, { guests: [{ side: 'trai', count: 3 }] }); const { W, page } = s;
+  const cap = async () => (await profileOf(W)).guests.capacity;
+  try {
+    await guestsTab(page);
+    if (!(await editBtn(page).count())) { bad('tab Khách mời không có nút "Sửa số khách dự kiến"'); return; }
+    await openDlg(page);
+    if ((await box(page).inputValue()) !== '200') bad('khung sửa phải điền sẵn số hiện tại 200');
+    for (const v of ['', '0', '2001', '12,5', 'abc']) {
+      await box(page).fill(v); await sleep(page, 150);
+      if (!(await dbtn(page, 'Lưu').isDisabled()) || !GUEST_ERR.test(await dlg(page).innerText())) bad(`khung sửa, "${v}": phải báo lỗi và tắt "Lưu"`);
+    }
+    await box(page).fill('350'); await dbtn(page, 'Huỷ').click();
+    if (!(await gone(page))) bad('"Huỷ" không đóng khung');
+    await openDlg(page); await box(page).fill('360'); await page.goBack();
+    if (!(await gone(page))) bad('nút Back không đóng khung');
+    if (!(await has(page, /Sức chứa 200 khách/u))) bad('Back khi khung mở: phải ở lại tab Khách mời');
+    await openDlg(page); await box(page).fill('370'); await page.mouse.click(5, 5);
+    if (!(await gone(page))) bad('chạm nền ngoài khung không đóng khung');
+    if (W.patches.length || (await cap()) !== 200) bad('Huỷ / Back / chạm ngoài không được ghi gì');
+    const h0 = W.handle;
+    W.handle = async (route) => { if (route.request().method() === 'PATCH') return route.fulfill({ status: 500, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: '{"error":"x"}' }); return h0(route); };
+    await openDlg(page); await box(page).fill('345'); await dbtn(page, 'Lưu').click();
+    if (!(await until(page, async () => SAVE_ERR.test(await L.text(page))))) bad('lưu lỗi: phải hiện "Chưa lưu được số khách"');
+    if (!(await dlg(page).isVisible())) bad('lưu lỗi: khung phải ở lại');
+    if (!(await has(page, /Sức chứa 200 khách/u))) bad('lưu lỗi: dòng sức chứa phải giữ 200');
+    W.handle = h0;
+    if (await dlg(page).isVisible()) {
+      await dbtn(page, 'Lưu').click();
+      if (!(await gone(page))) bad('bấm "Lưu" lại sau lỗi: khung phải đóng');
+    }
+    if (!(await until(page, async () => (await cap()) === 345 && await has(page, /Sức chứa 345 khách/u)))) bad(`lưu 345: server ${await cap()}, dòng phải ghi "Sức chứa 345 khách"`);
+    const g = (await W.call('GET', `/api/couples/${W.cid}/guests`)).json.guests;
+    if (g.length !== 1 || g[0].count !== 3) bad('sửa số khách dự kiến không được đụng danh sách khách mời');
+    const sm = await profileOf(W);
+    if (sm.profile.wedding_date !== '2027-03-14' || sm.profile.city !== 'TP.HCM') bad('sửa số khách không được đổi ngày cưới hay thành phố');
+  } finally { await s.ctx.close(); }
+  // thành viên không phải chủ hồ sơ: không có nút sửa
+  const M = await L.world(BACK, {}); const m0 = M.handle;
+  M.handle = async (route) => { if (new URL(route.request().url()).pathname === '/api/me') return route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ couples: [{ couple_id: M.cid, role: 'member' }] }) }); return m0(route); };
+  const h = await L.open(browser, base, M);
+  try { await L.waitText(h.page, /ngày nữa/); await guestsTab(h.page); await sleep(h.page, 300); if (await editBtn(h.page).count()) bad('thành viên (member) không được thấy nút sửa số khách'); }
+  finally { await h.ctx.close(); }
+}
+
+/* ── 7. số khách mới đi khắp nơi ── */
+async function c7(browser, base) {
+  const s = await home(browser, base); const { W, page } = s;
+  try {
+    const before = await W.getBudget();
+    const money = (b) => JSON.stringify([b.total_tr, b.categories.map((c) => [c.id, c.allocated_tr])]);
+    await L.goto(page, 'ngan-sach'); if (!(await L.waitText(page, /200 khách/u))) throw new Error('tab Ngân sách không ghi "200 khách"');
+    await guestsTab(page);
+    if (!(await editBtn(page).count())) { bad('tab Khách mời không có nút "Sửa số khách dự kiến"'); return; }
+    await openDlg(page); await box(page).fill('420'); await dbtn(page, 'Lưu').click();
+    if (!(await gone(page))) { bad('lưu 420 không đóng khung'); return; }
+    if (!(await until(page, async () => (await W.getBudget()).guests === 420))) bad(`bảng ngân sách phải ghi 420 khách, thấy ${(await W.getBudget()).guests}`);
+    await L.goto(page, 'trang-chu');
+    if (!(await until(page, async () => /420 sức chứa/.test((await L.tiles(page))['Khách mời'] || '')))) bad(`ô Khách mời ở Trang chủ phải ghi "420 sức chứa", thấy "${(await L.tiles(page))['Khách mời']}"`);
+    await L.goto(page, 'ngan-sach');
+    if (!(await L.waitText(page, /420 khách/u))) bad('tab Ngân sách (đã mở trước khi sửa) phải ghi "420 khách" mà không cần tải lại');
+    if (money(await W.getBudget()) !== money(before)) bad('sửa số khách không được đổi tổng ngân sách hay Dự toán hạng mục');
+    await L.goto(page, 'ngan-sach/photography'); await L.waitText(page, /Thêm mục con/iu);
+    const sl = page.getByRole('slider', { name: 'Dự toán' }); await sl.focus(); await page.keyboard.press('End'); await sleep(page, 2000);
+    if (money(await W.getBudget()) === money(before)) bad('(không đo được) kéo thanh Dự toán không lưu');
+    if ((await W.getBudget()).guests !== 420 || (await profileOf(W)).guests.capacity !== 420) bad('sửa ngân sách sau đó làm số khách quay về số cũ');
+    await L.goto(page, 'trang-chu'); await page.reload(); await L.waitText(page, /ngày nữa/); await guestsTab(page);
+    if (!(await has(page, /Sức chứa 420 khách/u))) bad('tải lại app: phải còn "Sức chứa 420 khách"');
+  } finally { await s.ctx.close(); }
+}
+
+(async () => {
+  const fn = [c1, c2, c3, c4, c5, c6, c7][ONLY - 1];
+  if (!fn) { console.log('FAIL thiếu --only 1..7'); process.exit(2); }
+  await L.run(REPO, async (browser, base) => { try { await fn(browser, base); } catch (e) { bad('dừng giữa chừng: ' + String(e.message || e).split('\n')[0]); } });
+  if (fails.length) { console.log('FAIL ' + fails.join(' | ')); process.exit(1); }
+  console.log('PASS'); process.exit(0);
+})();
