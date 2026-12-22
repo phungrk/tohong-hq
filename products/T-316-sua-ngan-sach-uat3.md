@@ -27,14 +27,17 @@ Từ dùng chung:
 - Tên mới hiện ở màn chi tiết và danh sách, còn nguyên sau tải lại. Đổi tên không đổi số, không đổi việc hạng mục có nút xoá hay không.
 
 ### H2. Mục con tự nhập cộng vào Dự toán
+- **Luật L (CHỜ CAPU, Câu 1; mặc định tạm B):** khi tiền mục con tự nhập đổi (thêm, sửa tiền, xoá), Dự toán mới = số lớn hơn giữa Dự toán cũ và S mới.
+  - Ví dụ Dự toán 30: chia thành 3 mục con 10tr thì vẫn 30; thêm mục con thứ tư 5tr thì thành 35.
+  - Nhập 99999tr thì thành 100029 (99999 + 30 của ba mục kia). Sửa về 5 thì Dự toán **không tự giảm**; cặp đôi kéo thanh hoặc Reset.
+  - Xoá mục con không làm Dự toán giảm.
+- Các dòng dưới đây đúng với cả A và B; Capu trả lời thì chỉ sửa Luật L ở trên và hằng số `LUAT_MUC_CON` đầu `eval/T-316/check.cjs`.
 - Chỉ áp cho thao tác trên màn Ngân sách, và chỉ khi tiền mục con thật sự đổi (đổi tên, hay thêm mục con 0tr, không đổi Dự toán).
-- Khi cặp đôi thêm, sửa tiền hoặc xoá một mục con tự nhập, Dự toán của hạng mục đổi đúng bằng phần chênh đó. Ví dụ Dự toán 30: thêm 5 thành 35, sửa 5 thành 99999 thành 100029, sửa về 5 thành 35, xoá thành 30.
-- "Đã phân bổ" và trạng thái "Cân đối / Còn / Vượt" đổi theo, ở tab và ở Trang chủ. Không giới hạn trên.
-- Dự toán không bao giờ nhỏ hơn S sau một lần sửa của cặp đôi. Công thức khi sửa mục con: Dự toán mới = số lớn hơn giữa S mới và (Dự toán cũ + phần chênh).
+- "Đã phân bổ" và trạng thái "Cân đối / Còn / Vượt" đổi theo Dự toán, ở tab và ở Trang chủ. Không giới hạn trên.
 - Kéo thanh xuống dưới S thì Dự toán dừng ở S.
 - Reset đưa Dự toán về số lớn hơn giữa "Ban đầu" và S. Reset tắt khi Dự toán đã bằng số đó. Chữ "Ban đầu Xtr" giữ nghĩa của T-303 (phân bổ mẫu, không gồm mục con). Không có mục con thì y như hiện nay.
 - Khoản vendor (chốt, huỷ chốt, bỏ, sửa tiền khoản đó) không làm đổi Dự toán, như hiện nay.
-- Số đã lưu từ trước không bị sửa khi chỉ mở màn hay tải lại (không di trú). Công thức chỉ chạy ở lần cặp đôi sửa tiếp theo.
+- Số đã lưu từ trước không bị sửa khi chỉ mở màn hay tải lại (không di trú). Luật L chỉ chạy ở lần cặp đôi sửa tiền mục con tiếp theo.
 
 ### H3. Xoá hạng mục phải hỏi
 - Bấm "Xoá hạng mục" thì chưa xoá; hiện câu "Xoá hạng mục <tên>?" với hai nút "Huỷ" và "Xác nhận xoá".
@@ -46,11 +49,14 @@ Từ dùng chung:
 - Nhớ "phần chưa rút được" N (ban đầu 0). Tăng d khi Dự phòng còn r: rút x = số nhỏ hơn giữa d và r; N tăng thêm d - x.
 - Giảm d: trừ vào N trước (y = số nhỏ hơn giữa d và N), chỉ trả d - y về Dự phòng.
 - N không bao giờ lớn hơn Dự toán Tuần trăng mật hiện tại. Cặp đôi sửa tay Dự phòng không đổi N.
+- N thuộc về cặp đôi đang dùng (tài khoản hay khách), không bao giờ áp cho cặp đôi khác trên cùng máy.
+- Đăng xuất vì bất kỳ lý do nào (nút, tab khác, phiên hết hạn) thì N bị xoá (planner/front/auth INV-004). Khách mới sau đó có N = 0; đăng nhập lại cùng tài khoản cũng có N = 0.
 - Kết quả: lên rồi về đúng số cũ thì Dự phòng và "Đã phân bổ" đúng như trước, kể cả khi đang "Vượt" sẵn, và kể cả khi tải lại trang giữa chừng trên cùng máy, cùng trình duyệt. Ví dụ 401: lên 150 thành 533 (Dự phòng 0), về 0 thành 401 (Dự phòng 18).
 - Mục con thêm vào Tuần trăng mật theo H2 (cộng vào tổng), không rút hay trả Dự phòng.
-- Đổi máy, xoá dữ liệu trình duyệt, hoặc số đã kéo từ trước khi có bản này: ngoài phạm vi, chỉ cần Dự phòng không âm.
+- Đổi máy, xoá dữ liệu trình duyệt, đăng xuất, hoặc số đã kéo từ trước khi có bản này: N = 0 (giảm bao nhiêu trả bấy nhiêu, như luật hiện có). Mở tab mới hay đóng rồi mở lại trình duyệt không làm mất N.
 
 ### H5. Tiền mừng dự kiến
+- **CHỜ CAPU (Câu 2):** tỷ lệ tới, hai mức và danh sách thành phố dưới đây là tạm. Capu đổi thì chỉ sửa hai dòng "X =" / "Mức" ở đây và khối hằng số đầu `check.cjs`; kỳ vọng và các ví dụ tính lại theo đó.
 - Ở thẻ tổng của tab Ngân sách, khi số khách (số đang hiện ở đầu tab) > 0: hiện "Tiền mừng dự kiến +Xtr → thực ~Ytr".
 - X = số khách × 75% × mức mỗi người dự, làm tròn tới triệu (0,5 làm tròn lên).
 - Mức: 1tr nếu thành phố trong hồ sơ là một trong "TP.HCM", "TP HCM", "HCM", "Hồ Chí Minh", "TP. Hồ Chí Minh", "TP Hồ Chí Minh", "Thành phố Hồ Chí Minh", "Sài Gòn", "Hà Nội" (không phân biệt hoa thường, bỏ khoảng trắng hai đầu). Mọi giá trị khác, kể cả chưa có thành phố: 0,5tr.
@@ -62,14 +68,15 @@ Từ dùng chung:
 
 ## Ràng buộc (vòi)
 - Repo: `phungrk/tohong-front` (H1-H5), `phungrk/tohong-back` (chỉ nếu cần đưa thành phố hoặc số tiền mừng ra cho màn) · Nhánh: `t-316-sua-ngan-sach` · Vùng: `planner/front/budget`
-- Bất biến đã đọc: `_shared/`, `planner/front/budget/` inv-001..019. Spec không đề nghị đổi bất biến nào:
+- Bất biến đã đọc: `_shared/`, `planner/front/budget/` inv-001..019, `planner/front/auth/` inv-004 (gate không chạy bể auth cho vùng này, nên eval 4 chạy kèm). Spec không đề nghị đổi bất biến nào:
   - inv-001, 017 (một số cho khoản vendor): H2 loại khoản vendor.
   - inv-013 (rút/trả Dự phòng): H4 giữ nguyên khi N = 0.
   - inv-012 (không ép hạng mục không chỉnh): H2 chỉ đổi hạng mục đang sửa; H4 chỉ thêm Dự phòng như luật cũ.
   - inv-014 (Trang chủ = tab): Dự toán là số được lưu, không có số tính riêng ở màn.
   - inv-015 (hạng mục mẫu không xoá), inv-018/019 (Ban đầu, phân bổ mẫu): không đổi khi chưa có mục con.
   - inv-008 (khuôn số): X là số nguyên.
-- Không chạm: schema `budget.json` (N chỉ nhớ trên máy, không thêm trường lưu server), auth, payment, dữ liệu đã lưu (không migrate).
+- N nhớ ở localStorage, khoá có tiền tố `th_` và kèm id cặp đôi (để đăng xuất xoá theo INV-004 auth).
+- Không chạm: schema `budget.json` (N không thêm trường lưu server), auth, payment, dữ liệu đã lưu (không migrate).
 - T-296 (PUT /budget kiểm hình dạng): **để riêng**. Khác vùng (`planner/back`), khác loại lỗi (độ bền server), không thuộc ca UAT nào; T-316 không cần đổi PUT.
 - Bậc đề xuất: B (logic hiển thị và tính toán ngân sách, eval tự động phủ cả 5 tiêu chí, không chạm ranh giới cứng).
 
@@ -79,14 +86,16 @@ Chung: `node eval/T-316/check.cjs --repo "${TOHONG_FRONT_REPO:-/home/user/tohong
 | # | Tiêu chí (có/không) | Eval |
 | --- | --- | --- |
 | 1 | Đổi tên hạng mục mẫu và tự thêm (H1) | `--only 1` |
-| 2 | Mục con tự nhập cộng vào hạng mục và tổng; khoản vendor không cộng (H2) | `--only 2` |
+| 2 | Mục con tự nhập cộng vào hạng mục và tổng theo Luật L; khoản vendor không cộng (H2) | `--only 2` |
 | 3 | Xoá hạng mục hỏi lại (H3) | `--only 3` |
-| 4 | Tuần trăng mật lên rồi về: Dự phòng và tổng về đúng (H4) | `--only 4` |
+| 4 | Tuần trăng mật lên rồi về: Dự phòng và tổng về đúng; đăng xuất xoá N; auth INV-004 xanh (H4) | `--only 4` |
 | 5 | Tiền mừng dự kiến theo số khách và thành phố, không âm (H5) | `--only 5` |
 
-Trên main: cả 5 ĐỎ đúng lý do. Cả 5 XANH với một bản vá thử ở thư mục tạm (không commit, không để trong repo).
+Trên main: cả 5 ĐỎ. Với bản vá thử ở thư mục tạm (không commit): cả 5 XANH, eval 2 xanh với cả Luật B lẫn A khi đổi một hằng số.
 
-Phần eval chưa đo (Code Gate/adversary xem): chạm ra ngoài để lưu tên; lưu lỗi rồi "Thử lại" khi đang sửa mục con; vendor huỷ chốt/bỏ khi có mục con; N sau khi cặp đôi sửa tay Dự phòng.
+Eval 2 tìm ô tiền mục con theo `inputmode="numeric"` và nút xoá mục con theo title "Bỏ" (giao diện sẵn có).
+
+Phần eval chưa đo (Code Gate/adversary xem): chạm ra ngoài để lưu tên; lưu lỗi rồi "Thử lại" khi đang sửa mục con; vendor huỷ chốt/bỏ khi có mục con; N sau khi cặp đôi sửa tay Dự phòng; đăng xuất từ tab khác hay hết phiên (INV-004 đo việc xoá khoá `th_`).
 
 ## Bất biến đề xuất (tầng 2)
 - INV-A (planner/front/budget): sau mọi lần cặp đôi sửa một hạng mục (mục con, thanh, Reset), Dự toán >= tổng mục con tự nhập của nó; khoản vendor không làm đổi Dự toán.
@@ -100,5 +109,9 @@ Phần eval chưa đo (Code Gate/adversary xem): chạm ra ngoài để lưu tê
 - TC-PAY-01, TC-ONB-06, NL-04 (Capu loại); T-296.
 
 ## Câu hỏi mở
-Tiền mừng tạm tính: 75% khách tới, mỗi người 1 triệu ở TP.HCM và Hà Nội, 500 nghìn nơi khác. Anh giữ mức này hay đổi?
-(Không chặn: làm theo mức tạm; Capu đổi số thì sửa H5 và eval 5.)
+Đang chờ Capu ở `inbox/capu/T-316-muc-con-va-tien-mung.md` (hai câu: Luật L mục con A/B; mức tiền mừng). Mặc định tạm: B và mức ở H5.
+
+## Đã sửa (T-316-D1)
+- H2: bỏ luật "cộng phần chênh" đã tự chọn; thành Luật L chờ Capu.
+- H4: nói rõ N thuộc cặp đôi nào và xoá khi đăng xuất; eval 4 thêm ca đăng xuất và chạy auth INV-004.
+- Eval 5: mức tiền mừng thành hằng số đầu `check.cjs`; bỏ đoạn thừa.
