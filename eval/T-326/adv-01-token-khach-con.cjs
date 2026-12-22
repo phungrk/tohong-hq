@@ -4,9 +4,10 @@ L.run('adv-01', async (nh) => {
   const h = await nh({ auth: { startUser: null, mode: 'spa' }, claim: 500 });
   await h.ctx.addInitScript(() => { try { if (!localStorage.getItem('th_guest_token')) localStorage.setItem('th_guest_token', 'gtok-adv01'); } catch (e) {} });
   await L.holdTwo(h);
+  const since = h.log.bodies.length;
   await h.page.evaluate(() => window.__fakeClerk.signIn('user_A')); await L.wait(h, 2500);
   L.must(await h.page.evaluate(() => window.__fakeClerk.signedIn), 'tiền đề: chưa đăng nhập');
-  await L.expectGone(h, 'khách đăng nhập (gộp lỗi)', 0);
+  await L.expectGone(h, 'khách đăng nhập (gộp lỗi)', since);
   // Là tài khoản: hỏi ở cuộc cũ, bị từ chối
   await L.closeChat(h); await L.openConv(h, L.OLD); await L.dismiss(h); await L.send(h, L.Q2); await L.dismiss(h);
   await L.expectUnanswered(h, [L.Q2], 'tài khoản, trước tải lại');
