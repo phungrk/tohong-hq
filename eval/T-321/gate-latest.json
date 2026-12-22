@@ -1,6 +1,6 @@
 {
   "task": "T-321",
-  "at": "2026-12-22T07:15",
+  "at": "2026-12-22T07:19",
   "verdict": "RED",
   "tiers": {
     "1": "hành vi",
@@ -12,15 +12,15 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-321/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --back \"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" --only 1",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 36036,
-      "out": "FAIL [hồ sơ mới, cưới 2027-09-23, chưa mở tab Kế hoạch] không có mục \"Sắp tới\" | [hồ sơ mới, cưới 2027-03-14, chưa mở tab Kế hoạch] không có mục \"Sắp tới\" | [chưa có ngày cưới, chưa có kế hoạch] Trang chủ không ghi \"Mở tab Kế hoạch để xem việc cần làm\" | [lưu kế hoạch lần đầu bị lỗi] Trang chủ không ghi \"Mở tab Kế hoạch để xem việc cần làm\" | [lưu lỗi] có 2 lệnh ghi kế hoạch, mong đúng 1 (Trang chủ không được ghi kế hoạch)",
+      "ms": 36562,
+      "out": "FAIL [hồ sơ mới, cưới 2027-09-23, chưa mở tab Kế hoạch] không có mục \"Sắp tới\" | [hồ sơ mới, cưới 2027-03-14, chưa mở tab Kế hoạch] không có mục \"Sắp tới\" | [chưa có ngày cưới, chưa có kế hoạch] Trang chủ không ghi \"Mở tab Kế hoạch để xem việc cần làm\" | [lưu kế hoạch lần đầu bị lỗi] Trang chủ không ghi \"Mở tab Kế hoạch để xem việc cần làm\"",
       "tier": 1
     },
     {
       "eval": "cd /home/user/tohong-hq && node eval/T-321/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --back \"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" --only 2",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 20923,
+      "ms": 20754,
       "out": "FAIL [còn 101 ngày] không có mục \"Sắp tới\" | [còn đúng 7 ngày] không có mục \"Sắp tới\" | [còn 6 ngày] không có mục \"Sắp tới\"",
       "tier": 1
     },
@@ -28,7 +28,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-321/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --back \"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" --only 3",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 61250,
+      "ms": 59602,
       "out": "FAIL [lấy từ giai đoạn Đang làm rồi giai đoạn sau, tối đa 3] không có mục \"Sắp tới\" | [không giai đoạn nào Đang làm] không có mục \"Sắp tới\" | [tab ghi \"Đang làm\" ở \"12–10 tháng trước cưới\"] không có mục \"Sắp tới\" | [trước khi đổi ngày] không có mục \"Sắp tới\" | [đọc kế hoạch lỗi 500] Trang chủ không ghi \"Không tải được việc sắp tới\" | [đọc kế hoạch lỗi mất mạng] Trang chủ không ghi \"Không tải được việc sắp tới\" | [trước khi lỗi] không có mục \"Sắp tới\"",
       "tier": 1
     },
@@ -36,7 +36,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-321/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --back \"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" --only 4",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 12269,
+      "ms": 12006,
       "out": "FAIL [lúc đầu] không có mục \"Sắp tới\" | [theo kịp thay đổi] có 0 lệnh ghi kế hoạch, mong đúng 1 (Trang chủ không được ghi kế hoạch)",
       "tier": 1
     },
@@ -44,7 +44,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-321/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --back \"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" --only 5",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 12266,
+      "ms": 12157,
       "out": "FAIL [lúc đầu] không có mục \"Sắp tới\"",
       "tier": 1
     },
@@ -52,7 +52,7 @@
       "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 79,
+      "ms": 99,
       "out": "PASS không có secret trong file git theo dõi",
       "tier": 2
     },
@@ -60,7 +60,7 @@
       "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 280,
+      "ms": 314,
       "out": "PASS sổ cái đọc được",
       "tier": 2
     },
@@ -68,7 +68,7 @@
       "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 34,
+      "ms": 40,
       "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
       "tier": 2
     },
@@ -76,7 +76,7 @@
       "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 54,
+      "ms": 66,
       "out": "PASS selftest 3 ca; 38 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
       "tier": 2
     },
@@ -84,7 +84,7 @@
       "eval": "eval/invariants/planner/inv-001-vite-dev-chi-qua-helper.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2092,
+      "ms": 1839,
       "out": "PASS mọi eval dựng máy chủ vite đều qua eval/_lib/vite_dev.cjs (vite build vẫn được phép)",
       "tier": 2
     },
@@ -92,15 +92,15 @@
       "eval": "eval/invariants/planner/inv-002-vite-dev-cache-rieng-don-sach.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2376,
-      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-ASu76h/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
+      "ms": 2519,
+      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-zR9eJl/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-003-helper-dung-config-vite-chon.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1750,
+      "ms": 1878,
       "out": "PASS helper bọc đúng file cấu hình vite tự chọn: (a) chỉ .cts -> vite chọn vite.config.cts; (b) .cjs + .mts -> vite chọn vite.config.cjs; (c) .js + .ts (đối chứng) -> vite chọn vite.config.js; (d) vite khác thứ tự (.cts đầu), .js + .cts -> vite chọn vite.config.cts",
       "tier": 2
     },
@@ -108,15 +108,15 @@
       "eval": "eval/invariants/planner/inv-004-vite-dev-khong-config-van-cache-rieng.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 931,
-      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-tYtCHF/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
+      "ms": 1016,
+      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-BUqz3b/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-005-worker-back-khoi-dong-trong-workerd.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2390,
+      "ms": 2628,
       "out": "PASS Worker khởi động trong workerd (flags=[]), /api/admin 403, export nội bộ ký đúng",
       "tier": 2
     },
@@ -124,7 +124,7 @@
       "eval": "eval/invariants/planner/inv-006-workflow-lenh-qua-tee-phai-pipefail.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 106,
+      "ms": 87,
       "out": "PASS mọi bước có ống sau chương trình của repo đều chạy dưới pipefail",
       "tier": 2
     },
@@ -132,7 +132,7 @@
       "eval": "eval/invariants/planner/inv-007-worker-nen-duoi-1mb.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1670,
+      "ms": 1635,
       "out": "PASS (worker.js nén 762205 byte)",
       "tier": 2
     },
@@ -140,7 +140,7 @@
       "eval": "eval/invariants/planner/inv-008-file-tam-eval-khong-vao-git-front-back.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 41,
+      "ms": 33,
       "out": "PASS không có file tạm của eval (__t<số>*, __nonce-*, __vite-cfg-*) trong git: /home/user/wt/t316-critic-front, /home/user/tohong-back",
       "tier": 2
     },
@@ -148,7 +148,7 @@
       "eval": "eval/invariants/planner/front/home/inv-001-dem-nguoc-theo-ngay-lich-gio-vn.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 9067,
+      "ms": 9476,
       "out": "PASS",
       "tier": 2
     },
@@ -156,15 +156,15 @@
       "eval": "eval/invariants/planner/front/home/inv-002-menu-trai-chi-hien-ho-so.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 30734,
-      "out": "PASS",
+      "ms": 32693,
+      "out": "PASS\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/front/home/inv-004-mau-so-nha-cung-cap-la-hang-muc-co-vendor.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 5305,
+      "ms": 7846,
       "out": "[4] PASS\n[5] PASS",
       "tier": 2
     },
@@ -172,7 +172,7 @@
       "eval": "eval/invariants/planner/front/home/inv-005-ghi-loi-khong-ket-bo-dem-cho.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 14812,
+      "ms": 16875,
       "out": "PASS",
       "tier": 2
     }
