@@ -1,6 +1,6 @@
 {
   "task": "T-324",
-  "at": "2026-12-22T06:20",
+  "at": "2026-12-22T06:34",
   "verdict": "GREEN",
   "tiers": {
     "1": "hành vi",
@@ -12,7 +12,7 @@
       "eval": "TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" node eval/T-313/check_1.mjs",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 342,
+      "ms": 317,
       "out": "ok \"Gợi ý 3 studio chụp ảnh phong cách Hàn ở Q7 dưới 20 triệu\": prompt có dòng quy tắc vị trí\n  ok \"Gợi ý studio chụp ảnh dưới 20 triệu\": prompt có dòng quy tắc vị trí\n  ok \"Ngân sách đang phân bổ ra sao?\": prompt có dòng quy tắc vị trí\n  ok \"Studio nào ở quận 7?\": prompt có dòng quy tắc vị trí\n  ok \"xin chào\": prompt có dòng quy tắc vị trí\n  ok câu UAT có ứng viên (tiền đề)\n  ok dòng dữ liệu của ứng viên không nêu quận/huyện nào\nPASS",
       "tier": 1
     },
@@ -20,7 +20,7 @@
       "eval": "TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" node eval/T-313/check_2.mjs",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 634,
+      "ms": 590,
       "out": "m câu báo\n  ok lượt không tìm vendor: không thêm câu báo\n  ok đứt trước chữ AI: không câu báo, không tính lượt (used=1)\n  ok đứt trước chữ AI: có sự kiện error\n  ok đứt sau chữ AI: câu báo đứng trước chữ đã hiện\n  ok tiền đề: lượt gộp có thêm khoản thành công\n  ok lượt gộp, chữ hiện: câu báo, lời AI, dòng số (nếu có) ở cuối (\"Lưu ý: Tơ Hồng chưa lọc được theo quận/huyện, nên chưa xác nhận được bên nào ở khu vực anh chị hỏi.\\n\\nDạ em thêm khoản này. \")\n  ok lượt gộp, chữ lưu: câu báo, lời AI, dòng số (nếu có) ở cuối (\"Lưu ý: Tơ Hồng chưa lọc được theo quận/huyện, nên chưa xác nhận được bên nào ở khu vực anh chị hỏi.\\n\\nDạ em thêm khoản này. \")\n  ok tiền đề: lượt gộp có thêm khoản thành công\n  ok chỉ có action, chữ hiện: không câu báo (\"\")\n  ok chỉ có action, chữ lưu: không câu báo (\"\")\nPASS",
       "tier": 1
     },
@@ -28,7 +28,7 @@
       "eval": "TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" node eval/T-313/check_3.mjs",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 352,
+      "ms": 488,
       "out": "modern, loại thẻ modern: \"Calla Wedding\" không có thẻ modern thì dòng Phù hợp vì không nói \"hiện đại\"\n  ok hồ sơ gu modern, loại thẻ modern: \"Enter Production Phóng Sự Cưới\" có trong dữ liệu\n  ok hồ sơ gu modern, loại thẻ modern: \"Enter Production Phóng Sự Cưới\" dòng Phong cách = \"truyền thống, tự nhiên\" (thấy \"truyền thống, tự nhiên\")\n  ok hồ sơ gu modern, loại thẻ modern: \"Enter Production Phóng Sự Cưới\" không có thẻ korean thì dòng Phù hợp vì không nói \"Hàn Quốc\"\n  ok hồ sơ gu modern, loại thẻ modern: \"Enter Production Phóng Sự Cưới\" không có thẻ modern thì dòng Phù hợp vì không nói \"hiện đại\"\n  ok V a: Phong cách = \"Hàn Quốc, nhẹ nhàng\" (thấy \"Hàn Quốc, nhẹ nhàng\")\n  ok V b: Phong cách = \"chưa có dữ liệu\" (thấy \"chưa có dữ liệu\")\n  ok V c: Phong cách = \"hiện đại\" (thấy \"hiện đại\")\nPASS",
       "tier": 1
     },
@@ -36,7 +36,7 @@
       "eval": "TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" node eval/T-313/check_4.mjs",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 378,
+      "ms": 409,
       "out": " sách giống hệt hồ sơ gu rustic\n  ok \"Gợi ý studio chụp ảnh mộc mạc kiểu đó, dưới 20 triệu\": hồ sơ không bị ghi\n  ok \"Gợi ý studio chụp ảnh phong cách nhẹ nhàng hoặc tối giản dưới 20 triệu\": đủ 5 ứng viên\n  ok \"Gợi ý studio chụp ảnh phong cách nhẹ nhàng hoặc tối giản dưới 20 triệu\" (hồ sơ luxury): danh sách giống hệt hồ sơ gu soft+minimalist\n  ok \"Gợi ý studio chụp ảnh phong cách nhẹ nhàng hoặc tối giản dưới 20 triệu\": hồ sơ không bị ghi\n  ok \"Gợi ý studio chụp ảnh style korean, tối giản dưới 20 triệu\": đủ 5 ứng viên\n  ok \"Gợi ý studio chụp ảnh style korean, tối giản dưới 20 triệu\" (hồ sơ rustic): danh sách giống hệt hồ sơ gu korean+minimalist\n  ok \"Gợi ý studio chụp ảnh style korean, tối giản dưới 20 triệu\": hồ sơ không bị ghi\n  ok tiền đề: đổi gu làm danh sách đổi ở ít nhất 3 ca (4)\nPASS",
       "tier": 1
     },
@@ -44,7 +44,7 @@
       "eval": "TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" node eval/T-313/check_5.mjs",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 398,
+      "ms": 606,
       "out": "thấy \"Lưu ý: Tơ Hồng chưa tìm thấy bên nào có phong cách Hàn Quốc khớp các tiêu chí anh chị hỏi.\\n\\nMình gợi ý vài bên để anh chị tham khảo.\")\n  ok chữ Hàn Quốc không cần từ khoá: chữ hiện và chữ lưu đúng (thấy \"Lưu ý: Tơ Hồng chưa tìm thấy bên nào có phong cách Hàn Quốc khớp các tiêu chí anh chị hỏi.\\n\\nMình gợi ý vài bên để anh chị tham khảo.\")\n  ok câu UAT (có studio Hàn, chỉ thiếu quận): chữ hiện và chữ lưu đúng (thấy \"Lưu ý: Tơ Hồng chưa lọc được theo quận/huyện, nên chưa xác nhận được bên nào ở khu vực anh chị hỏi.\\n\\nMình gợi ý vài bên để anh chị tham khảo.\")\n  ok có studio khớp: chữ hiện và chữ lưu đúng (thấy \"Mình gợi ý vài bên để anh chị tham khảo.\")\n  ok chỉ hồ sơ có gu tạp chí, câu hỏi không nêu gu: chữ hiện và chữ lưu đúng (thấy \"Mình gợi ý vài bên để anh chị tham khảo.\")\nPASS",
       "tier": 1
     },
@@ -52,7 +52,7 @@
       "eval": "TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" node eval/T-313/check_6.mjs",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 371,
+      "ms": 411,
       "out": ", nên chưa xác nhận được bên nào ở k\")\n  ok lượt có câu báo, tách từng từ, khoảng trắng riêng: đúng từng ký tự (thấy \"Lưu ý: Tơ Hồng chưa lọc được theo quận/huyện, nên chưa xác nhận được bên nào ở k\")\n  ok lượt không câu báo, nguyên khối: đúng từng ký tự (thấy \"Bên em có các concept Hàn Quốc nhẹ nhàng.\\nAnh chị xem các  concept này nhé, các \")\n  ok lượt không câu báo, từng ký tự: đúng từng ký tự (thấy \"Bên em có các concept Hàn Quốc nhẹ nhàng.\\nAnh chị xem các  concept này nhé, các \")\n  ok lượt không câu báo, đoạn 3: đúng từng ký tự (thấy \"Bên em có các concept Hàn Quốc nhẹ nhàng.\\nAnh chị xem các  concept này nhé, các \")\n  ok lượt không câu báo, tách từng từ, khoảng trắng riêng: đúng từng ký tự (thấy \"Bên em có các concept Hàn Quốc nhẹ nhàng.\\nAnh chị xem các  concept này nhé, các \")\nPASS",
       "tier": 1
     },
@@ -60,7 +60,7 @@
       "eval": "TOHONG_BACK_REPO=\"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" node eval/T-313/check_7.mjs",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 2621,
+      "ms": 3200,
       "out": "ok bất biến inv-001-gu-khong-day-vendor-vuot-ngan-sach-o-chat.py xanh\n  ok bất biến inv-011-anh-khong-thua-chi-vi-style.mjs xanh\n  ok chat có nêu gu: điểm theo gu nêu, không đảo nhóm ảnh, đủ 5 (0 vi phạm)\n  ok top 5 không có vendor khớp gu vượt ngân sách (u0 u1 u2 u3 u4)\nPASS",
       "tier": 1
     },
@@ -68,7 +68,7 @@
       "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 88,
+      "ms": 91,
       "out": "PASS không có secret trong file git theo dõi",
       "tier": 2
     },
@@ -76,7 +76,7 @@
       "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 293,
+      "ms": 292,
       "out": "PASS sổ cái đọc được",
       "tier": 2
     },
@@ -84,7 +84,7 @@
       "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 37,
+      "ms": 34,
       "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
       "tier": 2
     },
@@ -92,7 +92,7 @@
       "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 56,
+      "ms": 71,
       "out": "PASS selftest 3 ca; 38 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
       "tier": 2
     },
@@ -100,7 +100,7 @@
       "eval": "eval/invariants/planner/inv-001-vite-dev-chi-qua-helper.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1940,
+      "ms": 2092,
       "out": "PASS mọi eval dựng máy chủ vite đều qua eval/_lib/vite_dev.cjs (vite build vẫn được phép)",
       "tier": 2
     },
@@ -108,15 +108,15 @@
       "eval": "eval/invariants/planner/inv-002-vite-dev-cache-rieng-don-sach.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 3224,
-      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-ZdtfWk/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
+      "ms": 3089,
+      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-gHevWf/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-003-helper-dung-config-vite-chon.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1797,
+      "ms": 1882,
       "out": "PASS helper bọc đúng file cấu hình vite tự chọn: (a) chỉ .cts -> vite chọn vite.config.cts; (b) .cjs + .mts -> vite chọn vite.config.cjs; (c) .js + .ts (đối chứng) -> vite chọn vite.config.js; (d) vite khác thứ tự (.cts đầu), .js + .cts -> vite chọn vite.config.cts",
       "tier": 2
     },
@@ -124,15 +124,15 @@
       "eval": "eval/invariants/planner/inv-004-vite-dev-khong-config-van-cache-rieng.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 974,
-      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-MDmUQc/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
+      "ms": 960,
+      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-u0GCg5/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-005-worker-back-khoi-dong-trong-workerd.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 3231,
+      "ms": 3170,
       "out": "PASS Worker khởi động trong workerd (flags=[]), /api/admin 403, export nội bộ ký đúng",
       "tier": 2
     },
@@ -140,7 +140,7 @@
       "eval": "eval/invariants/planner/inv-006-workflow-lenh-qua-tee-phai-pipefail.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 150,
+      "ms": 141,
       "out": "PASS mọi bước có ống sau chương trình của repo đều chạy dưới pipefail",
       "tier": 2
     },
@@ -148,7 +148,7 @@
       "eval": "eval/invariants/planner/inv-007-worker-nen-duoi-1mb.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2266,
+      "ms": 2021,
       "out": "PASS (worker.js nén 763535 byte)",
       "tier": 2
     },
@@ -156,7 +156,7 @@
       "eval": "eval/invariants/planner/inv-008-file-tam-eval-khong-vao-git-front-back.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 43,
+      "ms": 33,
       "out": "PASS không có file tạm của eval (__t<số>*, __nonce-*, __vite-cfg-*) trong git: /home/user/tohong-front, /home/user/wt/t324-back",
       "tier": 2
     },
@@ -164,7 +164,7 @@
       "eval": "eval/invariants/planner/back/inv-001-tien-to-du-lieu-couple-dong.mjs",
       "kind": "node",
       "status": "PASS",
-      "ms": 265,
+      "ms": 275,
       "out": "PASS tiền tố dữ liệu couple đóng (64 chuỗi khoá tĩnh, kho: R2 CHAT_DATA + KV RATE_LIMIT, luồng động trên worker thật)",
       "tier": 2
     },
@@ -172,7 +172,7 @@
       "eval": "eval/invariants/planner/back/chat/inv-001-loi-402-provider-co-nhan-rieng-khong-thu-lai.mjs",
       "kind": "node",
       "status": "PASS",
-      "ms": 94,
+      "ms": 78,
       "out": "ok  HTTP 402: sự kiện lỗi mang nhãn riêng (nhận billing)\n  ok  HTTP 402: gọi provider đúng 1 lần, không thử lại (nhận 1 lần)\n  ok  HTTP 401: sự kiện lỗi mang nhãn riêng (nhận auth)\n  ok  HTTP 401: gọi provider đúng 1 lần, không thử lại (nhận 1 lần)\n  ok  HTTP 403: sự kiện lỗi mang nhãn riêng (nhận auth)\n  ok  HTTP 403: gọi provider đúng 1 lần, không thử lại (nhận 1 lần)\nPASS",
       "tier": 2
     },
@@ -180,7 +180,7 @@
       "eval": "eval/invariants/planner/back/chat/inv-002-loi-truoc-noi-dung-khong-tang-luot-dung-thu.mjs",
       "kind": "node",
       "status": "PASS",
-      "ms": 1051,
+      "ms": 1027,
       "out": ":null,\"attempt\":1}\n{\"event\":\"llm_provider_error\",\"provider\":\"gemini\",\"model\":\"gemini-3.1-pro\",\"category\":\"network\",\"http_status\":null,\"attempt\":2}\n{\"event\":\"chat_llm_result\",\"ok\":false,\"provider\":\"gemini\",\"attempts\":2,\"error_category\":\"network\",\"http_status\":null}\n  ok  lỗi mạng: lượt lúc nhận error = 1, sau cùng = 1 (trước tin = 1)\n{\"event\":\"llm_provider_error\",\"provider\":\"gemini\",\"model\":\"gemini-3.1-pro\",\"category\":\"network\",\"http_status\":null,\"attempt\":1}\n{\"event\":\"llm_provider_error\",\"provider\":\"gemini\",\"model\":\"gemini-3.1-pro\",\"category\":\"network\",\"http_status\":null,\"attempt\":2}\n{\"event\":\"chat_llm_result\",\"ok\":false,\"provider\":\"gemini\",\"attempts\":2,\"error_category\":\"network\",\"http_status\":null}\n  ok  200 rồi đứt trước chữ đầu: lượt lúc nhận error = 1, sau cùng = 1 (trước tin = 1)\nPASS",
       "tier": 2
     },
@@ -188,7 +188,7 @@
       "eval": "eval/invariants/planner/back/chat/inv-003-luong-loi-chat-khong-lo-ma-http-ten-provider.mjs",
       "kind": "node",
       "status": "PASS",
-      "ms": 417,
+      "ms": 287,
       "out": "_llm_result\",\"ok\":false,\"provider\":\"gemini\",\"attempts\":1,\"error_category\":\"rate_limit\",\"http_status\":429}\n  ok  qua relay 429: không lộ; error = [[\"message\",\"recoverable\"]]\n{\"event\":\"llm_provider_error\",\"provider\":\"gemini\",\"model\":\"gemini-3.1-pro\",\"category\":\"server\",\"http_status\":500,\"attempt\":1}\n{\"event\":\"chat_llm_result\",\"ok\":false,\"provider\":\"gemini\",\"attempts\":1,\"error_category\":\"server\",\"http_status\":500}\n  ok  qua relay 500: không lộ; error = [[\"message\",\"recoverable\"]]\n{\"event\":\"llm_provider_error\",\"provider\":\"gemini\",\"model\":\"gemini-3.1-pro\",\"category\":\"network\",\"http_status\":null,\"attempt\":1}\n{\"event\":\"chat_llm_result\",\"ok\":false,\"provider\":\"gemini\",\"attempts\":1,\"error_category\":\"network\",\"http_status\":null}\n  ok  qua relay mạng: không lộ; error = [[\"message\",\"recoverable\"]]\nPASS",
       "tier": 2
     },
@@ -196,7 +196,7 @@
       "eval": "eval/invariants/planner/back/chat/inv-004-tin-hieu-suc-khoe-khong-ro-du-lieu.mjs",
       "kind": "node",
       "status": "PASS",
-      "ms": 7498,
+      "ms": 7057,
       "out": "ông rò []\n  ok thẳng tin #4 (LLM=402): không rò []\n  ok thẳng tin #5 (LLM=500): không rò []\n  ok thẳng tin #6 (LLM=402): không rò []\n  ok thẳng tin #7 (LLM=throw): không rò []\n  ok thẳng tin #8 (LLM=429): không rò []\n  ok thẳng tin #9 (LLM=ok): không rò []\n  ok thẳng tin #10 (LLM=402): không rò []\n  ok relay tin #1 (LLM=500): không rò []\n  ok relay tin #2 (LLM=402): không rò []\n  ok relay tin #3 (LLM=500): không rò []\n  ok relay tin #4 (LLM=402): không rò []\n  ok relay tin #5 (LLM=500): không rò []\n  ok relay tin #6 (LLM=402): không rò []\n  ok relay tin #7 (LLM=throw): không rò []\n  ok relay tin #8 (LLM=429): không rò []\n  ok relay tin #9 (LLM=ok): không rò []\n  ok relay tin #10 (LLM=402): không rò []\n  ok có tín hiệu để kiểm (log=48, PostHog=20, Slack=2); thiếu thì phép kiểm vô nghĩa\nPASS",
       "tier": 2
     },
@@ -204,7 +204,7 @@
       "eval": "eval/invariants/planner/back/chat/inv-005-kenh-quan-sat-hong-khong-doi-sse.mjs",
       "kind": "node",
       "status": "PASS",
-      "ms": 22615,
+      "ms": 22988,
       "out": "ok không cấu hình gì, lỗi LLM: 200 và kết bằng error (conversation,intent,error)\n  ok không cấu hình gì, LLM tốt: kết bằng done (conversation,intent,meta,chunk,done)\n  ok chỉ webhook, không KV: giữ nguyên hành vi chat \n  ok KV hỏng: giữ nguyên hành vi chat \n  ok Slack 500: giữ nguyên hành vi chat \n  ok Slack lỗi mạng: giữ nguyên hành vi chat \n  ok PostHog 500: giữ nguyên hành vi chat \n  ok PostHog lỗi mạng: giữ nguyên hành vi chat \n  ok biến rỗng: giữ nguyên hành vi chat \nPASS",
       "tier": 2
     },
@@ -212,7 +212,7 @@
       "eval": "eval/invariants/planner/back/chat/inv-006-chat-khong-tieu-han-muc-ghi-kv.mjs",
       "kind": "node",
       "status": "PASS",
-      "ms": 19143,
+      "ms": 18938,
       "out": "ok webhook+PostHog: hạn mức ghi KV ngoài rl:* \n  ok không webhook: hạn mức ghi KV ngoài rl:* \nPASS",
       "tier": 2
     },
@@ -220,15 +220,15 @@
       "eval": "eval/invariants/planner/back/chat/inv-007-kenh-quan-sat-treo-khong-cham-sse.mjs",
       "kind": "node",
       "status": "PASS",
-      "ms": 22672,
-      "out": "ok Slack treo 30s qua chuỗi 8 tin lỗi: mọi tin kết thúc < 3000ms \n  ok PostHog treo 30s, LLM=500: 282ms / đóng 282ms\n  ok KV ngoài rl:* chậm 30s, LLM=500: 293ms / đóng 293ms\n  ok PostHog treo 30s, LLM=ok: 45ms / đóng 45ms\n  ok KV ngoài rl:* chậm 30s, LLM=ok: 41ms / đóng 41ms\nPASS",
+      "ms": 22931,
+      "out": "ok Slack treo 30s qua chuỗi 8 tin lỗi: mọi tin kết thúc < 3000ms \n  ok PostHog treo 30s, LLM=500: 304ms / đóng 306ms\n  ok KV ngoài rl:* chậm 30s, LLM=500: 300ms / đóng 301ms\n  ok PostHog treo 30s, LLM=ok: 52ms / đóng 52ms\n  ok KV ngoài rl:* chậm 30s, LLM=ok: 51ms / đóng 51ms\nPASS",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/back/chat/inv-008-canh-bao-chi-khoa-khi-slack-2xx.mjs",
       "kind": "node",
       "status": "PASS",
-      "ms": 17395,
+      "ms": 17658,
       "out": "ok Slack 500 ở lần cảnh báo đầu: tin lỗi kế tiếp POST lại đúng 1 lần (nhận 1)\n  ok Slack 429 ở lần cảnh báo đầu: tin lỗi kế tiếp POST lại đúng 1 lần (nhận 1)\n  ok Slack 404 ở lần cảnh báo đầu: tin lỗi kế tiếp POST lại đúng 1 lần (nhận 1)\n  ok Slack throw ở lần cảnh báo đầu: tin lỗi kế tiếp POST lại đúng 1 lần (nhận 1)\n  ok đối chứng Slack 200: tin lỗi kế tiếp im lặng (nhận 0)\n  ok đối chứng Slack 204: tin lỗi kế tiếp im lặng (nhận 0)\nPASS",
       "tier": 2
     },
@@ -236,7 +236,7 @@
       "eval": "eval/invariants/planner/back/chat/inv-009-gia-prompt-chat-bang-gia-the.mjs",
       "kind": "node",
       "status": "PASS",
-      "ms": 138,
+      "ms": 154,
       "out": "PASS 4016 giá, prompt chat = thẻ (fmtTr front thật)",
       "tier": 2
     },
@@ -244,7 +244,7 @@
       "eval": "eval/invariants/planner/back/chat/inv-010-prompt-chat-ngan-sach-khop-get-budget.mjs",
       "kind": "node",
       "status": "PASS",
-      "ms": 354,
+      "ms": 341,
       "out": "PASS số trong prompt = GET /budget ở 5 trạng thái dữ liệu",
       "tier": 2
     },
@@ -252,7 +252,7 @@
       "eval": "eval/invariants/planner/back/chat/inv-011-chu-ai-den-truoc-loi-va-khong-hoan-luot.mjs",
       "kind": "node",
       "status": "PASS",
-      "ms": 308,
+      "ms": 251,
       "out": "ok một dòng chưa xuống dòng: chữ tư vấn đến trước khi đứt có hiện\n  ok một dòng chưa xuống dòng: mọi chunk chữ đến TRƯỚC sự kiện error (chunk cuối #2, error #3)\n  ok một dòng chưa xuống dòng: đã trả nội dung nên không hoàn lượt (trial_messages_used = 2, mong đợi 2)\n  ok dòng đủ + dòng dở: chữ tư vấn đến trước khi đứt có hiện\n  ok dòng đủ + dòng dở: mọi chunk chữ đến TRƯỚC sự kiện error (chunk cuối #3, error #4)\n  ok dòng đủ + dòng dở: đã trả nội dung nên không hoàn lượt (trial_messages_used = 2, mong đợi 2)\nPASS",
       "tier": 2
     },
@@ -260,7 +260,7 @@
       "eval": "eval/invariants/planner/back/chat/inv-012-chat-khong-lo-chu-ky-thuat.mjs",
       "kind": "node",
       "status": "PASS",
-      "ms": 886,
+      "ms": 1030,
       "out": "hữ kỹ thuật\n  ok R1 nhãn agent, đoạn nguyên: bỏ trọn đơn vị, phần còn lại đúng\n  ok R1 nhãn agent, đoạn 3: bỏ trọn đơn vị, phần còn lại đúng\n  ok R2 khối debug, đoạn nguyên: bỏ trọn đơn vị, phần còn lại đúng\n  ok R2 khối debug, đoạn 3: bỏ trọn đơn vị, phần còn lại đúng\n  ok R2 rào json, đoạn nguyên: bỏ trọn đơn vị, phần còn lại đúng\n  ok R2 rào json, đoạn 3: bỏ trọn đơn vị, phần còn lại đúng\n  ok R3 JSON trần, đoạn nguyên: bỏ trọn đơn vị, phần còn lại đúng\n  ok R3 JSON trần, đoạn 3: bỏ trọn đơn vị, phần còn lại đúng\n  ok đứt giữa khối debug: mọi điểm cắt sạch\n  ok đứt giữa rào json: mọi điểm cắt sạch\n  ok đối chứng OUTPUT FORMAT, đoạn nguyên: giữ nguyên từng byte\n  ok đối chứng OUTPUT FORMAT, đoạn 3: giữ nguyên từng byte\n  ok ACTION sau rào json: một sự kiện action đúng, chữ hiện sạch\nPASS",
       "tier": 2
     },
@@ -268,9 +268,41 @@
       "eval": "eval/invariants/planner/back/chat/inv-013-luong-dut-khong-lo-manh-marker-action.mjs",
       "kind": "node",
       "status": "PASS",
-      "ms": 275,
+      "ms": 304,
       "out": "hữ lưu: đúng lời tư vấn, không mảnh marker (\"Mình thêm khách cho anh chị nhé.\\n\")\n  ok đứt giữa tiền tố marker, đoạn 3: không có sự kiện action\n  ok đứt giữa khối ACTION chưa đóng, đoạn 0, chữ hiện: đúng lời tư vấn, không mảnh marker (\"Mình thêm khách cho anh chị nhé.\\n\")\n  ok đứt giữa khối ACTION chưa đóng, đoạn 0, chữ lưu: đúng lời tư vấn, không mảnh marker (\"Mình thêm khách cho anh chị nhé.\\n\")\n  ok đứt giữa khối ACTION chưa đóng, đoạn 0: không có sự kiện action\n  ok đứt giữa khối ACTION chưa đóng, đoạn 3, chữ hiện: đúng lời tư vấn, không mảnh marker (\"Mình thêm khách cho anh chị nhé.\\n\")\n  ok đứt giữa khối ACTION chưa đóng, đoạn 3, chữ lưu: đúng lời tư vấn, không mảnh marker (\"Mình thêm khách cho anh chị nhé.\\n\")\n  ok đứt giữa khối ACTION chưa đóng, đoạn 3: không có sự kiện action\nPASS",
       "tier": 2
+    },
+    {
+      "eval": "eval/T-324/adv-01-cach-viet-quan-gu.mjs",
+      "kind": "node",
+      "status": "PASS",
+      "ms": 514,
+      "out": "n.\"\n  ok 'hairstyle' không phải từ khoá: \"Mình gợi ý vài bên.\"\n  ok lẫn tiếng Anh viết hoa 'STYLE EDITORIAL': \"Lưu ý: Tơ Hồng chưa tìm thấy bên nào có phong cách tạp chí khớp các tiêu chí anh chị hỏi.\\n\\nMình gợi ý vài bên.\"\n  ok không dấu 'phong cach tap chi' không nhận: \"Mình gợi ý vài bên.\"\n  ok phủ định vẫn coi như nêu: \"Lưu ý: Tơ Hồng chưa tìm thấy bên nào có phong cách tạp chí khớp các tiêu chí anh chị hỏi.\\n\\nMình gợi ý vài bên.\"\n  ok hai gu + quận, nhãn theo thứ tự bảng: \"Lưu ý: Tơ Hồng chưa lọc được theo quận/huyện, nên chưa xác nhận được bên nào ở khu vực anh chị hỏi.\\n\\nLưu ý: Tơ Hồng chưa tìm thấy bên nào có\"\n  ok thứ tự gu không đổi danh sách (PEGASUS STUDIO | JustMarry Wedding - Phóng Sự Cưới | Ktiu studio | Calla Wedding | Nắng Wedding - Chụp Ảnh Cưới Đẹp Thủ Đức Dĩ An)\nPASS",
+      "tier": 3
+    },
+    {
+      "eval": "eval/T-324/adv-02-luong-bien-cau-bao.mjs",
+      "kind": "node",
+      "status": "PASS",
+      "ms": 372,
+      "out": "ảng trắng + action, chữ lưu: không câu báo, chỉ có thể có dòng số (\"  \\n\\n\")\n  ok action trước chữ: tiền đề thêm khoản thành công\n  ok action trước chữ, chữ hiện: câu báo, lời AI, dòng số (\"Lưu ý: Tơ Hồng chưa lọc được theo quận/huyện, nên chưa xác nhận được bên nào ở khu vực anh chị hỏi.\\n\\n\\nDạ em đã thêm khoản này.\")\n  ok action trước chữ, chữ lưu: câu báo, lời AI, dòng số (\"Lưu ý: Tơ Hồng chưa lọc được theo quận/huyện, nên chưa xác nhận được bên nào ở khu vực anh chị hỏi.\\n\\n\\nDạ em đã thêm khoản này.\")\n  ok hai câu báo rồi đứt: \"Lưu ý: Tơ Hồng chưa lọc được theo quận/huyện, nên chưa xác nhận được bên nào ở khu vực anh chị hỏi.\\n\\nLưu ý: Tơ Hồng chưa tìm thấy bên nào có phong cách tạp chí khớp các tiêu chí anh chị hỏi.\\n\\nChào anh chị.\\n\"\n  ok hai câu báo rồi đứt: có sự kiện error\nPASS",
+      "tier": 3
+    },
+    {
+      "eval": "eval/T-324/adv-03-nhieu-luot-cau-bao.mjs",
+      "kind": "node",
+      "status": "PASS",
+      "ms": 311,
+      "out": "ok lượt 1: câu báo + lời AI (\"Lưu ý: Tơ Hồng chưa lọc được theo quận/huyện, nên chưa xác nhận được bên nào ở k\")\n  ok tiền đề: có conversationId\n  ok tiền đề: lượt 2 không phải lượt tìm vendor\n  ok lượt 2 (không tìm vendor): không câu báo (\"Dạ em chưa có dữ liệu quận của các bên ạ.\")\n  ok lượt 2: prompt vẫn có quy tắc vị trí\n  ok lượt 2: lịch sử gửi LLM có lời AI lượt 1\n  ok lượt 3: đúng một câu báo, không cộng dồn (\"Lưu ý: Tơ Hồng chưa lọc được theo quận/huyện, nên chưa xác nhận được bên nào ở k\")\n  ok lượt 3: lịch sử gửi LLM chứa câu báo đúng số lần đã lưu (1, thấy 1)\nPASS",
+      "tier": 3
+    },
+    {
+      "eval": "eval/T-324/adv-04-the-sau-sua-admin.mjs",
+      "kind": "node",
+      "status": "PASS",
+      "ms": 379,
+      "out": "ok tiền đề: pool gốc không studio editorial trong ngân sách\n  ok tiền đề: có ứng viên đầu (Jovian Studio)\n  ok tiền đề: studio được sửa có trong ứng viên (Jovian Studio, Tường Lâm Photos, Ahihi Studio - Chụp hình cưới Đẹp, Giá Rẻ TP.HCM, CAMA Luxury Bridal)\n  ok thẻ admin chuẩn hoá: Phong cách = \"Hàn Quốc, tạp chí\" (thấy \"Hàn Quốc, tạp chí\")\n  ok M tính thẻ admin: không câu báo gu (thấy [])\n  ok tiền đề: studio vẫn trong ứng viên khi admin xoá hết thẻ\n  ok admin xoá hết thẻ: \"chưa có dữ liệu\" (thấy \"chưa có dữ liệu\")\n  ok admin xoá hết thẻ: có câu báo gu tạp chí (thấy [\"Lưu ý: Tơ Hồng chưa tìm thấy bên nào có phong cách tạp chí khớp các tiêu chí anh chị hỏi.\"])\nPASS",
+      "tier": 3
     }
   ],
   "hint": ""

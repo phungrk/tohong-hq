@@ -22,7 +22,7 @@ const CUSTOM = 'c1700000000000';
 
 /* ═══ CHỜ CAPU (inbox/capu/T-316-muc-con-va-tien-mung.md). Capu trả lời thì CHỈ sửa khối hằng số này (và dòng tương ứng trong spec). ═══ */
 // Câu 1, spec H2 "Luật L": Dự toán mới khi tiền mục con tự nhập đổi từ sCu sang sMoi. 'B' = mặc định tạm.
-const LUAT_MUC_CON = 'B';
+const LUAT_MUC_CON = 'A';
 // Câu 2, spec H5.
 const TY_LE_TOI = 0.75, MUC_LON = 1, MUC_KHAC = 0.5;
 const TP_LON = ['TP.HCM', 'TP HCM', 'HCM', 'Hồ Chí Minh', 'TP. Hồ Chí Minh', 'TP Hồ Chí Minh', 'Thành phố Hồ Chí Minh', 'Sài Gòn', 'Hà Nội'];
@@ -38,6 +38,7 @@ function moHinh(mau) {
   m.sua = (i, v) => doiTien(m.items.map((x, k) => (k === i ? v : x)));
   m.xoa = (i) => doiTien(m.items.filter((_, k) => k !== i));
   m.keoVe0 = () => { m.d = S(); };
+  m.keoHet = () => { m.d = Math.max(300, S()); };
   m.reset = () => { m.d = Math.max(m.mau, S()); };
   m.resetTat = () => m.d === Math.max(m.mau, S());
   return m;
@@ -127,7 +128,8 @@ async function addItem(page, name, v) {
   await setItemAmount(page, before, v);
 }
 async function slider(page, keys) { const s = page.getByRole('slider', { name: 'Dự toán' }); await s.focus(); for (const k of keys) { await page.keyboard.press(k); await page.waitForTimeout(40); } await page.waitForTimeout(1300); }
-const reset = async (page) => { await page.getByRole('button', { name: /Reset/ }).click(); await page.waitForTimeout(1300); };
+// nút đang tắt thì không bấm (expectState sau đó bắt số sai)
+const reset = async (page) => { const b = page.getByRole('button', { name: /Reset/ }); if (!(await b.isDisabled())) await b.click(); await page.waitForTimeout(1300); };
 const resetDisabled = (page) => page.getByRole('button', { name: /Reset/ }).isDisabled();
 async function c2(browser, base) {
   // T=300: Chụp ảnh "Ban đầu" 30. Kỳ vọng tính từ mô hình ở đầu file, không viết cứng.
@@ -143,6 +145,7 @@ async function c2(browser, base) {
     await buoc('sửa mục con thành 99999', () => setItemAmount(page, 3, 99999), () => m.sua(3, 99999));
     await buoc('sửa mục con về 5', () => setItemAmount(page, 3, 5), () => m.sua(3, 5));
     await buoc('kéo thanh về 0', () => slider(page, ['Home']), () => m.keoVe0());
+    await buoc('kéo thanh hết cỡ', () => slider(page, ['End']), () => m.keoHet());
     await buoc('Reset khi tổng mục con 35 > Ban đầu 30', () => reset(page), () => m.reset());
     await resetOff('sau Reset');
     // nút "Bỏ" và ô số của mục con là giao diện sẵn có
@@ -252,7 +255,7 @@ async function c4SignOut() {
     };
     const A = await mk(), G = await mk();
     if (A.cid === G.cid) throw new Error('hai cặp đôi giả trùng id');
-    await G.putBudget((cats) => { cats.find((c) => c.id === 'honeymoon').allocated_tr = 100; cats.find((c) => c.id === 'reserve').allocated_tr = 0; });
+    await G.putBudget((cats) => { const set = (id, v) => { cats.find((c) => c.id === id).allocated_tr = v; }; set('honeymoon', 100); set('reserve', 0); set('venue', 62); });   // tổng vẫn 300
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh', locale: 'vi-VN' });
     const page = await ctx.newPage(); page.setDefaultTimeout(8000);
     await ctx.addInitScript((fixed) => { window.__fcCfg = { mode: 'spa', startUser: 'user_A' }; const Real = Date, off = fixed - Real.now(); class FDate extends Real { constructor(...x) { if (x.length === 0) super(Real.now() + off); else super(...x); } static now() { return Real.now() + off; } } window.Date = FDate; }, L.CLOCK_VN_0200);
