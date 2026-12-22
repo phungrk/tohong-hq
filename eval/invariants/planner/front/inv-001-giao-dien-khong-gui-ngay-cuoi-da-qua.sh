@@ -3,7 +3,7 @@
 # Bất biến (planner/front): không thao tác chọn ngày hay lưu nào trên giao diện gửi đi ngày cưới trước hôm nay theo giờ Việt Nam (kể cả máy ở múi giờ khác):
 #   lịch ở onboarding và Trang chủ không lùi về trước tháng hiện tại, ngày đã qua không chọn được; onboarding giữ nháp ngày đã qua thì không gửi lệnh tạo/sửa hồ sơ nào,
 #   quay về bước 2 có cảnh báo; ngày đúng hôm nay vẫn lưu được.
-# CHỜ MERGE (ADR-028): đỏ trên tohong-front main 1f55f37 (lịch chưa khoá ngày). Sau khi PR T-319 merge và file này xanh trên main,
+# Bất biến trong bể (ADR-028, ADR-212): rút từ T-319, merge tohong-front#110.
 #   Chief of Staff đưa file này cùng lib/t319/ vào eval/invariants/planner/front/, đặt số inv-nnn (đường dẫn tương đối giữ nguyên; lib tự dò gốc HQ, không đếm cấp).
 # Đo bằng lib/t319/check.cjs --only 1 và --only 3 (bản chụp cố định của eval/T-319/check.cjs + eval/T-285/lib.cjs). Server = code thật của back (worker.fetch + R2 giả, không mạng).
 # Cần npm ci trong repo front (vite + playwright) và repo back.

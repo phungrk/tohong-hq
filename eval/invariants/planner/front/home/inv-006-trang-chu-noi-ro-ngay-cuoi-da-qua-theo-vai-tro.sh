@@ -4,7 +4,7 @@
 #   và ghi "0 ngày nữa", không bao giờ số âm; chủ hồ sơ (owner) thấy "Ngày cưới đã qua. Chạm vào ngày để đổi nếu chưa đúng." và bấm vào ngày thì mở lịch;
 #   thành viên và người chỉ xem (member, viewer) thấy "Ngày cưới đã qua. Chủ hồ sơ có thể đổi ngày cưới." và bấm vào ngày KHÔNG mở lịch;
 #   ngày hôm nay hoặc tương lai thì không có câu cảnh báo; mở Trang chủ không tự đổi ngày đã lưu; đổi sang ngày hợp lệ thì cảnh báo mất ngay.
-# CHỜ MERGE (ADR-028): đỏ trên tohong-front main 1f55f37 (chưa có cảnh báo). Sau khi PR T-319 merge và file này xanh trên main,
+# Bất biến trong bể (ADR-028, ADR-212): rút từ T-319, merge tohong-front#110.
 #   Chief of Staff đưa file này cùng lib/t319/ vào eval/invariants/planner/front/home/, đặt số inv-nnn (đường dẫn tương đối giữ nguyên; lib tự dò gốc HQ, không đếm cấp).
 # Đo bằng lib/t319/check.cjs --only 4 (bản chụp cố định của eval/T-319/check.cjs + eval/T-285/lib.cjs). Server = code thật của back (worker.fetch + R2 giả, không mạng).
 # Cần npm ci trong repo front (vite + playwright) và repo back.
