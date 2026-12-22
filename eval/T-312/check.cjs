@@ -271,9 +271,9 @@ const RUN = {
       else if (r.over.some((o) => o.svg || r.win.some((w) => w.bg === o.bg || w.color === o.color))) bad('bảng so sánh: ô "Vượt dự toán" mang dấu/màu của ô cao nhất');
       await h.ctx.close();
     }
-    {   // M1: hạng 1 vượt, hạng sau vừa -> dải "PHÙ HỢP NHẤT" sang nơi vừa đầu tiên (xe hoa 4tr: Saigon Limo 4,3tr hạng trên, các nơi 3tr-8tr phía sau)
-      const { h, seen } = await world(browser, base, { alloc: { transport: 4 } });
-      const list = await showList(h, 'transport', seen); const names = listNames(seen); const firstFit = names.find((n) => !(low(seen[n]) > 4));
+    {   // M1: hạng 1 vượt, hạng sau vừa -> dải "PHÙ HỢP NHẤT" sang nơi vừa đầu tiên (nhẫn cưới 4tr: hai hạng đầu từ 4,4tr-4,6tr, nơi 3,8tr ở hạng sau)
+      const { h, seen } = await world(browser, base, { alloc: { jewelry: 4 } });
+      const list = await showList(h, 'jewelry', seen); const names = listNames(seen); const firstFit = names.find((n) => !(low(seen[n]) > 4));
       if (!(low(seen[names[0]]) > 4) || !firstFit) stop('ca dải: hạng 1 phải vượt và có nơi vừa phía sau');
       const bands = list.match(BAND) || [];
       if (bands.length !== 1 || !new RegExp('phù hợp nhất\\s+' + esc(firstFit), 'i').test(list)) bad(`dải "PHÙ HỢP NHẤT" phải đúng một, ở ${firstFit} (nơi vừa đầu tiên), thấy ${bands.length} dải`);

@@ -335,6 +335,7 @@ const CASES = {
       if (await reBtn(d).count()) { must(await reBtn(d).last().isDisabled(), `${tag}: rời cuộc rồi quay lại, nút "${RE}" bấm được khi yêu cầu cũ chưa xong`); await doubleTap(d, reBtn(d).last()); }
       must(d.log.chats.length === n0 + 1, `${tag}: rời rồi quay lại gửi thêm được yêu cầu`);
       await wait(d, 7000); await dismiss(d);
+      if (accepted) must(await reBtn(d).count() === 0 && (await thread(d)).un.length === 0, `${tag}: được nhận rồi mà màn đang mở vẫn còn "${UN}"/"${RE}"`);
       if (accepted) { d.S.delay = 0; await closeChat(d); await openConv(d, OLD); await dismiss(d); const t = await expectUnanswered(d, [], tag); must(t.items.filter((i) => i.t === Q).length === 1, `${tag}: câu không hiện đúng một lần`); }
       else { await expectUnanswered(d, [Q], tag); must(await reBtn(d).isEnabled(), `${tag}: bị từ chối xong nút "${RE}" vẫn khoá`); }
     }
