@@ -93,12 +93,15 @@ Chat thêm việc mà không nêu tên một giai đoạn đang có: việc vào
 - Bậc đề xuất: B (đúng board). Xoá ở đây do người dùng chủ động, có hỏi lại, chỉ trong kế hoạch của họ.
 
 ## Ảnh hưởng tới T-321 (`eval/T-321`)
-- Cách chọn việc và bảng `e` không đổi. "Sắp tới" phải lấy giai đoạn "Đang làm" theo H8, không đọc trạng thái đã lưu.
+- Đối chiếu với T-321 v2 (đang spec rework lúc viết spec này).
+- T-321 điều 4 "Đổi ngày cưới sau khi kế hoạch đã lưu: vẫn là các việc đó, chỉ chữ hạn đổi" mâu thuẫn với H8: đổi ngày có thể đổi giai đoạn "Đang làm", nên danh sách việc đổi theo. T-321 cần sửa câu này.
+- T-321 ghi lỗi chat là "việc riêng"; lỗi đó nay nằm ở H9.
+- Cách chọn việc (theo giai đoạn "Đang làm") và bảng `e` không đổi. "Sắp tới" phải lấy giai đoạn "Đang làm" theo H8, không đọc trạng thái đã lưu.
 - Sau T-320, giai đoạn "Đang làm" luôn có `R > e`, nên "hạn hôm nay" và "quá hạn" không còn xảy ra với ngày cưới và giai đoạn mẫu.
 - `eval/T-321/check.cjs --only 2`: ba ca "đúng ngày hạn", "quá 10 ngày", "ngày cưới hôm qua" (kế hoạch một giai đoạn đã qua) đổi kết quả mong đợi thành **không hiện "Sắp tới"**. Các ca khác không đổi. Bên nào merge sau phải cập nhật.
 
 ## Tiêu chí chấp nhận và eval
-Chạy từ `/home/user/tohong-hq`. Cần `npm ci` ở front và back. Server trong eval là code thật của back; đồng hồ cố định 02:00 ngày 16/12/2026 giờ VN. Lệnh E: `node eval/T-320/check.cjs --repo /home/user/tohong-front --back /home/user/tohong-back --only <n>`.
+Chạy từ `/home/user/tohong-hq`. Cần `npm ci` ở front và back. Server trong eval là code thật của back; đồng hồ cố định 02:00 ngày 16/12/2026 giờ VN. Lệnh E: `node eval/T-320/check.cjs --only <n>` (repo lấy từ `TOHONG_FRONT_REPO`, `TOHONG_BACK_REPO` hoặc `--repo`, `--back`).
 
 | # | Tiêu chí (có/không) | Eval |
 | --- | --- | --- |
@@ -108,7 +111,7 @@ Chạy từ `/home/user/tohong-hq`. Cần `npm ci` ở front và back. Server tr
 | 4 | Lỗi máy chủ được báo, không mất tick, không sống lại thay đổi lỗi (H3–H6) | `E 4` |
 | 5 | Hộp đóng từng lớp, khoá cuộn, chừa 24px, Back/Forward/tải lại (H7) | `E 5` |
 | 6 | Giai đoạn theo ngày cưới, kể cả ngay sau khi đổi ngày (H8, H10) | `E 6` |
-| 7 | Việc thêm qua chat vào giai đoạn "Đang làm" (H9) | `node eval/T-320/check_chat.mjs --back /home/user/tohong-back` |
+| 7 | Việc thêm qua chat vào giai đoạn "Đang làm" (H9) | `node eval/T-320/check_chat.mjs` |
 
 Số đo đỏ/xanh ghi ở `handoffs/T-320-v1.md`.
 

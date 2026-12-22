@@ -247,7 +247,7 @@ const CASES = {
       await rowText(page, 'Việc đặt cọc').first().click(); await sleep(200);
       await W.release(500); await sleep(1800);
       if (!(await appear(page.getByText(msg).filter({ visible: true })))) bad(`lỗi về sau khi Back không có dòng báo "${msg}"`);
-      else { await btn(page, 'Đóng báo').click(); if (!(await gone(page.getByText(msg)))) bad('"Đóng báo" không bỏ dòng báo'); }
+      else { const bb = await page.getByText(msg).filter({ visible: true }).first().boundingBox(); if (bb.y < 0 || bb.y + bb.height > 844) bad(`dòng báo nằm ngoài khung nhìn (y=${Math.round(bb.y)})`); await btn(page, 'Đóng báo').click(); if (!(await gone(page.getByText(msg)))) bad('"Đóng báo" không bỏ dòng báo'); }
       d = await W.saved();
       if (find(d, 'b1').text !== 'Việc chụp ảnh' || !find(d, 'a2').done) bad(`sau lỗi: tên phải như cũ và tick phải còn: ${JSON.stringify([find(d, 'b1'), find(d, 'a2')])}`);
       // Back khi đang lưu, tick, rồi thành công: giữ cả hai

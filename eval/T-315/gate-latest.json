@@ -1,6 +1,6 @@
 {
   "task": "T-315",
-  "at": "2026-12-22T07:00",
+  "at": "2026-12-22T07:05",
   "verdict": "RED",
   "tiers": {
     "1": "hành vi",
@@ -12,7 +12,7 @@
       "eval": "eval/T-315/c1-dong-man-goi.sh",
       "kind": "sh",
       "status": "FAIL",
-      "ms": 3828,
+      "ms": 3616,
       "out": "FAIL c1 {}: không có đúng một nút \"Đóng màn gói\"",
       "tier": 1
     },
@@ -20,7 +20,7 @@
       "eval": "eval/T-315/c2-cau-con-do.sh",
       "kind": "sh",
       "status": "FAIL",
-      "ms": 9441,
+      "ms": 9872,
       "out": "FAIL c2 sau khi đóng màn gói: cần 1 dòng \"Chưa được trả lời\", thấy 0",
       "tier": 1
     },
@@ -28,7 +28,7 @@
       "eval": "eval/T-315/c3-mo-lai-cuoc-cu.sh",
       "kind": "sh",
       "status": "FAIL",
-      "ms": 12646,
+      "ms": 12003,
       "out": "FAIL c3 ngay sau khi gửi: cần 2 dòng \"Chưa được trả lời\", thấy 0",
       "tier": 1
     },
@@ -36,7 +36,7 @@
       "eval": "eval/T-315/c4-cuoc-moi-sach.sh",
       "kind": "sh",
       "status": "FAIL",
-      "ms": 14620,
+      "ms": 13727,
       "out": "FAIL c4 cuộc chưa lưu: cần 1 dòng \"Chưa được trả lời\", thấy 0",
       "tier": 1
     },
@@ -44,7 +44,7 @@
       "eval": "eval/T-315/c5-gui-lai.sh",
       "kind": "sh",
       "status": "FAIL",
-      "ms": 10814,
+      "ms": 9297,
       "out": "FAIL c5 không có nút \"Gửi lại\"",
       "tier": 1
     },
@@ -52,7 +52,7 @@
       "eval": "eval/T-315/c6-khong-them-luot.sh",
       "kind": "sh",
       "status": "FAIL",
-      "ms": 3515,
+      "ms": 5352,
       "out": "FAIL c6 lần đầu: không có đúng một nút \"Đóng màn gói\"",
       "tier": 1
     },
@@ -60,7 +60,7 @@
       "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 119,
+      "ms": 151,
       "out": "PASS không có secret trong file git theo dõi",
       "tier": 2
     },
@@ -68,7 +68,7 @@
       "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 399,
+      "ms": 293,
       "out": "PASS sổ cái đọc được",
       "tier": 2
     },
@@ -76,7 +76,7 @@
       "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 47,
+      "ms": 51,
       "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
       "tier": 2
     },
@@ -84,7 +84,7 @@
       "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 78,
+      "ms": 69,
       "out": "PASS selftest 3 ca; 38 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
       "tier": 2
     },
@@ -92,7 +92,7 @@
       "eval": "eval/invariants/planner/inv-001-vite-dev-chi-qua-helper.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2477,
+      "ms": 2170,
       "out": "PASS mọi eval dựng máy chủ vite đều qua eval/_lib/vite_dev.cjs (vite build vẫn được phép)",
       "tier": 2
     },
@@ -100,15 +100,15 @@
       "eval": "eval/invariants/planner/inv-002-vite-dev-cache-rieng-don-sach.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 3845,
-      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-sKHIhD/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
+      "ms": 3679,
+      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-7korjO/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-003-helper-dung-config-vite-chon.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1755,
+      "ms": 2090,
       "out": "PASS helper bọc đúng file cấu hình vite tự chọn: (a) chỉ .cts -> vite chọn vite.config.cts; (b) .cjs + .mts -> vite chọn vite.config.cjs; (c) .js + .ts (đối chứng) -> vite chọn vite.config.js; (d) vite khác thứ tự (.cts đầu), .js + .cts -> vite chọn vite.config.cts",
       "tier": 2
     },
@@ -116,15 +116,15 @@
       "eval": "eval/invariants/planner/inv-004-vite-dev-khong-config-van-cache-rieng.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1244,
-      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-OapBDL/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
+      "ms": 1377,
+      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-Ia5k4K/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-005-worker-back-khoi-dong-trong-workerd.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 3570,
+      "ms": 4771,
       "out": "PASS Worker khởi động trong workerd (flags=[]), /api/admin 403, export nội bộ ký đúng",
       "tier": 2
     },
@@ -132,7 +132,7 @@
       "eval": "eval/invariants/planner/inv-006-workflow-lenh-qua-tee-phai-pipefail.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 154,
+      "ms": 227,
       "out": "PASS mọi bước có ống sau chương trình của repo đều chạy dưới pipefail",
       "tier": 2
     },
@@ -140,7 +140,7 @@
       "eval": "eval/invariants/planner/inv-007-worker-nen-duoi-1mb.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1672,
+      "ms": 2846,
       "out": "PASS (worker.js nén 762205 byte)",
       "tier": 2
     },
@@ -148,15 +148,15 @@
       "eval": "eval/invariants/planner/inv-008-file-tam-eval-khong-vao-git-front-back.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 47,
-      "out": "PASS không có file tạm của eval (__t<số>*, __nonce-*, __vite-cfg-*) trong git: /home/user/tohong-front, /home/user/tohong-back",
+      "ms": 56,
+      "out": "PASS không có file tạm của eval (__t<số>*, __nonce-*, __vite-cfg-*) trong git: /home/user/wt/t316-critic-front, /home/user/tohong-back",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/front/paywall/inv-001-so-ngay-man-goi-theo-lich-vn.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 51198,
+      "ms": 59013,
       "out": "PASS\nPASS",
       "tier": 2
     },
@@ -164,7 +164,7 @@
       "eval": "eval/invariants/planner/front/paywall/inv-002-lua-chon-tay-thang-goi-y.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 12845,
+      "ms": 12559,
       "out": "PASS",
       "tier": 2
     },
@@ -172,7 +172,7 @@
       "eval": "eval/invariants/planner/front/paywall/inv-003-chu-man-goi-khong-noi-sai-so-ngay.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 14605,
+      "ms": 14305,
       "out": "PASS",
       "tier": 2
     },
@@ -180,7 +180,7 @@
       "eval": "eval/invariants/planner/front/paywall/inv-004-so-ngay-dung-moi-bien-lich-vn.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 58328,
+      "ms": 55290,
       "out": "PASS",
       "tier": 2
     }

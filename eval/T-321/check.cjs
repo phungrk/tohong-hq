@@ -10,6 +10,7 @@ const fails = []; const bad = (m) => fails.push(m);
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const plus = (d) => new Date(Date.UTC(2026, 11, 16) + d * 86400000).toISOString().slice(0, 10); // hôm nay (VN) + d ngày
 const DUE = /còn -?\d+ (?:tuần|ngày)|hạn hôm nay|quá hạn/gi;
+const INVITE = 'Mở tab Kế hoạch để xem việc cần làm', ERR = 'Không tải được việc sắp tới';
 const P12 = '12–10 tháng trước cưới', P9 = '9–6 tháng trước cưới', P5 = '5–3 tháng trước cưới';
 // phases: [label, status, [tên việc | [tên việc, true=đã xong]]]
 const plan = (phases) => ({ rundown: [], phases: phases.map(([label, status, tasks], i) => ({ id: 'seed_ph' + i, label, status, tasks: tasks.map((t, k) => ({ id: `seed_${i}_${k}`, text: Array.isArray(t) ? t[0] : t, done: Array.isArray(t) ? !!t[1] : false, type: 'action' })) })) });
@@ -55,12 +56,47 @@ async function expectRows(page, where, want, names, ms = 5000) {
   bad(`[${where}] ${errs.join('; ')}`); return false;
 }
 const homeReady = async (page) => !!(await L.waitText(page, /ngày nữa|Chọn ngày/)) && !!(await L.waitText(page, /việc hoàn thành/));
-async function withApp(browser, base, opts, fn, openOpts, before) {
-  const W = await L.world(BACK, opts); if (before) before(W);
-  const h = await L.open(browser, base, W, openOpts);
-  try { if (!(await homeReady(h.page))) { bad('Trang chủ không hiện'); return; } await fn(h.page, W); }
-  finally { await h.ctx.close(); }
+/** Đếm mọi yêu cầu không phải GET tới /timeline đi từ app (W.writes); W.fault = { get: 500|'net', put: 500, putDelay: ms } để gây lỗi. */
+function watch(W) {
+  W.writes = []; W.fault = {};
+  const h0 = W.handle, cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'content-type': 'application/json' };
+  W.handle = async (route) => {
+    const req = route.request(), m = req.method();
+    if (m !== 'OPTIONS' && /\/timeline$/.test(new URL(req.url()).pathname)) {
+      if (m !== 'GET') { let body; try { body = req.postDataJSON(); } catch { body = null; } W.writes.push(body);
+        if (W.fault.putDelay) await sleep(W.fault.putDelay);
+        if (W.fault.put) return route.fulfill({ status: W.fault.put, headers: cors, body: '{"error":"x"}' }); }
+      else if (W.fault.get) return W.fault.get === 'net' ? route.abort() : route.fulfill({ status: W.fault.get, headers: cors, body: '{"error":"x"}' });
+    }
+    return h0(route);
+  };
 }
+/** writes = số lệnh ghi kế hoạch được phép trong cả ca (do tab Kế hoạch gây ra); Trang chủ không được thêm lệnh nào. */
+async function withApp(browser, base, opts, fn, { openOpts, before, writes = 0, tag = '' } = {}) {
+  const W = await L.world(BACK, opts); watch(W); if (before) before(W);
+  const h = await L.open(browser, base, W, openOpts);
+  try {
+    if (!(await homeReady(h.page))) { bad(`[${tag}] Trang chủ không hiện`); return; }
+    await fn(h.page, W); await sleep(1200);
+    if (W.writes.length !== writes) bad(`[${tag}] có ${W.writes.length} lệnh ghi kế hoạch, chỉ được ${writes} (Trang chủ không được ghi kế hoạch)`);
+  } finally { await h.ctx.close(); }
+}
+/** Trang chủ ở trạng thái thông báo (dòng mời / lỗi): có tiêu đề "Sắp tới" và câu want, không có việc nào trong names. */
+async function expectNotice(page, tag, want, names, ms = 6000) {
+  const t = await L.waitText(page, new RegExp(want), ms);
+  if (!t) { bad(`[${tag}] Trang chủ không ghi "${want}"`); return false; }
+  if (!/sắp tới/i.test(t)) bad(`[${tag}] thiếu tiêu đề "Sắp tới"`);
+  for (const n of names) if (t.includes(n)) bad(`[${tag}] vẫn hiện việc "${n}"`);
+  if (/còn \d+ (tuần|ngày)(?! nữa)[^\n]*$/im.test(t.slice(t.search(/sắp tới/i)))) bad(`[${tag}] mục "Sắp tới" vẫn có chữ hạn`);
+  const other = want === INVITE ? ERR : INVITE; if (t.includes(other)) bad(`[${tag}] không được hiện "${other}"`);
+  return true;
+}
+async function pickDate(page, d, m, y) {
+  await page.getByTitle('Chỉnh sửa ngày cưới').click();
+  await page.locator('select').nth(1).selectOption(String(y)); await page.locator('select').nth(0).selectOption(String(m));
+  await page.getByRole('button', { name: `${d} tháng ${m} năm ${y}` }).click(); await page.getByRole('button', { name: 'Chọn', exact: true }).click();
+}
+const visibleText = (page, text) => page.getByText(text, { exact: true }).filter({ visible: true }).first();
 const clickTask = (page, name) => page.getByText(name, { exact: true }).filter({ visible: true }).first().click();
 
 (async () => {
@@ -68,23 +104,38 @@ const clickTask = (page, name) => page.getByText(name, { exact: true }).filter({
   await L.run(REPO, async (browser, base) => {
     { // khởi động: vite dev lần đầu có thể tự tải lại trang khi gom thư viện
       const W = await L.world(BACK, {}); const h = await L.open(browser, base, W); await sleep(3000); await h.ctx.close(); }
-    if (ONLY === 1) { // hồ sơ mới, chưa có kế hoạch đã lưu
+    if (ONLY === 1) { // hồ sơ mới
+      // 1a: có ngày cưới. App tự lưu kế hoạch lúc mở (tab Kế hoạch chạy nền, như hiện nay); lần lưu chậm 1,5 giây.
       for (const [date, label, due] of [['2027-09-23', P9, 'còn 14 tuần'], ['2027-03-14', 'Tuần 1–2', 'còn 2 tuần']]) {
+        const tag = `hồ sơ mới, cưới ${date}`;
         await withApp(browser, base, { date }, async (page, W) => {
-          const shown = await L.waitText(page, /sắp tới/i);
-          if (!shown) { bad(`[hồ sơ mới, cưới ${date}] Trang chủ không có mục "Sắp tới" trong 6 giây (chưa mở tab Kế hoạch)`); return; }
-          await sleep(600); const early = await L.text(page);
-          await L.goto(page, 'ke-hoach'); await L.waitText(page, /việc xong/);
-          const t0 = Date.now(); while (!W.puts.length && Date.now() - t0 < 4000) await sleep(100);
-          if (!W.puts.length) { bad('kế hoạch mới không được lưu'); return; }
-          const all = W.puts[0].phases.flatMap(p => p.tasks.map(t => t.text)), cur = W.puts[0].phases.find(p => p.status === 'current');
-          const want = cur.tasks.filter(t => !t.done).slice(0, 3).map(t => [t.text, label, due]);
-          if (cur.label !== label) { bad(`giai đoạn "Đang làm" là "${cur.label}", eval chờ "${label}"`); return; }
-          for (const w of want) if (!early.includes(w[0])) bad(`[cưới ${date}] trước khi mở Kế hoạch, Trang chủ chưa hiện việc "${w[0]}"`);
-          await L.goto(page, 'trang-chu'); await expectRows(page, `hồ sơ mới, cưới ${date}`, want, all);
-          await page.reload(); await homeReady(page); await expectRows(page, `sau khi tải lại, cưới ${date}`, want, all);
-        });
+          if (!W.writes.length) { bad(`[${tag}] app không còn tự lưu kế hoạch lần đầu`); return; }
+          const all = W.writes[0].phases.flatMap(p => p.tasks.map(t => t.text)), cur = W.writes[0].phases.find(p => p.status === 'current');
+          if (cur.label !== label) { bad(`[${tag}] giai đoạn "Đang làm" là "${cur.label}", eval chờ "${label}"`); return; }
+          const names = cur.tasks.filter(t => !t.done).slice(0, 3).map(t => t.text);
+          if (!(await expectRows(page, `${tag}, chưa mở tab Kế hoạch`, names.map(n => [n, label, due]), all, 4500))) return;
+          if ((await L.text(page)).includes(INVITE)) bad(`[${tag}] đã có kế hoạch lưu mà vẫn hiện dòng mời`);
+          if (date === '2027-09-23') { // đổi ngày trên Trang chủ trước lần mở tab đầu tiên: vẫn là kế hoạch đã lưu, chỉ chữ hạn đổi
+            await pickDate(page, 19, 6, 2027);
+            await expectRows(page, `${tag}, đổi ngày trước khi mở tab`, names.map(n => [n, label, 'còn 5 ngày']), all, 3000);
+            await L.goto(page, 'ke-hoach'); const t = await L.waitText(page, /việc xong/);
+            if (!t || names.some(n => !t.includes(n))) bad(`[${tag}] tab Kế hoạch không có đúng các việc Trang chủ đã hiện`);
+            await L.goto(page, 'trang-chu'); await expectRows(page, `${tag}, quay lại`, names.map(n => [n, label, 'còn 5 ngày']), all, 3000);
+          }
+        }, { writes: 1, tag, before: (W) => { W.fault.putDelay = 1500; } });
       }
+      // 1b: chưa có ngày cưới nên chưa có kế hoạch đã lưu: dòng mời, bấm vào sang tab Kế hoạch
+      await withApp(browser, base, { date: null }, async (page) => {
+        if (!(await expectNotice(page, 'chưa có ngày cưới, chưa có kế hoạch', INVITE, ['Xem ngày cưới']))) return;
+        await visibleText(page, INVITE).click(); await sleep(600);
+        const hash = await page.evaluate(() => location.hash);
+        if (hash !== '#/ke-hoach' || !/việc xong/.test(await L.text(page))) bad(`[dòng mời] bấm vào phải mở tab Kế hoạch, đang ở "${hash}"`);
+      }, { tag: 'chưa có ngày cưới' });
+      // 1c: có ngày cưới nhưng lần lưu đầu lỗi: chưa có kế hoạch đã lưu, Trang chủ không được tự dựng danh sách
+      await withApp(browser, base, { date: '2027-09-23' }, async (page, W) => {
+        const names = (W.writes[0] ? W.writes[0].phases.flatMap(p => p.tasks.map(t => t.text)) : ['Chụp ảnh pre-wedding']);
+        await sleep(1500); await expectNotice(page, 'lưu kế hoạch lần đầu bị lỗi', INVITE, names);
+      }, { writes: 1, tag: 'lưu lỗi', before: (W) => { W.fault.put = 500; } });
     }
     if (ONLY === 2) { // chữ hạn
       const cases = [
@@ -95,7 +146,7 @@ const clickTask = (page, name) => page.getByText(name, { exact: true }).filter({
       ];
       const names = ['Việc thử hạn một', 'Việc thử hạn hai'];
       const one = async (tag, date, label, due, tz) => withApp(browser, base, { date, timeline: plan([[label, 'current', names]]) },
-        async (page) => { await expectRows(page, tag, names.map(n => [n, label, due]), names, 3000); }, tz ? { tz } : undefined);
+        async (page) => { await expectRows(page, tag, names.map(n => [n, label, due]), names, 3000); }, { tag, openOpts: tz ? { tz } : undefined });
       for (const [tag, date, label, due] of cases) { await one(tag, date, label, due); if (fails.length >= 3) break; }
       if (fails.length < 3) await one('thiết bị ở Los Angeles, còn 6 ngày theo giờ VN', plus(186), P9, 'còn 6 ngày', 'America/Los_Angeles');
     }
@@ -105,20 +156,31 @@ const clickTask = (page, name) => page.getByText(name, { exact: true }).filter({
         async (page) => { await expectRows(page, 'lấy từ giai đoạn Đang làm rồi giai đoạn sau, tối đa 3', [['Nay B2', P9, 'còn 14 tuần'], ['Nay B4', P9, 'còn 14 tuần'], ['Sau C1', P5, 'còn 31 tuần']], all); });
       await withApp(browser, base, { date: plus(281), timeline: plan([[P12, 'done', ['Qua A']], [P9, 'upcoming', ['Nay B1']]]) },
         async (page) => { await expectRows(page, 'không giai đoạn nào Đang làm', [['Nay B1', P9, 'còn 14 tuần']], all); });
-      const none = async (tag, opts, before) => withApp(browser, base, opts, async (page) => {
+      const none = async (tag, opts) => withApp(browser, base, opts, async (page) => {
         await sleep(1500); const t = await L.text(page);
         if (/sắp tới/i.test(t)) bad(`[${tag}] không còn việc nào mà vẫn hiện mục "Sắp tới"`);
-        const tiles = await L.tiles(page); if (Object.keys(tiles).length !== 4) bad(`[${tag}] bốn ô Tổng quan không còn đủ: ${JSON.stringify(Object.keys(tiles))}`);
-      }, undefined, before);
+        if (t.includes(INVITE) || t.includes(ERR)) bad(`[${tag}] không được hiện dòng mời hay câu báo lỗi`);
+      }, { tag });
       await none('xong hết từ giai đoạn Đang làm trở đi', { date: plus(281), timeline: plan([[P12, 'done', ['Qua A']], [P9, 'current', [['Nay B1', true]]], [P5, 'upcoming', []]]) });
-      await none('chưa có ngày cưới, chưa có kế hoạch', { date: null });
-      await none('không đọc được kế hoạch', { date: plus(281), timeline: plan([[P9, 'current', ['Nay B1']]]) }, (W) => {
-        const h0 = W.handle; W.handle = (route) => (route.request().method() === 'GET' && /\/timeline$/.test(new URL(route.request().url()).pathname)
-          ? route.fulfill({ status: 500, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: '{"error":"x"}' }) : h0(route));
-      }).then(() => {
-        // bản cài đặt có thể lấy việc qua đường khác; ca này chỉ đòi Trang chủ còn nguyên, không đòi ẩn mục
-        for (let i = fails.length - 1; i >= 0; i--) if (fails[i].startsWith('[không đọc được kế hoạch] không còn việc nào')) fails.splice(i, 1);
-      });
+      // đọc kế hoạch lỗi (500, mất mạng): câu báo + "Thử lại", không việc nào, không ghi; thẻ đếm ngược và 4 ô còn nguyên
+      const seeded = { date: plus(281), timeline: plan([[P9, 'current', ['Nay B1']]]) };
+      const retry = (page) => page.getByRole('button', { name: 'Thử lại' }).filter({ visible: true });
+      for (const [kind, fault] of [['500', 500], ['mất mạng', 'net']]) {
+        const tag = `đọc kế hoạch lỗi ${kind}`;
+        await withApp(browser, base, seeded, async (page, W) => {
+          if (!(await expectNotice(page, tag, ERR, ['Nay B1']))) return;
+          if (Object.keys(await L.tiles(page)).length !== 4 || !/ngày nữa/.test(await L.text(page))) bad(`[${tag}] thẻ đếm ngược hoặc bốn ô Tổng quan không còn đủ`);
+          if ((await retry(page).count()) !== 1) { bad(`[${tag}] phải có đúng một nút "Thử lại"`); return; }
+          W.fault.get = null; await retry(page).click();
+          await expectRows(page, `${tag}, bấm Thử lại`, [['Nay B1', P9, 'còn 14 tuần']], all, 3000);
+          if ((await L.text(page)).includes(ERR)) bad(`[${tag}] đọc lại được mà câu báo vẫn còn`);
+        }, { tag, before: (W) => { W.fault.get = fault; } });
+      }
+      await withApp(browser, base, seeded, async (page, W) => {
+        if (!(await expectRows(page, 'trước khi lỗi', [['Nay B1', P9, 'còn 14 tuần']], all))) return;
+        await L.goto(page, 'ke-hoach'); await sleep(500); W.fault.get = 500; await L.goto(page, 'trang-chu');
+        await expectNotice(page, 'lỗi khi quay lại Trang chủ', ERR, ['Nay B1'], 3000);
+      }, { tag: 'lỗi khi quay lại' });
     }
     if (ONLY === 4) { // theo kịp thay đổi của Kế hoạch
       const n = ['Việc một', 'Việc hai', 'Việc ba', 'Việc bốn', 'Việc năm'], renamed = 'Việc hai đã đổi tên', all = [...n, renamed];
@@ -134,11 +196,9 @@ const clickTask = (page, name) => page.getByText(name, { exact: true }).filter({
         await L.goto(page, 'trang-chu');
         await expectRows(page, 'đổi tên "Việc hai", xoá "Việc ba" trong kế hoạch đã lưu rồi về Trang chủ', [renamed, n[3], n[4]].map(row), all, 3000);
         // đổi ngày cưới ngay trên Trang chủ: 19/06/2027 = còn 185 ngày, giai đoạn 9–6 tháng còn 5 ngày
-        await page.getByTitle('Chỉnh sửa ngày cưới').click();
-        await page.locator('select').nth(1).selectOption('2027'); await page.locator('select').nth(0).selectOption('6');
-        await page.getByRole('button', { name: '19 tháng 6 năm 2027' }).click(); await page.getByRole('button', { name: 'Chọn', exact: true }).click();
+        await pickDate(page, 19, 6, 2027);
         await expectRows(page, 'đổi ngày cưới ngay trên Trang chủ', [renamed, n[3], n[4]].map(x => [x, P9, 'còn 5 ngày']), all, 3000);
-      });
+      }, { writes: 1, tag: 'theo kịp thay đổi' }); // 1 = lần tick ở tab Kế hoạch
     }
     if (ONLY === 5) { // bấm vào mở Kế hoạch, thẻ Chuẩn bị
       const n = ['Việc một', 'Việc hai', 'Việc ba'];
@@ -149,15 +209,15 @@ const clickTask = (page, name) => page.getByText(name, { exact: true }).filter({
         if (!(await L.waitText(page, /\d+\/\d+ mốc/))) { bad('không chuyển được sang thẻ Ngày cưới'); return; }
         for (const [tag, target] of [['bấm tên việc', () => page.getByText('Việc hai', { exact: true }).filter({ visible: true }).first()], ['bấm chữ hạn', () => page.getByText('còn 14 tuần').filter({ visible: true }).last()]]) {
           await L.goto(page, 'trang-chu'); await expectRows(page, tag, n.map(x => [x, P9, 'còn 14 tuần']), n);
-          const puts = W.puts.length; await target().click(); await sleep(1500);
+          const puts = W.writes.length; await target().click(); await sleep(1500);
           const hash = await page.evaluate(() => location.hash), t = await L.text(page);
           if (hash !== '#/ke-hoach') bad(`[${tag}] phải mở tab Kế hoạch (#/ke-hoach), đang ở "${hash}"`);
           if (!/Thêm việc/.test(t) || /\d+\/\d+ mốc/.test(t) || !t.includes('Việc hai')) bad(`[${tag}] phải thấy thẻ "Chuẩn bị" với danh sách việc, không phải thẻ "Ngày cưới"`);
-          if (!/0\/3 việc xong/.test(t) || W.puts.length !== puts) bad(`[${tag}] bấm ở Trang chủ không được tick hay sửa việc`);
+          if (!/0\/3 việc xong/.test(t) || W.writes.length !== puts) bad(`[${tag}] bấm ở Trang chủ không được tick hay sửa việc`);
           await page.goBack(); await sleep(500);
           const back = await page.evaluate(() => location.hash); if (back !== '#/trang-chu' && back !== '') bad(`[${tag}] Back phải về Trang chủ, đang ở "${back}"`);
         }
-      });
+      }, { tag: 'bấm vào' });
     }
   });
   if (fails.length) { console.log('FAIL ' + fails.join(' | ')); process.exit(1); }
