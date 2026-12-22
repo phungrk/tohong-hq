@@ -267,10 +267,105 @@ const CASES = {
       if (writes(srv, 'DELETE').length !== 1) bad(`gửi ${writes(srv, 'DELETE').length} lệnh xoá, phải 1`);
     } finally { await h.ctx.close(); }
   },
+  // 6. (v2) Khung báo 30% ở 320x568 với 5 dòng báo tên dài: thanh tab và "Thêm khách mời" không bị che vĩnh viễn; dòng mới nhất ở trên;
+  //    mọi dòng đóng được bằng bàn phím (Tab tới "Đóng báo" thì nút nằm trong khung nhìn, Enter đóng) và bằng chuột (cuộn trong khung báo).
+  async 6(browser, base) {
+    const long = (i) => `Bác Nguyễn Thị Phương Thảo Hoàng Long ${String(i).padStart(2, '0')}`;
+    const many = Array.from({ length: 30 }, (_, i) => ({ id: `k${i + 1}`, name: long(i + 1), side: 'trai', status: 'pending', count: 1, role: 'Bạn bè' }));
+    for (const mode of ['bàn phím', 'chuột']) {
+      const h = await open(browser, base, { seed: many, width: 320, height: 568 }), { page, srv } = h;
+      const closeBtns = () => page.getByRole('button', { name: 'Đóng báo', exact: true });
+      try {
+        for (let i = 0; i < 5; i++) await saveThenBack(page, srv, long(30 - i), '2');
+        await srv.release(500); await page.waitForTimeout(500);
+        if ((await closeBtns().count()) !== 5) stop(`${mode}: 5 lần lỗi mà có ${await closeBtns().count()} dòng báo`);
+        const first = await page.getByRole('alert').first().innerText();
+        if (!first.includes(long(26))) bad(`${mode}: dòng báo trên cùng phải là lỗi mới nhất (${long(26)}), thấy "${first.slice(0, 80)}"`);
+        if (mode === 'bàn phím') {
+          for (const t of ['Trang chủ', 'Kế hoạch', 'Ngân sách', 'Khách mời']) if (!(await onTop(page.getByRole('button', { name: t, exact: true }).last()))) bad(`320x568, 5 dòng báo: nút tab "${t}" bị che`);
+          const reach = async (loc) => { const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+            for (let y = max; y >= Math.max(0, max - 1500); y -= 8) { await page.evaluate((v) => window.scrollTo(0, v), y); if (await onTop(loc)) return true; } return false; };
+          if (!(await reach(page.getByRole('button', { name: 'Thêm khách mời' })))) bad('320x568, 5 dòng báo: không vị trí cuộn nào bấm được "Thêm khách mời"');
+          if (!(await reach(page.getByRole('button', { name: `Sửa khách ${long(30)}`, exact: true })))) bad('320x568, 5 dòng báo: không vị trí cuộn nào bấm được nút sửa của khách cuối');
+          await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
+          let tabs = 0;
+          while ((await closeBtns().count()) > 0 && tabs < 400) {
+            await page.keyboard.press('Tab'); tabs++;
+            const isClose = await page.evaluate(() => document.activeElement?.getAttribute('aria-label') === 'Đóng báo');
+            if (!isClose) continue;
+            const vis = await page.evaluate(() => { const el = document.activeElement, r = el.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && (el === t || el.contains(t)); });
+            if (!vis) bad('nút "Đóng báo" đang có focus bàn phím mà bị che hoặc nằm ngoài phần thấy được của khung báo');
+            const before = await closeBtns().count(); await page.keyboard.press('Enter'); await page.waitForTimeout(150);
+            if ((await closeBtns().count()) !== before - 1) bad('Enter trên "Đóng báo" không đóng đúng một dòng');
+          }
+          if ((await closeBtns().count()) > 0) bad(`bàn phím: sau ${tabs} lần Tab còn ${await closeBtns().count()} dòng báo không tới được`);
+        } else {
+          for (let i = 0; i < 6 && (await closeBtns().count()) > 0; i++) {
+            const b = closeBtns().last(); // dòng cũ nhất, nằm dưới cùng của khung báo
+            await b.evaluate((el) => el.scrollIntoView({ block: 'nearest' }));
+            if (!(await onTop(b))) { bad('chuột: cuộn trong khung báo rồi mà nút "Đóng báo" của dòng cũ nhất vẫn bị che'); break; }
+            await b.click(); await page.waitForTimeout(150);
+          }
+          if ((await closeBtns().count()) > 0) bad(`chuột: còn ${await closeBtns().count()} dòng báo không đóng được`);
+        }
+        await page.waitForTimeout(200);
+        if (await page.getByRole('alert').count()) bad(`${mode}: đóng hết mà còn dòng báo`);
+      } finally { await h.ctx.close(); }
+    }
+  },
+  // 7. (v2) Nhiều lần tải lại chồng nhau quanh một lần lưu treo: lần đọc cũ (đọc trước khi máy chủ ghi) về sau cùng không được đè số đã lưu.
+  async 7(browser, base) {
+    for (const order of ['R1 cũ về sau R2 mới', 'R1, R2 cùng cũ, R2 về trước R1', 'R1, R2 cùng cũ, R1 về trước R2']) {
+      const h = await open(browser, base), { page, srv, ctx } = h;
+      const held = []; let holdNext = 0;
+      await ctx.route(`**/api/couples/${CID}/guests`, async (route) => {
+        if (route.request().method() !== 'GET' || holdNext <= 0) return route.fallback();
+        holdNext--;
+        const snap = JSON.stringify({ capacity: 200, guests: srv.guests, summary: summary(srv.guests) });
+        held.push(() => route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: snap }).catch(() => {}));
+      });
+      let chats = 0, holdOnChat = 0;
+      await ctx.route(`**/api/couples/${CID}/chat`, async (route) => {
+        if (route.request().method() === 'OPTIONS') return route.fallback();
+        chats++; if (holdOnChat > 0) { holdOnChat--; holdNext = 1; }
+        srv.guests.push({ id: 'ai' + chats, name: 'Khách từ AI ' + chats, side: 'trai', status: 'pending', count: 1, role: 'Bạn bè' });
+        const ev = (e, d) => `event: ${e}\ndata: ${JSON.stringify(d)}\n\n`;
+        route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'text/event-stream' }, body: ev('chunk', { text: 'Đã thêm.' }) + ev('action', { type: 'add_guest', success: true }) + ev('done', {}) }).catch(() => {});
+      });
+      const ask = async (want) => {
+        const box = page.getByRole('textbox', { name: 'Nhắn cho Tơ Hồng' }); await box.waitFor({ state: 'visible', timeout: 6000 });
+        await box.fill('thêm khách'); await page.getByRole('button', { name: 'Gửi tin nhắn' }).click();
+        for (let i = 0; i < 40 && held.length < want; i++) await page.waitForTimeout(100);
+      };
+      try {
+        await saveThenBack(page, srv, 'Cô Ba Lan', '5');
+        await page.getByRole('button', { name: 'AI', exact: true }).first().click();
+        if (order === 'R1 cũ về sau R2 mới') {
+          holdOnChat = 1; await ask(1); if (held.length !== 1) stop(`${order}: không giữ được lần tải lại`);
+          await srv.release(200); await page.waitForTimeout(300);
+          await ask(1); await page.waitForTimeout(600); // R2 đi thẳng, đọc sau khi máy chủ đã ghi
+          held.splice(0).forEach((f) => f());
+        } else {
+          holdOnChat = 2; await ask(1); await page.waitForTimeout(200); await ask(2);
+          if (held.length !== 2) stop(`${order}: không giữ được hai lần tải lại (giữ ${held.length})`);
+          await srv.release(200); await page.waitForTimeout(300);
+          const [r1, r2] = held.splice(0);
+          if (order.endsWith('R2 về trước R1')) { r2(); await page.waitForTimeout(400); r1(); } else { r1(); await page.waitForTimeout(400); r2(); }
+        }
+        await page.waitForTimeout(1000);
+        await back(page);
+        try { await page.getByText('Cô Ba Lan', { exact: true }).waitFor({ state: 'visible', timeout: 5000 }); } catch { stop(`${order}: sau khi tải lại không thấy danh sách khách`); }
+        await page.waitForTimeout(500);
+        await counts(order, page, { total: summary(srv.guests).total });
+        const sub = await subOf(page, 'Cô Ba Lan');
+        if (sub !== 'Họ hàng · 5 người') bad(`${order}: lưu 5 người đã thành công mà dòng khách hiện "${sub}"`);
+      } finally { await ctx.close(); }
+    }
+  },
 };
 
 (async () => {
-  if (!CASES[ONLY]) { console.log('FAIL thiếu --only 1..5'); process.exit(2); }
+  if (!CASES[ONLY]) { console.log('FAIL thiếu --only 1..7'); process.exit(2); }
   const dev = await startViteDev({ repo: REPO, files: { '__t318.html': HTML, '__t318.jsx': JSX } }).catch((e) => { console.log('FAIL không dựng được vite: ' + e.message); process.exit(2); });
   const browser = await loadPlaywright().chromium.launch();
   try { try { await CASES[ONLY](browser, dev.url); } catch (e) { if (!(e instanceof Stop)) bad(String(e.message || e).split('\n').slice(0, 3).join(' | ')); } }
