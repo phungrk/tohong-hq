@@ -44,7 +44,8 @@ Từ dùng chung:
 - Ghi lỗi thì thao tác đó được trả lại: khoản hiện lại, vendor ở trong danh sách với trạng thái đã chốt, "Đã chốt vendor" như trước. Tải lại trang cũng vậy.
 - Hiện "Chưa lưu được dự toán" cùng hai nút "Thử lại" và "Đóng".
 - Câu báo có ở hạng mục và ở tab; rời hạng mục rồi quay lại vẫn còn. Tải lại trang thì câu báo mất.
-- Câu báo tắt khi: "Thử lại" thành công; bấm "Đóng"; hoặc cặp đôi chốt, huỷ chốt, bỏ vendor khác cùng hạng mục (thao tác mới thay thao tác lỗi).
+- Câu báo tắt khi: "Thử lại" thành công; hoặc bấm "Đóng".
+- Mọi thao tác vendor mới trong cùng hạng mục — chốt, huỷ chốt, bỏ, kể cả với chính vendor vừa lỗi — bỏ thao tác lỗi của hạng mục đó: câu báo tắt, "Thử lại" của hạng mục đó không còn. Thao tác mới được lưu theo hàng ghi như mọi thao tác khác.
 - "Thử lại" làm lại mọi thao tác lỗi đang báo, theo thứ tự bấm. "Đóng" chỉ tắt câu báo.
 - Thao tác ở hạng mục khác vẫn lưu bình thường, không kéo theo thao tác lỗi; câu báo còn.
 - Đang có số sửa tay chưa lưu (câu báo sẵn có của màn): số đó vẫn trên màn, chỉ thao tác vendor được trả lại; không có "Đóng"; "Thử lại" lưu cả hai.
@@ -78,7 +79,7 @@ Eval tìm nút X là nút không chữ (hoặc nhãn chứa "Bỏ") trên thẻ 
 ## Bất biến đề xuất (tầng 2)
 - INV-A (planner/front/budget): mọi lối bỏ lưu vendor đều hỏi lại; chưa xác nhận thì vendor và khoản vendor còn nguyên. Đo bằng check.cjs --only 1.
 - INV-B (planner/front/budget): sau huỷ chốt hoặc bỏ vendor, khoản vendor không còn hiện trước cả khi máy chủ trả lời; không sống lại và không làm mất khoản khác khi chồng các thao tác eval 4 đo. Đo bằng --only 2 và --only 4.
-- INV-C (planner/front/budget): huỷ chốt hoặc bỏ vendor đang chốt mà ghi lỗi thì màn khớp bản máy chủ lưu và có câu báo với "Thử lại". Đo bằng --only 5.
+- INV-C (planner/front/budget): huỷ chốt hoặc bỏ vendor đang chốt mà ghi lỗi thì màn khớp bản máy chủ lưu, trừ số sửa tay chưa lưu được giữ trên màn, và có câu báo với "Thử lại". Đo bằng --only 5.
 
 ## Không làm
 - Không hỏi khi huỷ chốt hay khi "Bỏ" một mục con.
@@ -95,3 +96,7 @@ không
 - H3: danh sách thao tác chồng thành luật chung một hàng; eval 4 thêm ca giữ câu trả lời máy chủ.
 - H4: bỏ "thẻ vẫn ở trạng thái mới"; màn trở về bản máy chủ; nói rõ rời/quay lại; eval 5 đo cả hai lối.
 - Bậc A thành B; eval 1 đo rời màn khi đang hỏi; thêm dòng "Không làm" về số sửa tay.
+
+## Đã sửa (T-317-D2)
+- H4: "vendor khác cùng hạng mục" thành mọi thao tác vendor mới cùng hạng mục, kể cả chính vendor vừa lỗi; eval 5 thêm ca huỷ A lần nữa rồi chốt lại A.
+- INV-C: ghi ngoại lệ số sửa tay chưa lưu.

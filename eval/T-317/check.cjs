@@ -370,6 +370,21 @@ async function c5(browser, base) {
     if (await banner(page)) bad('chốt vendor khác cùng hạng mục thành công mà câu báo cũ còn');
     if ((await ids(W, 'photography')).sort().join() !== 'i1,i2,vendor_vb') bad(`chốt B sau lần huỷ lỗi: máy chủ có [${await ids(W, 'photography')}], phải [i1,i2,vendor_vb]`);
   });
+  // làm lại chính thao tác vừa lỗi thay cho thao tác lỗi: không còn "Thử lại" nào huỷ được lần chốt sau đó
+  await failThen(browser, base, 'huỷ chốt A lỗi rồi huỷ chốt A lần nữa', unCard, async ({ W, page, net }) => {
+    net.mode = 'ok';
+    await unCard(page); await net.settle();
+    if ((await ids(W, 'photography')).join() !== 'i1,i2') bad(`huỷ chốt A lần hai: máy chủ có [${await ids(W, 'photography')}], phải [i1,i2]`);
+    if (await banner(page)) bad('huỷ chốt A lần hai thành công mà câu báo cũ còn');
+    await unCard(page); await net.settle(); // chốt lại A
+    for (const when of ['sau khi chốt lại A', 'sau khi chốt lại A và tải lại']) {
+      if (when.includes('tải lại')) await reload(page, 'photography');
+      if (await banner(page) || await btn(page, RETRY).count()) bad(`${when}: còn câu báo hoặc "Thử lại" của thao tác lỗi cũ`);
+      const got = (await items(W, 'photography')).filter((i) => i.id === 'vendor_va');
+      if (got.length !== 1 || got[0].status !== 'confirmed') bad(`${when}: máy chủ có [${await ids(W, 'photography')}], phải có đúng một khoản ${A.name} đã chốt`);
+      if (!(await hasSub(page, A.name))) bad(`${when}: Mục con không có khoản ${A.name}`);
+    }
+  });
   // hai thao tác lỗi ở hai hạng mục: cả hai được trả lại, một "Thử lại" làm lại cả hai
   await failThen(browser, base, 'huỷ chốt A rồi M đều lỗi', unCard, async ({ W, page, net }) => {
     await openCat(page, 'makeup'); await card(page, M.name, 'chot'); await page.waitForTimeout(2000);
