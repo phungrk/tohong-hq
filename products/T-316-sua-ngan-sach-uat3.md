@@ -48,6 +48,7 @@ Từ dùng chung:
 - Nhớ "phần chưa rút được" N (ban đầu 0). Tăng d khi Dự phòng còn r: rút x = số nhỏ hơn giữa d và r; N tăng thêm d - x.
 - Giảm d: trừ vào N trước (y = số nhỏ hơn giữa d và N), chỉ trả d - y về Dự phòng.
 - N không bao giờ lớn hơn Dự toán Tuần trăng mật hiện tại. Cặp đôi sửa tay Dự phòng không đổi N.
+- N luôn đi cùng số đang hiện: thay đổi không lưu được rồi mất khi tải lại (màn về số đã lưu) thì phần N do thay đổi đó sinh ra cũng mất, N trở về đúng như lúc lưu được số đó. Ví dụ 0 lên 100 (lưu được), lên 150 (lưu lỗi), tải lại thấy 100, về 0: Dự phòng 18, tổng 300.
 - N thuộc về cặp đôi đang dùng (tài khoản hay khách), không bao giờ áp cho cặp đôi khác trên cùng máy.
 - Đăng xuất vì bất kỳ lý do nào (nút, tab khác, phiên hết hạn) thì N bị xoá (planner/front/auth INV-004). Khách mới sau đó có N = 0; đăng nhập lại cùng tài khoản cũng có N = 0.
 - Kết quả: lên rồi về đúng số cũ thì Dự phòng và "Đã phân bổ" đúng như trước, kể cả khi đang "Vượt" sẵn, và kể cả khi tải lại trang giữa chừng trên cùng máy, cùng trình duyệt. Ví dụ 401: lên 150 thành 533 (Dự phòng 0), về 0 thành 401 (Dự phòng 18).
@@ -55,10 +56,17 @@ Từ dùng chung:
 - Đổi máy, xoá dữ liệu trình duyệt, đăng xuất, hoặc số đã kéo từ trước khi có bản này: N = 0 (giảm bao nhiêu trả bấy nhiêu, như luật hiện có). Mở tab mới hay đóng rồi mở lại trình duyệt không làm mất N.
 
 ### H5. Tiền mừng dự kiến
-- Tỷ lệ tới, hai mức và danh sách thành phố dưới đây: Capu giữ (ADR-214).
-- Ở thẻ tổng của tab Ngân sách, khi số khách (số đang hiện ở đầu tab) > 0: hiện "Tiền mừng dự kiến +Xtr → thực ~Ytr".
+- Tỷ lệ tới và hai mức dưới đây: Capu giữ (ADR-214: 1tr/khách ở TP.HCM và Hà Nội, 0,5tr nơi khác).
+- **Số khách** là số đang hiện ở đầu tab. **Thành phố** là thành phố hiệu lực của hồ sơ đang dùng (chữ người dùng hoặc chat đã ghi, T-167).
+- Dòng hiện ở thẻ tổng của tab Ngân sách khi đủ hai điều: số khách > 0, và đã đọc được hồ sơ (biết thành phố là gì, hoặc biết hồ sơ không có thành phố). Nội dung: "Tiền mừng dự kiến +Xtr → thực ~Ytr".
 - X = số khách × 75% × mức mỗi người dự, làm tròn tới triệu (0,5 làm tròn lên).
-- Mức: 1tr nếu thành phố trong hồ sơ là một trong "TP.HCM", "TP HCM", "HCM", "Hồ Chí Minh", "TP. Hồ Chí Minh", "TP Hồ Chí Minh", "Thành phố Hồ Chí Minh", "Sài Gòn", "Hà Nội" (không phân biệt hoa thường, bỏ khoảng trắng hai đầu). Mọi giá trị khác, kể cả chưa có thành phố: 0,5tr.
+- Mức theo thành phố, cùng bộ nhận với tab Vendor và chat (`tohong-back/lib/vendorMatcher.js` `normaliseCity`, T-169; chép tại main 4db308a). Trước khi so: chuẩn Unicode NFC, đổi sang chữ thường, bỏ mọi khoảng trắng và dấu chấm. Mức 1tr khi chuỗi còn lại:
+  - bằng đúng một trong: `hcmc`, `tphcm`, `hcm`, `sg`, `hn`, `han`;
+  - hoặc có chứa một trong: `hcmc`, `tphcm`, `hồchíminh`, `hochiminh`, `saigon`, `sàigòn`, `hanoi`, `hànội`.
+- Ví dụ mức 1tr: "HCMC", "HN" (chat ghi), "TP.HCM", "TP. Hồ Chí Minh", "Quận 1, TP.HCM", "Ho Chi Minh", "Sai Gon", "Sài Gòn", "Hà Nội", "Ha Noi".
+- Mọi giá trị khác là 0,5tr, vd "Đà Nẵng", "DN", "Huế", "Hải Phòng". Hồ sơ không có thành phố cũng là 0,5tr (khác tab Vendor, nơi thiếu thành phố coi là TP.HCM).
+- **Chưa đọc được hồ sơ** (đang đọc, hoặc đọc lỗi, kể cả sau khi tải lại trang): không có dòng. Không tạm tính theo 0,5tr hay 1tr, không dùng thành phố nhớ từ lần mở trang trước, không cần báo lỗi riêng. Lần đọc sau thành công thì dòng hiện.
+- Đã đọc được rồi mà một lần đọc lại bị lỗi khi vẫn đang ở tab Ngân sách của cùng cặp đôi: dòng giữ nguyên theo thành phố đã đọc.
 - Y = số lớn hơn giữa 0 và ("Đã phân bổ" - X).
 - Số khách, thành phố hay "Đã phân bổ" đổi thì dòng đổi theo (chậm nhất sau khi tải lại). Số `mung_tr` đã lưu từ trước bị bỏ qua.
 - Chưa có số khách: không có dòng này.
@@ -90,9 +98,11 @@ Chung: `node eval/T-316/check.cjs --repo "${TOHONG_FRONT_REPO:-/home/user/tohong
 | 2 | Mục con tự nhập cộng vào hạng mục và tổng theo Luật L; khoản vendor không cộng (H2) | `--only 2` |
 | 3 | Xoá hạng mục hỏi lại (H3) | `--only 3` |
 | 4 | Tuần trăng mật lên rồi về: Dự phòng và tổng về đúng; đăng xuất xoá N; auth INV-004 xanh (H4) | `--only 4` |
-| 5 | Tiền mừng dự kiến theo số khách và thành phố, không âm (H5) | `--only 5` |
+| 5 | Tiền mừng dự kiến theo số khách và thành phố (cùng bộ nhận với back), không âm, chưa đọc được hồ sơ thì không có dòng (H5) | `--only 5` |
 
-Trên main 81a0042: cả 5 ĐỎ. Với bản vá thử ở thư mục tạm (không commit, làm trên main 1f55f37): cả 5 XANH.
+Khi Engineering đã bàn giao v2 (tohong-front#112, 0c409a9), v3 thêm: eval 5 có ca HCMC/HN và ca đọc hồ sơ lỗi; `eval/T-335/adv-01-thanh-pho-hcmc-hn-do-chat-ghi.sh` (tiêu chí 5) và `adv-02-luu-loi-roi-tai-lai-du-phong-ve-dung.sh` (tiêu chí 4) là eval đối kháng của Code Gate, chạy cùng.
+
+Trên main 81a0042: cả 5 ĐỎ (đo ở v2). Với bản vá thử ở thư mục tạm (không commit, làm trên main 1f55f37): cả 5 XANH.
 
 Eval 2 tìm ô tiền mục con theo `inputmode="numeric"` và nút xoá mục con theo title "Bỏ" (giao diện sẵn có).
 
@@ -101,7 +111,8 @@ Phần eval chưa đo (Code Gate/adversary xem): chạm ra ngoài để lưu tê
 ## Bất biến đề xuất (tầng 2)
 - INV-A (planner/front/budget): sau mọi lần cặp đôi sửa một hạng mục (mục con, thanh, Reset), Dự toán >= tổng mục con tự nhập của nó; khoản vendor không làm đổi Dự toán.
 - INV-B (planner/front/budget): Tuần trăng mật đi từ h lên bất kỳ rồi về h (cùng máy, không sửa gì khác) thì Dự phòng và "Đã phân bổ" bằng đúng trước đó; Dự phòng không âm.
-- INV-C (planner/front/budget): dòng Tiền mừng không bao giờ có số âm; không có số khách thì không có dòng; "thực" = max(0, Đã phân bổ - mừng).
+- INV-C (planner/front/budget): có số khách và đã đọc được hồ sơ thì có dòng Tiền mừng; thiếu một trong hai thì không có dòng (không đoán số, cùng tinh thần inv-002); hai số không bao giờ âm; "thực" = max(0, Đã phân bổ - mừng).
+- INV-D (planner/front/budget, đề xuất ở v3): cùng số khách, mã chat ghi ("HCMC", "HN") và chữ đầy đủ ("TP.HCM", "Hà Nội") cho cùng một dòng Tiền mừng.
 
 ## Không làm
 - Không hỏi khi xoá mục con; không cho xoá hạng mục mẫu.
@@ -119,3 +130,8 @@ Không còn. Hai câu ở `inbox/capu/T-316-muc-con-va-tien-mung.md` đã chốt
 
 ## Đã sửa (v2, sau ADR-214)
 - H2, H5: gỡ nhãn chờ. Ràng buộc: thêm nguồn số khách cho Tiền mừng (ADR-211) và lưu ý #111. Không đổi hành vi, không đổi eval.
+
+## Đã sửa (v3, spec rework T-335: Code Gate trả `--kind spec` ở H5)
+- H5, danh sách thành phố: bỏ danh sách 9 cách viết (thiếu "HCMC"/"HN" mà chính chat ghi, adv-01), thay bằng bộ nhận của `normaliseCity`. Mức tiền giữ ADR-214. Chief of Staff xác nhận là làm rõ, không cần hỏi Capu.
+- H5, đọc hồ sơ lỗi: v2 không nói. Nay: không có dòng (không đoán số). Sửa chữ INV-C cho khớp.
+- H4: thêm câu N đi cùng số đang hiện (adv-02 là lỗi code; câu "kể cả khi tải lại trang giữa chừng" đã bao, câu mới chỉ nêu ca lưu lỗi). Không đổi hành vi.
