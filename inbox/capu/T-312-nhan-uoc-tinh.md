@@ -10,3 +10,6 @@ Một câu. Câu này đảo một quyết định cũ của anh (ADR-099), nên
 - Không chọn "Chưa có giá": phần lớn vendor trang điểm, xe hoa, thiệp sẽ mất giá.
 
 Trả lời: "ước tính: có" hoặc "không".
+
+---
+Đã trả lời 2026-12-23: "có" → decisions/2026-12-23-adr-215-t312-uoc-tinh-co-va-bao-loi-chot-vendor.md
