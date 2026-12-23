@@ -20,13 +20,13 @@ const fails = []; const bad = (m) => { if (fails.length < 14) fails.push(m); };
 const num = (s) => Number(String(s).replace(/\./g, '').replace(',', '.'));
 const CUSTOM = 'c1700000000000';
 
-/* ═══ CHỜ CAPU (inbox/capu/T-316-muc-con-va-tien-mung.md). Capu trả lời thì CHỈ sửa khối hằng số này (và dòng tương ứng trong spec). ═══ */
-// Câu 1, spec H2 "Luật L": Dự toán mới khi tiền mục con tự nhập đổi từ sCu sang sMoi. 'B' = mặc định tạm.
+/* ═══ ĐÃ CHỐT (ADR-214: Capu chọn Luật B, giữ mức tiền mừng). Đổi các hằng số này cần quyết định mới và sửa dòng tương ứng trong spec. ═══ */
+// Câu 1, spec H2 "Luật L": Dự toán mới khi tiền mục con tự nhập đổi từ sCu sang sMoi. 'B' = lấy số lớn hơn.
 const LUAT_MUC_CON = 'B';
 // Câu 2, spec H5.
 const TY_LE_TOI = 0.75, MUC_LON = 1, MUC_KHAC = 0.5;
 const TP_LON = ['TP.HCM', 'TP HCM', 'HCM', 'Hồ Chí Minh', 'TP. Hồ Chí Minh', 'TP Hồ Chí Minh', 'Thành phố Hồ Chí Minh', 'Sài Gòn', 'Hà Nội'];
-/* ═══ hết khối chờ Capu ═══ */
+/* ═══ hết khối đã chốt ═══ */
 const LUAT = { A: (cu, sCu, sMoi) => Math.max(sMoi, cu + (sMoi - sCu)), B: (cu, sCu, sMoi) => Math.max(cu, sMoi) }[LUAT_MUC_CON];
 const mungKyVong = (guests, city) => Math.floor(guests * TY_LE_TOI * (TP_LON.some((c) => c.toLowerCase() === String(city).trim().toLowerCase()) ? MUC_LON : MUC_KHAC) + 0.5 + 1e-9);
 /** Mô hình một hạng mục theo spec H2: d = Dự toán, mau = "Ban đầu", items = tiền các mục con tự nhập. */

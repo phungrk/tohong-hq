@@ -4,13 +4,13 @@
 Capu (22/12, sau UAT lần 3 ngày 21/12): sửa các ca fail TC-BUD-04, 06, 07 để ngân sách sửa được và tổng luôn đúng.
 
 ## Bằng chứng
-Đối chiếu trên tohong-front main 1f55f37 và tohong-back main 4db308a (UAT chạy 720aef9). Cả ba ca còn nguyên.
+Đối chiếu trên tohong-front main 81a0042 (đã gồm #109, #110) và tohong-back main 4db308a (UAT chạy 720aef9). Cả ba ca còn nguyên.
 - BUD-04 đổi tên: màn chi tiết hạng mục hiện tên là chữ thường, chạm không sửa được (eval 1 đỏ). Hạng mục tự thêm vì thế mãi tên "Hạng mục mới".
 - BUD-04 mục con: thêm hay sửa tiền mục con không đổi Dự toán hạng mục và tổng (eval 2 đỏ: mục con cộng lại 35tr, Dự toán vẫn 30, tổng vẫn 300).
 - BUD-04 xoá: "Xoá hạng mục" xoá ngay (eval 3 đỏ). Nút này chỉ có ở hạng mục tự thêm (T-297).
 - BUD-07: Tuần trăng mật lên 150 thì Dự phòng 18 xuống 0 (chỉ rút được 18); về 0 thì trả đủ 150. Tổng 300, sau một vòng thành 432 (eval 4 đỏ). Ca UAT 401, lên 533 khớp 401 + 150 - 18.
 - BUD-06: dòng "Tiền mừng dự kiến" đã có khung trong màn nhưng chỉ hiện khi số đã lưu `mung_tr` > 0, và không nơi nào tính số đó (eval 5 đỏ).
-- Mức tiền mừng: GIẢ ĐỊNH, tự tin ~40%. Nguồn duy nhất là `tohong-back/agents/budget-agent.md` (ví dụ: 200 khách, 75% tham dự, TP.HCM ~1tr/khách = 150tr). Mức "nơi khác 0,5tr" lấy trong khoảng "Tỉnh lớn" của bảng đó. Chưa có số liệu người dùng.
+- Mức tiền mừng: GIẢ ĐỊNH, tự tin ~40%. Nguồn duy nhất là `tohong-back/agents/budget-agent.md` (ví dụ: 200 khách, 75% tham dự, TP.HCM ~1tr/khách = 150tr). Mức "nơi khác 0,5tr" lấy trong khoảng "Tỉnh lớn" của bảng đó. Chưa có số liệu người dùng. Capu giữ mức này (ADR-214), dùng làm số tạm tính của sản phẩm.
 
 ## Giả thuyết
 Nếu tổng luôn phản ánh đúng việc cặp đôi vừa làm thì TC-BUD-04, 06, 07 đạt ở UAT lần sau. Chỉ số bảo vệ: số khoản vendor đã chốt, "Ban đầu"/Reset (T-303) và Trang chủ = tab Ngân sách không đổi.
@@ -27,11 +27,10 @@ Từ dùng chung:
 - Tên mới hiện ở màn chi tiết và danh sách, còn nguyên sau tải lại. Đổi tên không đổi số, không đổi việc hạng mục có nút xoá hay không.
 
 ### H2. Mục con tự nhập tính vào Dự toán và tổng
-- **Luật L (CHỜ CAPU, Câu 1; mặc định tạm B):** khi tiền mục con tự nhập đổi (thêm, sửa tiền, xoá), Dự toán mới = số lớn hơn giữa Dự toán cũ và S mới.
+- **Luật L (Capu chọn B, ADR-214):** khi tiền mục con tự nhập đổi (thêm, sửa tiền, xoá), Dự toán mới = số lớn hơn giữa Dự toán cũ và S mới.
   - Ví dụ Dự toán 30: chia thành 3 mục con 10tr thì vẫn 30; thêm mục con thứ tư 5tr thì thành 35.
   - Nhập 99999tr thì thành 100029 (99999 + 30 của ba mục kia). Sửa về 5 thì Dự toán **không tự giảm**; cặp đôi kéo thanh hoặc Reset.
   - Xoá mục con không làm Dự toán giảm.
-- Các dòng dưới đây đúng với cả A và B; Capu trả lời thì chỉ sửa Luật L ở trên và hằng số `LUAT_MUC_CON` đầu `eval/T-316/check.cjs`.
 - Chỉ áp cho thao tác trên màn Ngân sách, và chỉ khi tiền mục con thật sự đổi (đổi tên, hay thêm mục con 0tr, không đổi Dự toán).
 - "Đã phân bổ" và trạng thái "Cân đối / Còn / Vượt" đổi theo Dự toán, ở tab và ở Trang chủ. Không giới hạn trên.
 - Kéo thanh xuống dưới S thì Dự toán dừng ở S.
@@ -56,7 +55,7 @@ Từ dùng chung:
 - Đổi máy, xoá dữ liệu trình duyệt, đăng xuất, hoặc số đã kéo từ trước khi có bản này: N = 0 (giảm bao nhiêu trả bấy nhiêu, như luật hiện có). Mở tab mới hay đóng rồi mở lại trình duyệt không làm mất N.
 
 ### H5. Tiền mừng dự kiến
-- **CHỜ CAPU (Câu 2):** tỷ lệ tới, hai mức và danh sách thành phố dưới đây là tạm. Capu đổi thì chỉ sửa hai dòng "X =" / "Mức" ở đây và khối hằng số đầu `check.cjs`; kỳ vọng và các ví dụ tính lại theo đó.
+- Tỷ lệ tới, hai mức và danh sách thành phố dưới đây: Capu giữ (ADR-214).
 - Ở thẻ tổng của tab Ngân sách, khi số khách (số đang hiện ở đầu tab) > 0: hiện "Tiền mừng dự kiến +Xtr → thực ~Ytr".
 - X = số khách × 75% × mức mỗi người dự, làm tròn tới triệu (0,5 làm tròn lên).
 - Mức: 1tr nếu thành phố trong hồ sơ là một trong "TP.HCM", "TP HCM", "HCM", "Hồ Chí Minh", "TP. Hồ Chí Minh", "TP Hồ Chí Minh", "Thành phố Hồ Chí Minh", "Sài Gòn", "Hà Nội" (không phân biệt hoa thường, bỏ khoảng trắng hai đầu). Mọi giá trị khác, kể cả chưa có thành phố: 0,5tr.
@@ -68,7 +67,9 @@ Từ dùng chung:
 
 ## Ràng buộc (vòi)
 - Repo: `phungrk/tohong-front` (H1-H5), `phungrk/tohong-back` (chỉ nếu cần đưa thành phố hoặc số tiền mừng ra cho màn) · Nhánh: `t-316-sua-ngan-sach` · Vùng: `planner/front/budget`
-- Bất biến đã đọc: `_shared/`, `planner/front/budget/` inv-001..019, `planner/front/auth/` inv-004 (gate không chạy bể auth cho vùng này, nên eval 4 chạy kèm). Spec không đề nghị đổi bất biến nào:
+- Số khách để tính Tiền mừng là số khách đã tính mà lần đọc ngân sách của hồ sơ trả về (cùng số ở đầu tab). Không đọc số khách lưu trong bảng ngân sách: từ lần ghi ngân sách đầu tiên sau T-330, số đó là 0 (ADR-211).
+- tohong-front#111 (T-331, chưa merge) viết lại đường ghi ngân sách (`useBudget.js`). Nếu #111 merge trước, code T-316 làm trên bản main đã có #111. Hành vi trong spec không đổi.
+- Bất biến đã đọc: `_shared/`, `planner/front/` inv-001, 002 (từ T-330), `planner/front/budget/` inv-001..019, `planner/front/auth/` inv-004 (gate không chạy bể auth cho vùng này, nên eval 4 chạy kèm). Spec không đề nghị đổi bất biến nào:
   - inv-001, 017 (một số cho khoản vendor): H2 loại khoản vendor.
   - inv-013 (rút/trả Dự phòng): H4 giữ nguyên khi N = 0.
   - inv-012 (không ép hạng mục không chỉnh): H2 chỉ đổi hạng mục đang sửa; H4 chỉ thêm Dự phòng như luật cũ.
@@ -91,7 +92,7 @@ Chung: `node eval/T-316/check.cjs --repo "${TOHONG_FRONT_REPO:-/home/user/tohong
 | 4 | Tuần trăng mật lên rồi về: Dự phòng và tổng về đúng; đăng xuất xoá N; auth INV-004 xanh (H4) | `--only 4` |
 | 5 | Tiền mừng dự kiến theo số khách và thành phố, không âm (H5) | `--only 5` |
 
-Trên main: cả 5 ĐỎ. Với bản vá thử ở thư mục tạm (không commit): cả 5 XANH, eval 2 xanh với cả Luật B lẫn A khi đổi một hằng số.
+Trên main 81a0042: cả 5 ĐỎ. Với bản vá thử ở thư mục tạm (không commit, làm trên main 1f55f37): cả 5 XANH.
 
 Eval 2 tìm ô tiền mục con theo `inputmode="numeric"` và nút xoá mục con theo title "Bỏ" (giao diện sẵn có).
 
@@ -109,9 +110,12 @@ Phần eval chưa đo (Code Gate/adversary xem): chạm ra ngoài để lưu tê
 - TC-PAY-01, TC-ONB-06, NL-04 (Capu loại); T-296.
 
 ## Câu hỏi mở
-Đang chờ Capu ở `inbox/capu/T-316-muc-con-va-tien-mung.md` (hai câu: Luật L mục con A/B; mức tiền mừng). Mặc định tạm: B và mức ở H5.
+Không còn. Hai câu ở `inbox/capu/T-316-muc-con-va-tien-mung.md` đã chốt (ADR-214): Luật L theo B; giữ mức tiền mừng ở H5.
 
 ## Đã sửa (T-316-D1)
-- H2: bỏ luật "cộng phần chênh" đã tự chọn; thành Luật L chờ Capu.
+- H2: bỏ luật "cộng phần chênh" đã tự chọn; thành Luật L, Capu chọn B (ADR-214).
 - H4: nói rõ N thuộc cặp đôi nào và xoá khi đăng xuất; eval 4 thêm ca đăng xuất và chạy auth INV-004.
 - Eval 5: mức tiền mừng thành hằng số đầu `check.cjs`; bỏ đoạn thừa.
+
+## Đã sửa (v2, sau ADR-214)
+- H2, H5: gỡ nhãn chờ. Ràng buộc: thêm nguồn số khách cho Tiền mừng (ADR-211) và lưu ý #111. Không đổi hành vi, không đổi eval.
