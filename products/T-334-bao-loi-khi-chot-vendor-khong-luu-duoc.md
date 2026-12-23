@@ -40,7 +40,7 @@ Khi mọi lần ghi vendor của hạng mục đã có trả lời:
 - Lúc khung xuất hiện hay đang hiện mà không có màn chi tiết hay hộp thoại nào che: các dòng "Chưa chốt được" nằm trọn trong phần đang nhìn thấy, ở mọi vị trí cuộn.
 - Tên dài hiện đủ (xuống dòng), không cắt, không tràn ngang ở màn rộng 320px.
 - Tải lại trang thì khung mất.
-- Lần ghi chỉ có huỷ chốt hoặc bỏ vendor bị lỗi: khung như T-317, không có dòng "Chưa chốt được".
+- Lần bấm cuối là huỷ chốt hoặc bỏ vendor đang chốt mà lỗi: khung như T-317, không có dòng "Chưa chốt được".
 
 ### H4. Thử lại, Đóng, làm tiếp
 Theo đúng H4 của T-317, áp thêm cho "Chốt":
@@ -51,7 +51,7 @@ Theo đúng H4 của T-317, áp thêm cho "Chốt":
 - Lưu thêm vendor, sửa ghi chú, sửa số mục con hay kéo thanh không tắt dòng "Chưa chốt được".
 
 ### H5. Nhiều lần bấm liền trong một hạng mục
-Chỉ lần bấm chốt/huỷ chốt cuối cùng quyết có báo hay không; màn luôn theo H2.
+Chỉ lần bấm cuối cùng trong số chốt, huỷ chốt, bỏ vendor đang chốt quyết có báo hay không; màn luôn theo H2.
 
 | Bấm | Kết quả ghi | Màn đã chốt | Dòng "Chưa chốt được" |
 | --- | --- | --- | --- |
