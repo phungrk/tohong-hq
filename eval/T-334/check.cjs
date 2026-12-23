@@ -284,6 +284,17 @@ async function c3(browser, base) {
     if (await anyBanner(page) || await btn(page, /^\s*Thử lại\s*$/u).count()) bad('đã bỏ vendor chốt lỗi khỏi danh sách mà câu báo hoặc "Thử lại" còn');
     if ((await vendorsOn(W, 'photography')) !== 'va') bad(`bỏ vendor chốt lỗi làm đổi khoản: [${await vendorsOn(W, 'photography')}]`);
   });
+  // câu báo ĐÃ hiện rồi mới bỏ một vendor khác chưa chốt cùng hạng mục: dòng "Chưa chốt được" tắt (khác lúc lần chốt còn chờ, eval 6)
+  await failed(browser, base, async ({ W, page, net }) => {
+    const label = 'sau câu báo, bỏ vendor khác chưa chốt';
+    net.ok(); await openCat(page, 'photography'); await card(page, C.name, 'x'); await page.waitForTimeout(300);
+    if (await btn(page, OK).count()) await btn(page, OK).click();
+    await net.settle();
+    if (await anyBanner(page) || await btn(page, /^\s*Thử lại\s*$/u).count()) bad(`${label}: câu báo hoặc "Thử lại" còn`);
+    if ((await L.text(page)).includes(C.name)) bad(`${label}: ${C.name} vẫn còn trong danh sách`);
+    if ((await sig(W, 'photography')) !== 'i1:3 i2:4 vendor_va:18') bad(`${label}: máy chủ có [${await sig(W, 'photography')}], phải [i1:3 i2:4 vendor_va:18]`);
+    await shows(label, page, 'photography', A, [B]);
+  });
 }
 
 /* 4. Câu báo nằm trong phần đang nhìn thấy, không tràn ở màn hẹp, có khi quay lại từ Trang chủ. */
@@ -383,7 +394,57 @@ async function chain(browser, base, label, { rule, presses, server, who, not, na
     await shows(label, page, 'photography', who, not);
   });
 }
+/* Huỷ chốt / bỏ chính vendor B khi lần chốt B còn chờ (bấm đúp nút "Chốt"). Lần chốt B lỗi thì cặp đôi đã tự rút: không báo, khoản A giữ nguyên. */
+const noBanner = async (page) => !(await anyBanner(page)) && !(await btn(page, /^\s*Thử lại\s*$/u).count());
+const subVal = async (page) => page.locator('input[inputmode="numeric"]').evaluateAll((els) => els.map((e) => e.value));
+async function pressSeq(page, steps) {
+  for (const [v, part] of steps) {
+    await card(page, v.name, part); await page.waitForTimeout(300);
+    if (part === 'x' && await btn(page, OK).count()) { await btn(page, OK).click(); await page.waitForTimeout(300); }
+  }
+}
+async function takeBack(browser, base, label, { rule, steps, server, chosen, gone }) {
+  await world(browser, base, {}, async ({ W, page, net }) => {
+    await openCat(page, 'photography'); net.hold(); await pressSeq(page, steps);
+    rule(net); await net.release(); await page.waitForTimeout(1500); await net.settle();
+    const check = async (tag) => {
+      if ((await sig(W, 'photography')) !== server) bad(`${tag}: máy chủ có [${await sig(W, 'photography')}], phải [${server}]`);
+      await openCat(page, 'photography');
+      if (!(await noBanner(page))) bad(`${tag}: không được có câu báo hay "Thử lại"`);
+      if (gone && (await L.text(page)).includes(gone.name)) bad(`${tag}: ${gone.name} đã bỏ mà còn trong danh sách`);
+      if ((await subVal(page)).includes('18') !== !!chosen) bad(`${tag}: khoản 18tr đã sửa của ${A.name} ${chosen ? 'bị mất' : 'còn trên màn'} (các ô: ${await subVal(page)})`);
+      await shows(tag, page, 'photography', chosen, chosen ? (gone ? [] : [B]) : (gone ? [A] : [B, A]));
+      await openTab(page); if (!(await noBanner(page))) bad(`${tag}: tab Ngân sách không được có câu báo`);
+    };
+    await check(label);
+    net.ok(); await reload(page, 'photography'); await net.settle();
+    await check(label + ', sau tải lại');
+  });
+}
 async function c6(browser, base) {
+  const KEPT = 'i1:3 i2:4 vendor_va:18', NONE = 'i1:3 i2:4';
+  const off = [[B, 'chot'], [B, 'chot']], drop = [[B, 'chot'], [B, 'x']];
+  for (const [how, rule] of [['máy chủ từ chối ghi có B', (n) => n.failHas(B)], ['mọi lần ghi lỗi', (n) => n.failPut()]]) {
+    await takeBack(browser, base, `chốt B rồi bấm lại B (huỷ), ${how}`, { rule, steps: off, server: KEPT, chosen: A });
+    await takeBack(browser, base, `chốt B rồi bỏ B, ${how}`, { rule, steps: drop, server: KEPT, chosen: A, gone: B });
+  }
+  await takeBack(browser, base, 'chốt B rồi bấm lại B, cả hai được', { rule: (n) => n.ok(), steps: off, server: NONE, chosen: null });
+  await takeBack(browser, base, 'chốt B, chốt C, huỷ C, mọi lần ghi lỗi', { rule: (n) => n.failPut(), steps: [[B, 'chot'], [C, 'chot'], [C, 'chot']], server: KEPT, chosen: A });
+  await takeBack(browser, base, 'huỷ A (được), chốt B (lỗi), huỷ B', { rule: (n) => n.failHas(B), steps: [[A, 'chot'], ...off], server: NONE, chosen: null });
+  // huỷ A là lần bấm có việc phải ghi và nó lỗi: báo như T-317, "Thử lại" chỉ làm lại huỷ A
+  const undoA = 'huỷ A, chốt B, huỷ B, mọi lần ghi lỗi';
+  await world(browser, base, {}, async ({ W, page, net }) => {
+    await openCat(page, 'photography'); net.hold(); await pressSeq(page, [[A, 'chot'], ...off]);
+    net.failPut(); await net.release(); await page.waitForTimeout(1500); await net.settle();
+    await openCat(page, 'photography');
+    if (!(await until(page, async () => !!(await box(page, null)), 3000))) { bad(`${undoA}: huỷ A không lưu được mà không có "Chưa lưu được dự toán" và "Thử lại"`); return; }
+    if ((await L.text(page)).includes('Chưa chốt được')) bad(`${undoA}: báo thừa "Chưa chốt được"`);
+    await shows(undoA, page, 'photography', A, [B]);
+    net.ok(); await openCat(page, 'photography'); await press(page, null, 'retry'); await net.settle();
+    if ((await sig(W, 'photography')) !== NONE) bad(`${undoA}, "Thử lại": máy chủ có [${await sig(W, 'photography')}], phải [${NONE}]`);
+    if (!(await noBanner(page))) bad(`${undoA}: sau "Thử lại" câu báo còn`);
+    await shows(undoA + ', "Thử lại"', page, 'photography', null, [A, B]);
+  });
   const two = (x, y) => async (page) => { await card(page, x.name, 'chot'); await page.waitForTimeout(300); await card(page, y.name, 'chot'); await page.waitForTimeout(300); };
   await chain(browser, base, 'huỷ A rồi chốt B, cả hai lỗi', { rule: (n) => n.failPut(), presses: two(A, B), server: 'va', who: A, not: [B], named: [B], unnamed: [A] });
   await chain(browser, base, 'huỷ A lưu được, chốt B lỗi', { rule: (n) => n.failHas(B), presses: two(A, B), server: '', who: null, not: [B, A], named: [B], unnamed: [A] });
