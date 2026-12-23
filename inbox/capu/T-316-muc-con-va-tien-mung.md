@@ -14,3 +14,6 @@ Ví dụ: Chụp ảnh dự toán 30tr, anh chia thành 3 mục con 10tr.
 - Anh giữ hay đổi?
 
 Trả lời: "1 B, 2 giữ" (hoặc số khác).
+
+---
+Đã trả lời 2026-12-23: "1.B 2.giữ" → decisions/2026-12-23-adr-214-t316-luat-muc-con-b-giu-tien-mung.md
