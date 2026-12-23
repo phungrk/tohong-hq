@@ -4,7 +4,7 @@
 #   không đổi. Mọi lần ghi ngân sách từ màn xếp một hàng theo thứ tự bấm: chồng huỷ chốt với huỷ chốt hạng mục khác, chốt vendor khác, chốt lại, kéo thanh, sửa/bỏ mục con, Reset
 #   (câu trả lời máy chủ bị giữ) thì sau cùng máy chủ và màn bằng đúng kết quả làm lần lượt: không khoản đã huỷ nào sống lại, không khoản hay số nào mất.
 # Vùng đích: planner/front/budget.
-# CHỜ MERGE (ADR-028): đỏ trên tohong-front main 1f55f37 (spec-critic chạy 2026-12-22). Sau khi PR T-317 merge và file này xanh trên main,
+# Trong bể (ADR-028, ADR-218): rút từ T-317, xanh trên main fde5216 sau merge tohong-front#111.
 #   Chief of Staff đưa file này cùng lib/t317/ vào eval/invariants/planner/front/budget/ và đặt số (lib tự dò gốc HQ, không đếm cấp).
 # Đo bằng lib/t317/check.cjs (bản chụp cố định của eval/T-317/check.cjs v3; vite dev front + Chromium + code thật của back với R2 giả; không mạng; không đọc mã nguồn).
 # Chạy: bash <file>   (cwd = repo tohong-front, hoặc đặt TOHONG_FRONT_REPO; back: TOHONG_BACK_REPO, mặc định thư mục tohong-back cạnh repo front). Cần npm ci ở hai repo.
