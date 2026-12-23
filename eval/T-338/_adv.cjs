@@ -587,6 +587,59 @@ async function a7(browser, base, unsaved = false) {
     for (let i = 0; i < 3; i++) if (!(await box(page, MULTI[i]))) { bad(`${label}: dòng "Chưa chốt được" của hạng mục ${i + 1} mất sau thao tác ở hạng mục khác`); break; }
   } finally { await s.ctx.close(); }
 }
+
+/* a9 (v2, sau bản sửa scroll-padding): cặp đôi TỰ VUỐT (không có máy tự cuộn tới nút, nên scroll-padding-top không giúp).
+ * n hạng mục chốt lỗi (tên dài), màn W x H, có/không số sửa tay chưa lưu (khung không "Đóng"), mạng vẫn lỗi.
+ * Đo ở mọi vị trí cuộn (bước 8px): (1) có vị trí cuộn mà "Thử lại" bấm được (không thì kẹt: không "Đóng", không "Thử lại" → trái H4);
+ * (2) mọi dòng "Chưa chốt được" trọn trong khung nhìn (H3); (3) có ít nhất một vị trí mà nút "Chốt" của Tiệm Nhài (hạng mục Trang điểm,
+ * không lỗi) hiện trọn và không bị che. Rồi mạng tốt lại, bấm đúng toạ độ đó (không tự cuộn): lần chốt lưu được, khung giữ n dòng cũ (H4). */
+/* Ca: 9 320x568 4 lỗi; 12 320x568 5 lỗi + số chưa lưu; 14 360x640 5 lỗi + số chưa lưu; 18 320x460 (Safari còn thanh) 5 lỗi + số chưa lưu; 21 ngang 568x320 5 lỗi + số chưa lưu. Các số còn lại là biến thể thăm dò. */
+async function a9(browser, base, { w, h, n, unsaved }) {
+  const extra = Object.fromEntries(DECO.map(([cat], i) => [cat, { shortlisted: [V('vl' + i, MULTI[i], 10 + i)], confirmed: null }]));
+  const s = await boot(browser, base, { width: w, extra }); const { W, page, net } = s;
+  await page.setViewportSize({ width: w, height: h });
+  const label = `${n} hạng mục chốt lỗi (tên dài, ${w}x${h})${unsaved ? ', còn số sửa tay chưa lưu' : ''}, cặp đôi tự vuốt, chốt ở Trang điểm`;
+  try {
+    net.failPut();
+    if (unsaved) { await openCat(page, 'photography'); await typeSub(page, '3', '7'); await page.waitForTimeout(1500); await net.settle(); }
+    // Dựng n lần chốt lỗi bằng click trong trang (không qua toạ độ): ở đây chỉ dựng khung; khả năng bấm được đo ở hạng mục Trang điểm.
+    for (let i = 0; i < n; i++) { await openCat(page, DECO[i][0]); if (!(await until(page, () => markCard(page, MULTI[i]), 5000))) throw new Error('không thấy thẻ ' + MULTI[i]); await page.locator('[data-e334="chot"]').evaluate((b) => b.click()); await page.waitForTimeout(400); }
+    await net.settle();
+    await openCat(page, 'makeup'); await page.waitForTimeout(400);
+    if (!(await until(page, () => markCard(page, N.name), 5000))) throw new Error('không thấy thẻ ' + N.name);
+    if (!(await box(page, null))) { bad(`${label}: không có khung báo lỗi`); return; }
+    if (unsaved && (await box(page, null)).close) bad(`${label}: còn số chưa lưu mà khung có "Đóng"`);
+    const scan = await page.evaluate(async (names) => {
+      const sc = document.scrollingElement; const max = sc.scrollHeight - innerHeight;
+      const hit = (e) => { if (!e) return false; const r = e.getBoundingClientRect(); if (!r.height || r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth + 0.5) return false;
+        const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && (e === t || e.contains(t)); };
+      const lineIn = (nm) => { const has = (x) => (x.innerText || '').replace(/\s+/g, ' ').includes('Chưa chốt được ' + nm);
+        const e = [...document.body.querySelectorAll('*')].filter((x) => has(x) && ![...x.children].some(has)).pop(); if (!e) return false; const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; };
+      const out = { max, chotOk: [], retryBad: [], lineBad: [], alertH: 0 };
+      for (let y = 0; y <= Math.max(0, max); y += 8) {
+        window.scrollTo(0, y); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const chot = document.querySelector('[data-e334="chot"]');
+        const retry = [...document.querySelectorAll('button')].find((b) => (b.innerText || '').trim() === 'Thử lại' && b.offsetParent);
+        if (hit(chot)) out.chotOk.push(window.scrollY);
+        if (!hit(retry)) out.retryBad.push(window.scrollY);
+        for (const nm of names) if (!lineIn(nm)) { out.lineBad.push(window.scrollY); break; }
+        const a = document.querySelector('[role="alert"]'); if (a) out.alertH = Math.round(a.getBoundingClientRect().height);
+      }
+      return out;
+    }, MULTI.slice(0, n));
+    console.log(`# ${label}: khung cao ${scan.alertH}px, cuộn tối đa ${scan.max}px, vị trí bấm được Chốt: ${scan.chotOk.length ? scan.chotOk[0] + '..' + scan.chotOk[scan.chotOk.length - 1] : 'không có'}`);
+    const steps = Math.floor(Math.max(0, scan.max) / 8) + 1;
+    if (scan.retryBad.length >= steps) bad(`${label}: tự vuốt tới đâu nút "Thử lại" cũng không bấm được${unsaved ? ' (khung không có "Đóng": kẹt, không lối thoát)' : ''}`);
+    if (scan.lineBad.length) bad(`${label}: ở vị trí cuộn ${scan.lineBad[0]}px có dòng "Chưa chốt được" ra ngoài khung nhìn (H3)`);
+    if (!scan.chotOk.length) { bad(`${label}: tự vuốt tới đâu nút "Chốt" của ${N.name} cũng bị che hoặc ngoài khung nhìn; cặp đôi không làm tiếp được ở hạng mục khác (H4)`); return; }
+    const y = scan.chotOk[Math.floor(scan.chotOk.length / 2)];
+    await page.evaluate((y) => window.scrollTo(0, y), y); await page.waitForTimeout(300);
+    const r = await page.locator('[data-e334="chot"]').boundingBox();
+    net.ok(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await page.waitForTimeout(1500); await net.settle();
+    if ((await vendorsOn(W, 'makeup')) !== 'vn') bad(`${label}: bấm "Chốt" ${N.name} ở vị trí tự vuốt ${y}px mà máy chủ Trang điểm có [${await vendorsOn(W, 'makeup')}], phải [vn]`);
+    for (let i = 0; i < n; i++) if (!(await box(page, MULTI[i]))) { bad(`${label}: dòng "Chưa chốt được" của hạng mục ${i + 1} mất sau thao tác ở hạng mục khác`); break; }
+  } finally { await s.ctx.close(); }
+}
 async function a6(browser, base) {
   await world(browser, base, {}, async ({ W, page, net }) => {
     const label = 'chốt B đang chờ rồi bỏ A, mọi ghi được';
@@ -608,8 +661,14 @@ async function a6(browser, base) {
 }
 
 (async () => {
-  const CASES = { 1: (b, u) => a1(b, u), 2: (b, u) => a1(b, u, true), 3: (b, u) => a3(b, u), 4: (b, u) => a3(b, u, true), 5: a5, 6: a6, 7: (b, u) => a7(b, u), 8: (b, u) => a7(b, u, true) }, fn = CASES[ONLY];
-  if (!fn) { console.log('FAIL thiếu --only 1..8'); process.exit(2); }
+  const CASES = { 1: (b, u) => a1(b, u), 2: (b, u) => a1(b, u, true), 3: (b, u) => a3(b, u), 4: (b, u) => a3(b, u, true), 5: a5, 6: a6, 7: (b, u) => a7(b, u), 8: (b, u) => a7(b, u, true),
+    9: (b, u) => a9(b, u, { w: 320, h: 568, n: 4, unsaved: false }), 10: (b, u) => a9(b, u, { w: 320, h: 568, n: 4, unsaved: true }),
+    11: (b, u) => a9(b, u, { w: 320, h: 568, n: 5, unsaved: false }), 12: (b, u) => a9(b, u, { w: 320, h: 568, n: 5, unsaved: true }),
+    13: (b, u) => a9(b, u, { w: 360, h: 640, n: 4, unsaved: false }), 14: (b, u) => a9(b, u, { w: 360, h: 640, n: 5, unsaved: true }),
+    15: (b, u) => a9(b, u, { w: 640, h: 360, n: 5, unsaved: true }), 16: (b, u) => a9(b, u, { w: 568, h: 320, n: 4, unsaved: true }), 21: (b, u) => a9(b, u, { w: 568, h: 320, n: 5, unsaved: true }),
+    17: (b, u) => a9(b, u, { w: 320, h: 460, n: 4, unsaved: true }), 18: (b, u) => a9(b, u, { w: 320, h: 460, n: 5, unsaved: true }),
+    19: (b, u) => a9(b, u, { w: 360, h: 560, n: 5, unsaved: true }), 20: (b, u) => a9(b, u, { w: 320, h: 460, n: 5, unsaved: false }) }, fn = CASES[ONLY];
+  if (!fn) { console.log('FAIL thiếu --only 1..21'); process.exit(2); }
   try { await L.run(REPO, async (browser, base) => { await warm(browser, base); await fn(browser, base); }); } catch (e) { bad('dừng giữa chừng: ' + String(e.message || e).split('\n')[0]); }
   if (fails.length) { console.log('FAIL ' + fails.join(' | ')); process.exit(1); }
   console.log('PASS'); process.exit(0);
