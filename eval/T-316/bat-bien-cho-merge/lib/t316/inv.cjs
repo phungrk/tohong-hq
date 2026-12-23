@@ -5,8 +5,8 @@
 //              >= tổng tiền mục con tự nhập (không phải khoản vendor) của hạng mục đó; sửa tiền khoản vendor không làm đổi Dự toán.
 //   --only B · Tuần trăng mật đi từ h lên rồi về đúng h (cùng máy, không sửa gì khác, kể cả tải lại giữa chừng, kể cả đang Vượt sẵn):
 //              Dự phòng và tổng Dự toán bằng đúng trước đó; Dự phòng không bao giờ âm ở mọi bước.
-//   --only C · có số khách thì thẻ tổng tab Ngân sách có dòng "Tiền mừng" với hai số không âm, số "thực" = max(0, Đã phân bổ - số mừng);
-//              không có số khách thì không có dòng. Không khoá tỷ lệ tới, mức mỗi khách hay danh sách thành phố.
+//   --only C · có số khách và đọc được hồ sơ thì thẻ tổng tab Ngân sách có dòng "Tiền mừng" với hai số không âm, số "thực" = max(0, Đã phân bổ - số mừng);
+//              không có số khách, hoặc đọc hồ sơ lỗi, thì không có dòng. Không khoá tỷ lệ tới, mức mỗi khách hay danh sách thành phố.
 // Dùng: node inv.cjs --repo <tohong-front> --back <tohong-back> --only A|B|C   (PASS / FAIL <lý do>; thoát 0/1; 2 = không chạy được)
 // Thế giới T-285 (bản chụp ./lib.cjs): vite dev của front + Chromium + code THẬT của back (worker.fetch + R2 giả). Không mạng ngoài. Chỉ đo chữ trên màn, thao tác người dùng và GET /budget.
 // Ô tiền mục con tìm theo inputmode="numeric", nút xoá mục con theo title "Bỏ" (giao diện sẵn có, như eval/T-316/check.cjs).
@@ -188,6 +188,18 @@ async function invC(browser, base) {
     await openCat(page, 'photography'); await slider(page, ['Home']);
     await checkMung('sau khi tổng giảm', page);
   } finally { await s.ctx.close(); }
+  const e = await boot(browser, base);
+  try {
+    const { page } = e; let chan = 0;
+    await page.route(/\/api\/couples\/[^/?]+(\/summary)?(\?.*)?$/, async (route) => {
+      if (route.request().method() === 'GET') { chan++; return route.fulfill({ status: 500, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: '{"error":"inv"}' }); }
+      return route.fallback();
+    });
+    await page.reload(); await L.waitText(page, /Đã phân bổ|ngày nữa/iu);
+    await openTab(page); await page.waitForTimeout(2500);
+    if (!chan) throw new Error('không dựng được ca đọc hồ sơ lỗi');
+    if (/Tiền mừng/iu.test(await L.text(page))) bad('đọc hồ sơ lỗi mà vẫn có dòng Tiền mừng');
+  } finally { await e.ctx.close(); }
   const n = await boot(browser, base, { setup: dropGuests });
   try {
     await openTab(n.page);

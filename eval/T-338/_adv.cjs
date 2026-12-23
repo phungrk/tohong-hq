@@ -486,11 +486,13 @@ async function c6(browser, base) {
  * a3 = ADR-217 điểm 1 / H3: chốt B ghi được (lần bấm riêng), rồi huỷ B lỗi: khung T-317 (Thử lại, Đóng), không "Chưa chốt được"; B vẫn chốt, khớp máy chủ;
  *      "Thử lại" huỷ B: máy chủ i1:3 i2:4, không ai chốt.
  * a4 = như a3 nhưng bỏ B (nút x) thay cho huỷ: B trở lại danh sách và vẫn chốt; "Thử lại": B ra khỏi danh sách, máy chủ i1:3 i2:4.
- * a5 = H3 nhiều hạng mục: 5 hạng mục cùng lỗi, tên dài, màn 320x568: mọi dòng "Chưa chốt được" nằm trọn trong khung nhìn (hạng mục và tab), có "Thử lại".
+ * a5 = H3 nhiều hạng mục: 3 hạng mục cùng lỗi, tên dài, màn 320x568: mọi dòng "Chưa chốt được" nằm trọn trong khung nhìn (hạng mục và tab, đầu trang và cuộn cuối), có "Thử lại".
+ * a7 = H4 "Thao tác ở hạng mục khác vẫn lưu bình thường … khung còn": 3 hạng mục cùng lỗi (tên dài, 320x568), mạng tốt lại; ở hạng mục thứ tư bấm được "Chốt"
+ *      (không phải "Đóng" khung trước), lần chốt đó lưu được, khung vẫn còn 3 dòng cũ. Biến thể --only 8: cũng vậy khi còn số sửa tay chưa lưu (khung không có "Đóng", không có lối thoát).
  * a6 = Huỷ/bỏ khoản máy chủ chưa có thì không ghi: chốt B đang chờ (sẽ được), bỏ A (đang không chốt trên màn), mọi ghi được:
  *      máy chủ vendor_vb:25, A ra khỏi danh sách, B chốt, không câu báo; tải lại vẫn vậy. */
 const DECO = [['decor', 'Hoa Đào'], ['attire', 'Áo cưới'], ['jewelry', 'Nhẫn'], ['transport', 'Xe hoa'], ['stationery', 'Thiệp']];
-const MULTI = DECO.map(([, n], i) => `${n} ${LONG.slice(6)} số ${i + 1}`);
+const MULTI = DECO.map(([, n], i) => `${n} ${LONG.slice(7)} số ${i + 1}`);
 async function bootMulti(browser, base) {
   const extra = Object.fromEntries(DECO.map(([cat], i) => [cat, { shortlisted: [V('vl' + i, MULTI[i], 10 + i)], confirmed: null }]));
   const s = await boot(browser, base, { width: 320, extra });
@@ -553,19 +555,36 @@ async function a5(browser, base) {
   try {
     const names = MULTI;
     net.failPut();
-    for (const [cat] of DECO) { await openCat(page, cat); await card(page, names[DECO.findIndex(([c]) => c === cat)], 'chot'); await page.waitForTimeout(400); }
+    for (const [cat] of DECO.slice(0, 3)) { await openCat(page, cat); await card(page, names[DECO.findIndex(([c]) => c === cat)], 'chot'); await page.waitForTimeout(400); }
     await net.settle(); await page.waitForTimeout(500);
-    for (const [where, open] of [['màn hạng mục', (p) => openCat(p, 'stationery')], ['tab Ngân sách', openTab]]) {
+    for (const [where, open] of [['màn hạng mục', (p) => openCat(p, 'transport')], ['tab Ngân sách', openTab]]) {
       await open(page); await page.waitForTimeout(400);
       for (const pos of ['đầu trang', 'cuộn xuống cuối']) {
         if (pos !== 'đầu trang') await scrollBottom(page); await page.waitForTimeout(300);
-        for (const n of names) { const r = await seen(page, n); if (r !== 'ok') { bad(`${where}, ${pos}, 5 hạng mục lỗi, 320x568: dòng "Chưa chốt được ${n.slice(0, 18)}…" ${r}`); break; } }
+        for (const n of names.slice(0, 3)) { const r = await seen(page, n); if (r !== 'ok') { bad(`${where}, ${pos}, 3 hạng mục lỗi, 320x568: dòng "Chưa chốt được ${n.slice(0, 18)}…" ${r}`); break; } }
         const rb = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => (x.innerText || '').trim() === 'Thử lại' && x.offsetParent); if (!b) return 'không có'; const r = b.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight ? 'ok' : `ngoài khung nhìn (top ${Math.round(r.top)})`; });
         if (rb !== 'ok') bad(`${where}, ${pos}: nút "Thử lại" ${rb}`);
       }
       const h = await page.evaluate(() => { const e = document.querySelector('[role="alert"]'); return e ? Math.round(e.getBoundingClientRect().height) : 0; });
       console.log(`# ${where}: khung cao ${h}px / 568px`);
     }
+  } finally { await s.ctx.close(); }
+}
+async function a7(browser, base, unsaved = false) {
+  const s = await bootMulti(browser, base); const { W, page, net } = s;
+  try {
+    const label = `3 hạng mục chốt lỗi (tên dài, 320x568)${unsaved ? ', còn số sửa tay chưa lưu' : ''}, chốt ở hạng mục thứ tư`;
+    net.failPut();
+    if (unsaved) { await openCat(page, 'photography'); await typeSub(page, '3', '7'); await page.waitForTimeout(1500); await net.settle(); }
+    for (let i = 0; i < 3; i++) { await openCat(page, DECO[i][0]); await card(page, MULTI[i], 'chot'); await page.waitForTimeout(400); }
+    await net.settle(); net.ok();
+    await openCat(page, DECO[3][0]); await page.waitForTimeout(400);
+    if (!(await until(page, () => markCard(page, MULTI[3]), 5000))) throw new Error('không thấy thẻ ' + MULTI[3]);
+    const hit = await page.locator('[data-e334="chot"]').click({ trial: true, timeout: 3000 }).then(() => 'ok', (e) => (/intercepts pointer events/.test(String(e)) ? 'bị khung báo lỗi che' : 'không bấm được'));
+    if (hit !== 'ok') { bad(`${label}: nút "Chốt" ${hit}${unsaved ? ' (khung không có "Đóng")' : ''}; cặp đôi không làm tiếp được ở hạng mục khác (H4)`); return; }
+    await page.locator('[data-e334="chot"]').click(); await page.waitForTimeout(1500); await net.settle();
+    if ((await vendorsOn(W, DECO[3][0])) !== 'vl3') bad(`${label}: lần chốt ở hạng mục thứ tư không lưu (máy chủ [${await vendorsOn(W, DECO[3][0])}])`);
+    for (let i = 0; i < 3; i++) if (!(await box(page, MULTI[i]))) { bad(`${label}: dòng "Chưa chốt được" của hạng mục ${i + 1} mất sau thao tác ở hạng mục khác`); break; }
   } finally { await s.ctx.close(); }
 }
 async function a6(browser, base) {
@@ -589,8 +608,8 @@ async function a6(browser, base) {
 }
 
 (async () => {
-  const CASES = { 1: (b, u) => a1(b, u), 2: (b, u) => a1(b, u, true), 3: (b, u) => a3(b, u), 4: (b, u) => a3(b, u, true), 5: a5, 6: a6 }, fn = CASES[ONLY];
-  if (!fn) { console.log('FAIL thiếu --only 1..6'); process.exit(2); }
+  const CASES = { 1: (b, u) => a1(b, u), 2: (b, u) => a1(b, u, true), 3: (b, u) => a3(b, u), 4: (b, u) => a3(b, u, true), 5: a5, 6: a6, 7: (b, u) => a7(b, u), 8: (b, u) => a7(b, u, true) }, fn = CASES[ONLY];
+  if (!fn) { console.log('FAIL thiếu --only 1..8'); process.exit(2); }
   try { await L.run(REPO, async (browser, base) => { await warm(browser, base); await fn(browser, base); }); } catch (e) { bad('dừng giữa chừng: ' + String(e.message || e).split('\n')[0]); }
   if (fails.length) { console.log('FAIL ' + fails.join(' | ')); process.exit(1); }
   console.log('PASS'); process.exit(0);

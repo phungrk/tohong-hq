@@ -25,10 +25,13 @@ const CUSTOM = 'c1700000000000';
 const LUAT_MUC_CON = 'B';
 // Câu 2, spec H5.
 const TY_LE_TOI = 0.75, MUC_LON = 1, MUC_KHAC = 0.5;
-const TP_LON = ['TP.HCM', 'TP HCM', 'HCM', 'Hồ Chí Minh', 'TP. Hồ Chí Minh', 'TP Hồ Chí Minh', 'Thành phố Hồ Chí Minh', 'Sài Gòn', 'Hà Nội'];
+// Bộ nhận thành phố (spec v3, chép từ normaliseCity của back tại 4db308a): NFC, chữ thường, bỏ khoảng trắng và dấu chấm; khớp nguyên chuỗi TP_MA hoặc chứa TP_CHU.
+const TP_MA = ['hcmc', 'tphcm', 'hcm', 'sg', 'hn', 'han'];
+const TP_CHU = ['hcmc', 'tphcm', 'hồchíminh', 'hochiminh', 'saigon', 'sàigòn', 'hanoi', 'hànội'];
+const laTpLon = (city) => { const s = String(city).normalize('NFC').toLowerCase().replace(/[.\s]+/g, ''); return TP_MA.includes(s) || TP_CHU.some((c) => s.includes(c)); };
 /* ═══ hết khối đã chốt ═══ */
 const LUAT = { A: (cu, sCu, sMoi) => Math.max(sMoi, cu + (sMoi - sCu)), B: (cu, sCu, sMoi) => Math.max(cu, sMoi) }[LUAT_MUC_CON];
-const mungKyVong = (guests, city) => Math.floor(guests * TY_LE_TOI * (TP_LON.some((c) => c.toLowerCase() === String(city).trim().toLowerCase()) ? MUC_LON : MUC_KHAC) + 0.5 + 1e-9);
+const mungKyVong = (guests, city) => Math.floor(guests * TY_LE_TOI * (laTpLon(city) ? MUC_LON : MUC_KHAC) + 0.5 + 1e-9);
 /** Mô hình một hạng mục theo spec H2: d = Dự toán, mau = "Ban đầu", items = tiền các mục con tự nhập. */
 function moHinh(mau) {
   const m = { d: mau, mau, items: [] };
@@ -320,6 +323,34 @@ async function c5(browser, base) {
     await page.reload(); await L.waitText(page, /Đã phân bổ|ngày nữa/iu);
     await mung('số khách đổi còn 100', page, 100, 'TP.HCM', 570);
   } finally { await s.ctx.close(); }
+  // v3: cùng bộ nhận thành phố với back (chat ghi "HCMC"/"HN"); giá trị khác và không có thành phố là mức nhỏ
+  const c = await boot(browser, base);
+  try {
+    const { W, page } = c;
+    for (const city of ['HCMC', 'HN', 'Ha Noi', 'Quận 1, TP.HCM', 'TP. Hồ Chí Minh', 'Sai Gon', 'DN', 'Hải Phòng', '']) {
+      await W.call('PATCH', `/api/couples/${W.cid}`, { couple: { city } });
+      await page.reload(); await L.waitText(page, /Đã phân bổ|ngày nữa/iu);
+      await mung(`thành phố "${city}"`, page, 200, city, 300);
+    }
+  } finally { await c.ctx.close(); }
+  // v3: đọc hồ sơ lỗi (mọi đường đọc hồ sơ trả 500, ngân sách vẫn đọc được) thì không có dòng, không tạm tính; đọc được lại thì dòng hiện
+  const e = await boot(browser, base);
+  try {
+    const { page } = e;
+    await mung('trước khi đọc hồ sơ lỗi', page, 200, 'TP.HCM', 300);
+    let hong = true, chan = 0;
+    await page.route(/\/api\/couples\/[^/?]+(\/summary)?(\?.*)?$/, async (route) => {
+      if (hong && route.request().method() === 'GET') { chan++; return route.fulfill({ status: 500, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: '{"error":"eval"}' }); }
+      return route.fallback();
+    });
+    await page.reload(); await L.waitText(page, /Đã phân bổ|ngày nữa/iu);
+    await openTab(page); await page.waitForTimeout(2500);
+    if (!chan) throw new Error('không dựng được ca đọc hồ sơ lỗi');
+    if (/Tiền mừng/iu.test(await L.text(page))) bad('đọc hồ sơ lỗi mà vẫn có dòng Tiền mừng');
+    hong = false;
+    await page.reload(); await L.waitText(page, /Đã phân bổ|ngày nữa/iu);
+    await mung('đọc được lại', page, 200, 'TP.HCM', 300);
+  } finally { await e.ctx.close(); }
   // chưa có số khách: không có dòng, không đoán
   const n = await boot(browser, base, { setup: dropGuests });
   try {
