@@ -4,6 +4,7 @@
 // Chỉ đo chữ người dùng thấy, thao tác người dùng làm được và dữ liệu GET /budget. Spec: products/T-317-bo-luu-co-hoi-huy-chot-cap-nhat-ngay.md
 // 1 = huỷ chốt A lỗi trong lúc "Chốt" B đang chờ, rồi B cũng lỗi; 2 = tải lại khi huỷ A còn chờ và chốt B xếp sau; 3 = một yêu cầu treo 6 giây rồi đứt mạng
 // 4 = đang gõ số mục con thì lần ghi huỷ chốt trả về; 5 = số khách đổi ở nơi khác khi lần ghi huỷ chốt đang trên đường (ca T-330 adv-05)
+// 6 = A đã chốt với khoản sửa tay 18tr; bấm "Chốt" B rồi bấm lại B khi lần ghi còn chờ; ghi có B bị từ chối / mọi ghi lỗi rồi "Thử lại": khoản A 18tr không mất
 const L = require('../T-285/lib.cjs');
 const a = process.argv.slice(2), arg = n => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : null; };
 const REPO = arg('--repo') || process.env.TOHONG_FRONT_REPO || '/home/user/tohong-front';
@@ -20,9 +21,9 @@ const J = { 'access-control-allow-origin': '*', 'content-type': 'application/jso
 
 /* Như boot của eval/T-317/check.cjs, thêm điều khiển mạng từng yêu cầu:
  * mode ok | fail (500) | hold (giữ trước khi tới máy chủ) ; net.release(outcome) thả các yêu cầu đang giữ với 'ok' | 'fail' | 'abort' (lỗi mạng). */
-async function boot(browser, base) {
+async function boot(browser, base, { aAmt } = {}) {
   const W = await L.world(BACK, { noBudget: true, budget: 300, guests: [] });
-  const item = (v) => ({ id: 'vendor_' + v.id, name: v.name, amt: v.priceTotal, status: 'confirmed', vendor: true });
+  const item = (v) => ({ id: 'vendor_' + v.id, name: v.name, amt: v === A && aAmt != null ? aAmt : v.priceTotal, status: 'confirmed', vendor: true });
   await W.putBudget((cats) => {
     const c = (id) => cats.find((x) => x.id === id);
     c('photography').items = [item(A), { id: 'i1', name: MANUAL, amt: 3 }, { id: 'i2', name: CHAT, amt: 4, status: 'du_kien' }];
@@ -37,6 +38,7 @@ async function boot(browser, base) {
     net.log.push(route.request().method());
     let mode = net.mode;
     if (mode === 'hold') mode = await new Promise((r) => net.held.push(r));
+    if (net.rule) mode = net.rule(route.request().method(), route.request().postData() || '', mode); // chỉ ca 6 đặt
     net.last = Date.now();
     try {
       if (mode === 'fail') return await route.fulfill({ status: 500, headers: J, body: '{"error":"adv"}' });
@@ -194,9 +196,45 @@ async function c5(browser, base) {
   } finally { await s.ctx.close(); }
 }
 
+/* 6. A đã chốt, khoản đã sửa tay 18tr (giá 20). Bấm "Chốt" B rồi bấm lại B (huỷ B) khi lần ghi đầu còn chờ.
+ * Đo chỉ điều T-317 hứa: H2 "Chỉ khoản vendor đó mất" (huỷ B không được bỏ khoản A), H3 "mỗi lần áp lên kết quả lần trước ...
+ * không khoản hay số nào bị mất" (chốt B không lưu được thì kết quả trước đó là A 18tr), inv-005 (ghi lại / "Thử lại" không xoá khoản vendor_<id> đã lưu).
+ * Không đo câu báo hay trạng thái thẻ khi "Chốt" lỗi (T-317 "Không làm"; thuộc T-334). */
+async function c6(browser, base) {
+  const ways = [
+    ['máy chủ từ chối mọi lần ghi có khoản B', (m, body, mode) => (m === 'PUT' && body.includes('"vendor_vb"') ? 'fail' : mode), false],
+    ['mọi lần ghi lỗi, rồi "Thử lại" (nếu có)', null, true],
+  ];
+  for (const [label, rule, retry] of ways) {
+    const s = await boot(browser, base, { aAmt: 18 }); const { W, page, net } = s;
+    try {
+      await openCat(page, 'photography'); await sleep(page, 800);
+      net.mode = 'hold';
+      await chot(page, B.name); await sleep(page, 300);   // chốt B (đổi từ A), lần ghi bị giữ
+      await chot(page, B.name); await sleep(page, 300);   // bấm lại B
+      if (rule) { net.rule = rule; await net.release('ok', 'ok'); } else await net.release('fail', 'fail');
+      await sleep(page, 1500); await net.settle();
+      if (retry) {
+        if (!(await vendorIdsOnServer(W, 'photography')).includes('va')) throw new Error('máy chủ giả không lỗi thật');
+        net.mode = 'ok'; await openCat(page, 'photography'); await sleep(page, 500);
+        const r = page.getByRole('button', { name: /^\s*Thử lại\s*$/u });
+        if (await r.count()) { await r.first().click({ timeout: 4000 }); await sleep(page, 1500); await net.settle(); }
+        else console.log(`# ${label}: không có nút "Thử lại"`);
+      }
+      net.rule = null; net.mode = 'ok';
+      const a = ((await catOf(W, 'photography'))?.items || []).find((x) => x.id === 'vendor_va');
+      if (!a) bad(`${label}: máy chủ mất khoản Studio Alpha 18tr (còn [${await ids(W, 'photography')}])`);
+      else if (Number(a.amt) !== 18) bad(`${label}: máy chủ lưu khoản Studio Alpha ${a.amt}tr, phải 18tr`);
+      if ((await ids(W, 'photography')).includes('vendor_vb')) bad(`${label}: máy chủ có khoản Studio Beta dù đã bấm lại B`);
+      await openCat(page, 'photography'); await reload(page, 'photography');
+      if (!(await hasSub(page, A.name))) bad(`${label}: tải lại, Mục con không còn khoản Studio Alpha`);
+    } finally { await s.ctx.close(); }
+  }
+}
+
 (async () => {
-  const C = [c1, c2, c3, c4, c5][ONLY - 1];
-  if (!C) { console.log('FAIL thiếu --only 1..5'); process.exit(2); }
+  const C = [c1, c2, c3, c4, c5, c6][ONLY - 1];
+  if (!C) { console.log('FAIL thiếu --only 1..6'); process.exit(2); }
   try { await L.run(REPO, async (browser, base) => { await warm(browser, base); await C(browser, base); }); } catch (e) { bad('dừng giữa chừng: ' + String(e.message || e).split('\n')[0]); }
   if (fails.length) { console.log('FAIL ' + fails.join(' | ')); process.exit(1); }
   console.log('PASS'); process.exit(0);
