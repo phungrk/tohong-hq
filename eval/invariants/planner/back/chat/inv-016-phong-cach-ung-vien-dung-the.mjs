@@ -1,11 +1,11 @@
 // Nguồn: T-313 (spec products/T-313-ai-khong-bia-vi-tri-phong-cach-vendor.md v2, H2, "Bất biến đề xuất" INV-A). Rút bởi spec-critic khi spec qua Spec Gate v2, 2026-12-22.
 // Vùng: planner/back/chat. Chờ merge PR T-313 (ADR-028: ĐỎ trên tohong-back main 4db308a vì prompt chưa có dòng "Phong cách").
-// Sau merge: Chief of Staff chép ../lib.mjs thành eval/invariants/planner/back/chat/lib/t313_harness.mjs, sửa import bên dưới, đặt số inv-0xx, rồi chuyển vào bể nếu PASS.
+// Trong bể (ADR-028, ADR-222): rút từ T-313, xanh trên back main 807d732 sau merge tohong-back#117.
 // Bất biến: mọi ứng viên vendor trong prompt chat có đúng một dòng "Phong cách: <nhãn>" bằng nhãn tiếng Việt của các thẻ hiệu lực của chính nó
 // (bỏ khoảng trắng hai đầu, chữ thường, bỏ thẻ trùng, bỏ thẻ không có nhãn; không còn gì thì "chưa có dữ liệu"). Không dòng nào khác của ứng viên
 // nêu nhãn phong cách mà vendor không có thẻ, kể cả gu hồ sơ hay gu nêu trong câu hỏi ("nhẹ nhàng" không thành "Hàn Quốc").
 // Offline, LLM giả. Repo back: TOHONG_BACK_REPO, mặc định /home/user/tohong-back. Thoát 0 = đạt, 1 = vi phạm.
-import { chat, candidates, vendorByName, expectedStyle, tagsOf, withPool, LABELS, check, done } from "../lib.mjs";
+import { chat, candidates, vendorByName, expectedStyle, tagsOf, withPool, LABELS, check, done } from "./lib/t313_harness.mjs";
 const labelsOf = (v) => new Set(tagsOf(v).map((t) => LABELS[t]).filter(Boolean));
 function verify(name, list, lookup) {
   check(list.length > 0, `${name}: có ứng viên (tiền đề)`);
