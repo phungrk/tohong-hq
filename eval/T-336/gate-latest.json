@@ -1,0 +1,381 @@
+{
+  "task": "T-336",
+  "at": "2026-12-24T15:38",
+  "verdict": "RED",
+  "tiers": {
+    "1": "hành vi",
+    "2": "bất biến vùng planner/front/budget",
+    "3": "đối kháng"
+  },
+  "results": [
+    {
+      "eval": "cd /home/user/tohong-hq && node eval/T-336/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --back \"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" --only 1",
+      "kind": "cmd",
+      "status": "FAIL",
+      "ms": 69296,
+      "out": "FAIL đang lưu lần \"Chốt\": tải lại không hỏi | vừa gõ số mục con (chưa gửi đi): tải lại ngay sau khi gõ không hỏi | số mục con đang gửi đi: tải lại không hỏi | số mục con lưu lỗi (đang báo): số trên màn chưa lưu mà tải lại không hỏi",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && node eval/T-336/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --back \"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" --only 2",
+      "kind": "cmd",
+      "status": "FAIL",
+      "ms": 99170,
+      "out": "ch: không có câu \"Chưa lưu được dự toán\" | đổi A sang B, mở lại ở tab Ngân sách: Studio Alpha không hiện là đã chốt | đổi A sang B, mở lại ở tab Ngân sách: Studio Beta đang hiện là đã chốt | đổi A sang B, mở lại ở tab Ngân sách (rời màn rồi quay lại): không có câu \"Chưa lưu được dự toán\" | chốt mới ở Trang trí: không có câu \"Chưa lưu được dự toán\" | chốt mới ở Trang trí: Hoa Đào đang hiện là đã chốt | chốt mới ở Trang trí (rời màn rồi quay lại): không có câu \"Chưa lưu được dự toán\" | huỷ chốt A: không có câu \"Chưa lưu được dự toán\" | huỷ chốt A: Studio Alpha không hiện là đã chốt | huỷ chốt A (rời màn rồi quay lại): không có câu \"Chưa lưu được dự toán\" | bỏ vendor A đang chốt: không có câu \"Chưa lưu được dự toán\" | bỏ vendor A đang chốt: không đi hết ca (không thấy thẻ vendor Studio Alpha)",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && node eval/T-336/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --back \"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" --only 3",
+      "kind": "cmd",
+      "status": "PASS",
+      "ms": 44578,
+      "out": "PASS",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && node eval/T-336/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --back \"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" --only 4",
+      "kind": "cmd",
+      "status": "FAIL",
+      "ms": 105792,
+      "out": "xceeded.) | \"Đóng\" rồi tải lại: không có câu \"Chưa lưu được dự toán\" | \"Đóng\" rồi tải lại: không đi hết ca (khung câu báo không có nút \"Đóng\") | tải lại lần thứ hai (lần tải đầu): không có câu \"Chưa lưu được dự toán\" | tải lại lần thứ hai: Studio Alpha không hiện là đã chốt | tải lại lần thứ hai: Studio Beta đang hiện là đã chốt | máy chủ lưu muộn, sau khi trang đã mở lại (trước khi máy chủ lưu): Studio Alpha không hiện là đã chốt | máy chủ lưu muộn, sau khi trang đã mở lại (trước khi máy chủ lưu): Studio Beta đang hiện là đã chốt | mở lại lúc không đọc được ngân sách, rồi đọc được: không có câu \"Chưa lưu được dự toán\" | mở lại lúc không đọc được ngân sách, rồi đọc được: Studio Alpha không hiện là đã chốt | mở lại lúc không đọc được ngân sách, rồi đọc được: Studio Beta đang hiện là đã chốt",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && node eval/T-336/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --back \"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" --only 5",
+      "kind": "cmd",
+      "status": "FAIL",
+      "ms": 108299,
+      "out": "ược dự toán\" | huỷ A, chốt B: mới lưu lần huỷ: Studio Beta đang hiện là đã chốt | chốt B, chốt C: mới lưu B: không có câu \"Chưa lưu được dự toán\" | chốt B, chốt C: mới lưu B: Studio Beta không hiện là đã chốt | chốt B, chốt C: mới lưu B: Studio Gamma đang hiện là đã chốt | chốt B, chốt C: chưa lưu lần nào: không có câu \"Chưa lưu được dự toán\" | chốt B, chốt C: chưa lưu lần nào: Studio Alpha không hiện là đã chốt | chốt B, chốt C: chưa lưu lần nào: Studio Gamma đang hiện là đã chốt | chốt B rồi bấm lại B: chưa lưu lần nào: Studio Alpha không hiện là đã chốt | dở dang ở hai hạng mục: không có câu \"Chưa lưu được dự toán\" | dở dang ở hai hạng mục: Studio Alpha không hiện là đã chốt | dở dang ở hai hạng mục: Studio Beta đang hiện là đã chốt | dở dang ở hai hạng mục: Hoa Đào đang hiện là đã chốt",
+      "tier": 1
+    },
+    {
+      "eval": "cd /home/user/tohong-hq && node eval/T-336/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --back \"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" --only 6",
+      "kind": "cmd",
+      "status": "FAIL",
+      "ms": 69372,
+      "out": "FAIL vendor \"Đã chốt\" không có khoản, đổi sang B chưa lưu: không có câu \"Chưa lưu được dự toán\" | vendor \"Đã chốt\" không có khoản, đổi sang B chưa lưu: Studio Alpha không hiện là đã chốt | vendor \"Đã chốt\" không có khoản, đổi sang B chưa lưu: Studio Beta đang hiện là đã chốt | số mục con và lần \"Chốt\" cùng dở dang: không có câu \"Chưa lưu được dự toán\" | số mục con và lần \"Chốt\" cùng dở dang: Studio Alpha không hiện là đã chốt | số mục con và lần \"Chốt\" cùng dở dang: Studio Beta đang hiện là đã chốt",
+      "tier": 1
+    },
+    {
+      "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 410,
+      "out": "PASS không có secret trong file git theo dõi",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 341,
+      "out": "PASS sổ cái đọc được",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 32,
+      "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 48,
+      "out": "PASS selftest 3 ca; 38 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/inv-001-vite-dev-chi-qua-helper.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 2164,
+      "out": "PASS mọi eval dựng máy chủ vite đều qua eval/_lib/vite_dev.cjs (vite build vẫn được phép)",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/inv-002-vite-dev-cache-rieng-don-sach.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 2427,
+      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-mi9Nkr/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/inv-003-helper-dung-config-vite-chon.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 1468,
+      "out": "PASS helper bọc đúng file cấu hình vite tự chọn: (a) chỉ .cts -> vite chọn vite.config.cts; (b) .cjs + .mts -> vite chọn vite.config.cjs; (c) .js + .ts (đối chứng) -> vite chọn vite.config.js; (d) vite khác thứ tự (.cts đầu), .js + .cts -> vite chọn vite.config.cts",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/inv-004-vite-dev-khong-config-van-cache-rieng.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 1256,
+      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-iNm4S9/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/inv-005-worker-back-khoi-dong-trong-workerd.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 3814,
+      "out": "PASS Worker khởi động trong workerd (flags=[]), /api/admin 403, export nội bộ ký đúng",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/inv-006-workflow-lenh-qua-tee-phai-pipefail.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 152,
+      "out": "PASS mọi bước có ống sau chương trình của repo đều chạy dưới pipefail",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/inv-007-worker-nen-duoi-1mb.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 1643,
+      "out": "PASS (worker.js nén 764991 byte)",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/inv-008-file-tam-eval-khong-vao-git-front-back.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 35,
+      "out": "PASS không có file tạm của eval (__t<số>*, __nonce-*, __vite-cfg-*) trong git: /home/user/tohong-front, /home/user/tohong-back",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/inv-001-giao-dien-khong-gui-ngay-cuoi-da-qua.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 31410,
+      "out": "PASS giao diện không gửi ngày cưới đã qua (lịch khoá, onboarding không lưu nháp quá hạn)",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/inv-002-so-khach-vua-luu-khong-bi-ghi-de.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 9327,
+      "out": "PASS\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/budget/inv-001-mot-con-so-cho-khoan-vendor.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 9388,
+      "out": "ok  [TC1] photography: có khoản vendor lưu ở máy chủ với số hữu hạn\n  ok  [TC1] photography: số ở dòng khoản vendor trong Mục con = số lưu 12\n  ok  [TC1] photography: dòng hạng mục ở danh sách chỉ hiện đúng số lưu 12 làm tiền chi\n  ok  [TC1] venue: có khoản vendor lưu ở máy chủ với số hữu hạn\n  ok  [TC1] venue: số ở dòng khoản vendor trong Mục con = số lưu 126\n  ok  [TC1] venue: dòng hạng mục ở danh sách chỉ hiện đúng số lưu 126 làm tiền chi\n  ok  [TC1] tổng \"Đã chốt\" = tổng số lưu của các khoản vendor (138)\nPASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/budget/inv-002-khong-doan-so-khi-thieu-dau-vao.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 8677,
+      "out": "ok  [TC2] thiếu số khách: số lưu của khoản vendor là 0 hoặc không có\n  ok  [TC2] thiếu số khách: màn chi tiết không có NaN/undefined/Infinity\n  ok  [TC2] thiếu số khách: dòng hạng mục không hiện số tiền chi nào\n  ok  [TC2] thiếu số khách: danh sách Ngân sách không có NaN/undefined/Infinity\n  ok  [TC2] vendor chưa có giá: số lưu của khoản vendor là 0 hoặc không có\n  ok  [TC2] vendor chưa có giá: màn chi tiết không có NaN/undefined/Infinity\n  ok  [TC2] vendor chưa có giá: dòng hạng mục không hiện số tiền chi nào\n  ok  [TC2] vendor chưa có giá: danh sách Ngân sách không có NaN/undefined/Infinity\nPASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/budget/inv-003-mo-man-khong-dung-du-lieu-chung.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 27345,
+      "out": "] máy chốt Y, máy chủ chỉ có khoản X của vendor khác: app đã tải xong (dòng \"Nhà hàng X của máy kia\" hiện trong Mục con)\n  ok  [TC3] máy chốt Y, máy chủ chỉ có khoản X của vendor khác: không thêm/xoá khoản, không đổi gì ngoài amt của khoản trùng vendor đang chốt\n  ok  [TC3] máy chốt Y, máy chủ chỉ có khoản X của vendor khác: sau khi về danh sách vẫn không thêm/xoá/đổi khoản\n  ok  [TC3] máy chốt Y, máy chủ có khoản Y cũ: app đã tải xong (dòng \"Nhà hàng Hoa Sen\" hiện trong Mục con)\n  ok  [TC3] máy chốt Y, máy chủ có khoản Y cũ: không thêm/xoá khoản, không đổi gì ngoài amt của khoản trùng vendor đang chốt\n  ok  [TC3] máy chốt Y, máy chủ có khoản Y cũ: sau khi về danh sách vẫn không thêm/xoá/đổi khoản\n  ok  [TC3] chụp ảnh: mở màn không thêm/xoá khoản, chỉ có thể đổi amt khoản vendor trùng\nPASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/budget/inv-004-lop-cach-hoat-dong-la-hop-thoai.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 35069,
+      "out": "k  photography: mở lớp không đổi địa chỉ\n  ok  photography: Back đóng lớp, vẫn ở hạng mục\n  ok  photography: đóng bằng Escape: lớp đóng, không còn role=dialog, vẫn ở hạng mục\n  ok  photography: sau khi đóng bằng Escape, Back MỘT lần rời hạng mục về #/ngan-sach (không có bước chết)\n  ok  photography: đóng bằng chạm vùng tối: lớp đóng, không còn role=dialog, vẫn ở hạng mục\n  ok  photography: sau khi đóng bằng chạm vùng tối, Back MỘT lần rời hạng mục về #/ngan-sach (không có bước chết)\n  ok  photography: đóng bằng Đóng: lớp đóng, không còn role=dialog, vẫn ở hạng mục\n  ok  photography: sau khi đóng bằng Đóng, Back MỘT lần rời hạng mục về #/ngan-sach (không có bước chết)\n  ok  1280px: chạm ngoài khung app đóng lớp\n  ok  không có PUT/POST nào ra API trong lúc mở và đóng lớp (mọi cách đóng)\nPASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/budget/inv-005-ghi-lai-du-toan-khong-xoa-khoan-ghi-xen.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 12814,
+      "out": "PASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/budget/inv-006-nut-tim-so-khop-du-toan-doc-du.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 10612,
+      "out": "PASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/budget/inv-007-nut-tim-ten-dai-khong-tran-320-360.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 9180,
+      "out": "PASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/budget/inv-008-so-tien-le-dau-phay-khong-dau-0.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 21973,
+      "out": "PASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/budget/inv-009-the-ngan-sach-chat-moi-hang-co-so-tien.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 2085,
+      "out": "PASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/budget/inv-010-gia-vendor-rong-khong-tr-tro.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 7702,
+      "out": "PASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/budget/inv-011-so-phan-bo-rong-cung-so-the-chat.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 6270,
+      "out": "PASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/budget/inv-012-ghi-du-toan-khong-ep-hang-muc-khong-chinh.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 13161,
+      "out": "PASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/budget/inv-013-chinh-hang-muc-so-la-gui-so-json.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 19469,
+      "out": "PASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/budget/inv-014-trang-chu-ngan-sach-cung-so-tab-moi-trang-thai.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 6322,
+      "out": "PASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/budget/inv-015-hang-muc-mau-khong-co-nut-xoa.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 5342,
+      "out": "PASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/budget/inv-017-chot-vendor-mot-so-tien-o-moi-cho.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 74127,
+      "out": "PASS\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/budget/inv-018-ban-dau-bang-du-toan-khi-chua-sua.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 77634,
+      "out": "PASS\nPASS\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/budget/inv-019-du-toan-moi-bang-ty-le-template-tong-dung.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 19374,
+      "out": "PASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/budget/inv-020-bo-luu-vendor-luon-hoi-lai.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 56459,
+      "out": "PASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/budget/inv-021-huy-chot-ngay-va-hang-ghi-chung.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 86991,
+      "out": "PASS\nPASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/budget/inv-022-du-toan-khong-duoi-tong-muc-con.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 36077,
+      "out": "PASS\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/budget/inv-023-tuan-trang-mat-len-roi-ve-du-phong-nhu-cu.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 35329,
+      "out": "PASS\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/budget/inv-024-tien-mung-khong-am-khong-doan.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 20567,
+      "out": "PASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/budget/inv-025-cung-thanh-pho-cung-tien-mung.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 9368,
+      "out": "E_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/budget/inv-026-chot-loi-man-khop-may-chu-va-bao.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 316765,
+      "out": "PASS\nPASS\nPASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/budget/inv-027-chot-loi-khong-mat-so-dang-sua.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 37959,
+      "out": "PASS",
+      "tier": 2
+    }
+  ],
+  "hint": "code"
+}
