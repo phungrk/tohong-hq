@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Trong bể (ADR-028, ADR-220): xanh trên front main 5fe8997 sau merge #112/#113.
 # Nguồn: T-316 (spec products/T-316-sua-ngan-sach-uat3.md v2, "Bất biến đề xuất" INV-A; qua Spec Gate 2026-12-23, spec-critic; ADR-214).
 # Bất biến: sau mọi lần cặp đôi sửa một hạng mục trên màn Ngân sách (thêm/sửa/xoá mục con, kéo thanh, Reset, tải lại), Dự toán trên màn và đã lưu >= tổng tiền mục con tự nhập của hạng mục; sửa tiền khoản vendor không làm đổi Dự toán. Không khoá luật tăng (ADR-214 luật B).
 # Vùng đích: planner/front/budget.
