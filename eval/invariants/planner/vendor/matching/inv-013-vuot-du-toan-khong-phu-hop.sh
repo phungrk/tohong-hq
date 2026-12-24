@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Nguồn: T-312 (spec products/T-312-gia-uoc-tinh-va-vuot-du-toan.md v2, phần P: điều 2, điều 3, "Bất biến đề xuất" thứ hai; ADR-207),
 #   rút bởi spec-critic khi spec v2 qua Spec Gate 2026-12-22. Vùng đích: planner/vendor/matching (Chief đặt số khi đưa vào bể).
-# ADR-028: ĐỎ trên front main 1f55f37 + back main (chưa có "Vượt dự toán"). Nằm ở eval/T-312/bat-bien-cho-merge/ tới khi PR của phần P (front + back) merge;
-#   Chief of Staff chép vào eval/invariants/planner/vendor/matching/ sau merge, nếu PASS trên main mới. KHÔNG gồm phần E (điều 1, "(ước tính)"): phần đó chờ Capu.
+# Trong bể (ADR-028, ADR-224): rút từ T-312 phần P, xanh trên front main b223f56 + back main 765c2bf sau merge #107/#118.
 # INV (planner/vendor/matching) · Vượt dự toán thì không "phù hợp":
 #   (1) vendor có ĐẦU THẤP của giá (nhà hàng theo bàn: × số bàn) lớn hơn hẳn dự toán hạng mục mà điểm của bề mặt đó dùng không bao giờ mang điểm %, nhãn "phù hợp" hay dải
 #       "PHÙ HỢP NHẤT" ở danh sách, thẻ chọn, bảng so sánh (kể cả dấu ô cao nhất và khối xếp hạng) và thẻ chi tiết; mà ghi "Vượt dự toán";
