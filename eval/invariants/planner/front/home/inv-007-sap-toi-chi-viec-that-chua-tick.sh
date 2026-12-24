@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Nguồn: T-321 (spec products/T-321-trang-chu-sap-toi.md v2, "Bất biến đề xuất" INV-A; qua Spec Gate 2026-12-22, spec-critic).
+# Trong bể (ADR-028, ADR-226): rút từ T-321, xanh trên front main dc6a043 sau merge tohong-front#106.
 # Bất biến (planner/front/home): mọi dòng trong mục "Sắp tới" ở Trang chủ là một việc chưa tick đang có trong kế hoạch đã lưu, đúng tên, đúng giai đoạn,
 #   theo đúng kế hoạch hiện tại trong 3 giây khi quay lại Trang chủ (tick, đổi tên, xoá) và khi đổi ngày cưới; không bao giờ là việc bịa, việc đã tick hay việc đã xoá.
 # CHỜ MERGE (ADR-028): đỏ trên tohong-front main 1f55f37 (chưa có mục "Sắp tới"). Sau khi PR T-321 merge và file này xanh trên main,

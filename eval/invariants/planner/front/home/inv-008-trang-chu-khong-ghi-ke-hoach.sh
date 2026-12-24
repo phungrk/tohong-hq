@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Nguồn: T-321 (spec products/T-321-trang-chu-sap-toi.md v2, "Trang chủ không ghi kế hoạch" + "Bất biến đề xuất" INV-C; qua Spec Gate 2026-12-22, spec-critic; ADR theo D1 của Chief of Staff).
+# Trong bể (ADR-028, ADR-226): rút từ T-321, xanh trên front main dc6a043 sau merge tohong-front#106.
 # Bất biến (planner/front/home): mở, xem, đổi ngày cưới, bấm "Thử lại" trên Trang chủ không bao giờ sinh lệnh ghi kế hoạch (yêu cầu không phải GET tới /timeline).
 #   Đo bằng cách đếm mọi lệnh ghi /timeline trong từng ca của lib/t321/check.cjs --only 1 và --only 3, so với số lệnh ghi do màn Kế hoạch gây ra theo hành vi hiện có:
 #   hồ sơ mới có ngày cưới = đúng 1 (màn Kế hoạch dựng sẵn tự lưu lần đầu, kể cả khi lần lưu đó lỗi); kế hoạch đã lưu sẵn hoặc chưa có ngày cưới = 0.
