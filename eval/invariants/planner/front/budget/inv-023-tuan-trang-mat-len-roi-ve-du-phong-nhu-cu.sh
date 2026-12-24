@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Trong bể (ADR-028, ADR-220): xanh trên front main 5fe8997 sau merge #112/#113.
 # Nguồn: T-316 (spec products/T-316-sua-ngan-sach-uat3.md v2, "Bất biến đề xuất" INV-B; qua Spec Gate 2026-12-23, spec-critic; ADR-214).
 # Bất biến: Tuần trăng mật đi từ h lên rồi về đúng h (cùng máy, không sửa gì khác; kể cả tải lại giữa chừng, đang Vượt sẵn, h > 0) thì Dự phòng, tổng Dự toán và "Đã phân bổ" bằng đúng trước đó; Dự phòng không âm ở mọi bước.
 # Vùng đích: planner/front/budget.

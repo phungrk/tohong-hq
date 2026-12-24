@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Trong bể (ADR-028, ADR-220): xanh trên front main 5fe8997 sau merge #112/#113.
 # Nguồn: T-316 (spec products/T-316-sua-ngan-sach-uat3.md v3, "Bất biến đề xuất" INV-D; qua Spec Gate 2026-12-23, spec-critic). Rút từ Code Gate T-335 (eval/T-335/adv-01).
 # Bất biến: cùng số khách và cùng "Đã phân bổ", hai cách viết của cùng một thành phố (mã chat ghi "HCMC"/"HN"/"DN" và chữ "TP.HCM"/"Sài Gòn"/"Hà Nội"/"Ha Noi"/"Đà Nẵng")
 #   cho đúng cùng một dòng Tiền mừng ở tab Ngân sách. Không khoá tỷ lệ tới, mức mỗi khách, hay thành phố nào được mức nào (ADR-214).

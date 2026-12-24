@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Trong bể (ADR-028, ADR-220): xanh trên front main 5fe8997 sau merge #112/#113.
 # Nguồn: T-334 (spec products/T-334-bao-loi-khi-chot-vendor-khong-luu-duoc.md v2, H6; qua Spec Gate 2026-12-23, spec-critic; ADR-215).
 # INV (planner/front/budget) · Lần "Chốt" vendor không lưu được không làm mất số mục con cặp đôi gõ trước, trong hay sau nó: số lưu được thì máy chủ có số đó (lần chốt lỗi không
 #   được lưu kèm) và câu báo có "Đóng"; số chưa lưu được thì còn trên màn (cả khi rời rồi quay lại), câu báo không có "Đóng", "Thử lại" lưu cả số lẫn lần chốt.

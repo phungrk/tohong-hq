@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Trong bể (ADR-028, ADR-220): xanh trên front main 5fe8997 sau merge #112/#113.
 # Nguồn: T-334 (spec products/T-334-bao-loi-khi-chot-vendor-khong-luu-duoc.md v2, "Bất biến đề xuất" INV-A; qua Spec Gate 2026-12-23, spec-critic; D1 handoffs/T-334-D1.md; ADR-215).
 # INV (planner/front/budget) · "Chốt" vendor (thẻ, chi tiết, đổi vendor, nhà hàng) mà máy chủ không lưu được: khi mọi lần ghi vendor của hạng mục đã có trả lời, trạng thái chốt,
 #   khoản vendor, Mục con và "Đã chốt vendor" khớp bản máy chủ lưu (vendor cũ và số đã sửa tay giữ nguyên, không khoản mới), cả sau rời màn và tải lại. Lần bấm cuối của hạng mục
