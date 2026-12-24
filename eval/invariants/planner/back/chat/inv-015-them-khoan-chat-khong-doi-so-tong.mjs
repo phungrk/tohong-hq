@@ -1,6 +1,5 @@
 // Nguồn: T-314 (spec products/T-314-khoan-them-qua-chat-la-du-kien.md v1, Hành vi 2). Rút bởi spec-critic khi spec qua Spec Gate 2026-12-22.
-// Vùng: planner/back/chat. Chờ merge PR T-314 (tohong-back, ADR-028): trên main hiện tại nó ĐỎ. Chief of Staff đưa file này cùng lib/t314_harness.mjs
-// vào eval/invariants/planner/back/chat/ (số tạm inv-T314-i, Chief đặt số thật) sau merge, khi nó xanh trên main.
+// Vùng: planner/back/chat. Trong bể (ADR-028, ADR-221): rút từ T-314, xanh trên back main 5efea39 sau merge tohong-back#116.
 // Bất biến INV-I: thêm khoản ngân sách từ chat (một hay nhiều lượt liên tiếp) không đổi tổng, phân bổ từng hạng mục, "Đã phân bổ" và các mục con cũ theo GET /budget,
 // ở mọi trạng thái dữ liệu (chưa từng lưu, đã lưu, thiếu hạng mục mẫu, tổng lưu lệch hồ sơ, hồ sơ chưa có tổng); hạng mục mới do chat tạo có phân bổ 0; mỗi lượt thêm đúng một mục con.
 // Offline: back thật (worker.fetch + R2 giả), AI giả. Repo back: --back/TOHONG_BACK_REPO, rồi ../tohong-back. Thoát 0 = đạt, 1 = vi phạm.

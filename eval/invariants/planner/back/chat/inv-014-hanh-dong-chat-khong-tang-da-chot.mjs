@@ -1,6 +1,5 @@
 // Nguồn: T-314 (spec products/T-314-khoan-them-qua-chat-la-du-kien.md v1, Hành vi 1; UAT3 TC-AI-06). Rút bởi spec-critic khi spec qua Spec Gate 2026-12-22.
-// Vùng: planner/back/chat. Chờ merge PR T-314 (tohong-back, ADR-028): trên main hiện tại nó ĐỎ. Chief of Staff đưa file này cùng lib/t314_harness.mjs, lib/t314_ui.cjs
-// vào eval/invariants/planner/back/chat/ (số tạm inv-T314-h, Chief đặt số thật) sau merge, khi nó xanh trên main.
+// Vùng: planner/back/chat. Trong bể (ADR-028, ADR-221): rút từ T-314, xanh trên back main 5efea39 sau merge tohong-back#116.
 // Bất biến INV-H: không hành động nào cặp đôi nhờ AI làm trong chat (thêm khoản ngân sách — kể cả khi AI gửi kèm status/vendor/vendor_status, kể cả câu "đã đặt cọc rồi",
 // kể cả tên khoản là tên vendor, ở hạng mục thường lẫn Nhà hàng —, thêm khách, thêm việc, cập nhật trạng thái khách) làm tăng "Đã chốt vendor" trên tab Ngân sách
 // hay số hạng mục đã chốt ở Trang chủ, và không khoản nào do chat thêm mang nhãn "đang xem"/"Đã chốt". Chỉ nút chốt vendor tạo khoản đã chốt.
