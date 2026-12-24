@@ -21,3 +21,4 @@ Cần quyết: merge tohong-front#105 (sửa/xoá khách + sửa lỗi lưu nh�
 - Phương án B: chưa merge → #106 (mục Sắp tới) tiếp tục chờ.
 - Khuyến nghị: A — lỗi đã sửa, kiểm đầy đủ.
 - Nếu không quyết: #105 và #106 đứng chờ.
+- Capu trả lời 2026-12-24: Merge 105 đi → đã merge 271a376 (ADR-225).
