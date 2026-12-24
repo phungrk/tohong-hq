@@ -1,6 +1,6 @@
 {
   "task": "T-325",
-  "at": "2026-12-24T13:29",
+  "at": "2026-12-24T14:11",
   "verdict": "GREEN",
   "tiers": {
     "1": "hành vi",
@@ -12,7 +12,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-321/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --back \"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" --only 1",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 19480,
+      "ms": 19144,
       "out": "PASS",
       "tier": 1
     },
@@ -20,7 +20,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-321/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --back \"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" --only 2",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 29291,
+      "ms": 27957,
       "out": "PASS",
       "tier": 1
     },
@@ -28,7 +28,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-321/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --back \"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" --only 3",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 27598,
+      "ms": 27290,
       "out": "PASS",
       "tier": 1
     },
@@ -36,7 +36,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-321/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --back \"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" --only 4",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 10442,
+      "ms": 10250,
       "out": "PASS",
       "tier": 1
     },
@@ -44,7 +44,7 @@
       "eval": "cd /home/user/tohong-hq && node eval/T-321/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --back \"${TOHONG_BACK_REPO:-/home/user/tohong-back}\" --only 5",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 11725,
+      "ms": 11905,
       "out": "PASS",
       "tier": 1
     },
@@ -52,7 +52,7 @@
       "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 105,
+      "ms": 97,
       "out": "PASS không có secret trong file git theo dõi",
       "tier": 2
     },
@@ -60,7 +60,7 @@
       "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 450,
+      "ms": 341,
       "out": "PASS sổ cái đọc được",
       "tier": 2
     },
@@ -68,7 +68,7 @@
       "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 45,
+      "ms": 46,
       "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
       "tier": 2
     },
@@ -76,7 +76,7 @@
       "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 75,
+      "ms": 69,
       "out": "PASS selftest 3 ca; 38 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
       "tier": 2
     },
@@ -84,7 +84,7 @@
       "eval": "eval/invariants/planner/inv-001-vite-dev-chi-qua-helper.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2396,
+      "ms": 3120,
       "out": "PASS mọi eval dựng máy chủ vite đều qua eval/_lib/vite_dev.cjs (vite build vẫn được phép)",
       "tier": 2
     },
@@ -92,15 +92,15 @@
       "eval": "eval/invariants/planner/inv-002-vite-dev-cache-rieng-don-sach.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2703,
-      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-4vrPXY/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
+      "ms": 2822,
+      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-0V05yq/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-003-helper-dung-config-vite-chon.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1575,
+      "ms": 1613,
       "out": "PASS helper bọc đúng file cấu hình vite tự chọn: (a) chỉ .cts -> vite chọn vite.config.cts; (b) .cjs + .mts -> vite chọn vite.config.cjs; (c) .js + .ts (đối chứng) -> vite chọn vite.config.js; (d) vite khác thứ tự (.cts đầu), .js + .cts -> vite chọn vite.config.cts",
       "tier": 2
     },
@@ -108,15 +108,15 @@
       "eval": "eval/invariants/planner/inv-004-vite-dev-khong-config-van-cache-rieng.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1272,
-      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-RSzB32/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
+      "ms": 1226,
+      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-SZR0Va/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-005-worker-back-khoi-dong-trong-workerd.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2766,
+      "ms": 2881,
       "out": "PASS Worker khởi động trong workerd (flags=[]), /api/admin 403, export nội bộ ký đúng",
       "tier": 2
     },
@@ -124,7 +124,7 @@
       "eval": "eval/invariants/planner/inv-006-workflow-lenh-qua-tee-phai-pipefail.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 200,
+      "ms": 153,
       "out": "PASS mọi bước có ống sau chương trình của repo đều chạy dưới pipefail",
       "tier": 2
     },
@@ -132,23 +132,23 @@
       "eval": "eval/invariants/planner/inv-007-worker-nen-duoi-1mb.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1827,
-      "out": "PASS (worker.js nén 764458 byte)",
+      "ms": 1784,
+      "out": "PASS (worker.js nén 764998 byte)",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-008-file-tam-eval-khong-vao-git-front-back.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 43,
-      "out": "PASS không có file tạm của eval (__t<số>*, __nonce-*, __vite-cfg-*) trong git: /home/user/wt/t325-adv, /home/user/tohong-back",
+      "ms": 49,
+      "out": "PASS không có file tạm của eval (__t<số>*, __nonce-*, __vite-cfg-*) trong git: /home/user/wt/t327-adv-f, /home/user/wt/t327-adv-b",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/front/inv-001-giao-dien-khong-gui-ngay-cuoi-da-qua.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 33796,
+      "ms": 33059,
       "out": "PASS giao diện không gửi ngày cưới đã qua (lịch khoá, onboarding không lưu nháp quá hạn)",
       "tier": 2
     },
@@ -156,7 +156,7 @@
       "eval": "eval/invariants/planner/front/inv-002-so-khach-vua-luu-khong-bi-ghi-de.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 10104,
+      "ms": 9977,
       "out": "PASS\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY",
       "tier": 2
     },
@@ -164,7 +164,7 @@
       "eval": "eval/invariants/planner/front/home/inv-001-dem-nguoc-theo-ngay-lich-gio-vn.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 8744,
+      "ms": 8546,
       "out": "PASS",
       "tier": 2
     },
@@ -172,7 +172,7 @@
       "eval": "eval/invariants/planner/front/home/inv-002-menu-trai-chi-hien-ho-so.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 31323,
+      "ms": 31055,
       "out": "PASS",
       "tier": 2
     },
@@ -180,7 +180,7 @@
       "eval": "eval/invariants/planner/front/home/inv-004-mau-so-nha-cung-cap-la-hang-muc-co-vendor.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 5510,
+      "ms": 6147,
       "out": "[4] PASS\n[5] PASS",
       "tier": 2
     },
@@ -188,7 +188,7 @@
       "eval": "eval/invariants/planner/front/home/inv-005-ghi-loi-khong-ket-bo-dem-cho.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 14864,
+      "ms": 15263,
       "out": "PASS",
       "tier": 2
     },
@@ -196,15 +196,31 @@
       "eval": "eval/invariants/planner/front/home/inv-006-trang-chu-noi-ro-ngay-cuoi-da-qua-theo-vai-tro.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 42692,
+      "ms": 42080,
       "out": "PASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/home/inv-007-sap-toi-chi-viec-that-chua-tick.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 10091,
+      "out": "PASS",
+      "tier": 2
+    },
+    {
+      "eval": "eval/invariants/planner/front/home/inv-008-trang-chu-khong-ghi-ke-hoach.sh",
+      "kind": "sh",
+      "status": "PASS",
+      "ms": 46216,
+      "out": "[1] không có lệnh ghi kế hoạch từ Trang chủ\n[3] không có lệnh ghi kế hoạch từ Trang chủ\nPASS",
       "tier": 2
     },
     {
       "eval": "eval/T-325/adv-01.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 30033,
+      "ms": 26615,
       "out": "PASS",
       "tier": 3
     },
@@ -212,7 +228,7 @@
       "eval": "eval/T-325/adv-02.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 15317,
+      "ms": 14380,
       "out": "PASS",
       "tier": 3
     },
@@ -220,7 +236,7 @@
       "eval": "eval/T-325/adv-03.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 7194,
+      "ms": 6862,
       "out": "PASS",
       "tier": 3
     },
@@ -228,7 +244,7 @@
       "eval": "eval/T-325/adv-04.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 13325,
+      "ms": 13026,
       "out": "PASS",
       "tier": 3
     },
@@ -236,7 +252,7 @@
       "eval": "eval/T-325/adv-05.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 9982,
+      "ms": 9691,
       "out": "PASS",
       "tier": 3
     },
@@ -244,7 +260,7 @@
       "eval": "eval/T-325/adv-06.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 7798,
+      "ms": 7730,
       "out": "PASS",
       "tier": 3
     },
@@ -252,7 +268,7 @@
       "eval": "eval/T-325/adv-07.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 10279,
+      "ms": 10250,
       "out": "PASS",
       "tier": 3
     },
@@ -260,7 +276,7 @@
       "eval": "eval/T-325/adv-08.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 35634,
+      "ms": 36281,
       "out": "PASS",
       "tier": 3
     },
@@ -268,7 +284,7 @@
       "eval": "eval/T-325/adv-09.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 22439,
+      "ms": 23062,
       "out": "PASS",
       "tier": 3
     },
@@ -276,7 +292,7 @@
       "eval": "eval/T-325/adv-10.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 7743,
+      "ms": 7960,
       "out": "PASS",
       "tier": 3
     }
