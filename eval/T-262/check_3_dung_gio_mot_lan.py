@@ -6,7 +6,8 @@ Sự cố: publish thành công phía Threads nhưng phản hồi 500 (hoặc m�
 Hai lượt chạy song song trên cùng một ảnh chụp hàng chờ cũ -> tổng vẫn 1 lần publish. Trễ quá 6 giờ -> failed too_late, 0 request.
 Tĩnh: workflow chạy theo lịch có concurrency (cancel-in-progress: false).
 (F) v3: luật 6 giờ áp cho MỌI bài chưa có dấu publish_called_at, kể cả `publishing` (container đã tạo nhưng lưu bền hỏng liên tục) -> failed/too_late, 0 publish; bài đã có dấu thì không áp (unconfirmed theo luật 5 phút).
-(G) v3 (D2 điểm 3): scripts/sns-persist.sh chạy thật trên remote git trần: không bao giờ ghi đè commit của bên khác (rebase giữ tổ tiên; xung đột thì PERSIST_CONFLICT thoát 1 remote không đổi; --redo áp lại trên dữ liệu mới nhất), chỉ đẩy thư mục dữ liệu, không force.
+(G) v3 (D2 điểm 3): scripts/sns-persist.sh chạy thật trên remote git trần: không bao giờ ghi đè commit của bên khác (rebase giữ tổ tiên; xung đột thì PERSIST_CONFLICT thoát 1 remote không đổi; --redo áp lại trên dữ liệu mới nhất), chỉ đẩy thư mục dữ liệu, không force; bản làm việc ở nhánh có commit code thì PERSIST_REFUSED, thoát 1, main không đổi.
+(H) v5: lần lưu bền giữa lượt run kéo về lệnh huỷ / lệnh duyệt thì run không ghi đè, không đăng bài đã huỷ.
 (E) KHÔNG dựa vào giả định G2 (trạng thái PUBLISHED hiện ngay sau publish): máy chủ giả có chế độ "publish thành công nhưng trạng thái container vẫn FINISHED" và ba kiểu mất phản hồi
 (500 / treo quá hạn / đóng kết nối). Luật: dấu platform_state.publish_called_at được ghi và LƯU BỀN (lệnh SNS_PERSIST_CMD thoát 0) TRƯỚC request publish; từ đó không bao giờ có request publish thứ hai
 cho container đó; hỏi trạng thái tối đa 5 phút; quá hạn mà chưa PUBLISHED -> state unconfirmed + đúng một tin Slack '[SNS] Cần kiểm tay'. Đỏ nếu fake.publish_calls[container] > 1."""
@@ -148,6 +149,7 @@ def run():
         b.sns("run", now="2026-12-01T18:00:00+07:00")
         need(b.post(pid)["state"] == "unconfirmed" and b.fake.publish_calls == {"c1001": 1}, f"(F) bài đã có dấu publish_called_at quá 6 giờ: phải unconfirmed (không failed/too_late, không publish lại); được {b.post(pid)['state']}")
     nps = test_persist()      # (G)
+    test_run_race()      # (H)
     sched = []
     for n_, t_, y, on in wf_files():
         if "schedule" in on and "THREADS_ACCESS_TOKEN" in t_:

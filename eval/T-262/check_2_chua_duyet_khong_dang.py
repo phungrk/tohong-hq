@@ -5,7 +5,7 @@ Bằng chứng duyệt duy nhất = chữ ký Ed25519 hợp lệ (khoá công kh
 (B) lệnh approve chỉ ký khi sự kiện là bình luận MỚI của chính phungrk (User, không qua GitHub App, không phải PR) có dòng /ok <id> <8 hex đầu của vân tay>;
     mọi sự kiện khác: hàng chờ không đổi một byte. (C) đối chứng: cú /ok thật -> chữ ký kiểm được độc lập -> bài lên.
 (D) tĩnh trên workflow thật (.github/workflows/, lib262.audit_workflows): trigger chỉ schedule/workflow_dispatch/issue_comment[created] (người lạ gửi PR từ fork không kích hoạt được gì); không environment; mọi `uses` là
-    actions/checkout ghim 40 ký tự; không tải/cài lúc chạy; job issue_comment có `if:` chặn người lạ/GitHub App/PR; khoá ký chỉ ở đúng một workflow; không nội suy secret/event vào dòng lệnh.
+    actions/checkout ghim 40 ký tự; không tải/cài lúc chạy; job issue_comment có `if:` chặn người lạ/GitHub App/PR; MỌI job có vế `github.ref == 'refs/heads/main'`, `if:` chỉ nối bằng && ; checkout không with.ref/repository; khoá ký chỉ ở đúng một workflow; không nội suy secret/event vào dòng lệnh.
 (E) approve in reply_if_saved / reply_if_not_saved (không có khoá `reply`): chỉ câu "đã duyệt" mới nói đã duyệt; câu "chưa ghi được" không bao giờ chứa "đã duyệt".
 (H) v4: CHẠY THẬT các bước `run:` của workflow duyệt (approve -> lưu bền -> báo) trong git tạm với `gh` giả: bình thường đăng "đã duyệt"; bài bị huỷ trong lúc lưu bền (áp lại cú duyệt) thì câu trả lời lấy từ lượt
     approve CUỐI và không nói đã duyệt; lưu bền hỏng hẳn thì chỉ đăng câu "chưa ghi được".
