@@ -320,9 +320,56 @@ async function c9(env) {
   await h.ctx.close();
 }
 
+// 10. Google từ màn không phải Trang chủ (A rồi B, modal mở ở B), rồi bấm Back: không bước chết, về được A.
+// Ghi chú: đỏ ở đây là luồng #/sso-callback của T-311 (SsoCallback xong thì Clerk tải thêm một lần "/"), xem note của adversary; không có adv-10.sh.
+async function c10(env) {
+  for (const tab of ['Đăng nhập', 'Đăng ký']) {
+    const name = `Back sau Google (tab ${tab}) từ ${B}`;
+    const h = await L.open(env, { hash: A });
+    await attempt(h, name, async () => {
+      await toB(h); await L.openFromBanner(h); await L.selectTab(h, tab);
+      const why = await L.expectBox(h, tab); if (why) return bad(`${name}: ${why}`);
+      await h.page.locator('.cl-socialButtonsBlockButton__google, .cl-socialButtonsIconButton__google').first().click();
+      await h.page.waitForFunction(() => window.Clerk && window.Clerk.user, null, { timeout: 20000 });
+      await h.page.waitForTimeout(3000);
+      let prev = await snap(h); const w0 = broken(h, prev); if (w0) return bad(`${name}: sau Google: ${w0}`);
+      const trail = [prev.hash];
+      for (let i = 1; i <= 5; i++) {
+        await h.page.goBack({ waitUntil: 'commit' }).catch(() => {});
+        await h.page.waitForTimeout(2500);
+        await h.page.waitForFunction(() => window.Clerk && window.Clerk.loaded, null, { timeout: 20000 }).catch(() => {});
+        await h.page.waitForTimeout(800);
+        const s = await snap(h); trail.push(s.hash + (s.modal ? '+modal' : ''));
+        const w = broken(h, s); if (w) return bad(`${name}: Back lần ${i}: ${w} (đường đi ${trail.join(' → ')})`);
+        if (s.hash === prev.hash && s.text === prev.text && s.modal === prev.modal) return bad(`${name}: Back lần ${i} là bước chết (đường đi ${trail.join(' → ')})`);
+        if (!s.modal && s.hash === A) { console.log(`INFO ${name}: ${trail.join(' → ')}`); return; }
+        prev = s;
+      }
+      bad(`${name}: 5 lần Back chưa về ${A} (đường đi ${trail.join(' → ')})`);
+    });
+    await h.ctx.close();
+  }
+}
+// 11. Gõ địa chỉ lạ (không phải tên màn) khi modal đang mở: không rời app, không modal trống.
+async function c11(env) {
+  for (const odd of ['#/abc', '#xyz', '#/ngan-sach/', '#/factor-one']) {
+    const name = `gõ "${odd}" khi modal mở`;
+    const h = await L.open(env, { hash: A });
+    await attempt(h, name, async () => {
+      await toB(h); await L.openFromBanner(h); await L.selectTab(h, 'Đăng nhập');
+      const w = await L.expectBox(h, 'Đăng nhập'); if (w) return bad(`${name}: ${w}`);
+      await h.page.evaluate((o) => { location.hash = o; }, odd);
+      await h.page.waitForTimeout(3000);
+      const s = await snap(h); const why = broken(h, s);
+      if (why) return bad(`${name}: ${why}`);
+    });
+    await h.ctx.close();
+  }
+}
+
 (async () => {
-  const T = { 1: c1, 2: c2, 3: c3, 4: c4, 5: c5, 6: c6, 7: c7, 8: c8, 9: c9 };
-  if (!T[ONLY]) { console.log('FAIL dùng --only 1..9'); process.exit(2); }
+  const T = { 1: c1, 2: c2, 3: c3, 4: c4, 5: c5, 6: c6, 7: c7, 8: c8, 9: c9, 10: c10, 11: c11 };
+  if (!T[ONLY]) { console.log('FAIL dùng --only 1..11'); process.exit(2); }
   await L.run(REPO, T[ONLY]);
   if (fails.length) { console.log('FAIL ' + fails.join(' | ')); process.exit(1); }
   console.log(`PASS T-348 adv ca ${ONLY}`); process.exit(0);
