@@ -367,9 +367,81 @@ async function c11(env) {
   }
 }
 
+// 12. Nút Đăng xuất THẬT sau khi đăng nhập trong modal (clerk-js thật đi qua routerPush/routerReplace của ClerkProvider), rồi mở lại modal.
+// Máy chủ Clerk giả T-345 không xoá phiên: chồng route xoá phiên khi Clerk gọi DELETE /v1/client/sessions (hoặc .../end|remove).
+async function c12(env) {
+  const name = 'nút Đăng xuất rồi mở lại';
+  const h = await L.open(env, { hash: A });
+  await h.ctx.route((u) => u.hostname === L.HOST && /^\/v1\/client(\/sessions(\/[^/]+\/(end|remove))?)?$/.test(u.pathname), (route) => {
+    const r = route.request(), u = new URL(r.url()), m = (u.searchParams.get('_method') || r.method()).toUpperCase();
+    if (m === 'DELETE' || /\/(end|remove)$/.test(u.pathname)) Object.assign(h.clerk.st, { sessions: [], lastActive: null, signIn: null, signUp: null });
+    return route.fallback();
+  });
+  await attempt(h, name, async () => {
+    await toB(h); await L.openFromBanner(h); await step2(h, name);
+    await h.page.locator('input[name="password"]:visible').first().fill('Mat-khau-eval-9182'); await cont(h);
+    await h.page.waitForFunction(() => window.Clerk && window.Clerk.user, null, { timeout: 15000 });
+    await h.page.waitForTimeout(3000);
+    await h.page.getByRole('button', { name: 'Mở menu' }).first().click(); await h.page.waitForTimeout(600);
+    await h.page.getByRole('button', { name: 'Đăng xuất' }).first().click(); await h.page.waitForTimeout(400);
+    await h.page.getByRole('button', { name: 'Xác nhận đăng xuất' }).click();
+    const out = await h.page.waitForFunction(() => window.Clerk && window.Clerk.loaded && !window.Clerk.user, null, { timeout: 20000 }).then(() => true, () => false);
+    if (!out) return bad(`${name}: bấm Xác nhận đăng xuất mà 20 giây sau vẫn đăng nhập`);
+    await h.page.waitForTimeout(3000);
+    let s = await snap(h); let why = broken(h, s);
+    if (why) return bad(`${name}: sau khi đăng xuất: ${why}`);
+    if (s.modal) return bad(`${name}: sau khi đăng xuất modal tự mở`);
+    if (await h.page.getByRole('button', { name: 'Mở menu' }).count() && !(await h.page.getByRole('button', { name: 'Đăng ký miễn phí' }).count())) return bad(`${name}: sau khi đăng xuất vẫn thấy app của tài khoản`);
+    await h.page.getByRole('button', { name: 'Đăng ký miễn phí' }).click({ timeout: 8000 });
+    for (const tab of ['Đăng nhập', 'Đăng ký']) {
+      await L.selectTab(h, tab); const w = await L.expectBox(h, tab);
+      if (w) return bad(`${name}, tab ${tab}: ${w}`);
+    }
+    const here = s.hash;
+    await L.closeModal(h);
+    s = await snap(h); why = broken(h, s);
+    if (why) return bad(`${name}: đóng: ${why}`);
+    if (s.modal || s.hash !== here) bad(`${name}: đóng xong địa chỉ "${s.hash}", phải "${here}"`);
+  });
+  await h.ctx.close();
+}
+
+// 13. Như ca 9 nhưng ĐĂNG KÝ email + mã (điều 4): ở lại đúng màn hoặc một màn của app, Back sau đó không có bước chết, về được A.
+async function c13(env) {
+  const name = 'Back sau khi đăng ký trong modal';
+  const h = await L.open(env, { hash: A });
+  await attempt(h, name, async () => {
+    await toB(h); await L.openFromBanner(h); await L.selectTab(h, 'Đăng ký');
+    const w = await L.expectBox(h, 'Đăng ký'); if (w) return bad(`${name}: ${w}`);
+    await h.page.locator('input[name="emailAddress"]').fill('moi@example.com');
+    await h.page.locator('input[name="password"]').fill('Mat-khau-eval-9182');
+    await cont(h);
+    await h.page.getByText('Xác minh email').first().waitFor();
+    const otp = h.page.locator('input[autocomplete="one-time-code"], .cl-otpCodeFieldInput').first();
+    await otp.waitFor({ state: 'attached' }); await otp.click({ force: true }); await h.page.keyboard.type('424242', { delay: 60 });
+    await h.page.waitForFunction(() => window.Clerk && window.Clerk.user, null, { timeout: 15000 });
+    await h.page.waitForTimeout(3000);
+    let prev = await snap(h); const w0 = broken(h, prev); if (w0) return bad(`${name}: sau khi đăng ký: ${w0}`);
+    const trail = [prev.hash];
+    for (let i = 1; i <= 4; i++) {
+      await h.page.goBack({ waitUntil: 'commit' }).catch(() => {});
+      await h.page.waitForTimeout(2500);
+      await h.page.waitForFunction(() => window.Clerk && window.Clerk.loaded, null, { timeout: 20000 }).catch(() => {});
+      await h.page.waitForTimeout(800);
+      const s = await snap(h); trail.push(s.hash + (s.modal ? '+modal' : ''));
+      const ww = broken(h, s); if (ww) return bad(`${name}: Back lần ${i}: ${ww} (đường đi ${trail.join(' → ')})`);
+      if (s.hash === prev.hash && s.text === prev.text && s.modal === prev.modal) return bad(`${name}: Back lần ${i} là bước chết (đường đi ${trail.join(' → ')})`);
+      if (!s.modal && s.hash === A) { console.log(`INFO ${name}: ${trail.join(' → ')}`); return; }
+      prev = s;
+    }
+    bad(`${name}: 4 lần Back chưa về ${A} (đường đi ${trail.join(' → ')})`);
+  });
+  await h.ctx.close();
+}
+
 (async () => {
-  const T = { 1: c1, 2: c2, 3: c3, 4: c4, 5: c5, 6: c6, 7: c7, 8: c8, 9: c9, 10: c10, 11: c11 };
-  if (!T[ONLY]) { console.log('FAIL dùng --only 1..11'); process.exit(2); }
+  const T = { 1: c1, 2: c2, 3: c3, 4: c4, 5: c5, 6: c6, 7: c7, 8: c8, 9: c9, 10: c10, 11: c11, 12: c12, 13: c13 };
+  if (!T[ONLY]) { console.log('FAIL dùng --only 1..13'); process.exit(2); }
   await L.run(REPO, T[ONLY]);
   if (fails.length) { console.log('FAIL ' + fails.join(' | ')); process.exit(1); }
   console.log(`PASS T-348 adv ca ${ONLY}`); process.exit(0);
