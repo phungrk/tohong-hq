@@ -13,7 +13,7 @@ Cặp đôi bấm "Đăng ký" hoặc "Đăng nhập" ở bất kỳ đâu thì 
 - Vì sao eval cũ không bắt: bản Clerk giả của T-310 không đọc địa chỉ; `eval/T-311/adv-02` chỉ đọc mã; phần Clerk thật để cho UAT.
 
 ## Giả thuyết
-Nếu modal luôn hiện form thì khách đăng ký được (hiện tại: không ai đăng ký được từ trong app, suy ra từ phần Bằng chứng). Chỉ số bảo vệ: gộp dữ liệu khách đúng một lần; điều hướng Back của app không đổi.
+Nếu modal luôn hiện form thì khách đăng ký được ngay trong app (hiện tại: từ màn nào của app cũng không có form trong modal; trang của Clerk mà khách bị đưa tới có cho đăng ký rồi quay về hay không: chưa kiểm). Chỉ số bảo vệ: gộp dữ liệu khách đúng một lần; điều hướng Back của app không đổi.
 
 ## Hành vi (người dùng thấy gì)
 Định nghĩa.
