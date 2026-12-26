@@ -5,7 +5,8 @@
     (grant_type=th_refresh_token), ghi token mới CHỈ vào FILE (quyền 600), state/tokens.json ghi hạn; lỗi -> thoát 1, báo Slack, không đổi gì.
 (C) Threads trả 401 / mã 190: run thoát 3, bài không đổi, không tính lượt thử, tối đa một tin Slack trong 24 giờ.
 (E) repo công khai: cây code và lịch sử git không chứa khoá riêng, webhook Slack, token GitHub/Threads.
-(D) tĩnh: không bước run nào của workflow sns-* nội suy secrets vào dòng lệnh, không set -x / in cả môi trường."""
+(D) tĩnh: không bước run nào của workflow sns-* nội suy secrets vào dòng lệnh, không set -x / in cả môi trường; tên biến secret không xuất hiện trong run: (trừ dạng ghi token mới).
+(F) v5: chạy thật sns-daily: token cũ/mới không vào commit, không ra log, không nằm trong bản clone."""
 import os as _o, sys as _s
 _s.dont_write_bytecode = True
 _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
@@ -78,6 +79,8 @@ def run():
                 run_ = st.get("run") or ""
                 need(not re.search(r"\$\{\{\s*secrets\s*[.\[]", run_), f"(D) {f}/{jn}: secrets nội suy thẳng vào dòng lệnh (phải đi qua env)")
                 need(not re.search(r"(^|[\s;&|])(printenv|env)\s*($|[;&|>])|set\s+-[a-z]*x", run_, re.M), f"(D) {f}/{jn}: bước run in cả môi trường / set -x")
+    audit_secret_use()      # (D)
+    test_daily_flow()      # (F)
     # (E) repo CÔNG KHAI (ADR-188): gate tầng 2 chạy bất biến trên tohong-hq, không trên repo đang xét, nên phần quét secret của repo nằm ở đây.
     # Quét cây code đang xét (--cwd) và, nếu có .git, toàn bộ lịch sử: khoá riêng PEM, PKCS8 Ed25519 dạng base64, webhook Slack đầy đủ, token GitHub, token dài hạn Threads.
     # Token/khoá giả trong test của repo phải dựng lúc chạy (nối chuỗi), không viết nguyên văn vào file.

@@ -87,8 +87,8 @@ async function t3(env) {
           await cont(h); await h.page.waitForTimeout(1200);
           if (!(await h.page.locator('input[name="password"]:visible').count())) return bad(`từ ${target}: bước mật khẩu không hiện trong modal`);
         }
-        await L.closeModal(h);
-        if ((await L.seen(h.page)).modal) return bad(`từ ${target}: bấm ✕ modal không đóng`);
+        if (round === 1) await L.closeModal(h); else { await h.page.mouse.click(5, 5); await h.page.waitForTimeout(700); } // lần 1 đóng bằng ✕, lần 2 bấm nền mờ
+        if ((await L.seen(h.page)).modal) return bad(`từ ${target}: đóng (✕ hoặc nền mờ) mà modal còn`);
         const hs = await hashOf(h), after = await title(h);
         if (hs !== target) return bad(`từ ${target}: đóng modal xong địa chỉ là "${hs}"`);
         if (after !== before) return bad(`từ ${target}: đóng modal xong màn đổi ("${before.slice(0, 50)}" thành "${after.slice(0, 50)}")`);

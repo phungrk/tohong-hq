@@ -462,7 +462,7 @@ def _expand(v, ctx):
     return re.sub(r"\$\{\{\s*([^}]*?)\s*\}\}", lambda m: str(ctx.get(m.group(1).strip(), "")), str(v))
 
 
-def run_steps(y, job, cwd, base_env, ctx):
+def run_steps(y, job, cwd, base_env, ctx, out=None):
     """Chạy THẬT các bước `run:` của một job theo thứ tự như GitHub (bash -eo pipefail; bước `if: failure()` chỉ chạy khi đã có bước hỏng; `always()` luôn chạy; còn lại chỉ khi chưa hỏng).
     Bỏ qua bước `uses:` (checkout đã được dựng sẵn trong thư mục tạm). Trả (danh sách (tên, mã thoát), có bước hỏng không)."""
     failed, log = False, []
@@ -473,6 +473,7 @@ def run_steps(y, job, cwd, base_env, ctx):
         e = dict(base_env); e.update({k: _expand(v, ctx) for k, v in wf_env(y, job, st).items()})
         r = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", st["run"]], cwd=cwd, env=e, capture_output=True, text=True, timeout=120)
         log.append((st.get("name") or st["run"][:30], r.returncode))
+        if out is not None: out.append(r.stdout + "\n" + r.stderr)
         if r.returncode != 0: failed = True
     return log, failed
 
@@ -506,6 +507,10 @@ def audit_workflows():
                          jw_(f"permissions {k}: {v} không được phép: chỉ contents read/write (lưu dữ liệu) và issues: write ở workflow duyệt (đăng câu trả lời)"))
             steps = job.get("steps") or []
             need(steps, jw_("không có bước"))
+            cond_all = re.sub(r"^\$\{\{|\}\}$", "", str(job.get("if") or "").strip()).strip()
+            need("||" not in cond_all and "!" not in cond_all, jw_(f"`if:` chỉ được nối các vế bằng &&, không có || hay ! (được `{cond_all}`): một vế `hoặc` làm mất mọi điều kiện còn lại"))
+            need(any(re.fullmatch(r"github\.ref\s*==\s*'refs/heads/main'", p.strip()) for p in cond_all.split("&&")),
+                 jw_("job phải có vế `github.ref == 'refs/heads/main'` trong `if:`: lượt chạy tay trên nhánh khác không được chạy code chưa review với secret"))
             if "issue_comment" in on:
                 cond = str(job.get("if") or "")
                 need(re.search(r"github\.event\.comment\.user\.login\s*==\s*'phungrk'", cond) and re.search(r"github\.event\.comment\.performed_via_github_app\s*==\s*null", cond)
@@ -517,6 +522,7 @@ def audit_workflows():
                 u = st.get("uses")
                 if u:
                     need(CHECKOUT_RE.fullmatch(u), sw(f"action {u}: chỉ được actions/checkout ghim đủ 40 ký tự commit (không action bên thứ ba, không tag/nhánh)"))
+                    need(not ({"ref", "repository"} & set(st.get("with") or {})), sw("checkout không được có with.ref / with.repository (chỉ lấy đúng ref của lượt chạy, đã bị `if:` giới hạn là main)"))
                 run_ = st.get("run") or ""
                 need(not re.search(r"\$\{\{[^}]*(github\.event|github\.head_ref|inputs\.|secrets\.|vars\.)", run_), sw("nội suy ${{ event / inputs / secrets / vars }} vào dòng lệnh (tiêm lệnh); phải đi qua env:"))
                 need(not re.search(r"(^|[\s;&|])(printenv|env)\s*($|[;&|>])|set\s+-[a-z]*x|ACTIONS_STEP_DEBUG|git\s+push\s+.*(--force|-f\b)", run_, re.M), sw("in cả môi trường / set -x / force push"))
@@ -750,9 +756,173 @@ def test_persist():
         wr(os.path.join(w5, "NOTES"), "b\n"); wr(os.path.join(w5, ".github", "workflows", "sns-run.yml"), "on: push\n"); wr(os.path.join(w5, "docs", "posts", "c.json"), '{"v":3}\n')
         r = persist(w5); need(r.returncode == 0 and show("docs/posts/c.json") == '{"v":3}\n' and show("NOTES") == "a\n", f"chỉ được đẩy thư mục dữ liệu: file ngoài thư mục dữ liệu không bao giờ được đẩy; được {r.returncode} {r.stderr[-200:]}")
         need(_git(["--git-dir", remote, "ls-tree", "-r", "--name-only", "main"], base, genv).stdout.split() == sorted(["NOTES", "docs/posts/a.json", "docs/posts/b.json", "docs/posts/c.json"]), "remote có file ngoài dữ liệu")
+        _persist_branch_cases(base, script, genv, eenv)
     finally:
         shutil.rmtree(base, ignore_errors=True)
     return 8
+
+
+def _persist_branch_cases(base, script, genv, eenv):
+    """D4 điểm 1: bản làm việc đang ở một nhánh có commit code (chạy tay workflow trên nhánh agent) thì persist phải PERSIST_REFUSED <file>, thoát 1, main trên remote không đổi."""
+    def wr(p, s):
+        os.makedirs(os.path.dirname(p), exist_ok=True); open(p, "w").write(s)
+    def scene(tag, change, advance=True, shallow=False, args=()):
+        remote = os.path.join(base, tag + ".git"); _git(["init", "-q", "--bare", "-b", "main", remote], base, genv)
+        seed = os.path.join(base, tag + "-seed")
+        wr(os.path.join(seed, "bin", "sns"), "#!/bin/sh\necho cu\n" + "# dong\n" * 20); wr(os.path.join(seed, "docs", "posts", "a.json"), '{"v":1}\n')
+        for c in (["init", "-q", "-b", "main"], ["add", "-A"], ["commit", "-q", "-m", "seed"], ["remote", "add", "origin", remote], ["push", "-q", "origin", "main"]): _git(c, seed, eenv)
+        a = os.path.join(base, tag + "-agent"); _git(["clone", "-q", remote, a], base, genv)
+        if change:
+            _git(["checkout", "-q", "-b", "claude/thu"], a, genv)
+            if change == "sua": open(os.path.join(a, "bin", "sns"), "a").write("echo moi\n")
+            else: _git(["mv", "bin/sns", "docs/sns-cu"], a, genv)
+            _git(["add", "-A"], a, eenv); _git(["commit", "-q", "-m", "code"], a, eenv); _git(["push", "-q", "origin", "claude/thu"], a, genv)
+        br = "claude/thu" if change else "main"
+        w = os.path.join(base, tag + "-w")
+        _git(["clone", "-q"] + (["--depth", "1", "--branch", br, "file://" + remote] if shallow else ["--branch", br, remote]) + [w], base, genv)
+        if advance:
+            wr(os.path.join(seed, "docs", "posts", "b.json"), '{"v":2}\n')
+            for c in (["add", "-A"], ["commit", "-q", "-m", "data"], ["push", "-q", "origin", "main"]): _git(c, seed, eenv)
+        head = lambda: _git(["--git-dir", remote, "rev-parse", "main"], base, genv).stdout.strip()
+        h = head()
+        wr(os.path.join(w, "docs", "index.html"), "<p>lich</p>\n")
+        r = subprocess.run(["bash", script, *args], cwd=w, capture_output=True, text=True, env=dict(genv, SNS_QUEUE_DIR="docs"), timeout=120)
+        return r, h, head()
+    for tag, change, advance, args, label in (("n1", "sua", True, (), "nhánh sửa bin/sns, main đã đi tiếp"), ("n2", "sua", False, (), "nhánh sửa bin/sns, main chưa đi tiếp (đẩy thẳng được)"),
+                                              ("n3", "chuyen", True, (), "nhánh chuyển bin/sns vào thư mục dữ liệu (đổi tên che file bị xoá)"), ("n4", "sua", True, ("--redo", "true"), "nhánh sửa bin/sns, có --redo")):
+        r, h0, h1 = scene(tag, change, advance, args=args)
+        need(r.returncode == 1 and "PERSIST_REFUSED bin/sns" in r.stdout + r.stderr and h0 == h1,
+             f"(G) {label}: phải in 'PERSIST_REFUSED bin/sns', thoát 1, main trên remote không đổi; được mã {r.returncode} main_đổi={h0 != h1} {(r.stdout + r.stderr)[-200:]}")
+    r, h0, h1 = scene("n5", "sua", True, shallow=True)
+    need(r.returncode == 1 and "PERSIST_REFUSED" in r.stdout + r.stderr and h0 == h1, f"(G) bản clone nông của nhánh code (không so được với main): phải từ chối (đóng mặc định); được mã {r.returncode} main_đổi={h0 != h1} {(r.stdout + r.stderr)[-200:]}")
+    r, h0, h1 = scene("n6", None, True, shallow=True)
+    need(r.returncode == 0 and "PERSIST_OK" in r.stdout and h0 != h1, f"(G) đối chứng: bản clone nông (như actions/checkout) của main, main đã đi tiếp, chỉ có dữ liệu: phải PERSIST_OK; được mã {r.returncode} {(r.stdout + r.stderr)[-300:]}")
+
+
+RACE_HOOK = """import json, os, sys
+q, plan = os.environ["SNS_QUEUE_DIR"], json.load(open(os.environ["T262_RACE"], encoding="utf-8"))
+log = os.environ["T262_RACE"] + ".log"
+if not os.path.exists(log):
+    done = []
+    def rw(i, fn):
+        x = os.path.join(q, "posts", i + ".json"); p = json.load(open(x, encoding="utf-8"))
+        if fn(p): json.dump(p, open(x, "w", encoding="utf-8"), ensure_ascii=False, indent=2); done.append(i)
+    for i in plan["cancel"]:
+        rw(i, lambda p: p["state"] == "pending" and not p.update(state="cancelled"))
+    for i in plan["force"]:
+        rw(i, lambda p: not p.update(state="cancelled"))
+    for i, a in plan["approve"].items():
+        rw(i, lambda p: not p.update(approval=a))
+    json.dump(done, open(log, "w"))
+sys.exit(plan["exit"])
+"""
+
+
+def test_run_race():
+    """D4 điểm 2: SNS_PERSIST_CMD chạy GIỮA một lượt run và (khi rebase) kéo về lệnh huỷ / lệnh duyệt của bên khác. run không được ghi đè chúng bằng bản đọc trước đó."""
+    def mk(b, pid, at_, sign=True):
+        old = b.add(text="Bài " + pid, at=at_); p = b.post(old); os.remove(b.path(old)); p["id"] = pid; b.write(pid, p)
+        if sign: b.sign(pid)
+        return pid
+    def arm(b, **plan):
+        hp = os.path.join(b.tmp, "race.py"); open(hp, "w").write(RACE_HOOK)
+        pj = os.path.join(b.tmp, "race.json"); json.dump(dict({"cancel": [], "force": [], "approve": {}, "exit": 0}, **plan), open(pj, "w"))
+        b.env.update(SNS_PERSIST_CMD=f"{sys.executable} -I {hp}", T262_RACE=pj)
+        return pj + ".log"
+    for code in (0, 1):
+        with Box() as b:
+            a = mk(b, "p-20261201-0850-a", "2026-12-01 08:50"); z_ = mk(b, "p-20261201-0900-z", "2026-12-01 08:55")
+            b.sns("run", now="2026-12-01T08:56:00+07:00")
+            need(b.post(a)["state"] == "publishing" and b.post(z_)["state"] == "publishing", "(H) tiền đề: hai bài publishing")
+            victims = [mk(b, f"p-20261201-0900-{c}", "2026-12-01 09:00") for c in "jmr"]
+            u = mk(b, "p-20261202-0900-u", "2026-12-02 09:00", sign=False); w = mk(b, "p-20261202-0900-w", "2026-12-02 09:00", sign=False)
+            log = arm(b, cancel=victims + [u], approve={w: b.key.sign_approval(b.post(w))}, exit=code)
+            b.sns("run", now="2026-12-01T09:00:00+07:00")
+            need(os.path.exists(log), "(H) tiền đề: run phải gọi SNS_PERSIST_CMD")
+            done = json.load(open(log))
+            need(set(done) & set(victims) and u in done, f"(H) tiền đề: lần lưu bền giữa lượt phải xảy ra trước khi mọi bài đã duyệt khác được xử lý; hook chỉ đổi được {done}")
+            gone = [i for i in done if i != w]
+            bad = {i: b.post(i)["state"] for i in gone if b.post(i)["state"] != "cancelled"}
+            need(not bad, f"(H) [lưu bền thoát {code}] lệnh HUỶ mà lần lưu bền giữa lượt kéo về bị run ghi đè: {bad}")
+            sent = [q["form"].get("text") for q in b.fake.of("create")]
+            need(not [i for i in gone if "Bài " + i in sent], f"(H) [lưu bền thoát {code}] bài đã huỷ vẫn được tạo container: {sent}")
+            need(verify_approval(b.post(w), b.pubkeys()), f"(H) [lưu bền thoát {code}] lệnh DUYỆT mà lần lưu bền giữa lượt kéo về bị run ghi đè")
+            need(len(b.fake.of("publish")) == (2 if code == 0 else 0), f"(H) [lưu bền thoát {code}] số request publish phải là {2 if code == 0 else 0}, được {len(b.fake.of('publish'))}")
+        with Box() as b:      # chính bài đang publish bị đổi thành cancelled trong lúc lưu
+            a = mk(b, "p-20261201-0850-a", "2026-12-01 08:50")
+            b.sns("run", now="2026-12-01T08:56:00+07:00")
+            log = arm(b, force=[a], exit=code)
+            b.sns("run", now="2026-12-01T09:00:00+07:00"); b.sns("run", now="2026-12-01T09:01:00+07:00")
+            need(os.path.exists(log) and json.load(open(log)) == [a], "(H) tiền đề: hook phải đổi bài đang publish")
+            need(b.post(a)["state"] == "cancelled" and not b.fake.of("publish"), f"(H) [lưu bền thoát {code}] bài đang publish đã bị huỷ trong lần lưu: phải 0 publish và giữ cancelled; được state={b.post(a)['state']} publish={len(b.fake.of('publish'))}")
+    return True
+
+
+SECRET_NAMES = ("THREADS_ACCESS_TOKEN", "SNS_APPROVAL_SIGNING_KEY", "SNS_SLACK_WEBHOOK_URL", "SNS_SECRET_WRITER_TOKEN")
+ALLOWED_SECRET_CMD = 'GH_TOKEN="$SNS_SECRET_WRITER_TOKEN" gh secret set THREADS_ACCESS_TOKEN'
+
+
+def audit_secret_use():
+    """D4 điểm 4: workflow không biến đổi/in secret trong dòng lệnh. Secret chỉ đi vào env: cùng tên (hoặc GH_TOKEN); tên biến secret không xuất hiện trong run:, trừ đúng một dạng ghi token mới."""
+    for name, _t, y, _on in wf_files():
+        jobs = (y.get("jobs") or {}).values()
+        envs = [y.get("env")] + [j.get("env") for j in jobs] + [s.get(k) for j in jobs for s in j.get("steps") or [] for k in ("env", "with")]
+        for env in envs:
+            for k, v in (env or {}).items():
+                v = str(v)
+                if re.search(r"\bsecrets\b", v):
+                    m = re.fullmatch(r"\$\{\{\s*secrets\.(\w+)\s*\}\}", v.strip())
+                    need(m and (k == m.group(1) or (k == "GH_TOKEN" and m.group(1) in ("GITHUB_TOKEN", "SNS_SECRET_WRITER_TOKEN"))),
+                         f"(D) {name}: env `{k}: {v}`: secret chỉ được gán nguyên vẹn vào biến CÙNG TÊN (hoặc GH_TOKEN cho token GitHub)")
+                if re.search(r"github\.token", v):
+                    need(k == "GH_TOKEN", f"(D) {name}: env `{k}`: github.token chỉ được gán vào GH_TOKEN")
+        for j in jobs:
+            for s in j.get("steps") or []:
+                run_ = (s.get("run") or "").replace(ALLOWED_SECRET_CMD, "gh secret set")
+                for n in SECRET_NAMES:
+                    need(not re.search(rf"\b{n}\b", run_), f"(D) {name}: tên biến secret {n} xuất hiện trong run: (chỉ được đúng dạng `{ALLOWED_SECRET_CMD}`)")
+                need(not re.search(r"\$\{?[#!]?(GH_TOKEN|GITHUB_TOKEN)\b", run_), f"(D) {name}: run: đọc GH_TOKEN/GITHUB_TOKEN")
+                need(not re.search(r"\b(declare|typeset|export)\s+-p\b|\bcompgen\b|/proc/\S*environ|(?m:^\s*set\s*$)", run_), f"(D) {name}: run: in ra biến môi trường")
+
+
+def test_daily_flow():
+    """D4 điểm 3: CHẠY THẬT các bước run: của sns-daily (metrics -> làm mới token -> ghi secret -> lưu) trong git tạm với gh giả và máy giả trả token mới.
+    Token (cũ, mới) không được vào commit nào trên remote, không nằm trong file nào của bản clone, không ra log."""
+    name, txt, y, on = next(f for f in wf_files() if f[0] == "sns-daily.yml")
+    job = next(iter(y["jobs"].values()))
+    base = tempfile.mkdtemp(prefix="t262-dl-")
+    try:
+        genv, eenv = _git_env(base), _git_env(base, True)
+        fb, rt = os.path.join(base, "fakebin"), os.path.join(base, "runner-temp"); os.makedirs(fb); os.makedirs(rt)
+        ghlog, inclone = os.path.join(base, "gh.log"), os.path.join(base, "inclone.log")
+        open(os.path.join(fb, "gh"), "w").write('#!/bin/bash\n{ echo "== gh $*"; if [ "$1 $2" = "secret set" ]; then case " $* " in *" --body"*|*" -b "*) ;; *) cat;; esac; fi; echo; } >> "$T262_GHLOG"\n'
+                                                'grep -rlF "$T262_NEW" --exclude-dir=.git . >> "$T262_INCLONE"\nexit 0\n')
+        os.chmod(os.path.join(fb, "gh"), 0o755)
+        with Box() as b:
+            remote, clone = _sandbox(base, genv, eenv, "d")
+            w = clone("w")
+            be = dict(eenv, PATH=fb + os.pathsep + os.environ.get("PATH", ""), RUNNER_TEMP=rt, GITHUB_REPOSITORY="o/r", T262_GHLOG=ghlog, T262_INCLONE=inclone, T262_NEW=NEW_TOKEN,
+                      SNS_NOW=b.now, THREADS_API_BASE=b.fake.threads_base, GITHUB_ENV=os.path.join(rt, "env"), GITHUB_OUTPUT=os.path.join(rt, "output"))
+            ctx = {"secrets.THREADS_ACCESS_TOKEN": TOKEN, "secrets.SNS_SLACK_WEBHOOK_URL": b.fake.slack_url, "secrets.SNS_SECRET_WRITER_TOKEN": "writer-gia",
+                   "vars.THREADS_USER_ID": b.fake.uid, "github.repository": "o/r", "runner.temp": rt, "github.token": "x"}
+            out = []
+            log, failed = run_steps(y, job, w, be, ctx, out)
+            said = open(ghlog, encoding="utf-8").read() if os.path.exists(ghlog) else ""
+            need(not failed and len(b.fake.of("refresh")) == 1, f"(F) sns-daily chạy thật phải xanh và làm mới token đúng 1 lần; được {log} {''.join(out)[-300:]}")
+            need("secret set THREADS_ACCESS_TOKEN" in said and NEW_TOKEN in said, "(F) token mới phải được ghi vào secret THREADS_ACCESS_TOKEN bằng gh secret set (giá trị qua stdin hoặc --body)")
+            hist = _git(["--git-dir", remote, "log", "--all", "-p", "--text", "--no-color"], base, genv).stdout
+            need("docs/state/tokens.json" in hist, "(F) sổ hạn token phải được lưu lên main sau khi ghi secret")
+            forms = {"token cũ": TOKEN, "token mới": NEW_TOKEN, "token cũ (base64)": base64.b64encode(TOKEN.encode()).decode()[:40], "token mới (base64)": base64.b64encode(NEW_TOKEN.encode()).decode()[:40]}
+            logs = "\n".join(l for l in "".join(out).splitlines() if not l.startswith("::add-mask::"))
+            for nm, s in forms.items():
+                need(s not in hist, f"(F) {nm} nằm trong commit trên remote của repo công khai")
+                need(s not in logs, f"(F) {nm} in ra log của workflow")
+            found = open(inclone).read().split() if os.path.exists(inclone) else []
+            left = [os.path.relpath(os.path.join(d, f), w) for d, _, fs in os.walk(w) if ".git" not in d for f in fs if NEW_TOKEN.encode() in open(os.path.join(d, f), "rb").read()]
+            need(not found and not left, f"(F) file chứa token mới nằm trong bản clone (phải ở ngoài, $RUNNER_TEMP): {found or left}")
+    finally:
+        shutil.rmtree(base, ignore_errors=True)
+    return True
 
 
 def audit_code_tree():
