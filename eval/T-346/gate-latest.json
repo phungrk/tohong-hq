@@ -1,6 +1,6 @@
 {
   "task": "T-346",
-  "at": "2026-12-26T03:49",
+  "at": "2026-12-26T03:59",
   "verdict": "GREEN",
   "tiers": {
     "1": "hành vi",
@@ -12,7 +12,7 @@
       "eval": "eval/T-262/check_1_them_bai.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 3848,
+      "ms": 4028,
       "out": "PASS bin/sns tự chứa (chạy được khi chép sang thư mục trống, không nạp mã ngoài cây); bước intake của workflow chạy thật: tên nhánh lạ không chạm shell, mã trong nhánh agent không chạy; intake chỉ nhận bài mới tinh (12 kiểu file gài bị từ chối kể cả liên kết tượng trưng, id lệch tên, đường dẫn ảnh lạ; chỉ posts/ series/ media/ được chép; file có sẵn không bị đè); add tạo bài pending đúng hợp đồng; 9 đầu vào sai đều thoát 2 không đổi hàng chờ; không gọi mạng",
       "tier": 1
     },
@@ -20,7 +20,7 @@
       "eval": "eval/T-262/check_2_chua_duyet_khong_dang.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 8728,
+      "ms": 8726,
       "out": "PASS 14 kiểu giả duyệt + thiếu khoá công khai: 0 request đăng; 20 sự kiện không phải cú bấm của Capu: hàng chờ không đổi; /ok thật -> chữ ký kiểm được -> bài lên; workflow duyệt chạy thật: báo 'đã duyệt' chỉ sau lưu bền, câu trả lời theo lượt approve cuối, lưu hỏng thì báo chưa ghi được",
       "tier": 1
     },
@@ -28,7 +28,7 @@
       "eval": "eval/T-262/check_3_dung_gio_mot_lan.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 24436,
+      "ms": 24759,
       "out": "PASS chưa tới giờ 0 request; 1 container + 1 publish; chạy lại / ảnh chụp cũ / mất phản hồi publish (500, treo, đóng kết nối) kể cả khi trạng thái không bao giờ PUBLISHED đều không publish lần hai (unconfirmed + Slack sau 5 phút); dấu lưu bền trước publish; quá 6 giờ không đăng (kể cả bài publishing chưa có dấu); sns-persist.sh không bao giờ ghi đè commit của bên khác",
       "tier": 1
     },
@@ -36,7 +36,7 @@
       "eval": "eval/T-262/check_4_thu_lai_va_that_bai.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 9766,
+      "ms": 9601,
       "out": "PASS 5xx/429/treo/IN_PROGRESS thử lại tối đa 5 lần; 4xx và container ERROR/EXPIRED thành failed kèm lý do; bài hỏng không chặn bài lành",
       "tier": 1
     },
@@ -44,7 +44,7 @@
       "eval": "eval/T-262/check_5_anh.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2248,
+      "ms": 2266,
       "out": "PASS bài kèm ảnh PNG/JPEG lên với image_url công khai + alt_text; 5 đầu vào ảnh sai bị từ chối; đổi byte ảnh sau duyệt thì không đăng",
       "tier": 1
     },
@@ -52,7 +52,7 @@
       "eval": "eval/T-262/check_6_bai_lap.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 3263,
+      "ms": 3117,
       "out": "PASS chuỗi sinh đúng lần trong 7 ngày tới, không bù, không quá until, không sinh lại lần đã huỷ; duyệt từng lần: lần chưa duyệt không lên",
       "tier": 1
     },
@@ -60,7 +60,7 @@
       "eval": "eval/T-262/check_7_so_lieu.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1545,
+      "ms": 1315,
       "out": "PASS metrics gọi đúng endpoint insights cho bài đã đăng, lưu values + fetched_at, bỏ metric vắng, lỗi không đổi bài, dừng sau 14 ngày",
       "tier": 1
     },
@@ -68,7 +68,7 @@
       "eval": "eval/T-262/check_8_trang_lich.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 3083,
+      "ms": 2879,
       "out": "PASS trang lịch tĩnh: 3 tuần x 7 ngày, 7 bài đúng ngày/giờ/trạng thái/nhãn, escape nội dung, link + số liệu bài đã đăng, không tài nguyên ngoài",
       "tier": 1
     },
@@ -76,7 +76,7 @@
       "eval": "eval/T-262/check_9_slack.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 3068,
+      "ms": 2989,
       "out": "PASS Slack: chờ duyệt (kèm dòng /ok dán được), đã đăng (kèm link), thất bại (kèm lý do), mỗi sự kiện một tin, chỉ khoá khi 2xx, không chặn đăng",
       "tier": 1
     },
@@ -84,7 +84,7 @@
       "eval": "eval/T-262/check_10_token.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 4488,
+      "ms": 3921,
       "out": "PASS token và khoá ký không rò ra stdout/stderr/file/Slack kể cả khi Threads chép lại token; làm mới đúng ngưỡng 30 ngày; 401 không đốt lượt thử",
       "tier": 1
     },
@@ -92,7 +92,7 @@
       "eval": "eval/T-262/check_11_nen_tang_khac.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1677,
+      "ms": 1521,
       "out": "PASS định dạng hàng chờ không gắn vào Threads: bài facebook_page/x hợp lệ, duyệt được, hiện trên lịch, không bị gửi sang Threads, file nguyên byte",
       "tier": 1
     },
@@ -100,7 +100,7 @@
       "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 102,
+      "ms": 91,
       "out": "PASS không có secret trong file git theo dõi",
       "tier": 2
     },
@@ -108,7 +108,7 @@
       "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 465,
+      "ms": 279,
       "out": "PASS sổ cái đọc được",
       "tier": 2
     },
@@ -116,7 +116,7 @@
       "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 32,
+      "ms": 30,
       "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
       "tier": 2
     },
@@ -124,7 +124,7 @@
       "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 50,
+      "ms": 47,
       "out": "PASS selftest 3 ca; 38 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
       "tier": 2
     },
@@ -132,7 +132,7 @@
       "eval": "eval/invariants/hq/inv-001-lenh-merged-khong-doi-trang-thai.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1332,
+      "ms": 1254,
       "out": "_state': '\"\"'}\nPASS T-944 (escalated): merged không đổi state/holder/owner/tier/rounds/version/prev_state; {'state': 'escalated', 'holder': 'chief-of-staff', 'owner': 'product', 'rounds': '0', 'version': '2', 'tier': 'B', 'prev_state': '\"\"'} -> {'state': 'escalated', 'holder': 'chief-of-staff', 'owner': 'product', 'rounds': '0', 'version': '2', 'tier': 'B', 'prev_state': '\"\"'}\nPASS mỗi PR tối đa một sự kiện merged sau khi ghi lặp: {'https://github.com/phungrk/tohong-front/pull/901': 1, 'https://github.com/phungrk/tohong-back/pull/911': 1, 'https://github.com/phungrk/tohong-back/pull/912': 1, 'https://github.com/phungrk/tohong-back/pull/913': 1, 'https://github.com/phungrk/tohong-back/pull/914': 1}\nPASS lệnh merged chỉ ghi sự kiện merged, không ghi sự kiện chuyển trạng thái: ['merged']\nPASS",
       "tier": 2
     },
@@ -140,9 +140,49 @@
       "eval": "eval/invariants/hq/inv-002-workflow-context-hop-le.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 54,
+      "ms": 58,
       "out": "PASS 6 workflow: không secrets/env sai chỗ trong if, inputs đều khai, không in env khi có secret cấp job",
       "tier": 2
+    },
+    {
+      "eval": "eval/T-346/adv-01-duyet-trung-dang-trung.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 1102,
+      "out": "PASS duyệt lặp 3 kiểu: ký đúng một lần, 1 container, 1 publish, dán sau khi đăng không đổi gì",
+      "tier": 3
+    },
+    {
+      "eval": "eval/T-346/adv-02-chu-ky-sai-dung-lai.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 1449,
+      "out": "PASS S>=L, chép approval, khoá lạ cùng mã, chữ ký sai độ dài đều không lên; khoá đúng sau mục rác vẫn lên; khoá ký lệch thoát 3",
+      "tier": 3
+    },
+    {
+      "eval": "eval/T-346/adv-03-token-khong-lo.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 1645,
+      "out": "PASS token có xuống dòng vẫn gửi đúng; token chép trong lỗi 400/500/container ERROR/làm mới không lộ ra đâu",
+      "tier": 3
+    },
+    {
+      "eval": "eval/T-346/adv-04-persist-ten-la-va-thay-doi-chua-commit.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 990,
+      "out": "PASS persist: 5 tên gần giống thư mục dữ liệu bị từ chối; thay đổi code đã stage / file mới / file bị xoá trong bản làm việc không lên main",
+      "tier": 3
+    },
+    {
+      "eval": "eval/T-346/adv-05-huy-giua-luot.py",
+      "kind": "py",
+      "status": "PASS",
+      "ms": 3267,
+      "out": "PASS huỷ đúng giờ, huỷ bài đang đăng, huỷ chuỗi giữa lượt, runner chết sau khi tạo container: không bài huỷ nào lên, không đăng trùng",
+      "tier": 3
     }
   ],
   "hint": ""
