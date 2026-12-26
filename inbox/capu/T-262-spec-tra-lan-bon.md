@@ -19,3 +19,5 @@ Phương án B: Capu chấp nhận spec bản bốn kèm D4 là phụ lục bắ
 
 Khuyến nghị: A, vì hai lỗi hẹp, đã có cách sửa và bằng chứng dựng lại; B phá luật cổng để tiết kiệm một vòng.
 Nếu không quyết: T-262 đứng ở `escalated`; không có code nào được viết.
+
+Capu trả lời (2026-12-26): A — Spec Writer sửa đúng D4, Spec Gate lần năm chỉ kiểm D4 đã đóng và không làm hỏng phần đã qua; lỗi mới không phải blocker ghi cho adversary.
