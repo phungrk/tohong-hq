@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // T-350 · eval tầng 1 (hành vi). Spec: products/T-350-sheet-dang-ky.md. Thế giới đo: eval/T-345/lib.cjs
 // (vite dev, clerk-js THẬT 5.128.3, máy chủ Clerk giả). Không sửa lib đó.
-// Chạy: node eval/T-350/check.cjs --repo <tohong-front> --only 1..11 (không chạy song song). Thoát 0 đạt, 1 đỏ, 2 không chạy được.
+// Chạy: node eval/T-350/check.cjs --repo <tohong-front> --only 1..12 (không chạy song song). Thoát 0 đạt, 1 đỏ, 2 không chạy được.
 // SHOTS=<thư mục> thì chụp ảnh màn hình để người xem.
 const path = require('path');
 const L = require('../T-345/lib.cjs');
@@ -116,7 +116,7 @@ async function t1(env) {
       const handle = all.find((e) => { const r = e.getBoundingClientRect(); return Math.abs(r.width - 36) <= 1 && Math.abs(r.height - 4) <= 1; });
       const close = root.querySelector('button[aria-label="Đóng"]');
       const by = all.filter((e) => !e.children.length && /Secured by/i.test(e.textContent));
-      const brand = by.map((e) => { let n = e, bg = false; while (n && n !== root) { const s = getComputedStyle(n); if (!T.clear(s.backgroundColor) && s.backgroundColor !== 'rgb(252, 248, 243)') bg = true; if (s.backgroundImage !== 'none') bg = true; n = n.parentElement; } const r = e.getBoundingClientRect(), s = root.getBoundingClientRect(); return { fs: parseFloat(getComputedStyle(e).fontSize), bg, y: r.top, cx: (r.left + r.right) / 2, mid: (s.left + s.right) / 2 }; });
+      const brand = by.map((e) => { let n = e, bg = false; while (n && n !== root) { const s = getComputedStyle(n); if (!T.clear(s.backgroundColor) && s.backgroundColor !== 'rgb(252, 248, 243)') bg = true; if (s.backgroundImage !== 'none') bg = true; n = n.parentElement; } const r = e.getBoundingClientRect(), s = root.getBoundingClientRect(); return { fs: parseFloat(getComputedStyle(e).fontSize), color: getComputedStyle(e).color, bg, y: r.top, cx: (r.left + r.right) / 2, mid: (s.left + s.right) / 2 }; });
       const primary = root.querySelector('.cl-formButtonPrimary');
       return { r: T.rect(root), css: T.css(root), vw: innerWidth, vh: innerHeight, handle: handle && { ...T.rect(handle), bg: getComputedStyle(handle).backgroundColor },
         close: close && T.vis(close) && T.rect(close), brand, primaryB: primary && primary.getBoundingClientRect().bottom, text: root.innerText.replace(/\s+/g, ' '), ox: root.scrollWidth - root.clientWidth };
@@ -135,6 +135,7 @@ async function t1(env) {
     else {
       const b = m.brand[0];
       if (b.fs > 12) bad(`${where}: dòng "Secured by" cỡ ${b.fs}px, phải ≤ 12px`);
+      if (b.color !== C.ink400) bad(`${where}: chữ "Secured by" màu ${b.color}, phải nhạt ${C.ink400}`);
       if (b.bg) bad(`${where}: dòng "Secured by Clerk" còn nền riêng`);
       if (m.primaryB && b.y < m.primaryB) bad(`${where}: dòng "Secured by" không nằm cuối sheet`);
     }
@@ -389,25 +390,80 @@ async function t6(env) {
   }
 }
 
-// 7. Đổi tab không mất email; không lưu ra ngoài bộ nhớ trang.
+// 7. Đổi tab: luôn về bước đầu, giữ email; bấm lại tab đang chọn không đổi gì; không ghi email/mật khẩu ra ngoài.
+const SECRET = /(lan|minh|cu|moi)(@|%40)|Mat-khau-eval/i;
+// Theo dõi suốt phiên: mọi lần ghi (setItem, cookie, địa chỉ) và chụp bộ nhớ mỗi 100ms (bắt cả cách ghi gán thẳng).
+const watch = (h) => h.page.evaluate(() => {
+  const seen = window.__w = [];
+  const note = (at, v) => { if (!seen.some((x) => x[1] === v)) seen.push([at, v]); };
+  const snap = () => { try { note('bộ nhớ/cookie/địa chỉ', JSON.stringify([{ ...localStorage }, { ...sessionStorage }, location.href, document.cookie])); } catch (e) {} };
+  const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { note(this === sessionStorage ? 'sessionStorage' : 'localStorage', k + ' ' + v); return set.call(this, k, v); };
+  const cd = Object.getOwnPropertyDescriptor(Document.prototype, 'cookie');
+  Object.defineProperty(document, 'cookie', { configurable: true, get: () => cd.get.call(document), set: (v) => { note('cookie', String(v)); cd.set.call(document, v); } });
+  for (const n of ['pushState', 'replaceState']) { const f = window.history[n].bind(window.history); window.history[n] = (st, t, u) => { if (u != null) note('địa chỉ', String(u)); return f(st, t, u); }; }
+  addEventListener('hashchange', () => note('địa chỉ', location.href));
+  addEventListener('input', snap);
+  window.__snap = snap; setInterval(snap, 100);
+});
+async function leak(h, where) {
+  const list = await h.page.evaluate(() => { if (!window.__w) return null; window.__snap(); return window.__w; });
+  if (!list) { bad(`${where}: trang bị tải lại`); return; }
+  const hit = list.find((x) => SECRET.test(x[1]));
+  if (hit) bad(`email hoặc mật khẩu gõ trong sheet bị ghi vào ${hit[0]}`);
+  if (SECRET.test(JSON.stringify(await h.ctx.cookies()))) bad('email hoặc mật khẩu gõ trong sheet bị ghi vào cookie');
+}
+const passwords = async (h, d) => inSheet(h, d, (root) => [...root.querySelectorAll('input[name="password"]')].filter((e) => window.__t.vis(e) && e.getBoundingClientRect().height > 2).map((e) => e.value));
+const laterTitle = async (d) => (await d.getByText(/^(Nhập mật khẩu|Xác minh email)$/).filter({ visible: true }).count()) > 0;
 async function t7(env) {
   const h = await world(env, {});
   const d = await openBanner(h);
-  const value = () => h.page.locator(EMAIL).first().inputValue();
+  await watch(h);
+  const value = () => h.page.locator(EMAIL).first().inputValue({ timeout: 3000 }).catch(() => '(không có ô email)');
   const expect = async (want, where) => { const v = await value(); if (v !== want) bad(`${where}: ô email là "${v}", phải là "${want}"`); };
+  const press = async (label, where) => { await tab(d, label).click({ timeout: 4000 }); await h.page.waitForTimeout(1500); await leak(h, where); };
+  // Sang tab `label`: phải thấy bước đầu của tab đó, email điền sẵn, mật khẩu trống, con trỏ trong ô email.
+  const switchTo = async (label, email, where) => {
+    await press(label, where);
+    if (await tab(d, label).getAttribute('aria-pressed') !== 'true') bad(`${where}: tab "${label}" không được chọn`);
+    if (await laterTitle(d) || !(await h.page.locator(EMAIL).count())) { bad(`${where}: phải về bước đầu của tab "${label}"`); return; }
+    if (!(await d.innerText()).includes(TEXT[label][0])) bad(`${where}: không thấy tiêu đề bước đầu "${TEXT[label][0]}"`);
+    await expect(email, where);
+    const pw = await passwords(h, d);
+    if (label === UP && (pw.length !== 1 || pw[0] !== '')) bad(`${where}: ô mật khẩu ở bước đầu Đăng ký phải có và trống (đo ${JSON.stringify(pw)})`);
+    if (label === IN && pw.length) bad(`${where}: bước đầu Đăng nhập không được có ô mật khẩu`);
+    const f = await focused(h);
+    if (!/^(emailAddress|identifier)$/.test(f.name)) bad(`${where}: con trỏ phải nằm trong ô email (đang ở ${f.tag} "${f.name || f.text}")`);
+  };
   await toTab(h, d, UP);
   await h.page.locator(EMAIL).first().pressSequentially('lan@example.com');
-  await toTab(h, d, IN); await expect('lan@example.com', 'Đăng ký sang Đăng nhập');
+  await leak(h, 'gõ email');
+  await switchTo(IN, 'lan@example.com', 'Đăng ký sang Đăng nhập');
   await h.page.locator(EMAIL).first().fill('minh@example');
-  await toTab(h, d, UP); await expect('minh@example', 'sửa ở Đăng nhập rồi sang Đăng ký (email đang gõ dở)');
+  await switchTo(UP, 'minh@example', 'sửa ở Đăng nhập rồi sang Đăng ký (email đang gõ dở)');
   await h.page.locator(EMAIL).first().fill('');
-  await toTab(h, d, IN); await expect('', 'xoá ô rồi đổi tab');
-  await toPasswordStep(h, d);
-  await toTab(h, d, UP); await expect('cu@example.com', 'đang ở bước mật khẩu rồi sang Đăng ký');
-  await d.locator('input[name="password"]').fill('Mat-khau-eval-9182');
-  await toTab(h, d, IN); await toTab(h, d, UP); await expect('cu@example.com', 'đổi tab hai lần liền');
-  const kept = await h.page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, location.href, document.cookie]));
-  if (/lan(@|%40)example|minh(@|%40)example|Mat-khau-eval/.test(kept)) bad('email đang gõ hoặc mật khẩu bị ghi vào localStorage/sessionStorage/cookie/địa chỉ');
+  await switchTo(IN, '', 'xoá ô rồi đổi tab');
+
+  // Từ bước mật khẩu.
+  await toPasswordStep(h, d); await leak(h, 'bước mật khẩu');
+  await d.locator('input[name="password"]:visible').first().fill('Mat-khau-eval-9182');
+  await press(IN, 'bấm lại tab đang chọn ở bước mật khẩu');
+  if (!(await d.getByText('Nhập mật khẩu').filter({ visible: true }).count()) || (await passwords(h, d))[0] !== 'Mat-khau-eval-9182') bad('bấm lại tab đang chọn ở bước mật khẩu: phải giữ nguyên bước và chữ đã gõ');
+  await switchTo(UP, 'cu@example.com', 'đang ở bước mật khẩu rồi sang Đăng ký');
+  await switchTo(IN, 'cu@example.com', 'bước mật khẩu, sang Đăng ký rồi quay lại Đăng nhập');
+
+  // Từ bước mã.
+  await toCodeStep(h, d); await leak(h, 'bước mã');
+  await press(UP, 'bấm lại tab đang chọn ở bước mã');
+  if (!(await d.getByText('Xác minh email').filter({ visible: true }).count())) bad('bấm lại tab đang chọn ở bước mã: phải vẫn ở bước mã');
+  await switchTo(IN, 'moi@example.com', 'đang ở bước mã rồi sang Đăng nhập');
+  await switchTo(UP, 'moi@example.com', 'bước mã, sang Đăng nhập rồi quay lại Đăng ký');
+
+  // Back sau khi đổi tab không đưa lại bước đã bỏ: đóng sheet, như Back lúc mới mở.
+  await toPasswordStep(h, d); await switchTo(UP, 'cu@example.com', 'trước khi bấm Back');
+  await h.page.goBack(); await h.page.waitForTimeout(1500);
+  if (await isOpen(h)) bad('đổi tab rồi bấm Back một lần: sheet phải đóng');
+  if (await h.page.evaluate(() => location.hash) !== '#/trang-chu') bad('đổi tab rồi bấm Back: không về đúng màn');
+  await leak(h, 'sau khi đóng sheet');
   await h.ctx.close();
 }
 
@@ -603,9 +659,63 @@ async function t11(env) {
   }
 }
 
+// 12. Sheet nằm trong vùng nhìn thấy; nút Đóng đứng yên khi cuộn; trang phía sau không trôi.
+const topState = (h, d) => inSheet(h, d, (root) => {
+  const T = window.__t, r = root.getBoundingClientRect(), c = root.querySelector('button[aria-label="Đóng"]');
+  let close = 'không có nút "Đóng"';
+  if (c && T.vis(c)) { const b = c.getBoundingClientRect(), hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+    close = b.top >= Math.max(0, r.top) - 0.5 && b.bottom <= Math.min(innerHeight, r.bottom) + 0.5 && hit && (hit === c || c.contains(hit)) ? null : `nút "Đóng" bị khuất hoặc bị che (đỉnh ${Math.round(b.top)}, đỉnh sheet ${Math.round(r.top)})`; }
+  return { top: r.top, bottom: r.bottom, h: r.height, vh: innerHeight, close };
+});
+// Đơn vị vh/lvh trên sheet và tổ tiên tới lớp phủ: Safari có thanh công cụ thì chúng lớn hơn vùng nhìn thấy, Chromium không phân biệt được
+// (cách đo như bất biến planner/front/layout/inv-013).
+const vhDecls = (d) => d.evaluate((sheet) => {
+  const PROPS = ['height', 'min-height', 'max-height', 'top', 'bottom', 'inset', 'block-size', 'min-block-size', 'max-block-size', 'inset-block', 'inset-block-start', 'inset-block-end'];
+  const VH = /(^|[^a-z-])l?vh\b/i, out = [];
+  const chain = []; for (let n = sheet; n && n !== document.documentElement; n = n.parentElement) { chain.push(n); if (getComputedStyle(n).position === 'fixed') break; }
+  const walk = (rules, cb) => { for (const r of rules) { if (r.selectorText !== undefined) cb(r); else if (r.cssRules) { if (r.media && !matchMedia(r.media.mediaText).matches) continue; if (!r.media && r.conditionText !== undefined && !CSS.supports(r.conditionText)) continue; walk(r.cssRules, cb); } } };
+  for (const n of chain) {
+    const scan = (decl) => { for (const p of PROPS) { const raw = decl.getPropertyValue(p); const v = raw.replace(/var\(\s*(--[\w-]+)[^)]*\)/g, (_, k) => getComputedStyle(n).getPropertyValue(k)); if (VH.test(v)) out.push(`${p}: ${raw}`); } };
+    scan(n.style);
+    for (const sh of document.styleSheets) { let rs; try { rs = sh.cssRules; } catch (e) { continue; } walk(rs, (r) => { let ok = false; try { ok = n.matches(r.selectorText); } catch (e) {} if (ok) scan(r.style); }); }
+  }
+  return [...new Set(out)];
+});
+const scrollAll = (d) => d.evaluate((root) => { for (const e of [root, ...root.querySelectorAll('*')]) if (e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY)) e.scrollTop = e.scrollHeight; });
+async function t12(env) {
+  for (const [width, height, step] of [[390, 664, 'up'], [390, 480, 'up'], [320, 568, 'up'], [1280, 500, 'up'], [390, 480, 'mã']]) {
+    const h = await world(env, { viewport: { width, height } });
+    const d = await openBanner(h, `${width}x${height}`);
+    if (step === 'mã') await toCodeStep(h, d);
+    await h.page.waitForTimeout(600);
+    for (const at of ['lúc mở', 'sau khi cuộn hết trong sheet']) {
+      if (at !== 'lúc mở') { await scrollAll(d); await h.page.waitForTimeout(400); }
+      const m = await topState(h, d);
+      const where = `${width}x${height} ${step === 'mã' ? 'bước mã' : 'Đăng ký'}, ${at}`;
+      if (m.top < -0.5 || m.bottom > m.vh + 0.5 || m.h > m.vh * 0.92 + 1) bad(`${where}: sheet ra ngoài vùng nhìn thấy hoặc cao quá 92% (đỉnh ${Math.round(m.top)}, cao ${Math.round(m.h)}/${m.vh})`);
+      if (m.close) bad(`${where}: ${m.close}`);
+    }
+    const vh = await vhDecls(d);
+    if (vh.length) bad(`${width}x${height}: chiều cao/vị trí sheet hoặc lớp phủ dùng vh/lvh (${vh.join('; ')}), trên Safari sẽ vượt vùng nhìn thấy`);
+    await h.ctx.close();
+  }
+  // Lăn trong sheet (cả khi đã tới đầu/cuối) không làm trang phía sau trôi.
+  for (const [width, height] of [[390, 480], [1280, 900]]) {
+    const h = await world(env, { viewport: { width, height } });
+    await h.page.evaluate(() => { const x = document.createElement('div'); x.style.height = '2000px'; document.body.appendChild(x); });
+    const d = await openBanner(h, `${width}x${height}`);
+    await h.page.waitForTimeout(600);
+    const y0 = await h.page.evaluate(() => scrollY);
+    const box = await d.boundingBox();
+    await h.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    for (const dy of [600, 600, 600, 600, -3000]) { await h.page.mouse.wheel(0, dy); await h.page.waitForTimeout(250); const y = await h.page.evaluate(() => scrollY); if (Math.abs(y - y0) > 1) { bad(`${width}x${height}: lăn trong sheet làm trang phía sau trôi`); break; } }
+    await h.ctx.close();
+  }
+}
+
 (async () => {
-  const T = { 1: t1, 2: t2, 3: t3, 4: t4, 5: t5, 6: t6, 7: t7, 8: t8, 9: t9, 10: t10, 11: t11 };
-  if (!T[ONLY]) { console.log('FAIL dùng --only 1..11'); process.exit(2); }
+  const T = { 1: t1, 2: t2, 3: t3, 4: t4, 5: t5, 6: t6, 7: t7, 8: t8, 9: t9, 10: t10, 11: t11, 12: t12 };
+  if (!T[ONLY]) { console.log('FAIL dùng --only 1..12'); process.exit(2); }
   let crashed = null;
   await L.run(REPO, async (env) => { try { await T[ONLY](env); } catch (e) { crashed = String(e && e.message).split('\n')[0].slice(0, 250); } });
   if (crashed) bad('dừng giữa chừng: ' + crashed);
