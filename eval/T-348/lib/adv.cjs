@@ -22,7 +22,9 @@ const text = (h) => h.page.evaluate(() => (document.querySelector('#root') || do
 async function snap(h) {
   const s = await L.seen(h.page).catch(() => ({ modal: false }));
   const form = s.modal ? await h.page.locator('.cl-card:visible input:visible, .cl-card:visible button:visible').count() : 0;
-  return { hash: await hashOf(h), modal: s.modal, form, text: await text(h), url: h.page.url(), left: h.log.left.length };
+  // ADR-239: dlg = chữ của hộp thoại aria-modal đang hiện ở bất kỳ đâu trong trang; dùng trong phép thử "bước chết", để đóng một hộp thoại luôn tính là có đổi dù nó nằm sau app hay portal ra body.
+  const dlg = await h.page.evaluate(() => [...document.querySelectorAll('[aria-modal="true"]')].filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ')).join(' / ').slice(0, 300));
+  return { hash: await hashOf(h), modal: s.modal, form, dlg, text: await text(h), url: h.page.url(), left: h.log.left.length };
 }
 // Kiểm một trạng thái: không rời app, không modal trống. Trả lý do hoặc null.
 function broken(h, s) {
@@ -52,7 +54,7 @@ async function backUntilClosed(h, name, n = 5) {
   for (let i = 1; i <= n; i++) {
     const s = await back(h);
     const why = broken(h, s); if (why) { bad(`${name}: Back lần ${i}: ${why}`); return null; }
-    if (s.hash === prev.hash && s.text === prev.text && s.modal === prev.modal && s.form === prev.form) { bad(`${name}: Back lần ${i} là bước chết (không có gì đổi, địa chỉ "${s.hash}")`); return null; }
+    if (s.hash === prev.hash && s.text === prev.text && s.modal === prev.modal && s.dlg === prev.dlg && s.form === prev.form) { bad(`${name}: Back lần ${i} là bước chết (không có gì đổi, địa chỉ "${s.hash}")`); return null; }
     if (!s.modal) return s;
     prev = s;
   }
@@ -143,7 +145,7 @@ async function c3(env) {
         const n = await back(h); const w = broken(h, n);
         if (w) return bad(`${name}: Back lần ${i} sau khi đóng: ${w}`);
         if (n.modal) return bad(`${name}: Back lần ${i} sau khi đóng mở lại modal`);
-        if (n.hash === prev.hash && n.text === prev.text) return bad(`${name}: Back lần ${i} sau khi đóng là bước chết (địa chỉ "${n.hash}")`);
+        if (n.hash === prev.hash && n.text === prev.text && n.dlg === prev.dlg) return bad(`${name}: Back lần ${i} sau khi đóng là bước chết (địa chỉ "${n.hash}")`);
         if (n.hash === A) return;
         prev = n;
       }
@@ -170,7 +172,7 @@ async function c4(env) {
       for (let i = 1; i <= 3; i++) {
         s = await back(h); why = broken(h, s);
         if (why) return bad(`${name}: Back lần ${i}: ${why}`);
-        if (s.hash === prev.hash && s.text === prev.text && s.modal === prev.modal) return bad(`${name}: Back lần ${i} là bước chết (địa chỉ "${s.hash}")`);
+        if (s.hash === prev.hash && s.text === prev.text && s.modal === prev.modal && s.dlg === prev.dlg) return bad(`${name}: Back lần ${i} là bước chết (địa chỉ "${s.hash}")`);
         if (!s.modal && s.hash === A) return;
         prev = s;
       }
@@ -284,7 +286,7 @@ async function c8(env) {
       for (let i = 1; i <= 3; i++) {
         const s = await back(h); trail.push(s.hash + (s.modal ? '+modal' : ''));
         const w = broken(h, s); if (w) return bad(`${name}: Back lần ${i}: ${w} (đường đi ${trail.join(' → ')})`);
-        if (s.hash === prev.hash && s.text === prev.text && s.modal === prev.modal) return bad(`${name}: Back lần ${i} là bước chết, không có gì đổi (đường đi ${trail.join(' → ')})`);
+        if (s.hash === prev.hash && s.text === prev.text && s.modal === prev.modal && s.dlg === prev.dlg) return bad(`${name}: Back lần ${i} là bước chết, không có gì đổi (đường đi ${trail.join(' → ')})`);
         if (!s.modal && s.hash === A) return;
         prev = s;
       }
@@ -311,7 +313,7 @@ async function c9(env) {
       await h.page.waitForTimeout(800);
       const s = await snap(h); trail.push(s.hash + (s.modal ? '+modal' : ''));
       const w = broken(h, s); if (w) return bad(`${name}: Back lần ${i}: ${w} (đường đi ${trail.join(' → ')})`);
-      if (s.hash === prev.hash && s.text === prev.text && s.modal === prev.modal) return bad(`${name}: Back lần ${i} là bước chết, không có gì đổi (đường đi ${trail.join(' → ')})`);
+      if (s.hash === prev.hash && s.text === prev.text && s.modal === prev.modal && s.dlg === prev.dlg) return bad(`${name}: Back lần ${i} là bước chết, không có gì đổi (đường đi ${trail.join(' → ')})`);
       if (!s.modal && s.hash === A) return;
       prev = s;
     }
@@ -341,7 +343,7 @@ async function c10(env) {
         await h.page.waitForTimeout(800);
         const s = await snap(h); trail.push(s.hash + (s.modal ? '+modal' : ''));
         const w = broken(h, s); if (w) return bad(`${name}: Back lần ${i}: ${w} (đường đi ${trail.join(' → ')})`);
-        if (s.hash === prev.hash && s.text === prev.text && s.modal === prev.modal) return bad(`${name}: Back lần ${i} là bước chết (đường đi ${trail.join(' → ')})`);
+        if (s.hash === prev.hash && s.text === prev.text && s.modal === prev.modal && s.dlg === prev.dlg) return bad(`${name}: Back lần ${i} là bước chết (đường đi ${trail.join(' → ')})`);
         if (!s.modal && s.hash === A) { console.log(`INFO ${name}: ${trail.join(' → ')}`); return; }
         prev = s;
       }
@@ -430,7 +432,7 @@ async function c13(env) {
       await h.page.waitForTimeout(800);
       const s = await snap(h); trail.push(s.hash + (s.modal ? '+modal' : ''));
       const ww = broken(h, s); if (ww) return bad(`${name}: Back lần ${i}: ${ww} (đường đi ${trail.join(' → ')})`);
-      if (s.hash === prev.hash && s.text === prev.text && s.modal === prev.modal) return bad(`${name}: Back lần ${i} là bước chết (đường đi ${trail.join(' → ')})`);
+      if (s.hash === prev.hash && s.text === prev.text && s.modal === prev.modal && s.dlg === prev.dlg) return bad(`${name}: Back lần ${i} là bước chết (đường đi ${trail.join(' → ')})`);
       if (!s.modal && s.hash === A) { console.log(`INFO ${name}: ${trail.join(' → ')}`); return; }
       prev = s;
     }
