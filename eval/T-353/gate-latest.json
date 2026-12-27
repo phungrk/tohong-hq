@@ -1,6 +1,6 @@
 {
   "task": "T-353",
-  "at": "2026-12-27T19:44",
+  "at": "2026-12-27T20:15",
   "verdict": "GREEN",
   "tiers": {
     "1": "hành vi",
@@ -12,7 +12,7 @@
       "eval": "node eval/T-352/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 1",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 7373,
+      "ms": 7658,
       "out": "PASS",
       "tier": 1
     },
@@ -20,7 +20,7 @@
       "eval": "node eval/T-352/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 2",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 8527,
+      "ms": 8227,
       "out": "PASS",
       "tier": 1
     },
@@ -28,7 +28,7 @@
       "eval": "node eval/T-352/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 3",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 28009,
+      "ms": 27578,
       "out": "PASS",
       "tier": 1
     },
@@ -36,7 +36,7 @@
       "eval": "node eval/T-352/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 4",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 24274,
+      "ms": 24176,
       "out": "PASS",
       "tier": 1
     },
@@ -44,7 +44,7 @@
       "eval": "node eval/T-352/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 5",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 23669,
+      "ms": 23536,
       "out": "PASS",
       "tier": 1
     },
@@ -52,7 +52,7 @@
       "eval": "node eval/T-352/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 6",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 63739,
+      "ms": 63371,
       "out": "PASS",
       "tier": 1
     },
@@ -60,7 +60,7 @@
       "eval": "node eval/T-352/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 7",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 101143,
+      "ms": 101103,
       "out": "PASS",
       "tier": 1
     },
@@ -68,7 +68,7 @@
       "eval": "node eval/T-352/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 8",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 91744,
+      "ms": 91280,
       "out": "PASS",
       "tier": 1
     },
@@ -76,7 +76,7 @@
       "eval": "node eval/T-352/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 9",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 11427,
+      "ms": 11147,
       "out": "PASS",
       "tier": 1
     },
@@ -84,7 +84,7 @@
       "eval": "node eval/T-352/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 10",
       "kind": "cmd",
       "status": "PASS",
-      "ms": 36859,
+      "ms": 36318,
       "out": "PASS",
       "tier": 1
     },
@@ -100,7 +100,7 @@
       "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 378,
+      "ms": 295,
       "out": "PASS không có secret trong file git theo dõi",
       "tier": 2
     },
@@ -108,7 +108,7 @@
       "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 253,
+      "ms": 276,
       "out": "PASS sổ cái đọc được",
       "tier": 2
     },
@@ -116,7 +116,7 @@
       "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 30,
+      "ms": 29,
       "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
       "tier": 2
     },
@@ -124,7 +124,7 @@
       "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 63,
+      "ms": 43,
       "out": "PASS selftest 3 ca; 38 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
       "tier": 2
     },
@@ -132,7 +132,7 @@
       "eval": "eval/invariants/planner/inv-001-vite-dev-chi-qua-helper.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1852,
+      "ms": 1759,
       "out": "PASS mọi eval dựng máy chủ vite đều qua eval/_lib/vite_dev.cjs (vite build vẫn được phép)",
       "tier": 2
     },
@@ -140,15 +140,15 @@
       "eval": "eval/invariants/planner/inv-002-vite-dev-cache-rieng-don-sach.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2381,
-      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-Zd008A/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
+      "ms": 2379,
+      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-mHWmpD/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-003-helper-dung-config-vite-chon.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1232,
+      "ms": 1204,
       "out": "PASS helper bọc đúng file cấu hình vite tự chọn: (a) chỉ .cts -> vite chọn vite.config.cts; (b) .cjs + .mts -> vite chọn vite.config.cjs; (c) .js + .ts (đối chứng) -> vite chọn vite.config.js; (d) vite khác thứ tự (.cts đầu), .js + .cts -> vite chọn vite.config.cts",
       "tier": 2
     },
@@ -156,15 +156,15 @@
       "eval": "eval/invariants/planner/inv-004-vite-dev-khong-config-van-cache-rieng.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 918,
-      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-iJq3DA/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
+      "ms": 903,
+      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-EpX9pz/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-005-worker-back-khoi-dong-trong-workerd.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2652,
+      "ms": 2286,
       "out": "PASS Worker khởi động trong workerd (flags=[]), /api/admin 403, export nội bộ ký đúng",
       "tier": 2
     },
@@ -172,7 +172,7 @@
       "eval": "eval/invariants/planner/inv-006-workflow-lenh-qua-tee-phai-pipefail.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 97,
+      "ms": 106,
       "out": "PASS mọi bước có ống sau chương trình của repo đều chạy dưới pipefail",
       "tier": 2
     },
@@ -180,7 +180,7 @@
       "eval": "eval/invariants/planner/inv-007-worker-nen-duoi-1mb.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1134,
+      "ms": 1229,
       "out": "PASS (worker.js nén 765043 byte)",
       "tier": 2
     },
@@ -188,7 +188,7 @@
       "eval": "eval/invariants/planner/inv-008-file-tam-eval-khong-vao-git-front-back.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 31,
+      "ms": 29,
       "out": "PASS không có file tạm của eval (__t<số>*, __nonce-*, __vite-cfg-*) trong git: /home/user/wt/t353-front, /home/user/wt/m333-back",
       "tier": 2
     },
@@ -196,7 +196,7 @@
       "eval": "eval/invariants/planner/front/inv-001-giao-dien-khong-gui-ngay-cuoi-da-qua.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 29901,
+      "ms": 29899,
       "out": "PASS giao diện không gửi ngày cưới đã qua (lịch khoá, onboarding không lưu nháp quá hạn)",
       "tier": 2
     },
@@ -204,7 +204,7 @@
       "eval": "eval/invariants/planner/front/inv-002-so-khach-vua-luu-khong-bi-ghi-de.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 9032,
+      "ms": 8931,
       "out": "PASS\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY",
       "tier": 2
     },
@@ -212,7 +212,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-001-back-chi-nhan-token-khach-dung-dang.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 186,
+      "ms": 194,
       "out": " bật): POST /api/admin/members-list với token \"xguest_a3bb189e-8bf9-488\" -> đúng 403 {\"error\":\"forbidden\"}\n  ok  1f (DEV_AUTH_BYPASS bật): từ chối admin với \"xguest_a3bb189e-8bf9-488\" không ghi kho, không gọi mạng\n  ok  1f (DEV_AUTH_BYPASS bật): GET /api/admin/me với token \"guest_a3bb189e-8bf9-4888\" -> đúng 403 {\"error\":\"forbidden\"}\n  ok  1f (DEV_AUTH_BYPASS bật): GET /api/admin/members-summary với token \"guest_a3bb189e-8bf9-4888\" -> đúng 403 {\"error\":\"forbidden\"}\n  ok  1f (DEV_AUTH_BYPASS bật): POST /api/admin/members-list với token \"guest_a3bb189e-8bf9-4888\" -> đúng 403 {\"error\":\"forbidden\"}\n  ok  1f (DEV_AUTH_BYPASS bật): từ chối admin với \"guest_a3bb189e-8bf9-4888\" không ghi kho, không gọi mạng\n  ok  1e (DEV_AUTH_BYPASS bật): guest_fallback không bao giờ nhận được danh sách couple\nPASS",
       "tier": 2
     },
@@ -220,7 +220,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-002-front-khong-gui-token-khach-co-dinh.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 19410,
+      "ms": 19436,
       "out": "g guest_<uuid v4>, không phải guest_fallback\n  ok  1c [absent]: tải lại trang (phiên mới) -> token khác\n  ok  1d [absent]: phiên 2 cũng chỉ dùng một token\n  ok  1a [setThrows]: phiên 1 có yêu cầu API (>=1) và mọi yêu cầu mang cùng một token\n  ok  1b [setThrows]: token đúng dạng guest_<uuid v4>, không phải guest_fallback\n  ok  1c [setThrows]: tải lại trang (phiên mới) -> token khác\n  ok  1d [setThrows]: phiên 2 cũng chỉ dùng một token\n  ok  1f [http: không có randomUUID, có getRandomValues]: app vẫn chạy, token đúng dạng v4, khác sau tải lại\n  ok  1g [không có cả randomUUID lẫn getRandomValues]: không yêu cầu API nào mang token khách sai dạng hay guest_fallback (hoặc không gửi gì, hoặc chỉ mang token hợp lệ)\n  ok  1e [throws]: 5 trình duyệt khác nhau -> 5 token khác nhau, đều đúng dạng\nPASS",
       "tier": 2
     },
@@ -228,7 +228,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-003-claim-chi-nhan-guesttoken-dung-dang.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 172,
+      "ms": 194,
       "out": "k  2g: claim guestToken \"guest_x\" -> 400\n  ok  2g: claim guestToken \"guest_A3BB189E-8BF9-4888\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e-8bf9-1888\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e-8bf9-4888\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e8bf9488899\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e-8bf9-4888\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e-8bf9-4888\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e-8bf9-4888\" -> 400\n  ok  2g: claim thân {} -> 400\n  ok  2g: claim thân {\"guestToken\":null} -> 400\n  ok  2g: claim thân {\"guestToken\":123} -> 400\n  ok  2g: claim thân {\"guestToken\":\"\"} -> 400\n  ok  2h: claim sai dạng không ghi gì, dữ liệu guest_fallback còn nguyên, user Clerk mới không có couple\n  ok  2h: user Clerk thứ hai không thấy couple nào\nPASS",
       "tier": 2
     },
@@ -236,7 +236,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-004-dang-xuat-sach-moi-ly-do.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 36060,
+      "ms": 35040,
       "out": "PASS\nPASS",
       "tier": 2
     },
@@ -244,7 +244,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-005-token-khach-gop-hoac-bo-khong-quay-lai.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 131095,
+      "ms": 129958,
       "out": "PASS\nPASS",
       "tier": 2
     },
@@ -252,7 +252,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-006-modal-clerk-o-lai-to-hong-tieng-viet.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 24897,
+      "ms": 24773,
       "out": "PASS\nPASS\nPASS\nPASS",
       "tier": 2
     },
@@ -260,7 +260,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-007-tro-ve-tu-google-co-component-hoan-tat.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 3548,
+      "ms": 3529,
       "out": "PASS trở về từ Google ở #/sso-callback: có component Clerk hoàn tất (handleRedirectCallback@#/sso-callback?__clerk_status=adv)",
       "tier": 2
     },
@@ -268,7 +268,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-008-chu-chat-tren-may-xoa-khi-doi-dang-nhap.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 251828,
+      "ms": 248769,
       "out": "PASS c3\nPASS c7\nPASS c8",
       "tier": 2
     },
@@ -276,7 +276,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-009-modal-dang-nhap-luon-hien-khung-clerk.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 164571,
+      "ms": 165563,
       "out": "PASS T-345 tiêu chí 1\nPASS T-345 tiêu chí 2",
       "tier": 2
     },
@@ -284,7 +284,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-010-doi-dia-chi-khi-modal-mo-khong-roi-app.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 25673,
+      "ms": 25619,
       "out": "PASS T-348 adv ca 4",
       "tier": 2
     },
@@ -292,7 +292,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-011-dang-nhap-xong-trong-modal-khong-de-buoc-chet.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 18348,
+      "ms": 18389,
       "out": "PASS T-348 adv ca 9",
       "tier": 2
     },
@@ -300,7 +300,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-012-email-mat-khau-trong-modal-khong-ghi-ra-ngoai.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 22301,
+      "ms": 21816,
       "out": "PASS bất biến T-350 số 1",
       "tier": 2
     },
@@ -308,7 +308,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-013-icon-dang-nhap-loi-khong-lo-chu-thay-the.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 7917,
+      "ms": 7853,
       "out": "PASS bất biến T-350 số 2",
       "tier": 2
     },
@@ -316,7 +316,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-014-dinh-modal-dang-nhap-va-nut-dong-trong-vung-nhin-thay.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 25089,
+      "ms": 24769,
       "out": "PASS bất biến T-350 số 3",
       "tier": 2
     },
@@ -324,7 +324,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-015-gop-khach-loi-khong-noi-da-luu.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 62232,
+      "ms": 62037,
       "out": "PASS",
       "tier": 2
     },
@@ -332,7 +332,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-016-xac-nhan-dang-nhap-chi-o-tab-da-dang-nhap.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 59973,
+      "ms": 59656,
       "out": "PASS",
       "tier": 2
     }
