@@ -1,5 +1,10 @@
 # Spec T-352: Màn "xong" sau đăng ký / đăng nhập trong sheet
 
+Bản v2 (spec rework 1, `handoffs/T-352-D1.md`, `reviews/T-352-spec-critic.md`). Đã sửa, và vì sao:
+- D1: tiêu đề định nghĩa theo lượt. v1 để lọt cách cài theo tuổi tài khoản và theo tab. Thêm eval `--only 10`, bỏ gợi ý "ngày lập tài khoản".
+- m1 đến m4: rõ ca mất mạng khi gộp, đóng bằng Back sau modal bắt buộc, tab khác đang mở, Forward sau khi đóng.
+- m5: bỏ ràng buộc thứ tự hộp thoại trong trang (ADR-239).
+
 ## Ý định
 Capu (27/12): "Mở việc màn xong". Đăng ký hoặc đăng nhập trong sheet xong thì thấy một màn xác nhận (bước 3 của thiết kế), bấm "Tiếp tục lên kế hoạch" để đi tiếp.
 Nguồn: `products/T-350-handoff-capu.md` mục 4, `eval/T-350/thiet-ke/Tohong App v1.dc.html` ("Bước 3: xong"), Câu hỏi mở của `products/T-350-sheet-dang-ky.md`.
@@ -24,7 +29,7 @@ Gọi **màn xong** là màn mô tả ở dưới.
 - Sau mỗi lượt đăng nhập trong sheet, khi việc gộp dữ liệu khách đã **thành công**, hoặc máy không có token khách nào để gộp.
   - "Thành công" là máy chủ trả lời 2xx, kể cả khi không có gì để gộp.
 - Máy chủ chưa trả lời: chưa hiện màn xong, không hiện tiêu đề của nó. Màn hình lúc chờ giữ như hiện nay.
-- Gộp **lỗi** (máy chủ trả lỗi hoặc mất mạng): không có màn xong, app vào như hiện nay. Các lần tải lại sau cũng không hiện, kể cả khi lần gộp sau thành công.
+- Gộp **lỗi** (máy chủ trả mã không phải 2xx, hoặc mất mạng nên yêu cầu không tới được máy chủ; người dùng không tải lại): không có màn xong, app vào như hiện nay. Các lần tải lại sau cũng không hiện, kể cả khi lần gộp sau thành công.
   - Lý do: không được nói "Đã lưu" khi chưa lưu.
 - Trình duyệt chặn lưu trữ: không có màn xong, ở mọi lối.
 - Người dùng tự tải lại trang khi còn đang chờ gộp (màn xong chưa hiện lần nào): gộp xong thì vẫn hiện.
@@ -32,19 +37,24 @@ Gọi **màn xong** là màn mô tả ở dưới.
 ### Khi nào không hiện
 - Mở app khi đã đăng nhập sẵn: tải lại, tab mới, lần ghé sau.
 - Đăng nhập đến từ nơi khác (tab khác, hoặc phiên xuất hiện sau khi bỏ dở Google rồi quay về app).
+  - Tab khác đang mở sẵn lúc đăng nhập: tab đó không hiện màn xong, dù chưa tải lại, tải lại lúc tab kia đang chờ gộp, hay đang hiện màn xong. Tab đăng nhập vẫn hiện.
 - Đăng nhập không thành: sai mật khẩu, sai mã, huỷ ở Google/Facebook.
 - Màn xong đã hiện từ 2 giây trở lên mà người dùng tải lại: không hiện lại. (Tải lại trong 2 giây đầu: hiện lại hay không đều đạt.)
 - Đã đóng: không hiện lại cho tới lượt đăng nhập mới.
 
 ### Tiêu đề nào
-Theo việc **đã xảy ra**, không theo tab đang chọn:
+Theo việc **đã xảy ra trong lượt đăng nhập này**:
 
 | Lượt này | Tiêu đề | Mô tả |
 | --- | --- | --- |
-| Tạo tài khoản mới | "Đã lưu kế hoạch của hai bạn" | "Từ giờ ngân sách, khách mời và vendor đã lưu sẽ theo bạn trên mọi thiết bị." |
-| Vào tài khoản đã có | "Mừng bạn trở lại" | "Kế hoạch cưới của hai bạn đã sẵn sàng." |
+| Tạo ra tài khoản (trước lượt này tài khoản chưa tồn tại) | "Đã lưu kế hoạch của hai bạn" | "Từ giờ ngân sách, khách mời và vendor đã lưu sẽ theo bạn trên mọi thiết bị." |
+| Vào tài khoản đã tồn tại trước lượt này | "Mừng bạn trở lại" | "Kế hoạch cưới của hai bạn đã sẵn sàng." |
 
-Ví dụ: bấm Google ở tab Đăng nhập bằng email chưa từng có tài khoản thì thấy "Đã lưu kế hoạch của hai bạn".
+- **Không theo tuổi tài khoản.** Tài khoản lập vài giây trước ở nơi khác, giờ đăng nhập trong sheet: "Mừng bạn trở lại".
+- **Không theo tab hay lối mở sheet.**
+  - Bấm Google/Facebook ở tab Đăng nhập bằng email chưa có tài khoản: "Đã lưu kế hoạch của hai bạn".
+  - Bấm Google/Facebook ở tab Đăng ký bằng tài khoản đã có: "Mừng bạn trở lại".
+- Quên mật khẩu rồi đặt lại là vào tài khoản đã có.
 
 ### Ở đâu, trông thế nào
 - Email (mọi kiểu): trên đúng màn và địa chỉ đã mở sheet. Google/Facebook: trên Trang chủ, như nơi app đang đưa về hiện nay.
@@ -66,6 +76,9 @@ Ví dụ: bấm Google ở tab Đăng nhập bằng email chưa từng có tài 
   - Kể cả sau modal bắt buộc: lúc này đã đăng nhập nên đóng được.
 - Đóng xong: ở nguyên màn và địa chỉ đang ở, không tải lại trang, focus ở thân trang.
 - Không còn bước lịch sử chết: Back tiếp theo về màn trước đó.
+- Bấm Forward sau khi đóng (đóng bằng cách nào cũng vậy): không đổi gì người dùng thấy.
+  - Không mở lại màn xong hay hộp thoại nào; màn và địa chỉ giữ nguyên; không tải lại, không rời app.
+  - Sau đó một lần Back vẫn về màn trước.
 - Tài khoản chưa có hồ sơ cưới: đóng xong thấy onboarding.
 
 ### Dữ liệu
@@ -78,9 +91,10 @@ Ví dụ: bấm Google ở tab Đăng nhập bằng email chưa từng có tài 
 - Không đổi cấu hình Clerk, không đổi backend, không thêm thư viện. Không đổi `/api/claim` và đăng xuất.
 - Phải giữ `eval/invariants/planner/front/auth/inv-006..014`.
   - inv-009..011 nhận tab bằng tiêu đề (ADR-236), trong đó có "Mừng bạn trở lại". Phép đo đó chỉ tính khi còn cặp tab; màn xong không có cặp tab nên không xung đột (đã chạy trên bản dựng thử).
-  - **inv-011 (Chief xem, spec không đổi phép đo)**: bất biến này so 400 ký tự đầu chữ của `#root` để biết Back có đổi gì. Đặt màn xong sau app trong trang thì Back đóng màn xong bị tính nhầm là "bước chết" (đo trên bản dựng thử). Đặt trước thì inv-011 xanh. Không xung đột về hành vi.
+  - inv-011: hộp thoại màn xong đặt ở đâu trong trang cũng được. Spec không quy định; phép đo đã nhận chữ hộp thoại (ADR-239).
   - inv-012: thứ gì app ghi ra để nhớ "phải hiện màn xong" không được chứa email hay mật khẩu.
-- Thay câu "Nhập đúng thì đăng nhập, sheet đóng như hiện nay. Không có màn xong" của spec T-350.
+- T-352 thay câu ở dòng 92 của spec `products/T-350-sheet-dang-ky.md`: "Nhập đúng thì đăng nhập, sheet đóng như hiện nay. Không có màn xong".
+  - Eval `--only 11` của T-350 không sửa (ADR-237) và vẫn xanh: nó đo sheet "còn mở" bằng cặp tab, màn xong không có tab.
 - Bậc lưới lọc: C, vì chạm auth.
 
 ## Tiêu chí chấp nhận và eval
@@ -97,19 +111,19 @@ Ví dụ: bấm Google ở tab Đăng nhập bằng email chưa từng có tài 
 | 7 | Chỉ hiện sau khi gộp thành công; gộp lỗi thì không bao giờ hiện; dữ liệu khách còn | `--only 7` |
 | 8 | Chỉ hiện một lần và chỉ do lượt đăng nhập trong sheet; tải lại lúc đang chờ vẫn hiện; chặn lưu trữ thì không | `--only 8` |
 | 9 | Tài khoản chưa có hồ sơ: màn xong nằm trên onboarding, đóng thì tới onboarding | `--only 9` |
-| 10 | Google/Facebook thật (cả ca chuyển đăng nhập sang đăng ký), quên mật khẩu, mã email, iPhone, đường chỉ, huỷ/sai thông tin | `eval/T-352/checklist.md` (người thử: máy chủ giả không có các ca này) |
+| 10 | Tiêu đề theo việc xảy ra trong lượt: tài khoản đã có mới lập vẫn "Mừng bạn trở lại"; Google/Facebook chuyển loại lượt thì theo việc xảy ra, không theo tab | `--only 10` |
+| 11 | Google/Facebook thật (cả ca chuyển đăng nhập sang đăng ký), quên mật khẩu, mã email, iPhone, đường chỉ, huỷ/sai thông tin | `eval/T-352/checklist.md` (người thử: máy chủ giả không có các ca này) |
 
 Ghi cho Engineering (bẫy đã gặp trên bản dựng thử):
-- inv-011 đọc chữ đầu `#root`: hộp thoại màn xong phải đứng trước app trong trang (xem Ràng buộc).
+- Tiêu đề không được suy ra từ tuổi tài khoản (ngày lập, lần đăng nhập cuối) hay từ tab. Eval 10 làm đỏ cả hai.
 - Sau đăng nhập, Clerk tải lại trang; cây đã đăng nhập có thể dựng một thoáng **trước** lần tải lại. Đừng "tiêu" dấu nhớ ngay lúc dựng.
 - Người dùng tải lại giữa lúc gộp làm yêu cầu cũ bị huỷ và chạy nhánh lỗi. Đừng coi đó là gộp lỗi.
 - Google quay về đi đường điều hướng khác với email.
-- `user_old` và `user_new` trong eval khác nhau ở ngày lập tài khoản (cũ 400 ngày, mới vừa lập).
-- Eval `--only 11` của T-350 đòi "sheet đóng" sau đăng nhập; spec này thay điều đó.
 
 ## Bất biến đề xuất (tầng 2)
-- Đăng nhập xong mà gộp dữ liệu khách lỗi thì app không hiện chữ nào khẳng định kế hoạch đã được lưu (phần "gộp lỗi" của `--only 7`).
-- Màn xác nhận sau đăng nhập chỉ xuất hiện do lượt đăng nhập của chính tab đó, không xuất hiện khi mở app đã đăng nhập sẵn (`--only 8`).
+Spec-critic đã viết nháp và đo (`eval/T-352/bat-bien-cho-merge/`), spec này khớp cả hai:
+- inv-015: gộp dữ liệu khách không thành thì app không hiện chữ nào nói kế hoạch đã lưu hay đã sẵn sàng.
+- inv-016: lời xác nhận sau đăng nhập chỉ hiện ở tab đã đăng nhập trong sheet.
 
 ## Không làm
 - Sửa lỗi mất dữ liệu khách khi trình duyệt chặn lưu trữ.

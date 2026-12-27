@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // T-352 · eval tầng 1 (hành vi). Spec: products/T-352-man-xong.md. Thế giới đo: eval/T-345/lib.cjs
 // (vite dev, clerk-js THẬT 5.128.3, máy chủ Clerk giả). Không sửa lib đó.
-// Chạy: node eval/T-352/check.cjs --repo <tohong-front> --only 1..9 (không chạy song song). Thoát 0 đạt, 1 đỏ, 2 không chạy được.
+// Chạy: node eval/T-352/check.cjs --repo <tohong-front> --only 1..10 (không chạy song song). Thoát 0 đạt, 1 đỏ, 2 không chạy được.
 // SHOTS=<thư mục> thì chụp ảnh màn hình để người xem.
 const path = require('path');
 const L = require('../T-345/lib.cjs');
@@ -23,13 +23,33 @@ const HOME = '#/trang-chu', PAGE = '#/ngan-sach';
 
 // ---------- thế giới ----------
 async function world(env, o = {}) {
-  const { claim = {}, noCouple = false, ...rest } = o;
+  const { claim = {}, noCouple = false, oldAge = 400 * 86400000, transfer = false, ...rest } = o;
   const h = await L.open(env, rest);
-  // Tài khoản cũ (user_old) phải trông cũ: lập từ 400 ngày trước; tài khoản mới (user_new) vừa lập.
-  const age = () => { for (const s of h.clerk.st.sessions) if (s.user.id === 'user_old') s.user.created_at = Date.now() - 400 * 86400000; };
+  // Tài khoản đã có (user_old) lập từ oldAge ms trước (mặc định 400 ngày; ca đo tiêu đề đặt vài giây, 90 giây). Tài khoản mới (user_new) vừa lập.
+  const age = () => { for (const s of h.clerk.st.sessions) if (s.user.id === 'user_old') s.user.created_at = Date.now() - oldAge; };
   const handle = h.clerk.handle;
-  h.clerk.handle = (...x) => { const r = handle(...x); age(); return r; };
-  // /api/claim điều khiển được: claim.delay (ms), claim.fail (500).
+  h.transferred = [];
+  h.clerk.handle = (method, p, form) => {
+    // transfer: Clerk thật chuyển lượt Google/Facebook "đăng nhập" (chưa có tài khoản) thành đăng ký, và ngược lại, bằng POST transfer=true.
+    if (transfer && method === 'POST' && form.get('transfer') && /^\/v1\/client\/sign_(ins|ups)$/.test(p)) {
+      let r;
+      if (p.endsWith('sign_ups')) { handle('POST', p, new URLSearchParams({ email_address: 'user_new@example.com' })); r = handle('POST', p + '/sua_1/attempt_verification', new URLSearchParams()); h.transferred.push('up'); }
+      else { r = handle('POST', p, new URLSearchParams({ identifier: 'user_old@example.com', password: 'x' })); h.transferred.push('in'); }
+      age(); return r;
+    }
+    const r = handle(method, p, form); age(); return r;
+  };
+  if (transfer) {
+    // Google/Facebook giả trả về "không khớp loại lượt": sign_in → chưa có tài khoản; sign_up → email đã có tài khoản.
+    h.clerk.googleDone = () => {
+      const st = h.clerk.st, last = st.oauth[st.oauth.length - 1];
+      const ver = (code) => ({ object: 'verification', status: 'transferable', strategy: last.strategy, attempts: 0, expire_at: Date.now() + 600000, error: { code, message: code, long_message: code }, external_verification_redirect_url: null, nonce: null, message: null });
+      if (last.kind === 'sign_in') st.signIn = { ...st.signIn, status: 'needs_identifier', first_factor_verification: ver('external_account_not_found') };
+      else st.signUp = { ...st.signUp, verifications: { ...st.signUp.verifications, external_account: ver('external_account_exists') } };
+      return last.redirect_url;
+    };
+  }
+  // /api/claim điều khiển được: claim.delay (ms), claim.fail (true = 500, 'abort' = mất mạng).
   h.claim = { delay: 0, fail: false, tokens: [], answered: 0, ...claim };
   const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
   await h.ctx.route((u) => u.pathname === '/api/claim' && u.origin !== env.base, async (r) => {
@@ -37,6 +57,7 @@ async function world(env, o = {}) {
     h.claim.tokens.push(JSON.parse(r.request().postData() || '{}').guestToken);
     if (h.claim.delay) await new Promise((res) => setTimeout(res, h.claim.delay));
     h.claim.answered++;
+    if (h.claim.fail === 'abort') return r.abort('internetdisconnected').catch(() => {});
     return r.fulfill({ status: h.claim.fail ? 500 : 200, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify(h.claim.fail ? { error: 'eval' } : { claimed: 1 }) }).catch(() => {});
   });
   if (noCouple) {
@@ -136,9 +157,9 @@ async function t3(env) {
     await h.ctx.close();
   }
 }
-// 4. Modal bắt buộc (máy không tạo được mã khách): đăng nhập xong vẫn có màn xong, đóng được mọi cách.
+// 4. Modal bắt buộc (máy không tạo được mã khách): đăng nhập xong vẫn có màn xong, đóng được cả năm cách.
 async function t4(env) {
-  for (const way of ['nút', 'Đóng', 'Esc', 'nền']) {
+  for (const way of ['nút', 'Đóng', 'Esc', 'nền', 'Back']) {
     const where = `modal bắt buộc, đóng bằng ${way}`;
     const h = await world(env, { noUuid: true });
     await openSheet(h, 'in', 'none'); await signInPassword(h);
@@ -147,7 +168,8 @@ async function t4(env) {
     if (way === 'nút') await cta(h).click();
     else if (way === 'Đóng') await dialog(h).getByRole('button', { name: 'Đóng', exact: true }).click({ timeout: 4000 }).catch(() => bad(`${where}: không có nút "Đóng"`));
     else if (way === 'Esc') await h.page.keyboard.press('Escape');
-    else await h.page.mouse.click(10, 10);
+    else if (way === 'nền') await h.page.mouse.click(10, 10);
+    else await h.page.goBack({ timeout: 4000 }).catch(() => {});
     await wait(h, 700);
     if (await dialog(h).count() || await isDone(h)) bad(`${where}: màn xong không đóng`);
     await h.ctx.close();
@@ -236,6 +258,13 @@ async function t6(env) {
     if (await hash(h) !== PAGE) bad(`${where}: phải ở lại ${PAGE}, đo ${await hash(h)}`);
     if (await h.page.evaluate(() => window.__mark) !== 1) bad(`${where}: đóng màn xong làm trang tải lại`);
     if (await h.page.evaluate(() => document.activeElement !== document.body)) bad(`${where}: đóng xong focus phải ở thân trang`);
+    // Forward sau khi đóng: không đổi gì người dùng thấy.
+    const screen = () => h.page.evaluate(() => (document.querySelector('#root') || document.body).innerText.replace(/\s+/g, ' ').trim());
+    const before = await screen();
+    await h.page.goForward({ timeout: 4000 }).catch(() => {}); await wait(h, 1500);
+    if (await dialog(h).count() || await isDone(h)) bad(`${where}: Forward mở lại hộp thoại`);
+    if (await hash(h) !== PAGE || await screen() !== before) bad(`${where}: Forward sau khi đóng làm đổi màn (đo ${await hash(h)})`);
+    if (await h.page.evaluate(() => window.__mark) !== 1) bad(`${where}: Forward sau khi đóng làm trang tải lại hay rời app`);
     await h.page.goBack(); await wait(h, 900);
     if (await hash(h) !== HOME) bad(`${where}: còn bước chết, Back một lần phải về ${HOME}, đo ${await hash(h)}`);
     if (await dialog(h).count()) bad(`${where}: Back sau đó mở lại hộp thoại`);
@@ -262,9 +291,9 @@ async function t7(env) {
     if (await h.page.evaluate(() => localStorage.getItem('th_vendors_c_eval345')) !== before) bad(`${where}: dữ liệu vendor lưu lúc làm khách bị đổi hay mất`);
     await h.ctx.close();
   }
-  for (const mode of ['up', 'in']) {
-    const where = `gộp lỗi, ${mode}`;
-    const h = await world(env, { claim: { fail: true } });
+  for (const [fail, mode] of [[true, 'up'], [true, 'in'], ['abort', 'up'], ['abort', 'in']]) {
+    const where = `gộp lỗi (${fail === 'abort' ? 'mất mạng' : '500'}), ${mode}`;
+    const h = await world(env, { claim: { fail } });
     await openSheet(h, mode); if (mode === 'up') await signUpEmail(h); else await signInPassword(h);
     if (await waitDone(h, 8000)) bad(`${where}: vẫn hiện màn xong dù gộp dữ liệu lỗi`);
     if (!h.claim.answered) bad(`${where}: không đo được, app không gọi /api/claim`);
@@ -300,6 +329,22 @@ async function t8(env) {
   if (await waitDone(h, 6000)) bad('đóng rồi tải lại: màn xong hiện lại');
   const p2 = await h.ctx.newPage(); await p2.goto(h.base + '/' + HOME); await p2.waitForTimeout(5000);
   if (await p2.getByRole('button', { name: CTA, exact: true }).count()) bad('mở tab mới khi đã đăng nhập: hiện màn xong');
+  await h.ctx.close();
+  // b2. Tab khác đang mở sẵn trong lúc tab này đăng nhập: chỉ tab đăng nhập thấy màn xong.
+  h = await world(env, { claim: { delay: 6000 } });
+  const other = await h.ctx.newPage(); await other.goto(h.base + '/' + HOME);
+  await other.waitForFunction(() => window.Clerk && window.Clerk.loaded, null, { timeout: 30000 }); await other.waitForTimeout(800);
+  await h.page.bringToFront(); await openSheet(h, 'in'); await signInPassword(h);
+  for (let i = 0; i < 60 && !h.claim.tokens.length; i++) await wait(h, 200);
+  const otherSees = async (ms) => { const end = Date.now() + ms; while (Date.now() < end) { if (await other.getByRole('button', { name: CTA, exact: true }).count()) return true; await other.waitForTimeout(200); } return false; };
+  if (await otherSees(1000)) bad('tab khác đang mở (chưa tải lại): hiện màn xong');
+  h.claim.delay = 0; await other.reload(); // tải lại khi tab đăng nhập còn đang chờ gộp
+  if (await otherSees(5000)) bad('tab khác đang mở, tải lại trong lúc tab kia đăng nhập: hiện màn xong');
+  if (!await other.evaluate(() => !!(window.Clerk && window.Clerk.user))) bad('không đo được ca tab khác: tab đó chưa đăng nhập');
+  await h.page.bringToFront();
+  if (!await waitDone(h, 10000)) bad('có tab khác đang mở: tab đăng nhập không hiện màn xong');
+  await other.reload();
+  if (await otherSees(3000)) bad('tab khác tải lại khi tab này đang hiện màn xong: cũng hiện màn xong');
   await h.ctx.close();
   // c. Bỏ dở Google, về app, rồi phiên đăng nhập xuất hiện không qua sheet này.
   h = await world(env);
@@ -344,9 +389,30 @@ async function t9(env) {
   await h.ctx.close();
 }
 
-const TESTS = { 1: t1, 2: t2, 3: t3, 4: t4, 5: t5, 6: t6, 7: t7, 8: t8, 9: t9 };
+// 10. Tiêu đề theo việc đã xảy ra trong lượt: không theo tuổi tài khoản, không theo tab đang chọn.
+async function t10(env) {
+  // a. Tài khoản đã có nhưng mới lập (vài giây, 90 giây) đăng nhập bằng mật khẩu: "Mừng bạn trở lại".
+  for (const [age, label] of [[3000, 'vài giây'], [90000, '90 giây']]) {
+    const where = `tài khoản đã có, lập cách đây ${label}, đăng nhập mật khẩu`;
+    const h = await loggedIn(env, where, { oldAge: age });
+    await checkText(h, 'in', where);
+    await h.ctx.close();
+  }
+  // b. Google/Facebook: tab một đằng, việc xảy ra một nẻo.
+  for (const [tab, name, mode] of [['in', 'Google', 'up'], ['up', 'Google', 'in'], ['in', 'Facebook', 'up'], ['up', 'Facebook', 'in']]) {
+    const where = `${name} từ tab ${tab === 'up' ? 'Đăng ký' : 'Đăng nhập'}, ${mode === 'up' ? 'chưa có tài khoản' : 'đã có tài khoản (mới lập 90 giây)'}`;
+    const h = await world(env, { transfer: true, oldAge: 90000 });
+    await goPage(h); await openSheet(h, tab); await social(h, name);
+    await mustDone(h, where, 20000);
+    if (h.transferred.join() !== mode) bad(`${where}: không đo được, lượt không được chuyển đúng loại (đo "${h.transferred.join()}")`);
+    await checkText(h, mode, where);
+    await h.ctx.close();
+  }
+}
+
+const TESTS = { 10: t10, 1: t1, 2: t2, 3: t3, 4: t4, 5: t5, 6: t6, 7: t7, 8: t8, 9: t9 };
 (async () => {
-  if (!TESTS[ONLY]) { console.log('FAIL dùng: --only 1..9'); process.exit(2); }
+  if (!TESTS[ONLY]) { console.log('FAIL dùng: --only 1..10'); process.exit(2); }
   try { await L.run(REPO, TESTS[ONLY]); } catch (e) { bad(String(e.message || e).split('\n')[0]); }
   if (fails.length) { console.log('FAIL ' + fails.slice(0, 8).join(' | ')); process.exit(1); }
   console.log('PASS'); process.exit(0);

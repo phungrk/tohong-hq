@@ -1,6 +1,9 @@
 # T-352 · Checklist Capu thử tay (trang thật hoặc bản xem trước của PR)
 
 Vì sao không tự động: eval dùng máy chủ Clerk giả, không có Google/Facebook thật, không có email thật, không có iPhone.
+**Cảnh báo:** U1, U3, U9 (và U5) tạo tài khoản thật và gộp dữ liệu khách thật vào DB (Clerk bản dev `social-sculpin-9`).
+Chỉ dùng tài khoản thử của Capu, và làm trên bản xem trước của PR.
+
 Mỗi dòng trả lời có/không. "Có" hết là đạt.
 
 | # | Làm | Thấy |
