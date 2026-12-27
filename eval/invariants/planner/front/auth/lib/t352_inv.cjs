@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Nguồn: T-352 (products/T-352-man-xong.md v1, "Bất biến đề xuất"; NHÁP của spec-critic 2026-12-27: spec v1 bị trả (handoffs/T-352-D1.md), chỉ rút chính thức khi spec v2 qua cổng; review reviews/T-352-spec-critic.md).
-// Thư viện cho hai bất biến planner/front/auth đang chờ merge (ADR-028), số đề xuất inv-015, inv-016.
+// Nguồn: T-352 (products/T-352-man-xong.md v2, "Bất biến đề xuất"; qua Spec Gate 2026-12-28 vòng 2, spec-critic; review reviews/T-352-spec-critic.md).
+// Thư viện cho hai bất biến planner/front/auth inv-015, inv-016 (xanh trên main e91f36b, vào bể ngay khi spec qua cổng).
 // Tự chứa phép đo, chỉ dùng thế giới đo đóng băng eval/T-345/lib.cjs (vite dev, clerk-js THẬT 5.128.3, máy chủ Clerk giả; ADR-235).
 // Không đọc eval/T-352/check.cjs. Không khoá cách cài: nhận "lời xác nhận" theo chữ người dùng đọc thấy trên toàn trang
 // (cụm nói kế hoạch đã được lưu / đã sẵn sàng, nút "Tiếp tục lên kế hoạch"), không theo tên component, khoá lưu trữ hay thứ tự DOM.

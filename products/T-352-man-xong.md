@@ -121,7 +121,7 @@ Ghi cho Engineering (bẫy đã gặp trên bản dựng thử):
 - Google quay về đi đường điều hướng khác với email.
 
 ## Bất biến đề xuất (tầng 2)
-Spec-critic đã viết nháp và đo (`eval/T-352/bat-bien-cho-merge/`), spec này khớp cả hai:
+Spec-critic đã viết nháp và đo (`eval/invariants/planner/front/auth/`), spec này khớp cả hai:
 - inv-015: gộp dữ liệu khách không thành thì app không hiện chữ nào nói kế hoạch đã lưu hay đã sẵn sàng.
 - inv-016: lời xác nhận sau đăng nhập chỉ hiện ở tab đã đăng nhập trong sheet.
 

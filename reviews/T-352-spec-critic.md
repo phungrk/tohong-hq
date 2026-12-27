@@ -59,3 +59,70 @@ Spec chưa qua, nên **chưa rút chính thức**. Tôi để sẵn hai bản nh
   - Main e91f36b: cả hai PASS.
   - Bản sao main cài sai (cờ ghi lúc mở sheet vào localStorage, đã đăng nhập thì hiện "Đã lưu kế hoạch…"): inv-015 đỏ 4/4 ca, inv-016 đỏ 4/4 ca.
 - Hai bất biến này xanh cả trên main. Khi spec v2 qua cổng, Chief có thể đưa thẳng vào bể, không cần chờ merge.
+
+---
+
+# T-352 · Spec Gate vòng 2 (spec-critic) · 2026-12-28
+
+**Kết luận: QUA.** Rút inv-015, inv-016 vào `eval/invariants/planner/front/auth/` ngay, vì cả hai xanh trên main.
+Đã đọc: spec v2 `products/T-352-man-xong.md`, `eval/T-352/check.cjs` (eval 1..10), `eval/T-352/checklist.md`, ADR-239, `eval/T-348/lib/adv.cjs` (trường `dlg`), lib thế giới đo `eval/T-345/lib.cjs`.
+Ghi thật: tôi đọc `handoffs/T-352-v2.md` ngay sau spec, trước khi viết nhận xét. Vì vậy tôi không tin các con số trong đó mà tự dựng lại một bản sai (mục D1).
+
+## D1: đã đóng, tôi tự dựng lại để kiểm
+- Spec v2 định nghĩa tiêu đề theo lượt. Spec nói rõ "không theo tuổi tài khoản", "không theo tab", và có ví dụ cho từng ca. Gợi ý "ngày lập tài khoản" đã bỏ, thay bằng câu cấm.
+- Eval 10a: tài khoản đã có, lập cách đây 3 giây hoặc 90 giây, đăng nhập bằng mật khẩu. Thế giới đo chỉ đổi `created_at` của `user_old`, còn `last_sign_in_at` giữ là "bây giờ". Vì vậy cả hai heuristic đều đỏ: "theo ngày lập" và "theo khoảng cách giữa lần đăng nhập cuối và ngày lập".
+- Eval 10b: Google và Facebook đổi loại lượt (`transfer`) trên clerk-js thật. Eval tự kiểm lượt có thật sự bị đổi loại không (`h.transferred`), nên không thể xanh rỗng.
+- Bản sai **tôi tự dựng** (khác bản của product): dựa trên bản dựng thử đúng `proto2`, đổi tiêu đề thành `lastSignInAt − createdAt < 120 giây ⇒ "Đã lưu…"`. Thư mục scratchpad `v-crit`, bỏ đi sau khi đo.
+  - Eval 1, 2, 3: PASS. Đây đúng là lỗ hổng của v1.
+  - Eval 10: FAIL. Đỏ cả hai ca 10a, và đỏ ca 10b "tab Đăng ký, tài khoản đã có".
+- Bản sai theo tab của product (`v-tab`): eval 10 FAIL (ca "tab Đăng nhập, chưa có tài khoản"). Bản đúng `proto2`: eval 10 PASS.
+
+## Minor m1..m5
+- m1: đã đóng. Eval 7 có thêm ca mất mạng `abort` cho cả đăng ký lẫn đăng nhập, kèm tải lại sau đó. Spec tách rõ "mất mạng, người dùng không tải lại" khỏi "tải lại lúc chờ" (eval 8a2).
+- m2: đã đóng. Eval 4 có thêm cách đóng thứ năm là Back.
+- m3: đã đóng. Eval 8b2 đo tab khác đang mở trong ba thời điểm: chưa tải lại, tải lại lúc đang chờ gộp, tải lại lúc tab kia đang hiện màn xong. Eval tự kiểm tab đó đã đăng nhập thật.
+- m4: đã đóng. Spec quy định Forward không đổi gì và một lần Back sau đó vẫn về màn trước. Eval 6 đo cả năm cách đóng.
+  - Ba cách cài: không còn bước Forward; còn bước nhưng app bỏ qua; Forward mở lại màn xong.
+  - Cách thứ ba bị cấm và đỏ. Hai cách đầu chỉ xanh khi Back sau đó về `#/trang-chu`, nên không cách nào để lại bước chết.
+- m5: đã đóng. Có ADR-239: `snap` có thêm trường `dlg`, và mọi phép so "bước chết" đều có `dlg` (`adv.cjs` dòng 57, 148, 175, 289, 316, 346, 435). Spec đã bỏ ràng buộc vị trí trong trang.
+  - Tôi chỉ đọc mã, chưa tự đo cách đặt portal. Product đo inv-011 và adv 13 xanh trên `v-portal` (scratchpad `extra352.txt`).
+
+## Cách hiểu thứ hai trong các câu mới của v2
+| Câu | Ba cách cài | Người dùng thấy khác? |
+| --- | --- | --- |
+| "Tiêu đề theo việc đã xảy ra trong lượt" | (a) dựa trên tài nguyên đăng ký/đăng nhập vừa hoàn tất; (b) theo tuổi tài khoản / lần đăng nhập cuối; (c) theo tab | Có, ở (b) và (c). Spec cấm cả hai và eval 10 đỏ cả hai. **Không hỏng** |
+| "Gộp lỗi (… mất mạng)" và "tải lại khi còn chờ" | catch thì xoá dấu ngay; xoá dấu sau một nhịp; ghi "đã lỗi" bền | Spec tách hai ca theo việc người dùng làm, eval 7 và 8a2 đo cả hai. **Không hỏng** |
+| "Đã hiện từ 2 giây … tải lại" | tiêu dấu lúc hiện; tiêu sau 1,5 giây; tiêu lúc đóng | Spec chủ động cho phép trong 2 giây đầu (hiện hay không đều đạt). Sau 2 giây thì eval 8a đo. **Không hỏng**, là dung sai có ghi rõ |
+| "Tab khác đang mở sẵn" | sessionStorage; bộ nhớ; localStorage | localStorage cho người dùng thấy khác, nhưng bị cấm và đo được (eval 8b2, inv-016). **Không hỏng** |
+| "Forward sau khi đóng" | xem m4 | **Không hỏng** |
+
+Ghi cho Code Gate (adversary), **không phải lỗi spec**: câu spec không có hai nghĩa, nhưng còn một cách cài sai mà eval chưa bắt (đoán, tự tin ~50%):
+- Cách cài: chọn "Đã lưu…" khi tài nguyên đăng ký trên client ở trạng thái `complete`, nhưng không đối chiếu với phiên vừa tạo.
+- Rủi ro: nếu Clerk thật giữ đăng ký cũ sau khi đăng xuất, người dùng lập tài khoản trên máy này, đăng xuất, rồi đăng nhập lại trong sheet sẽ thấy sai tiêu đề.
+- Chưa đo được, vì máy chủ giả không mô phỏng điều này. Bản `proto2` có đối chiếu `createdSessionId`.
+- Nếu adversary dựng được ca này thì thành eval tầng 3.
+
+## Bất biến bể
+- inv-001..014 của `planner/front/auth`, `planner/front`, `planner`, `_shared`: không câu nào của spec v2 vi phạm.
+- inv-009..011 nhận tab bằng tiêu đề. Màn xong không có tab, nên "Mừng bạn trở lại" không làm chúng nhận nhầm.
+- inv-011 không còn ép vị trí DOM (ADR-239).
+- inv-012: dấu nhớ không chứa email hay mật khẩu, spec có ghi.
+- inv-004 (đăng xuất sạch): spec không đổi đăng xuất.
+
+## Gate máy (main e91f36b, sau khi rút inv-015/016)
+`TOHONG_FRONT_REPO=/home/user/wt/main-front TOHONG_BACK_REPO=/home/user/wt/m333-back python3 scripts/gate.py T-352`: **RED, đúng dự kiến** (40 eval máy, 1 checklist).
+- Tầng 1: FAIL 10/10. Không có ERROR.
+- Checklist: 1 MANUAL. Spec có ghi vì sao: máy chủ giả không có Google/Facebook thật, email thật hay iPhone.
+- Tầng 2: PASS 30/30, gồm cả inv-015 và inv-016 mới (`planner/front/auth` inv-001..016).
+- Không để lại file tạm `__*`.
+
+## Bất biến rút ra
+- `eval/invariants/planner/front/auth/inv-015-gop-khach-loi-khong-noi-da-luu.sh`: gộp dữ liệu khách không thành (500 hoặc mất mạng) thì app không hiện chữ nào nói kế hoạch đã lưu hay đã sẵn sàng.
+- `eval/invariants/planner/front/auth/inv-016-xac-nhan-dang-nhap-chi-o-tab-da-dang-nhap.sh`: lời xác nhận chỉ hiện ở tab đã đăng nhập trong sheet.
+- Lib: `eval/invariants/planner/front/auth/lib/t352_inv.cjs`. Lib tự dò gốc HQ, nên chuyển chỗ không làm hỏng.
+- Cả hai được **vào bể ngay**, không chờ merge:
+  - xanh trên main e91f36b (gate ở trên);
+  - xanh trên bản dựng thử đúng `proto2`, đo lại ngày 2026-12-28 từ chỗ mới;
+  - đỏ 4/4 ca trên bản cài sai (vòng 1).
+- Đã xoá thư mục nháp `eval/T-352/bat-bien-cho-merge/`.
+- Spec v2 mục "Bất biến đề xuất" vẫn trỏ tới đường dẫn nháp cũ. Product nên sửa một dòng khi có dịp. Không chặn.
