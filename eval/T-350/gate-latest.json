@@ -1,6 +1,6 @@
 {
   "task": "T-350",
-  "at": "2026-12-27T11:28",
+  "at": "2026-12-27T11:51",
   "verdict": "RED",
   "tiers": {
     "1": "hành vi",
@@ -12,7 +12,7 @@
       "eval": "node eval/T-350/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 1",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 22476,
+      "ms": 22405,
       "out": "màn | 390x780, tab Đăng nhập: không có tay nắm 36x4 | 390x780, tab Đăng nhập: nút Đóng phải 40x40, cách góc phải trên 12px (đo 28x28, phải 8, đỉnh 118) | 390x780, tab Đăng nhập: chữ \"Secured by\" màu color(srgb 0.129412 0.129412 0.14902 / 0.65), phải nhạt rgb(112, 98, 88) | 390x780, tab Đăng nhập: dòng \"Secured by Clerk\" còn nền riêng | 390x780, tab Đăng nhập: còn tiêu đề hoặc chân mặc định của Clerk | 390x780, tab Đăng nhập: sheet tràn ngang 4px | 390x780, tab Đăng nhập: còn khối lồng trong sheet: cl-cardBox 350x468 (bóng), cl-card 352x420 (nền+bóng), cl-footer 350x57 (ảnh nền), DIV 350x49 (viền) | nền mờ là rgba(0, 0, 0, 0.45), phải rgba(43, 36, 32, 0.46) | 390x480: không có đúng một hộp thoại (role=\"dialog\") tên \"Đăng ký hoặc đăng nhập Tơ Hồng\" | 390x480: sheet cao 480px, quá 92% của 480",
       "tier": 1
     },
@@ -20,7 +20,7 @@
       "eval": "node eval/T-350/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 2",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 29311,
+      "ms": 30038,
       "out": "FAIL 1280px: không có đúng một hộp thoại (role=\"dialog\") tên \"Đăng ký hoặc đăng nhập Tơ Hồng\" | 1280px: rộng 1280px, phải 420px | 1280px: bo góc 0/0/0/0, phải 26 cả bốn góc | 1280px: cao quá 92% màn | 640px: không có đúng một hộp thoại (role=\"dialog\") tên \"Đăng ký hoặc đăng nhập Tơ Hồng\" | 640px: rộng 640px, phải 420px | 640px: bo góc 0/0/0/0, phải 26 cả bốn góc | 640px: cao quá 92% màn | 639px: không có đúng một hộp thoại (role=\"dialog\") tên \"Đăng ký hoặc đăng nhập Tơ Hồng\" | 639px: bo góc 0/0/0/0, phải 26/26/0/0 | 639px: cao quá 92% màn",
       "tier": 1
     },
@@ -28,7 +28,7 @@
       "eval": "node eval/T-350/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 3",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 21282,
+      "ms": 21377,
       "out": "FAIL trượt lên: không có đúng một hộp thoại (role=\"dialog\") tên \"Đăng ký hoặc đăng nhập Tơ Hồng\" | không đo được sheet lúc mở (không có hộp thoại đúng tên) | giảm chuyển động: không có đúng một hộp thoại (role=\"dialog\") tên \"Đăng ký hoặc đăng nhập Tơ Hồng\"",
       "tier": 1
     },
@@ -36,7 +36,7 @@
       "eval": "node eval/T-350/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 4",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 47046,
+      "ms": 47599,
       "out": "Tơ Hồng\" | \"Đăng nhập\" trong tờ nhờ kết nối vendor: hai tab phải theo thứ tự \"Đăng ký\", \"Đăng nhập\" (đo Đăng nhập, Đăng ký) | \"Đăng nhập\" trong tờ nhờ kết nối vendor: không thấy tiêu đề \"Mừng bạn trở lại\" | \"Đăng nhập\" ở dòng báo chặn lưu trữ: không có đúng một hộp thoại (role=\"dialog\") tên \"Đăng ký hoặc đăng nhập Tơ Hồng\" | \"Đăng nhập\" ở dòng báo chặn lưu trữ: hai tab phải theo thứ tự \"Đăng ký\", \"Đăng nhập\" (đo Đăng nhập, Đăng ký) | \"Đăng nhập\" ở dòng báo chặn lưu trữ: không thấy tiêu đề \"Mừng bạn trở lại\" | modal bắt buộc: không có đúng một hộp thoại (role=\"dialog\") tên \"Đăng ký hoặc đăng nhập Tơ Hồng\" | modal bắt buộc: hai tab phải theo thứ tự \"Đăng ký\", \"Đăng nhập\" (đo Đăng nhập, Đăng ký) | modal bắt buộc: không thấy tiêu đề \"Mừng bạn trở lại\" | modal bắt buộc: không được có nút \"Đóng\"",
       "tier": 1
     },
@@ -44,7 +44,7 @@
       "eval": "node eval/T-350/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 5",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 13929,
+      "ms": 14209,
       "out": "hải cao 50, bo 14, nền card, viền line-200, chữ 16px (đo cao 42, bo 6, chữ 16) | tab Đăng nhập: ô email phải gọi bàn phím email (type=email hoặc inputmode=email), autocomplete=email, placeholder \"ban@email.com\" (đo type text, inputmode \"email\", autocomplete \"\", \"Nhập địa chỉ email của bạn\") | tab Đăng nhập: nút \"Tiếp tục\" phải cao 50, pill, nền son-500, chữ fg-on-primary 15/700, bóng rose (đo cao 30, bo 6, nền rgb(47, 48, 55), 13/500) | tab Đăng nhập: thứ tự từ trên xuống phải là: dấu, tiêu đề, mô tả, cặp tab, Facebook, Google, \"hoặc dùng email\", email, (mật khẩu), \"Tiếp tục\" | tab Đăng nhập: ô email đang focus phải viền son-500 + quầng 3px rgba(168,50,70,.18) (đo \"color(srgb 0 0 0 / 0.28) 0px 0px 0px 1px, color(srgb 0 0 0 / 0.11) 0px 0px 1px 0px, color(srgb 0 0 0 / 0.15) 0px 0px 0px 4px\")",
       "tier": 1
     },
@@ -52,7 +52,7 @@
       "eval": "node eval/T-350/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 6",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 25582,
+      "ms": 25819,
       "out": " Facebook: không có icon 20x20 (đo 16x16) | tab Đăng nhập, nút Google (icon tải được): nút cao 30px, phải 50 | tab Đăng nhập, nút Google: không có icon 20x20 (đo 16x16) | tab Đăng ký, nút Facebook (icon bị chặn): ảnh vỡ còn hiện, lộ chữ \"Sign in with Facebook\" | tab Đăng ký, nút Facebook (icon bị chặn): nút cao 100px, phải 50 | tab Đăng ký, nút Google (icon bị chặn): ảnh vỡ còn hiện, lộ chữ \"Sign in with Google\" | tab Đăng ký, nút Google (icon bị chặn): nút cao 100px, phải 50 | tab Đăng nhập, nút Facebook (icon bị chặn): ảnh vỡ còn hiện, lộ chữ \"Sign in with Facebook\" | tab Đăng nhập, nút Facebook (icon bị chặn): nút cao 100px, phải 50 | tab Đăng nhập, nút Google (icon bị chặn): ảnh vỡ còn hiện, lộ chữ \"Sign in with Google\" | tab Đăng nhập, nút Google (icon bị chặn): nút cao 100px, phải 50",
       "tier": 1
     },
@@ -60,7 +60,7 @@
       "eval": "node eval/T-350/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 7",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 34723,
+      "ms": 34712,
       "out": "mật khẩu, sang Đăng ký rồi quay lại Đăng nhập: con trỏ phải nằm trong ô email (đang ở BUTTON \"Đăng nhập\") | đang ở bước mã rồi sang Đăng nhập: không thấy tiêu đề bước đầu \"Mừng bạn trở lại\" | đang ở bước mã rồi sang Đăng nhập: ô email là \"\", phải là \"moi@example.com\" | đang ở bước mã rồi sang Đăng nhập: con trỏ phải nằm trong ô email (đang ở BUTTON \"Đăng nhập\") | bước mã, sang Đăng nhập rồi quay lại Đăng ký: không thấy tiêu đề bước đầu \"Giữ trọn kế hoạch cưới\" | bước mã, sang Đăng nhập rồi quay lại Đăng ký: con trỏ phải nằm trong ô email (đang ở BUTTON \"Đăng ký\") | trước khi bấm Back: không thấy tiêu đề bước đầu \"Giữ trọn kế hoạch cưới\" | trước khi bấm Back: ô email là \"moi@example.com\", phải là \"cu@example.com\" | trước khi bấm Back: con trỏ phải nằm trong ô email (đang ở BUTTON \"Đăng ký\")",
       "tier": 1
     },
@@ -68,7 +68,7 @@
       "eval": "node eval/T-350/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 8",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 83790,
+      "ms": 84286,
       "out": "y []) | tab Đăng ký, email \"abc\": ô email không viền đỏ danger-500 | tab Đăng ký, email \"abc@def\": không có dòng lỗi role=\"alert\" ghi \"Email chưa đúng định dạng, ví dụ ban@email.com.\" (thấy []) | tab Đăng ký, email \"abc@def\": ô email không viền đỏ danger-500 | tab Đăng nhập, email \"\": không có dòng lỗi role=\"alert\" ghi \"Nhập email để tiếp tục.\" (thấy []) | tab Đăng nhập, email \"\": ô email không viền đỏ danger-500 | tab Đăng nhập, email \"abc\": không có dòng lỗi role=\"alert\" ghi \"Email chưa đúng định dạng, ví dụ ban@email.com.\" (thấy []) | tab Đăng nhập, email \"abc\": ô email không viền đỏ danger-500 | tab Đăng nhập, email \"abc@def\": không có dòng lỗi role=\"alert\" ghi \"Email chưa đúng định dạng, ví dụ ban@email.com.\" (thấy []) | tab Đăng nhập, email \"abc@def\": ô email không viền đỏ danger-500",
       "tier": 1
     },
@@ -76,7 +76,7 @@
       "eval": "node eval/T-350/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 9",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 107806,
+      "ms": 109349,
       "out": "g | 320px bước đầu Đăng nhập: vùng chạm dưới 44px: \"✕\" 28x28, \"Đăng nhập\" 134x36, \"Đăng ký\" 134x36, \"Facebook\" 202x30, \"Google\" 202x30, \"identifier\" 202x42, \"Tiếp tục\" 202x30 | 320px bước đầu Đăng nhập: tràn ngang | 320px bước mật khẩu: vùng chạm dưới 44px: \"✕\" 28x28, \"Đăng nhập\" 134x36, \"Đăng ký\" 134x36, \"Edit\" 16x16, \"Quên mật khẩu?\" 79x16, \"password\" 202x42, \"Show password\" 40x24, \"Tiếp tục\" 202x30 | 320px bước mật khẩu: tràn ngang | 320px bước mã: vùng chạm dưới 44px: \"✕\" 28x28, \"Đăng nhập\" 134x36, \"Đăng ký\" 134x36, \"Edit\" 16x16, \"Enter verification code\" 272x42, \"Không nhận được mã? Gửi lại (2\" 169x16, \"Tiếp tục\" 202x30 | 320px bước mã: tràn ngang | 390x420 tab Đăng ký: không cuộn tới được nút \"Tiếp tục\" cao ≥ 44px | 390x420 tab Đăng nhập: không cuộn tới được nút \"Tiếp tục\" cao ≥ 44px",
       "tier": 1
     },
@@ -84,7 +84,7 @@
       "eval": "node eval/T-350/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 10",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 50747,
+      "ms": 51275,
       "out": "ễn phí \") | nút Đóng: không có đúng một hộp thoại (role=\"dialog\") tên \"Đăng ký hoặc đăng nhập Tơ Hồng\" | mở sheet (nút Đóng): focus phải ở ô email (đang ở BUTTON \"Đăng ký miễn phí\") | nút Đóng: đóng xong focus không về link \"Đăng ký miễn phí\" (đang ở BODY \"Dữ liệu chưa được lưu. Đăng ký miễn phí \") | Esc ở bước mật khẩu: không có đúng một hộp thoại (role=\"dialog\") tên \"Đăng ký hoặc đăng nhập Tơ Hồng\" | mở sheet (Esc ở bước mật khẩu): focus phải ở ô email (đang ở BUTTON \"Đăng ký miễn phí\") | Esc ở bước mật khẩu: sheet không đóng | Esc ở bước mật khẩu: đóng xong focus không về link \"Đăng ký miễn phí\" (đang ở BODY \"Dữ liệu chưa được lưu. Đăng ký miễn phí \") | mở từ tờ vendor: không có đúng một hộp thoại (role=\"dialog\") tên \"Đăng ký hoặc đăng nhập Tơ Hồng\" | chạm vào trong sheet làm sheet đóng",
       "tier": 1
     },
@@ -92,7 +92,7 @@
       "eval": "node eval/T-350/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 11",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 66502,
+      "ms": 67625,
       "out": " Lora 17) | bước mật khẩu: nút chính phải cao 50, pill, nền son-500 (đo 30, rgb(47, 48, 55)) | bước mật khẩu: ô mật khẩu phải cao 50, bo 14, chữ 16px | bước mật khẩu: còn khối lồng trong sheet: cl-cardBox 350x355 (bóng), cl-card 352x308 (nền+bóng), cl-footer 350x56 (ảnh nền) | bước mã: tiêu đề \"Xác minh email\" phải Playfair Display 24 ink-900 (đo Lora 17) | bước mã: nút chính phải cao 50, pill, nền son-500 (đo 30, rgb(47, 48, 55)) | bước mã: còn khối lồng trong sheet: cl-cardBox 350x329 (bóng), cl-card 352x282 (nền+bóng), cl-footer 350x56 (ảnh nền) | tab Đăng ký: không bấm được \"Tiếp tục với Google\" | tab Đăng ký: bấm \"Tiếp tục với Google\" không gửi yêu cầu Google | tab Đăng nhập: không bấm được \"Tiếp tục với Facebook\" | tab Đăng nhập: bấm \"Tiếp tục với Facebook\" không gửi yêu cầu Facebook",
       "tier": 1
     },
@@ -100,7 +100,7 @@
       "eval": "node eval/T-350/check.cjs --repo \"${TOHONG_FRONT_REPO:-/home/user/tohong-front}\" --only 12",
       "kind": "cmd",
       "status": "FAIL",
-      "ms": 74348,
+      "ms": 74846,
       "out": "cuộn hết trong sheet: nút \"Đóng\" bị khuất hoặc bị che (đỉnh -6, đỉnh sheet 0) | 1280x500: không có đúng một hộp thoại (role=\"dialog\") tên \"Đăng ký hoặc đăng nhập Tơ Hồng\" | 1280x500 Đăng ký, lúc mở: sheet ra ngoài vùng nhìn thấy hoặc cao quá 92% (đỉnh 0, cao 500/500) | 1280x500 Đăng ký, sau khi cuộn hết trong sheet: sheet ra ngoài vùng nhìn thấy hoặc cao quá 92% (đỉnh 0, cao 500/500) | 1280x500 Đăng ký, sau khi cuộn hết trong sheet: nút \"Đóng\" bị khuất hoặc bị che (đỉnh -18, đỉnh sheet 0) | 390x480 bước mã, lúc mở: sheet ra ngoài vùng nhìn thấy hoặc cao quá 92% (đỉnh 0, cao 480/480) | 390x480 bước mã, sau khi cuộn hết trong sheet: sheet ra ngoài vùng nhìn thấy hoặc cao quá 92% (đỉnh 0, cao 480/480) | 1280x900: không có đúng một hộp thoại (role=\"dialog\") tên \"Đăng ký hoặc đăng nhập Tơ Hồng\"",
       "tier": 1
     },
@@ -116,7 +116,7 @@
       "eval": "eval/invariants/_shared/inv-001-khong-secret-trong-repo.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 647,
+      "ms": 106,
       "out": "PASS không có secret trong file git theo dõi",
       "tier": 2
     },
@@ -124,7 +124,7 @@
       "eval": "eval/invariants/_shared/inv-002-so-cai-doc-duoc.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 363,
+      "ms": 282,
       "out": "PASS sổ cái đọc được",
       "tier": 2
     },
@@ -132,7 +132,7 @@
       "eval": "eval/invariants/_shared/inv-003-cong-cu-thu-nghiem-khong-de-dau-vet.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 46,
+      "ms": 41,
       "out": "PASS không có dấu vết của graphify trong .claude, scripts, templates, handbook, routines, .github, CLAUDE.md",
       "tier": 2
     },
@@ -140,7 +140,7 @@
       "eval": "eval/invariants/_shared/inv-004-bat-bien-khong-dem-cap-sai-tim-goc-hq.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 73,
+      "ms": 51,
       "out": "PASS selftest 3 ca; 38 dòng đếm cấp trong eval/invariants, 1 nợ miễn trừ (mien-tru-inv-004.txt), còn lại đều ra đúng gốc tohong-hq",
       "tier": 2
     },
@@ -148,7 +148,7 @@
       "eval": "eval/invariants/planner/inv-001-vite-dev-chi-qua-helper.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2008,
+      "ms": 1448,
       "out": "PASS mọi eval dựng máy chủ vite đều qua eval/_lib/vite_dev.cjs (vite build vẫn được phép)",
       "tier": 2
     },
@@ -156,15 +156,15 @@
       "eval": "eval/invariants/planner/inv-002-vite-dev-cache-rieng-don-sach.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2431,
-      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-oB4uAr/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
+      "ms": 2444,
+      "out": "PASS helper dùng cache riêng trong TMPDIR (tohong-vite-JKhwYJ/deps), cache chung không đổi (0 mục), TMPDIR sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-003-helper-dung-config-vite-chon.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1575,
+      "ms": 1279,
       "out": "PASS helper bọc đúng file cấu hình vite tự chọn: (a) chỉ .cts -> vite chọn vite.config.cts; (b) .cjs + .mts -> vite chọn vite.config.cjs; (c) .js + .ts (đối chứng) -> vite chọn vite.config.js; (d) vite khác thứ tự (.cts đầu), .js + .cts -> vite chọn vite.config.cts",
       "tier": 2
     },
@@ -172,15 +172,15 @@
       "eval": "eval/invariants/planner/inv-004-vite-dev-khong-config-van-cache-rieng.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 958,
-      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-Phzfsb/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
+      "ms": 928,
+      "out": "PASS repo không có vite.config: cache riêng trong TMPDIR (tohong-vite-nSnpVp/deps), node_modules/.vite của repo không bị ghi, TMPDIR và repo sạch sau stop()",
       "tier": 2
     },
     {
       "eval": "eval/invariants/planner/inv-005-worker-back-khoi-dong-trong-workerd.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 2846,
+      "ms": 2342,
       "out": "PASS Worker khởi động trong workerd (flags=[]), /api/admin 403, export nội bộ ký đúng",
       "tier": 2
     },
@@ -188,7 +188,7 @@
       "eval": "eval/invariants/planner/inv-006-workflow-lenh-qua-tee-phai-pipefail.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 134,
+      "ms": 111,
       "out": "PASS mọi bước có ống sau chương trình của repo đều chạy dưới pipefail",
       "tier": 2
     },
@@ -196,7 +196,7 @@
       "eval": "eval/invariants/planner/inv-007-worker-nen-duoi-1mb.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 1577,
+      "ms": 1293,
       "out": "PASS (worker.js nén 765043 byte)",
       "tier": 2
     },
@@ -204,7 +204,7 @@
       "eval": "eval/invariants/planner/inv-008-file-tam-eval-khong-vao-git-front-back.py",
       "kind": "py",
       "status": "PASS",
-      "ms": 42,
+      "ms": 37,
       "out": "PASS không có file tạm của eval (__t<số>*, __nonce-*, __vite-cfg-*) trong git: /home/user/wt/main-front, /home/user/wt/m333-back",
       "tier": 2
     },
@@ -212,7 +212,7 @@
       "eval": "eval/invariants/planner/front/inv-001-giao-dien-khong-gui-ngay-cuoi-da-qua.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 32347,
+      "ms": 31385,
       "out": "PASS giao diện không gửi ngày cưới đã qua (lịch khoá, onboarding không lưu nháp quá hạn)",
       "tier": 2
     },
@@ -220,7 +220,7 @@
       "eval": "eval/invariants/planner/front/inv-002-so-khach-vua-luu-khong-bi-ghi-de.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 9259,
+      "ms": 9327,
       "out": "PASS\ntimeline suggestion AI generation failed: No providers configured. Set at least one of: CLAUDE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, GROK_API_KEY",
       "tier": 2
     },
@@ -228,7 +228,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-001-back-chi-nhan-token-khach-dung-dang.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 224,
+      "ms": 307,
       "out": " bật): POST /api/admin/members-list với token \"xguest_a3bb189e-8bf9-488\" -> đúng 403 {\"error\":\"forbidden\"}\n  ok  1f (DEV_AUTH_BYPASS bật): từ chối admin với \"xguest_a3bb189e-8bf9-488\" không ghi kho, không gọi mạng\n  ok  1f (DEV_AUTH_BYPASS bật): GET /api/admin/me với token \"guest_a3bb189e-8bf9-4888\" -> đúng 403 {\"error\":\"forbidden\"}\n  ok  1f (DEV_AUTH_BYPASS bật): GET /api/admin/members-summary với token \"guest_a3bb189e-8bf9-4888\" -> đúng 403 {\"error\":\"forbidden\"}\n  ok  1f (DEV_AUTH_BYPASS bật): POST /api/admin/members-list với token \"guest_a3bb189e-8bf9-4888\" -> đúng 403 {\"error\":\"forbidden\"}\n  ok  1f (DEV_AUTH_BYPASS bật): từ chối admin với \"guest_a3bb189e-8bf9-4888\" không ghi kho, không gọi mạng\n  ok  1e (DEV_AUTH_BYPASS bật): guest_fallback không bao giờ nhận được danh sách couple\nPASS",
       "tier": 2
     },
@@ -236,7 +236,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-002-front-khong-gui-token-khach-co-dinh.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 19911,
+      "ms": 19865,
       "out": "g guest_<uuid v4>, không phải guest_fallback\n  ok  1c [absent]: tải lại trang (phiên mới) -> token khác\n  ok  1d [absent]: phiên 2 cũng chỉ dùng một token\n  ok  1a [setThrows]: phiên 1 có yêu cầu API (>=1) và mọi yêu cầu mang cùng một token\n  ok  1b [setThrows]: token đúng dạng guest_<uuid v4>, không phải guest_fallback\n  ok  1c [setThrows]: tải lại trang (phiên mới) -> token khác\n  ok  1d [setThrows]: phiên 2 cũng chỉ dùng một token\n  ok  1f [http: không có randomUUID, có getRandomValues]: app vẫn chạy, token đúng dạng v4, khác sau tải lại\n  ok  1g [không có cả randomUUID lẫn getRandomValues]: không yêu cầu API nào mang token khách sai dạng hay guest_fallback (hoặc không gửi gì, hoặc chỉ mang token hợp lệ)\n  ok  1e [throws]: 5 trình duyệt khác nhau -> 5 token khác nhau, đều đúng dạng\nPASS",
       "tier": 2
     },
@@ -244,7 +244,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-003-claim-chi-nhan-guesttoken-dung-dang.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 214,
+      "ms": 155,
       "out": "k  2g: claim guestToken \"guest_x\" -> 400\n  ok  2g: claim guestToken \"guest_A3BB189E-8BF9-4888\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e-8bf9-1888\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e-8bf9-4888\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e8bf9488899\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e-8bf9-4888\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e-8bf9-4888\" -> 400\n  ok  2g: claim guestToken \"guest_a3bb189e-8bf9-4888\" -> 400\n  ok  2g: claim thân {} -> 400\n  ok  2g: claim thân {\"guestToken\":null} -> 400\n  ok  2g: claim thân {\"guestToken\":123} -> 400\n  ok  2g: claim thân {\"guestToken\":\"\"} -> 400\n  ok  2h: claim sai dạng không ghi gì, dữ liệu guest_fallback còn nguyên, user Clerk mới không có couple\n  ok  2h: user Clerk thứ hai không thấy couple nào\nPASS",
       "tier": 2
     },
@@ -252,7 +252,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-004-dang-xuat-sach-moi-ly-do.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 38536,
+      "ms": 36891,
       "out": "PASS\nPASS",
       "tier": 2
     },
@@ -260,7 +260,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-005-token-khach-gop-hoac-bo-khong-quay-lai.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 135367,
+      "ms": 138851,
       "out": "PASS\nPASS",
       "tier": 2
     },
@@ -268,7 +268,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-006-modal-clerk-o-lai-to-hong-tieng-viet.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 23665,
+      "ms": 24171,
       "out": "PASS\nPASS\nPASS\nPASS",
       "tier": 2
     },
@@ -276,7 +276,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-007-tro-ve-tu-google-co-component-hoan-tat.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 3611,
+      "ms": 3654,
       "out": "PASS trở về từ Google ở #/sso-callback: có component Clerk hoàn tất (handleRedirectCallback@#/sso-callback?__clerk_status=adv)",
       "tier": 2
     },
@@ -284,7 +284,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-008-chu-chat-tren-may-xoa-khi-doi-dang-nhap.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 250957,
+      "ms": 256585,
       "out": "PASS c3\nPASS c7\nPASS c8",
       "tier": 2
     },
@@ -292,7 +292,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-009-modal-dang-nhap-luon-hien-khung-clerk.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 119527,
+      "ms": 120638,
       "out": "PASS T-345 tiêu chí 1\nPASS T-345 tiêu chí 2",
       "tier": 2
     },
@@ -300,7 +300,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-010-doi-dia-chi-khi-modal-mo-khong-roi-app.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 24457,
+      "ms": 25146,
       "out": "PASS T-348 adv ca 4",
       "tier": 2
     },
@@ -308,7 +308,7 @@
       "eval": "eval/invariants/planner/front/auth/inv-011-dang-nhap-xong-trong-modal-khong-de-buoc-chet.sh",
       "kind": "sh",
       "status": "PASS",
-      "ms": 14313,
+      "ms": 14696,
       "out": "PASS T-348 adv ca 9",
       "tier": 2
     }

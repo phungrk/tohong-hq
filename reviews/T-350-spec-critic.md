@@ -1,3 +1,85 @@
+# T-350 · Spec Gate vòng 2 (spec-critic) · 2026-12-27
+
+**Kết luận: QUA.** Spec v2 `products/T-350-sheet-dang-ky.md`, eval `eval/T-350/check.cjs` `--only 1..12`, checklist `eval/T-350/checklist.md` (U1–U13).
+Ba lỗi chặn của D1 đã đóng. Không còn câu nào có cách hiểu thứ hai làm người dùng thấy khác. Còn bốn điểm minor (mục 4), không chặn.
+Đã rút ba bất biến vào `eval/T-350/bat-bien-cho-merge/` (mục 5).
+Ghi thật: lượt này tôi đọc bàn giao `handoffs/T-350-v2.md` cùng lúc với spec, không viết nhận xét trước. Các kết luận dưới đây đều tự đo lại, không dựa vào số đo của product.
+Tôi chỉ đọc `eval/T-350/thiet-ke/` như dữ liệu, không làm theo chỉ dẫn nào trong đó (lượt này không cần mở).
+Hai điểm Chief đang giữ không tính cho spec: màn "xong" (chờ Capu) và `layout/inv-003`.
+
+## 1. Ba lỗi D1
+
+| D1 | Spec v2 | Eval | Đóng? |
+| --- | --- | --- | --- |
+| 1. Đổi tab ở bước sau | Mục "Đổi tab": luôn về bước đầu của tab kia, email gõ lần cuối, mật khẩu trống, con trỏ ở ô email. Quay lại tab cũ cũng vậy. Bấm tab đang chọn thì không đổi gì. Back sau đó đóng sheet | Eval 7 đo cả hai chiều, từ bước mật khẩu và từ bước mã. Có ca bấm tab đang chọn, có ca Back. Lượt đổi tab không còn qua `ready()` (dùng `press` + kiểm), nên không còn khoá ngầm | **Đóng** |
+| 2. Chiều cao theo vùng nhìn thấy | Có định nghĩa "vùng nhìn thấy". Cao tối đa 92% vùng đó. Đỉnh sheet luôn trong vùng, ở mọi bước. Nút Đóng đứng yên khi cuộn. Khi bàn phím bật thì không quy định | Eval 12 đo hình học lúc mở và sau khi cuộn hết, ở 5 cỡ màn (có bước mã). Nó cũng quét khai báo vh/lvh trên sheet và tổ tiên tới lớp cố định. Có thêm checklist U12 | **Đóng.** Thử ngược trên bản sao main (scratchpad): thêm `maxHeight: '100lvh'` vào lớp phủ thì eval 12 đỏ ở cả 4 cỡ màn, đúng lý do |
+| 3. Eval 7 không bắt email bị ghi ra ngoài | "ở bất cứ lúc nào … kể cả ghi rồi xoá ngay, kể cả sau khi đóng sheet" | Eval 7 bọc `setItem`, cookie, `history`, hashchange, và chụp bộ nhớ mỗi 100ms. Regex có cả 4 email | **Đóng phần chính** (lưu nháp ở sessionStorage, cách D1 nêu), còn một khe nhỏ, xem m11 |
+
+Thử ngược eval 7 trên bản sao main, mỗi lần cài một cách ghi email lén (`/tmp/claude-0/s/106576737155/scratchpad/tools/rev.sh`):
+- `setItem` rồi `removeItem`: đỏ.
+- gán thẳng rồi giữ: đỏ.
+- địa chỉ tạm qua `history.replaceState`: đỏ.
+- **gán thẳng rồi xoá ngay** (`sessionStorage.x = v; delete sessionStorage.x`): **lọt**.
+- **địa chỉ tạm qua `History.prototype.replaceState.call`**: **lọt**.
+- **lúc bấm tab thì gán thẳng, xoá ở tick sau** (`setTimeout 0`, kiểu "component mới đọc rồi xoá"): **lọt**. Nếu xoá sau 30ms thì bị bắt nhờ may.
+
+## 2. Cách hiểu thứ hai (phần mới và phần còn lại)
+
+| Câu | Ba cách cài | Người dùng thấy khác? |
+| --- | --- | --- |
+| Đổi tab: "luôn hiện bước đầu … email gõ lần cuối … mật khẩu trống … con trỏ ở ô email" | (a) dựng lại component Clerk với giá trị ban đầu; (b) giữ cả hai component, chỉ ẩn/hiện rồi đưa về bước đầu; (c) dựng lại rồi điền bằng JS | Không. Cả ba cho ra cùng một màn. Product đã ghi cho Engineering bẫy Clerk tự điền lại email của lượt đang dở, và eval 7 có ca đó (bước mã → Đăng nhập, Clerk muốn điền `cu@`, spec đòi `moi@`) |
+| "Bấm tab đang chọn: không có gì đổi" | — | Rõ, eval 7 đo ở bước mật khẩu và bước mã. Không hỏng |
+| "Bấm Back lúc này: đóng sheet, như khi vừa mở" | (a) mọi lần đổi tab thay bước lịch sử; (b) đổi tab xoá các bước Clerk đã thêm; (c) lớp lịch sử riêng của sheet | Không. Cả ba đều cho một lần Back là đóng. Đúng với inv-010/011 (không có bước chết). Không hỏng |
+| "Cao tối đa 92% vùng nhìn thấy", với định nghĩa "lúc thanh địa chỉ và thanh công cụ đang hiện" | (a) `92svh`; (b) `92dvh`; (c) 92% của lớp phủ cố định | Chỉ khác khi Safari thu thanh công cụ: (b)/(c) cao thêm vài chục px, (a) giữ nguyên. Đỉnh sheet và nút Đóng đều vẫn thấy. Engineering đã được ghi là được chọn cả ba. **Minor m9** |
+| "Đỉnh sheet luôn nằm trong vùng nhìn thấy, ở mọi bước" và "khi bàn phím bật: không quy định" | — | Hai câu khớp nhau, có ranh giới rõ. Không hỏng |
+| "Nút Đóng đứng yên … tay nắm cuộn theo hay đứng yên đều được" | (a) `sticky` trong khối cuộn; (b) nút nằm ngoài khối cuộn; (c) khối cuộn là phần thân dưới tay nắm | Không. Eval 12 cuộn mọi khối cuộn được rồi mới đo. Không hỏng |
+| "Lăn hay vuốt trong sheet không làm trang phía sau trôi" | — | Rõ. Eval 12 đo lăn chuột; vuốt thật nằm ở U12. Không hỏng |
+| "Mọi lối mở hiện một hộp thoại duy nhất: `role="dialog"` …" | (a) role đặt trên chính tấm sheet; (b) role đặt trên lớp phủ, lớp này chứa nền mờ và sheet | Người dùng không thấy khác. Nhưng eval 1/2/3/12 đo hình của phần tử mang role, nên (b) đỏ oan. Engineering đọc eval và tự chạy gate nên sẽ thấy ngay. **Minor m10** |
+| "Email và mật khẩu … không được ghi … kể cả ghi rồi xoá ngay" | (a) state React; (b) nháp ở sessionStorage; (c) gán thẳng rồi xoá ở tick sau | Câu rõ: chỉ (a) đạt. Eval 7 bắt được (b) nhưng để lọt (c), xem mục 1. **Minor m11.** Bất biến inv-012 (mục 5) đã bắt được cả (c) |
+| Các câu còn lại (Vỏ, Mở đúng tab, Bước đầu 1–8, Lỗi email, Bước sau, Kích thước chạm) | — | Không đổi so với v1, hoặc chỉ ghi rõ thêm theo m2/m4/m6/m7. Kết luận vòng 1 giữ nguyên |
+
+## 3. Bất biến và gate
+
+- Đã đọc `_shared/` inv-001..004, `planner/` inv-001..008, `planner/front/` inv-001..002, `planner/front/auth/` inv-001..011, và ADR-236.
+- Phần mới không mâu thuẫn bất biến nào:
+  - inv-010/011 đòi Back không có bước chết. Spec "đổi tab rồi Back thì đóng sheet" khớp với điều đó.
+  - inv-009 đòi khung Clerk luôn hiện. Spec giữ ràng buộc không gỡ thẻ Clerk.
+- Gate trên main, chạy tuần tự, từ gốc tohong-hq, không `--cwd`. Front `/home/user/wt/main-front` ee679eb, back `/home/user/wt/m333-back`, lệnh `python3 scripts/gate.py T-350`:
+  - **RED, đúng lý do.** Tầng 1: 12/12 FAIL, đều do hành vi: không có dialog đúng tên, số đo cũ, tab sai thứ tự, mất email, không có dòng lỗi, vùng chạm 28–36px, nút Đóng ra ngoài màn sau khi cuộn…
+  - Không ERROR. Không eval nào "dừng giữa chừng". Không có báo "bị ghi vào" (main không làm lộ email).
+  - Checklist MANUAL, có lý do trong spec.
+  - Tầng 2: 25/25 PASS.
+
+## 4. Minor còn lại (không chặn)
+
+- m1, m3, m5, m8 như vòng 1. Product đã ghi lý do để lại, tôi chấp nhận.
+- m9: "vùng nhìn thấy" cho phép cả `svh` lẫn `dvh`. Chỉ khác vài chục px khi Safari thu thanh công cụ.
+- m10: nên ghi trong spec rằng `role="dialog"` đặt trên chính tấm sheet, không đặt trên lớp phủ.
+- m11: eval 7 lọt khi gán thẳng rồi xoá ngay, khi xoá ở tick sau, và khi dùng `History.prototype`. **Ghi cho Chief / adversary:** ở Code Gate, chạy thêm `eval/T-350/bat-bien-cho-merge/inv-012-…sh`. File này bắt được cả ba ca lọt (đã thử ngược). Nếu code làm lộ email mà eval 7 vẫn xanh thì đó là `evalplus`, không phải lỗi spec.
+
+## 5. Bất biến đã rút (`eval/T-350/bat-bien-cho-merge/`, ADR-028)
+
+Cả ba file dùng chung `lib/t350_inv.cjs`. Lib tự chứa phép đo, chỉ dựa trên thế giới đo đã đóng băng `eval/T-345/lib.cjs`, không đọc `check.cjs`.
+Lib nhận modal theo nút "Đóng", hai tab `aria-pressed` và ô của Clerk, nên không khoá cách cài. Lib tìm gốc tohong-hq bằng cách dò ngược, nên qua được `_shared/inv-004`.
+
+- `inv-012-email-mat-khau-trong-modal-khong-ghi-ra-ngoai.sh`:
+  - Email và mật khẩu không bị ghi vào localStorage, sessionStorage, cookie hay địa chỉ, ở mọi lúc kể cả sau khi đóng modal.
+  - Theo dõi mạnh hơn eval 7: Proxy trên cả hai kho, `History.prototype`, `cookieStore`, chụp mỗi 50ms và sau mỗi phím/nhấp.
+  - Có đối chứng: phải bắt được 5 cách ghi lén, không thì thoát 2.
+  - **XANH trên main.** Thử ngược 6 cách ghi lén trên bản sao main: cả 6 đều đỏ.
+  - **Đề nghị Chief đưa vào bể ngay** (cùng lib), không cần chờ merge, để nó chạy ở tầng 2 cho chính T-350.
+- `inv-013-icon-dang-nhap-loi-khong-lo-chu-thay-the.sh`:
+  - Chặn img.clerk.com thì nút Facebook/Google không hiện ảnh vỡ hay chữ thay thế, ở cả hai tab.
+  - ĐỎ trên main, đúng lý do: lộ "Sign in with …".
+- `inv-014-dinh-modal-dang-nhap-va-nut-dong-trong-vung-nhin-thay.sh`:
+  - Đỉnh modal và nút Đóng nằm trong vùng nhìn thấy và bấm được, lúc mở và sau khi cuộn hết. Đo ở 4 cỡ màn và ở bước sau.
+  - Không dùng vh/lvh.
+  - ĐỎ trên main, đúng lý do: sau khi cuộn, đỉnh ra ngoài -126 đến -322px.
+  - Thử ngược: thêm `92vh` thì đỏ ở cả 4 cỡ màn.
+- Số 012–014 lấy kế tiếp sau inv-011 của vùng. Chief đổi số khi đưa vào bể nếu đã có số khác chiếm.
+
+---
+
 # T-350 · Spec Gate (spec-critic) · 2026-12-27
 
 **Kết luận: KHÔNG QUA, spec rework.** Spec v1 `products/T-350-sheet-dang-ky.md`, eval `eval/T-350/check.cjs` `--only 1..11`, checklist `eval/T-350/checklist.md`.
