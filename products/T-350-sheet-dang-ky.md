@@ -12,21 +12,33 @@ Nguồn: `products/T-350-handoff-capu.md`, `eval/T-350/thiet-ke/Tohong App v1.dc
 ## Giả thuyết
 Nếu làm sheet một bề mặt, mở đúng tab thì tỷ lệ khách bấm "Đăng ký miễn phí" rồi đăng ký xong tăng (GIẢ ĐỊNH, chưa có số nền, tự tin ~50%). Chỉ số bảo vệ: đăng nhập bằng email và Google vẫn xong trong app.
 
+## Sửa ở v2 (spec rework lần 1, `handoffs/T-350-D1.md`)
+- "Email đang gõ … dù đang ở bước đầu hay bước sau": không nói tab mới hiện bước nào. Thay bằng mục "Đổi tab" mới.
+- "cao tối đa 92% cửa sổ": cho phép `92vh`, che nút Đóng trên Safari. Thay bằng "vùng nhìn thấy".
+- Câu không ghi email ra ngoài giữ ý, thêm "ở bất cứ lúc nào"; eval 7 giờ đo suốt phiên.
+- Minor: focus sau khi đổi tab (m2), màu dòng Secured by (m4), lỗi email lúc đang gõ (m6), nền không trôi (m7).
+
 ## Hành vi (người dùng thấy gì)
 
+Gọi **vùng nhìn thấy** là phần màn hình trình duyệt đang chừa cho trang, lúc thanh địa chỉ và thanh công cụ đang hiện (không tính bàn phím ảo).
 Gọi **bước đầu** là màn chọn cách tiếp tục; **bước sau** là mọi màn Clerk hiện sau đó (mật khẩu, mã email, quên mật khẩu, phương thức khác).
 
 ### Vỏ
 - Mọi lối mở hiện một hộp thoại duy nhất: `role="dialog"`, `aria-modal="true"`, tên "Đăng ký hoặc đăng nhập Tơ Hồng".
-- Nền mờ `rgba(43,36,32,.46)` phủ cả cửa sổ.
-- Rộng dưới 640px: sheet bám đáy cửa sổ, rộng bằng cửa sổ, bo `26 26 0 0`.
-- Rộng từ 640px: cùng nội dung, rộng 420px, canh giữa cửa sổ cả ngang và dọc, bo 26px bốn góc.
-- Nền `--paper`, padding `10px 22px 20px`, cao tối đa 92% cửa sổ, dài hơn thì cuộn trong sheet.
+- Nền mờ `rgba(43,36,32,.46)` phủ cả vùng nhìn thấy.
+- Rộng dưới 640px: sheet bám đáy vùng nhìn thấy, rộng bằng cửa sổ, bo `26 26 0 0`.
+- Rộng từ 640px: cùng nội dung, rộng 420px, canh giữa vùng nhìn thấy cả ngang và dọc, bo 26px bốn góc.
+- Nền `--paper`, padding `10px 22px 20px`.
+- Cao tối đa 92% vùng nhìn thấy; nội dung dài hơn thì cuộn trong sheet.
+- Đỉnh sheet luôn nằm trong vùng nhìn thấy, ở mọi bước, kể cả khi thanh công cụ của Safari đang hiện.
+- Nút "Đóng" đứng yên ở góc phải trên sheet khi cuộn trong sheet: lúc nào cũng thấy và bấm được. Tay nắm cuộn theo hay đứng yên đều được.
+- Khi bàn phím ảo đang bật: không quy định vị trí đỉnh sheet; chỉ đòi cuộn tới và bấm được "Tiếp tục".
+- Lăn hay vuốt trong sheet (cả khi đã tới đầu hoặc cuối) không làm trang phía sau trôi.
 - Trên cùng có tay nắm 36x4 `--line-300` ở giữa, cách mép trên 10px; nút "Đóng" 40x40 cách góc phải trên 12px.
 - Dưới 640px, khi mở: sheet trượt từ đáy lên trong 0,3 giây (`cubic-bezier(.2,.7,.3,1)`). Khi máy bật giảm chuyển động: hiện ngay.
 - Khi đóng: sheet biến mất trong tối đa 0,4 giây; hoạt ảnh đóng không bắt buộc.
 - **Một bề mặt**: trong sheet không có thẻ, khung, dải nào có nền, viền hay bóng riêng. Ngoại lệ: nền cặp tab, ô nhập, nút, vòng tròn biểu tượng, ô captcha.
-- Chân sheet là dòng "Secured by Clerk" sẵn có của Clerk, chữ tối đa 12px, không nền riêng. Đó là dòng duy nhất nhắc Clerk; không thêm "Bảo mật bởi Clerk" (tránh hai dòng; gói hiện tại không cho ẩn).
+- Chân sheet là dòng "Secured by Clerk" sẵn có của Clerk, chữ tối đa 12px màu `--ink-400`, không nền riêng. Đó là dòng duy nhất nhắc Clerk; không thêm "Bảo mật bởi Clerk" (tránh hai dòng; gói hiện tại không cho ẩn).
 
 ### Mở đúng tab và đóng
 - "Đăng ký miễn phí" mở tab Đăng ký. "Đăng nhập" (tờ nhờ kết nối vendor, dòng báo chặn lưu trữ) mở tab Đăng nhập. Mỗi lần mở đều theo lối vào, không nhớ tab lần trước.
@@ -52,9 +64,17 @@ Gọi **bước đầu** là màn chọn cách tiếp tục; **bước sau** là
 Khi Clerk hiện captcha, khung captcha hiện đủ trong sheet, không bị giấu hay cắt.
 
 ### Đổi tab
-- Email đang gõ (kể cả dở dang, kể cả xoá trắng) có nguyên trong ô email của tab kia, dù đang ở bước đầu hay bước sau.
-- Mật khẩu không cần giữ. Email và mật khẩu gõ trong sheet không được ghi vào localStorage, sessionStorage, cookie hay địa chỉ.
-- Không quy định việc nhớ email sau khi đóng sheet.
+Bấm **tab kia** (ở bất kỳ bước nào):
+- Luôn hiện **bước đầu** của tab đó. Bước đang làm dở (mật khẩu, mã, quên mật khẩu…) bị bỏ, không tab nào nhớ bước.
+- Ô email có sẵn đúng chữ người dùng gõ lần cuối vào ô email trong lần mở này (kể cả dở dang, kể cả xoá trắng).
+- Ô mật khẩu (tab Đăng ký) trống.
+- Con trỏ nằm trong ô email.
+- Quay lại tab vừa bỏ cũng vậy: thấy bước đầu, phải bấm "Tiếp tục" lại. Ở Đăng ký, đi tiếp thì đặt lại mật khẩu và nhận mã mới.
+- Bấm nút Back của trình duyệt lúc này: đóng sheet, như khi vừa mở (không đưa lại bước đã bỏ). Modal bắt buộc: Back như hiện nay.
+
+Bấm **tab đang chọn**: không có gì đổi; vẫn ở bước đó, chữ đã gõ còn nguyên.
+
+Email và mật khẩu gõ trong sheet không được ghi vào localStorage, sessionStorage, cookie hay địa chỉ, ở bất cứ lúc nào khi chưa đăng nhập xong, kể cả ghi rồi xoá ngay, kể cả sau khi đóng sheet. Không quy định việc nhớ email trong bộ nhớ trang sau khi đóng sheet.
 
 ### Lỗi email (cả hai tab, khi bấm "Tiếp tục")
 - Ô trống: "Nhập email để tiếp tục."
@@ -62,6 +82,7 @@ Khi Clerk hiện captcha, khung captcha hiện đủ trong sheet, không bị gi
 - Dòng lỗi nằm ngay dưới ô, 12.5px `--danger-500`, có icon, `role="alert"`; ô viền `--danger-500`.
 - Trang không tải lại, không sang bước khác.
 - Sửa thành email đúng rồi bấm "Tiếp tục": hết lỗi, sang bước sau.
+- Lúc đang sửa (chưa bấm lại), dòng lỗi còn hay tắt đều được.
 
 ### Bước sau (của Clerk, chỉ mặc áo sheet)
 - Giữ nội dung, thứ tự, chữ và nút quay lại/sửa email của Clerk. Không dựng bước "Nhập mã" riêng theo thiết kế (vẫn là 6 ô của Clerk).
@@ -92,26 +113,30 @@ Khi Clerk hiện captcha, khung captcha hiện đủ trong sheet, không bị gi
 
 | # | Tiêu chí (có/không) | Eval |
 | --- | --- | --- |
-| 1 | Ở 390px là một sheet đáy đúng số đo, một bề mặt, nền mờ đúng, cao tối đa 92% | `--only 1` |
+| 1 | Ở 390px là một sheet đáy đúng số đo, một bề mặt, nền mờ đúng, cao tối đa 92%, dòng Secured by nhỏ và nhạt | `--only 1` |
 | 2 | Từ 640px là hộp 420px canh giữa; 639px vẫn là sheet đáy | `--only 2` |
 | 3 | Mở thì trượt từ đáy; giảm chuyển động thì không | `--only 3` |
 | 4 | Mỗi lối vào mở đúng tab, thứ tự tab đúng; modal bắt buộc không đóng được | `--only 4` |
 | 5 | Bước đầu đúng nội dung, thứ tự, số đo; mật khẩu chỉ ở Đăng ký; captcha không bị giấu | `--only 5` |
 | 6 | Icon 20px một hàng với chữ; ảnh bị chặn cũng không lộ chữ thay thế | `--only 6` |
-| 7 | Đổi tab không mất email; không ghi email/mật khẩu ra ngoài | `--only 7` |
+| 7 | Đổi tab về bước đầu của tab đó, email điền sẵn, con trỏ ở ô email; bấm tab đang chọn không đổi gì; không lúc nào ghi email/mật khẩu ra ngoài | `--only 7` |
 | 8 | Lỗi email ngay dưới ô, không tải lại | `--only 8` |
 | 9 | Vùng chạm ≥ 44px mọi bước, không tràn ngang, "Tiếp tục" tới được ở màn thấp | `--only 9` |
 | 10 | Hộp thoại: focus, Esc, chạm nền, nút Đóng, trả focus, giữ focus trong sheet | `--only 10` |
 | 11 | Bước sau là của Clerk trong cùng sheet và vẫn đăng nhập xong; Google/Facebook vẫn gửi đi đúng | `--only 11` |
-| 12 | Trên trang thật: bàn phím thật, logo chính thức, captcha, email, Google/Facebook | `eval/T-350/checklist.md` (người thử, máy không có các thứ này) |
+| 12 | Đỉnh sheet và nút Đóng luôn trong vùng nhìn thấy (cả khi đã cuộn); trang phía sau không trôi | `--only 12` |
+| 13 | Trên trang thật: iPhone Safari, bàn phím thật, logo chính thức, captcha, email, Google/Facebook | `eval/T-350/checklist.md` (người thử, máy không có các thứ này) |
 
 Ghi cho Engineering:
 - Eval không đo màu rê chuột và hình mũi tên; hai thứ này adversary/Capu nhìn.
+- Clerk tự điền lại email của lượt đăng nhập/đăng ký đang dở, đè lên email gõ lần cuối (gặp trên bản dựng thử): chỉ truyền `initialValues` là chưa đủ.
+- Máy không giả được thanh công cụ Safari, nên eval 12 còn đòi chiều cao/vị trí sheet không tính theo `vh`/`lvh` (dùng `%` của lớp phủ cố định hoặc `dvh`/`svh`).
 - `inv-006` chạy với `@clerk/clerk-react` giả; dùng thêm hook hay component mới của thư viện này thì bản giả có thể không có.
 
 ## Bất biến đề xuất (tầng 2)
-- Email và mật khẩu gõ trong modal đăng nhập/đăng ký không bao giờ được ghi vào localStorage, sessionStorage, cookie hay địa chỉ (phần cuối của `--only 7`).
+- Email và mật khẩu gõ trong modal đăng nhập/đăng ký không bao giờ được ghi vào localStorage, sessionStorage, cookie hay địa chỉ (phần theo dõi suốt phiên của `--only 7`).
 - Icon bên thứ ba trong modal đăng nhập không tải được thì không lộ chữ thay thế (ca "bị chặn" của `--only 6`).
+- Modal đăng nhập/đăng ký: đỉnh và nút Đóng luôn trong vùng nhìn thấy, không tính chiều cao theo `vh`/`lvh` (`--only 12`, phần sheet).
 
 ## Không làm
 - Dòng điều khoản, hai link pháp lý, hai trang pháp lý.
@@ -121,4 +146,4 @@ Ghi cho Engineering:
 - Dịch thêm thông báo lỗi do máy chủ Clerk trả về, ngoài hai lỗi email ở trên.
 
 ## Câu hỏi mở
-Capu có cần màn "xong" của thiết kế (dấu check, "Đã lưu kế hoạch của hai bạn", nút "Tiếp tục lên kế hoạch") trong đợt này không? Spec đang để **không**: Clerk đăng nhập xong thì app đóng sheet và có lúc tải lại trang, thêm màn này là thêm luồng mới ngoài "thay giao diện", nên nếu cần thì làm việc riêng.
+**Đang chờ Capu trả lời (Chief đã hỏi):** có cần màn "xong" của thiết kế (dấu check, "Đã lưu kế hoạch của hai bạn", nút "Tiếp tục lên kế hoạch") trong đợt này không? Spec đang để **ngoài phạm vi**: Clerk đăng nhập xong thì app đóng sheet và có lúc tải lại trang, thêm màn này là thêm luồng mới ngoài "thay giao diện", nên nếu cần thì làm việc riêng.

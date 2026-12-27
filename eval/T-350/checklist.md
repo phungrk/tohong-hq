@@ -14,3 +14,5 @@ Làm một lần sau khi merge, trên điện thoại, cửa sổ ẩn danh. M�
 - [ ] U9. "Tiếp tục với Google" và "Tiếp tục với Facebook": đi và quay về Tơ Hồng, đã đăng nhập?
 - [ ] U10. Nhập mật khẩu sai, mã sai: lỗi hiện trong tấm, không vỡ bố cục?
 - [ ] U11. Dòng "Secured by Clerk" nhỏ, nhạt ở đáy tấm, không chiếm chỗ? (Nhãn "Development mode" của Clerk nếu còn thì chấp nhận.)
+- [ ] U12. iPhone Safari, thanh địa chỉ đang hiện, mở "Đăng ký miễn phí": thấy trọn đỉnh tấm, tay nắm và nút Đóng? Vuốt trong tấm tới cuối: nút Đóng vẫn thấy và bấm được, trang phía sau đứng yên?
+- [ ] U13. Đăng ký tới bước mã, bấm "Đăng nhập" rồi bấm "Đăng ký": thấy bước đầu với email điền sẵn; bấm "Tiếp tục" lại thì nhận mã mới và đăng ký xong được?
