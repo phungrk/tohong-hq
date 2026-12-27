@@ -22,7 +22,7 @@ const EMAIL = 'input[name="emailAddress"]:visible, input[name="identifier"]:visi
 // o.claimDelay (ms); o.staleSignUp: máy chủ giả giữ lượt đăng ký đã hoàn tất cũ trong client sau khi đăng xuất (đối kháng);
 // o.endedInClient: phiên đã đăng xuất vẫn nằm trong client.sessions với status "ended"; o.noAfterResponse: clerk-js không có __unstable__onAfterResponse.
 async function world(env, o = {}) {
-  const { claimDelay = 0, staleSignUp = false, endedInClient = false, noAfterResponse = false, ...rest } = o;
+  const { claimDelay = 0, staleSignUp = false, staleSignIn = false, endedInClient = false, noAfterResponse = false, ...rest } = o;
   const orig = env.browser.newContext.bind(env.browser);
   let ctxRef;
   if (noAfterResponse) env.browser.newContext = async (x) => { const c = await orig(x); await c.addInitScript(() => {
@@ -37,9 +37,10 @@ async function world(env, o = {}) {
     // Đăng xuất: clerk-js 5 gọi DELETE /v1/client/sessions (hoặc DELETE /v1/client, end/remove phiên). Máy chủ giả gốc không xoá phiên; ở đây xoá.
     if ((method === 'DELETE' && (p === '/v1/client' || p === '/v1/client/sessions')) || /^\/v1\/client\/sessions\/[^/]+\/(end|remove)$/.test(p)) {
       for (const s of st.sessions) h.ended.push({ ...s, status: 'ended', last_active_token: null });
-      st.sessions = []; st.lastActive = null; st.signIn = null;
+      st.sessions = []; st.lastActive = null;
+      if (!staleSignIn) st.signIn = null;
       if (!staleSignUp) st.signUp = null;
-      const c = { object: 'client', id: 'client_1', sessions: endedInClient ? h.ended : [], sign_in: null, sign_up: st.signUp, last_active_session_id: null, created_at: 1, updated_at: Date.now(), cookie_expires_at: null };
+      const c = { object: 'client', id: 'client_1', sessions: endedInClient ? h.ended : [], sign_in: st.signIn, sign_up: st.signUp, last_active_session_id: null, created_at: 1, updated_at: Date.now(), cookie_expires_at: null };
       return { response: c, client: c };
     }
     const r = handle(method, p, form);
@@ -276,9 +277,73 @@ async function t6(env) {
   await h.ctx.close();
 }
 
-const TESTS = { 1: t1, 2: t2, 3: t3, 4: t4, 5: t5, 6: t6 };
+// 7. Sau bản sửa adv-01 (chỉ tính phiên "active"): phá phần sửa.
+//    a) nhiều vòng: đăng ký → đăng xuất → đăng nhập mật khẩu → đăng xuất → Facebook (đăng nhập). Client giữ cả lượt đăng ký VÀ lượt đăng nhập
+//       đã hoàn tất cũ, cùng hai phiên "ended". Mong đợi "Mừng bạn trở lại".
+//    b) đăng nhập mật khẩu → đăng xuất → Google ở tab Đăng ký với tài khoản mới; client còn lượt đăng nhập cũ đã hoàn tất + phiên "ended".
+//       Mong đợi "Đã lưu kế hoạch của hai bạn".
+//    c) Google trả phiên mới ở trạng thái "pending" (còn bước của Clerk): app chưa đăng nhập, nên không được có chữ xác nhận, không kẹt hộp thoại.
+//       (Spec: lượt "kết thúc bằng trạng thái đã đăng nhập"; phiên pending với clerk-js 5 là chưa đăng nhập. Không đòi màn xong ở ca này.)
+async function t7(env) {
+  // a
+  {
+    const where = 'nhiều vòng, client còn 2 lượt cũ đã xong + 2 phiên ended, rồi Facebook';
+    const h = await world(env, { staleSignUp: true, staleSignIn: true, endedInClient: true });
+    try {
+      await openSheet(h, 'up'); await signUpEmail(h); await mustDone(h, `${where}, lần đăng ký`);
+      await cta(h).click(); await wait(h, 700); await signOut(h);
+      await openSheet(h, 'in'); await signInPassword(h); await mustDone(h, `${where}, lần đăng nhập mật khẩu`);
+      if (await title(h) !== IN_T) bad(`${where}: lần mật khẩu sai tiêu đề "${await title(h)}"`);
+      await cta(h).click(); await wait(h, 700); await signOut(h);
+      if (h.clerk.st.signUp?.status !== 'complete' || h.clerk.st.signIn?.status !== 'complete') throw new Error('không đo được: máy chủ giả không còn hai lượt cũ');
+      // Phiên mới cần mã khác phiên ended (Clerk thật luôn sinh mã mới).
+      const gd = h.clerk.googleDone; h.clerk.googleDone = () => { const r = gd(); const s = h.clerk.st.sessions[0]; const nid = s.id + '_v2'; s.id = nid; h.clerk.st.lastActive = nid; h.clerk.st.signIn.created_session_id = nid; return r; };
+      await openSheet(h, 'in'); await social(h, 'Facebook');
+      const shown = await waitDone(h, 20000);
+      if (process.env.ADV_DEBUG) console.log(where, await h.page.evaluate(() => ({ s: window.Clerk.client.sessions.map((x) => x.id + ':' + x.status), mark: sessionStorage.getItem('th_auth_done') })));
+      if (!shown) bad(`${where}: không hiện màn xong`);
+      else if (await title(h) !== IN_T) bad(`${where}: tiêu đề phải "${IN_T}", đo "${await title(h)}"`);
+    } catch (e) { bad(String(e.message || e).split('\n')[0]); }
+    await h.ctx.close();
+  }
+  // b
+  {
+    const where = 'client còn lượt đăng nhập cũ đã xong + phiên ended, rồi Google ở tab Đăng ký (tài khoản mới)';
+    const h = await world(env, { staleSignIn: true, endedInClient: true });
+    try {
+      await openSheet(h, 'in'); await signInPassword(h); await mustDone(h, `${where}, lần mật khẩu`);
+      await cta(h).click(); await wait(h, 700); await signOut(h);
+      if (h.clerk.st.signIn?.status !== 'complete') throw new Error('không đo được: máy chủ giả không còn lượt đăng nhập cũ');
+      await openSheet(h, 'up'); await social(h, 'Google');
+      const shown = await waitDone(h, 20000);
+      if (!shown) bad(`${where}: không hiện màn xong`);
+      else if (await title(h) !== UP_T) bad(`${where}: tiêu đề phải "${UP_T}", đo "${await title(h)}"`);
+    } catch (e) { bad(String(e.message || e).split('\n')[0]); }
+    await h.ctx.close();
+  }
+  // c
+  for (const mode of ['in', 'up']) {
+    const where = `Google trả phiên "pending" (${mode === 'up' ? 'tab Đăng ký' : 'tab Đăng nhập'})`;
+    const h = await world(env);
+    try {
+      const gd = h.clerk.googleDone; h.clerk.googleDone = () => { const r = gd(); const s = h.clerk.st.sessions[0]; s.status = 'pending'; s.current_task = { key: 'choose-organization' }; s.tasks = [{ key: 'choose-organization' }]; return r; };
+      await goPage(h); await openSheet(h, mode); await social(h, 'Google');
+      await wait(h, 8000);
+      const shown = await isDone(h).catch(() => false);
+      const t = await bodyText(h).catch(() => '');
+      const signedIn = await h.page.evaluate(() => !!(window.Clerk && window.Clerk.isSignedIn)).catch(() => null);
+      const banners = await banner(h).count().catch(() => -1);
+      console.log(`(ghi) ${where}: url ${h.page.url()}, Clerk.isSignedIn=${signedIn}, nút Đăng ký miễn phí=${banners}, màn xong=${shown}, Clerk host đã mở: ${JSON.stringify(h.log ? h.log.left : [])}`);
+      if (shown || t.includes(UP_T) || t.includes(IN_T)) bad(`${where}: phiên chưa hoạt động mà đã có chữ xác nhận`);
+      if (signedIn === false && await dialog(h).count() && !(await h.page.locator(EMAIL).count())) bad(`${where}: còn hộp thoại kẹt`);
+    } catch (e) { bad(String(e.message || e).split('\n')[0]); }
+    await h.ctx.close();
+  }
+}
+
+const TESTS = { 1: t1, 2: t2, 3: t3, 4: t4, 5: t5, 6: t6, 7: t7 };
 (async () => {
-  if (!TESTS[ONLY]) { console.log('FAIL dùng: --only 1..6'); process.exit(2); }
+  if (!TESTS[ONLY]) { console.log('FAIL dùng: --only 1..7'); process.exit(2); }
   try { await L.run(REPO, TESTS[ONLY]); } catch (e) { const m = String(e.message || e).split('\n')[0]; if (/không đo được/.test(m)) { console.log('FAIL ' + m); process.exit(2); } bad(m); }
   if (fails.some((f) => /không đo được/.test(f)) && fails.every((f) => /không đo được/.test(f))) { console.log('FAIL ' + fails.join(' | ')); process.exit(2); }
   if (fails.length) { console.log('FAIL ' + fails.slice(0, 8).join(' | ')); process.exit(1); }
