@@ -178,7 +178,7 @@ const seen = (page) => page.evaluate(() => {
   const social = (n) => [...box.querySelectorAll('button')].some((b) => vis(b) && (b.innerText.includes(n) || b.matches(`.cl-socialButtonsBlockButton__${n.toLowerCase()}, .cl-socialButtonsIconButton__${n.toLowerCase()}`)));
   return { modal: true, text: box.innerText.replace(/\s+/g, ' '), email: inputs.some((i) => i.type === 'email' || /email|identifier/i.test(i.name)), inputs: inputs.length, google: social('Google'), facebook: social('Facebook'), buttons };
 });
-const TITLE = { 'Đăng nhập': /Đăng nhập vào ToHong/, 'Đăng ký': /Tạo tài khoản của bạn/ };
+const TITLE = { 'Đăng nhập': /Đăng nhập vào ToHong|Mừng bạn trở lại/, 'Đăng ký': /Tạo tài khoản của bạn|Giữ trọn kế hoạch cưới/ }; // ADR-236: thêm tiêu đề sheet T-350
 function missing(s, tab) {
   if (!s.modal) return 'modal không còn trên màn hình';
   const miss = [];
