@@ -200,7 +200,7 @@ async function t4(env, W, open) {
   await reload(A); await expectList(A, [v1], '500, tải lại: vẫn còn trên máy'); await expectAlert(A, UNSENT, '500, sau tải lại');
   if (await T.getNote(A, v1) !== 'ghi lúc lỗi') bad('500, tải lại: ghi chú mất');
   await reload(B); await expectList(B, [v0], '500: máy khác chưa thấy');
-  A.fail.write = null; await go(A, T.TAB); await retryBtn(A, UNSENT).click({ timeout: 4000 }).catch(() => bad('500: không bấm được "Thử lại"'));
+  A.fail.write = null; await go(A, T.TAB); await retryBtn(A, UNSENT).click({ timeout: 4000 }).catch(() => {}); // app được phép tự gửi lại trước khi bấm; nút hỏng thì câu báo còn và đỏ ở dòng dưới
   await expectNoAlert(A, UNSENT, '"Thử lại" khi mạng đã tốt');
   await reload(B); if (await expectList(B, [v1], 'sau "Thử lại", máy B')) { if (await T.getNote(B, v1) !== 'ghi lúc lỗi') bad('sau "Thử lại": ghi chú không lên'); }
   // Mất mạng: nhiều thay đổi theo thứ tự; tự gửi khi tải lại.
@@ -214,11 +214,25 @@ async function t4(env, W, open) {
   A.fail.write = '500'; await T.pressChot(A, v0); await wait(A, 2000);
   await reload(B); await expectConfirmed(B, W, cid, [], 'chốt không lưu được');
   A.fail.write = null; await reload(A); await wait(A, 3000);
+  // Bỏ vendor đang chốt mà ghi lỗi: màn đưa vendor trở lại là "Đã chốt" (T-334), tài khoản phải theo đúng kết quả đó.
+  await T.pressChot(A, v0); await wait(A, SYNC);
+  A.fail.write = '500'; await T.remove(A, v0); await wait(A, 3000);
+  await expectList(A, [v0, v1], 'bỏ vendor đang chốt không lưu được: vendor hiện lại');
+  A.fail.write = null; await reload(A); await wait(A, 4000);
+  await expectList(A, [v0, v1], 'bỏ không lưu được, mạng tốt lại, máy A'); await expectConfirmed(A, W, cid, [v0], 'bỏ không lưu được, máy A');
+  await reload(B); await expectList(B, [v0, v1], 'bỏ không lưu được, máy B'); await expectConfirmed(B, W, cid, [v0], 'bỏ không lưu được, máy B');
   // Máy chủ treo.
   A.fail.write = 'hang'; await T.save(A, v2);
   await expectAlert(A, UNSENT, 'máy chủ treo', 16000);
   A.fail.write = null; await A.release(); await go(A, T.TAB); await retryBtn(A, UNSENT).click({ timeout: 4000 }).catch(() => {});
   await expectNoAlert(A, UNSENT, 'hết treo'); await reload(B); await expectList(B, [v0, v1, v2], 'hết treo, máy B');
+  // Tải lại lúc bảng ngân sách đang ghi (T-336): kết quả chỉ biết ở lần mở lại, tài khoản phải theo.
+  A.page.on('dialog', (d) => d.accept().catch(() => {}));
+  W.bucket.beforePut = (k) => (k.endsWith('/budget.json') ? new Promise((r) => setTimeout(r, 1500)) : null);
+  await T.go(A, T.PHOTO);
+  await A.page.getByRole('button', { name: `Bỏ ${v1.name}`, exact: true }).evaluate((b) => [...b.parentElement.querySelectorAll('button')].find((x) => x.innerText.trim() === 'Chốt').click());
+  await wait(A, 500); await reload(A); W.bucket.beforePut = null; await reload(A); await wait(A, 4000);
+  await expectConfirmed(A, W, cid, [v1], 'tải lại lúc đang chốt, máy A'); await reload(B); await expectConfirmed(B, W, cid, [v1], 'tải lại lúc đang chốt, máy B');
 }
 
 // 5. Đọc lỗi: nói thật, không coi là rỗng, không ghi đè.
@@ -229,7 +243,7 @@ async function t5(env, W, open) {
   for (const mode of ['500', 'abort']) {
     const B = await open({ account: 'a', failRead: mode });
     await expectAlert(B, UNREAD, `đọc lỗi ${mode}, máy mới`);
-    B.fail.read = null; await go(B, T.PHOTO); await retryBtn(B, UNREAD).click({ timeout: 4000 }).catch(() => bad(`đọc lỗi ${mode}: không bấm được "Thử lại"`));
+    B.fail.read = null; await go(B, T.PHOTO); await retryBtn(B, UNREAD).click({ timeout: 4000 }).catch(() => {});
     await expectNoAlert(B, UNREAD, `đọc lại được (${mode})`);
     const want = mode === '500' ? [v0, v1] : [v0, v1, v2];
     await expectList(B, want, `đọc lại được (${mode})`);

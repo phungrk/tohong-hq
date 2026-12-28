@@ -14,10 +14,12 @@ const bad = (m) => { if (!fails.includes(m)) fails.push(m); };
 
 const NOTICE = 'Trình duyệt đang chặn lưu trữ nên dữ liệu sẽ mất khi tải lại trang. Đăng ký hoặc đăng nhập bằng email ngay tại đây để chuyển hồ sơ, ngân sách, khách mời vào tài khoản. Vendor đã lưu thì không giữ được qua lần tải lại.';
 const NOTICE_IN = 'Trình duyệt đang chặn lưu trữ nên danh sách vendor đã lưu sẽ mất khi tải lại hoặc đóng trang.';
-const UP_TITLE = 'Tạo tài khoản';
+const UP_TITLE = 'Tạo tài khoản của bạn';
 const UP_SUB = 'Đăng ký bằng email ngay tại đây để chuyển ngân sách và khách mời vào tài khoản. Vendor đã lưu không giữ được qua lần tải lại trang.';
 const OLD_UP_SUB = 'Đăng ký miễn phí để không mất ngân sách, khách mời và các vendor đã lưu.';
 const SAVE_TAIL = 'để không mất kế hoạch cưới';
+const SAVE_BLOCKED = 'Dữ liệu chưa được lưu. Đăng ký miễn phí';
+const SAVE_NORMAL = `${SAVE_BLOCKED} ${SAVE_TAIL}.`;
 const SOCIAL_WARN = 'Dùng Google hoặc Facebook phải rời trang này nên dữ liệu bạn vừa nhập sẽ mất. Dùng email thì không phải rời trang.';
 const CLAIM_WARN = 'Chưa chuyển được dữ liệu bạn nhập trước khi đăng nhập vào tài khoản. Dữ liệu đó sẽ mất khi tải lại hoặc đóng trang.';
 const DONE_CTA = 'Tiếp tục lên kế hoạch';
@@ -35,10 +37,11 @@ const KINDS = {
 };
 const FIRST = 'đọc/ghi ném lỗi';
 
-async function world(env, { kind = FIRST, claim = 'ok', noCouple = false, vendors = false, noUuid = false } = {}) {
+async function world(env, { kind = FIRST, claim = 'ok', noCouple = false, vendors = false, noUuid = false, clock = false } = {}) {
   const src = kind ? `if (location.hostname === '127.0.0.1') { try { (${KINDS[kind].toString()})(); } catch (e) {} }` : null;
   const guestSeen = new Set();
   const env2 = { ...env, browser: { newContext: async (o) => { const c = await env.browser.newContext(o); if (src) await c.addInitScript({ content: src });
+    if (clock) await c.clock.install(); // đồng hồ chạy bình thường, chỉ để đẩy nhanh khi đo "không tự tắt"
     c.on('request', (r) => { const m = /^Bearer (guest_[0-9a-f-]+)$/.exec(r.headers().authorization || ''); if (m) guestSeen.add(m[1]); }); return c; } } };
   const h = await L.open(env2, { noUuid });
   h.guestSeen = guestSeen; h.claimTokens = []; h.loads = 0; h.claimMode = claim;
@@ -64,6 +67,13 @@ const wait = (h, ms) => h.page.waitForTimeout(ms);
 const cont = (h) => h.page.locator('.cl-formButtonPrimary:visible').first();
 const hash = (h) => h.page.evaluate(() => window.location.hash);
 const guestBanner = (h) => h.page.getByRole('button', { name: 'Đăng ký miễn phí' }).count();
+// Nguyên văn cả dải mời "Đăng ký miễn phí": khối nhỏ nhất chứa cả nút mời lẫn nút ẩn dải.
+const saveBanner = (h) => h.page.getByRole('button', { name: 'Đăng ký miễn phí', exact: true }).first().evaluate((b) => {
+  let box = b; while (box.parentElement && !box.querySelector('[aria-label="Ẩn thông báo"]')) box = box.parentElement;
+  return (box.innerText || '').replace(/\s+/g, ' ').trim();
+});
+// "Không tự tắt": chờ 25 giây thật (bắt cả hẹn giờ lẫn hiệu ứng CSS), rồi đẩy đồng hồ trang thêm 10 phút.
+async function longStay(h) { await wait(h, 25000); await h.page.clock.fastForward('10:00'); await wait(h, 1500); }
 const bodyText = (h) => h.page.evaluate(() => (document.body.innerText || '').replace(/\s+/g, ' '));
 async function goPage(h, x = PAGE) { await h.page.evaluate((v) => { window.location.hash = v; }, x); await wait(h, 700); }
 async function openSheet(h, mode) {
@@ -201,7 +211,7 @@ const onTop = (h, text) => h.page.evaluate((text) => {
 async function t4(env) {
   for (const [claim, mode, noCouple] of [['500', 'in', false], ['abort', 'in', false], ['500', 'up', true]]) {
     const where = `gộp lỗi (${claim === 'abort' ? 'mất mạng' : claim}), ${mode === 'up' ? 'đăng ký, chưa có hồ sơ' : 'đăng nhập'}`;
-    const h = await world(env, { claim, noCouple });
+    const h = await world(env, { claim, noCouple, clock: claim === '500' && !noCouple });
     realSignOut(h);
     try {
       // noCouple: /api/me trả rỗng từ đầu, khách thấy onboarding; Esc đóng rồi mới bấm "Đăng ký miễn phí".
@@ -218,6 +228,10 @@ async function t4(env) {
           await goPage(h, x); await h.page.evaluate(() => window.scrollTo(0, 0)); await wait(h, 300);
           if (!(await onTop(h, CLAIM_WARN))) bad(`${where}: cảnh báo không thấy ở ${x}`);
           if (!(await onTop(h, NOTICE_IN))) bad(`${where}: cảnh báo gộp lỗi và dải "vendor sẽ mất" không cùng thấy được ở ${x}`);
+        }
+        if (claim === '500' && !noCouple) {
+          await longStay(h); await h.page.evaluate(() => window.scrollTo(0, 0)); await wait(h, 300);
+          if (!(await onTop(h, CLAIM_WARN))) bad(`${where}: cảnh báo tự tắt khi ở lại trang lâu`);
         }
       }
       const m = /đã lưu kế hoạch|đã được lưu|đã sẵn sàng|theo bạn trên mọi thiết bị/i.exec(await bodyText(h));
@@ -263,7 +277,7 @@ async function t5(env) {
     }
   } finally { await f.ctx.close(); }
 }
-// 6. Khách không bị hứa quá: dải báo đúng câu mới, dải "Đăng ký miễn phí" bỏ đuôi hứa, đầu sheet Đăng ký không hứa giữ vendor.
+// 6. Khách không bị hứa quá: dải báo, dải "Đăng ký miễn phí", tiêu đề và dòng dưới của sheet Đăng ký đều đúng nguyên văn.
 async function t6(env) {
   for (const kind of Object.keys(KINDS)) {
     const h = await world(env, { kind });
@@ -274,11 +288,18 @@ async function t6(env) {
         if (!(await al.count())) { bad(`${kind}, ${x}: không có dải báo chặn lưu trữ`); continue; }
         const t = (await al.first().innerText()).replace(/\s+/g, ' ').trim();
         if (t !== `${NOTICE} Đăng nhập`) bad(`${kind}: dải báo phải là "${NOTICE}" + nút "Đăng nhập", đo "${t}"`);
-        if ((await bodyText(h)).includes(SAVE_TAIL)) bad(`${kind}: dải "Đăng ký miễn phí" vẫn hứa "${SAVE_TAIL}"`);
+        if (!(await guestBanner(h))) { bad(`${kind}, ${x}: mất dải "Đăng ký miễn phí"`); continue; }
+        const s = await saveBanner(h);
+        if (s !== SAVE_BLOCKED) bad(`${kind}: cả dải "Đăng ký miễn phí" phải đúng "${SAVE_BLOCKED}", đo "${s}"`);
       }
       await goPage(h); await openSheet(h, 'up');
-      const sheet = (await h.page.getByRole('dialog', { name: 'Đăng ký hoặc đăng nhập Tơ Hồng' }).innerText()).replace(/\s+/g, ' ');
-      if (!sheet.includes(UP_SUB) || !sheet.includes(UP_TITLE)) bad(`${kind}: đầu sheet Đăng ký phải là "${UP_TITLE}" + "${UP_SUB.slice(0, 40)}…"`);
+      const dlg = h.page.getByRole('dialog', { name: 'Đăng ký hoặc đăng nhập Tơ Hồng' });
+      const titles = [];
+      for (const t of await dlg.getByRole('heading').all()) if (await t.isVisible()) titles.push((await t.innerText()).replace(/\s+/g, ' ').trim());
+      if (titles.length !== 1 || titles[0] !== UP_TITLE) bad(`${kind}: sheet Đăng ký phải có đúng một tiêu đề "${UP_TITLE}", đo ${JSON.stringify(titles)}`);
+      const lines = (await dlg.innerText()).split('\n').map((l) => l.replace(/\s+/g, ' ').trim());
+      if (!lines.includes(UP_SUB)) bad(`${kind}: dòng dưới tiêu đề phải đúng nguyên văn "${UP_SUB.slice(0, 40)}…"`);
+      const sheet = lines.join(' ');
       if (sheet.includes(OLD_UP_SUB) || sheet.includes('Giữ trọn kế hoạch cưới')) bad(`${kind}: sheet Đăng ký vẫn hứa giữ vendor đã lưu`);
     } finally { await h.ctx.close(); }
   }
@@ -296,7 +317,8 @@ async function t7(env) {
     realSignOut(h);
     try {
       await goPage(h);
-      if (!(await bodyText(h)).includes(SAVE_TAIL)) bad(`${where}: dải "Đăng ký miễn phí" mất câu cũ`);
+      const s = await saveBanner(h);
+      if (s !== SAVE_NORMAL) bad(`${where}: dải "Đăng ký miễn phí" đổi chữ, đo "${s}"`);
       const loads = h.loads;
       await openSheet(h, 'up');
       if (!(await bodyText(h)).includes(OLD_UP_SUB)) bad(`${where}: đầu sheet Đăng ký đổi chữ`);
@@ -319,7 +341,8 @@ async function t7(env) {
 async function t8(env) {
   for (const [kind, mode] of [...Object.keys(KINDS).map((k) => [k, 'in']), [FIRST, 'up']]) {
     const where = `${kind}, ${WAYS[mode][0]}`;
-    const h = await world(env, { kind });
+    const long = kind === FIRST && mode === 'in';
+    const h = await world(env, { kind, clock: long });
     realSignOut(h);
     const look = async (stage) => {
       for (const x of [HOME, PAGE, PAGE + '/photography', '#/ke-hoach', '#/khach-moi']) {
@@ -337,6 +360,7 @@ async function t8(env) {
       await goPage(h); await openSheet(h, mode); await (mode === 'up' ? signUp(h) : signIn(h));
       await settled(h, where);
       await look('vừa đăng nhập');
+      if (long) { await longStay(h); await look('ở lại trang lâu'); }
       await h.page.reload(); await settled(h, where);
       await look('mở lại trang khi còn đăng nhập');
       const calls = h.claimTokens.length;
