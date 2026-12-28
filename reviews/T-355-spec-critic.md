@@ -1,3 +1,64 @@
+# T-355 · Spec Gate vòng 2 (spec-critic) · 2026-12-28
+
+**Kết luận: TRẢ (spec rework, chỉ sửa eval).** Defect: `handoffs/T-355-D2.md`.
+- Chữ spec v2 qua: B1–B4, m1–m4 đóng thật, không thấy cách hiểu thứ hai mới, không vi phạm bất biến.
+- Còn hai lời hứa mới của bản 2 chưa có eval đo (G1, G2). Hai bản sai đều qua hết eval.
+
+**Đã đọc:** board, spec v2, D1, ADR-240/241/242, `eval/T-355/check.cjs` + `lib.cjs`, spec T-354 v3, bất biến `planner/front/budget` (001–029), `planner/profile/inv-002`, code thử v2 (`scratchpad/v2/back/lib/coupleStore.js`, `v2/front/src/vendorSync.js`).
+**Ghi thật:** `handoffs/T-355-v2.md` có trong lệnh giao việc, tôi đọc trước khi viết nhận xét. Mọi số trong đó tôi đã tự chạy lại.
+
+## Gate máy trên main (front 5f6d548, back m333 99ffd7b)
+- RED đúng lý do: tầng 1 hành vi 12/12 FAIL (máy B đo 0 vendor, chữ hộp đăng xuất cũ, dải khách cũ). Không ERROR, không MANUAL.
+- 44 bất biến front (ADR-240) PASS; tầng 2 35/35 PASS. Log: `scratchpad/crit355v2/gate-main.log`.
+
+## Bản thử v2 sau khi sửa chữ (inv-009)
+- Chạy lại 12/12 hành vi: PASS (`crit355v2/trial-t1.log`).
+- 44/44 bất biến front, từng cái, đúng lệnh gate: PASS (`crit355v2/inv-front.log`).
+- Lưu ý: bản thử dựng trên front e91f36b, chưa có #120 (màn xong). Engineering phải dựng trên 5f6d548.
+
+## B1–B4, m1–m4
+- B1 (hai nguồn): đóng. Bản sai "dấu đã bỏ luôn thắng" (mutv2/B1) đỏ ở eval 9.
+- B2 (gỡ khoản): đóng. Bản sai "không gỡ khoản" (mutv2/B2) đỏ ở eval 10.
+- B3 (ghi chú khi sống lại): đóng. Bản sai "ghi chú cũ quay lại" (mutv2/B3) đỏ ở eval 11.
+- B4: đóng. Bản sai của tôi dựng lại trên v2 (`crit355v2/mut/b4lock`: khoá biến module, ghi không điều kiện) đỏ ở eval 3, mất một vendor khi hai máy lưu cùng lúc.
+- m1, m3: eval 12 đo AI, log, admin, console, trần 10.000. Bản sai của product đỏ.
+- m2: đã vào H4 và Diff hành vi.
+- m4: bảng nối tiếp khớp T-354 v3 (dòng 55, 78, 80 của spec T-354), tiêu đề "Tạo tài khoản của bạn".
+
+## 1. Cách hiểu thứ hai (chữ mới của bản 2)
+Bản sai mới, cho bảng hai nguồn và bảng năm thay đổi:
+- `old-revive` (danh sách cũ cũng làm vendor đã bỏ trở lại): đỏ ở eval 6.
+- `unconfirm-revive` ("Huỷ chốt" ở máy bản cũ làm X trở lại): đỏ ở eval 11.
+- `note-revive` (sửa ghi chú ở máy bản cũ làm X trở lại): đỏ ở eval 3.
+- `front-oldguest` (mọi danh sách của hồ sơ khác hồ sơ đang hiện tính là danh sách khách): **qua eval 2, 6, 9.** Thử ca thật thì vendor đã bỏ trở lại → G1.
+- `strip-manual` (gỡ khoản của X, mất luôn mục con tự thêm của hạng mục): **qua eval 10.** Gọi thẳng máy chủ thì mất "Album thêm" → G2.
+- Chữ H3/H4 nói rõ cả hai ca, nên đây là lỗ eval, không phải câu hỏng.
+
+Không hỏng:
+- "Bỏ qua" trong bảng năm thay đổi: máy chủ coi là đã xong. Nếu trả lỗi thì hàng chờ kẹt, và eval 3, 11 đỏ ở bước lưu sau đó.
+
+## 2. Bất biến: luật "bỏ lưu thì khoản rời Ngân sách"
+- INV-017 planner/front/budget: không đụng. INV-017 cho phép vendor còn chốt mà không còn khoản. Luật mới đi chiều ngược lại: vendor đã rời danh sách thì khoản cũng rời. Không chỗ nào còn số của X.
+- INV-020 (bỏ lưu luôn hỏi lại): không đổi, máy bỏ vẫn chỉ có hộp xác nhận đang có.
+- INV-001, 017 ("Đã chốt" = tổng khoản vendor đã chốt): khớp sau khi gỡ.
+- INV-003 (mở màn không thêm hay xoá khoản): không vi phạm. Lần gỡ đến từ một lần bấm bỏ trước đó, có khi gửi muộn lúc mở app. Bất biến này đo các lần ghi của front, không đo lần gỡ phía máy chủ.
+- INV-005, 021 (ghi lại không xoá khoản ghi khác, xếp hàng theo thứ tự bấm): không vi phạm. Bảng ngân sách mở sẵn ở máy khác có thể ghi đè lại; spec đã ghi ở "Không làm".
+- planner/profile inv-002 (b): liệt kê các lối ghi cũ, không có lối shortlist. Khoản của X là chính thông tin của lần bỏ. Không vi phạm. Vùng này không tự chạy cho việc.
+- Lỗ: không bất biến nào đi qua lối gỡ khoản phía máy chủ → G2 phải nằm ở eval tầng 1.
+
+## 3. Eval
+- Chạy được, đỏ đúng lý do trên main, xanh trên bản thử.
+- Lỗ: G1 (eval 6), G2 (eval 10).
+
+## 4. Ghi cho Chief of Staff
+- T-350 và T-354 còn bất biến chờ merge (`eval/T-350/bat-bien-cho-merge/`, `eval/T-354/bat-bien-cho-merge/`), cùng nhánh `planner/front/auth`. Khi vào bể thì danh sách eval của T-355 (ADR-240) phải thêm dòng, không thì máy không ép.
+- `__*` của gate trên `wt/main-front` đã tự dọn. `wt/t356-front` đang có `__*` từ gate của Engineering (không phải của tôi).
+
+## 5. Bất biến mới
+- Không rút, vì spec bị trả. Vòng sau nếu qua sẽ rút ba bất biến product đề xuất, thêm một từ G2 (bỏ lưu không đụng khoản khác của hạng mục), vào `eval/T-355/bat-bien-cho-merge/` (ADR-028).
+
+---
+
 # T-355 · Spec Gate vòng 1 (spec-critic) · 2026-12-28
 
 **Kết luận: TRẢ (spec rework).** Defect: `handoffs/T-355-D1.md`.
