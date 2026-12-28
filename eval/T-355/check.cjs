@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // T-355 · eval tầng 1 (hành vi). Spec: products/T-355-vendor-da-luu-theo-tai-khoan.md. Thế giới đo: eval/T-355/lib.cjs.
-// Chạy: node eval/T-355/check.cjs --repo <tohong-front> --back <tohong-back> --only 1..8 (không chạy song song). Thoát 0 đạt, 1 đỏ, 2 không chạy được.
+// Chạy: node eval/T-355/check.cjs --repo <tohong-front> --back <tohong-back> --only 1..12 (không chạy song song). Thoát 0 đạt, 1 đỏ, 2 không chạy được.
 const path = require('path');
 const T = require('./lib.cjs');
 const { wait, text, reload, go } = T;
@@ -216,11 +216,13 @@ async function t4(env, W, open) {
   A.fail.write = null; await reload(A); await wait(A, 3000);
   // Bỏ vendor đang chốt mà ghi lỗi: màn đưa vendor trở lại là "Đã chốt" (T-334), tài khoản phải theo đúng kết quả đó.
   await T.pressChot(A, v0); await wait(A, SYNC);
+  await T.setNote(A, v0, 'ghi chú giữ khi bỏ lỗi'); await wait(A, 3000);
   A.fail.write = '500'; await T.remove(A, v0); await wait(A, 3000);
   await expectList(A, [v0, v1], 'bỏ vendor đang chốt không lưu được: vendor hiện lại');
   A.fail.write = null; await reload(A); await wait(A, 4000);
   await expectList(A, [v0, v1], 'bỏ không lưu được, mạng tốt lại, máy A'); await expectConfirmed(A, W, cid, [v0], 'bỏ không lưu được, máy A');
   await reload(B); await expectList(B, [v0, v1], 'bỏ không lưu được, máy B'); await expectConfirmed(B, W, cid, [v0], 'bỏ không lưu được, máy B');
+  if (await T.getNote(B, v0) !== 'ghi chú giữ khi bỏ lỗi') bad('bỏ không lưu được: ghi chú của vendor hiện lại phải còn nguyên ở máy khác');
   // Máy chủ treo.
   A.fail.write = 'hang'; await T.save(A, v2);
   await expectAlert(A, UNSENT, 'máy chủ treo', 16000);
@@ -348,6 +350,7 @@ async function t8(env, W, open) {
   await T.openSheet(h, 'up');
   const sheet = (await h.page.getByRole('dialog', { name: 'Đăng ký hoặc đăng nhập Tơ Hồng' }).innerText()).replace(/\s+/g, ' ');
   if (!sheet.includes(UP_SUB)) bad(`đầu sheet Đăng ký khi bị chặn phải ghi "${UP_SUB}"`);
+  if (!sheet.includes(`Tạo tài khoản của bạn ${UP_SUB}`)) bad('đầu sheet Đăng ký khi bị chặn phải giữ tiêu đề "Tạo tài khoản của bạn" (inv-009)');
   await h.page.getByRole('button', { name: 'Đóng', exact: true }).last().click({ timeout: 4000 }); await wait(h, 700);
   await T.login(h, 'a'); await wait(h, SYNC);
   await expectList(h, [v0], 'bị chặn, sau đăng nhập');
@@ -361,9 +364,135 @@ async function t8(env, W, open) {
   await reload(h); await expectList(h, [v0, v1], 'bị chặn, gửi lại xong');
 }
 
-const CASES = { 1: [t1], 2: [t2, t2b, t2c], 3: [t3], 4: [t4], 5: [t5], 6: [t6], 7: [t7], 8: [t8] };
+// 9. Vendor khách vừa lưu là ý muốn mới: trở lại dù tài khoản đã bỏ; không mất im lặng.
+async function t9(env, W, open) {
+  const [v0, v1] = W.vendors; await W.makeCouple('a');
+  const B = await open({ account: 'a' });
+  await T.save(B, v0); await T.setNote(B, v0, 'ghi chú đã bỏ'); await wait(B, 3000); await T.remove(B, v0); await wait(B, 3000);
+  const g = G(6); await W.makeCouple(g, 'Khách');
+  const A = await open({ guest: g });
+  await T.save(A, v0); await T.setNote(A, v0, 'ghi chú khách mới'); await T.save(A, v1);
+  await T.login(A, 'a'); await wait(A, SYNC);
+  await expectList(A, [v0, v1], 'khách lưu lại vendor mà tài khoản đã bỏ, máy vừa đăng nhập');
+  await reload(B); if (await expectList(B, [v0, v1], 'khách lưu lại vendor đã bỏ, máy khác')) { const n = await T.getNote(B, v0); if (n !== 'ghi chú khách mới') bad(`vendor sống lại từ danh sách khách: ghi chú phải là của khách, đo ${JSON.stringify(n)}`); }
+  await T.remove(B, v0); await wait(B, 3000); await reload(A); await expectList(A, [v1], 'bỏ lại sau khi đã đưa lên: không quay lại');
+}
+async function t9b(env, W, open) {
+  const [v0, v1] = W.vendors; await W.makeCouple('a');
+  const B = await open({ account: 'a' });
+  await T.save(B, v0); await T.save(B, v1); await wait(B, 3000); await T.remove(B, v0); await wait(B, 3000);
+  const g = G(8); await W.makeCouple(g, 'Khách');
+  const A = await open({ guest: g });
+  await T.save(A, v0); A.fail.claim = '500';
+  await T.login(A, 'a'); await wait(A, SYNC);
+  const d = await T.openLogout(A);
+  if (!d.includes(PENDING)) bad(`gộp khách lỗi mà hộp đăng xuất không nói vendor khách chưa lên tài khoản, đo "${d}"`);
+  await A.page.keyboard.press('Escape'); await wait(A, 700);
+  A.fail.claim = null; await reload(A); await wait(A, SYNC);
+  await expectList(A, [v0, v1], 'gộp được ở lần mở sau: vendor khách vẫn trở lại');
+  await reload(B); await expectList(B, [v0, v1], 'gộp được ở lần mở sau, máy khác');
+}
+
+// 10. Máy cầm bản cũ bỏ vendor mà máy kia vừa chốt: vendor và khoản tiền cùng đi.
+async function t10(env, W, open) {
+  const [v0, v1, v2] = W.vendors; const cid = await W.makeCouple('a');
+  const A = await open({ account: 'a' });
+  await T.save(A, v0); await T.save(A, v1); await wait(A, 3000);
+  const B = await open({ account: 'a' });
+  if (!(await expectList(B, [v0, v1], 'máy B lúc đầu'))) return;
+  const base = await chotTotal(B);
+  const clean = async (want, where) => {
+    for (const [h, w] of [[A, 'A'], [B, 'B']]) {
+      await reload(h); await expectList(h, want, `${where}, máy ${w}`); await expectConfirmed(h, W, cid, [], `${where}, máy ${w}`);
+      const t = await chotTotal(h); if (t !== base) bad(`${where}, máy ${w}: tab Ngân sách phải về như lúc chưa chốt (${base}), đo ${t}`);
+    }
+  };
+  await T.pressChot(B, v0); await wait(B, SYNC);
+  if (sorted(await W.vendorItems('a', cid)) !== v0.id) bad('không đo được: chốt ở máy B không vào ngân sách');
+  if ((await chotTotal(B)) === base) bad('không đo được: tab Ngân sách không đổi khi chốt');
+  await T.remove(A, v0); await wait(A, SYNC); // A chưa tải lại: với A, v0 chưa chốt
+  await clean([v1], 'máy bản cũ bỏ vendor vừa được chốt');
+  // Lần bỏ nằm chờ vì mất mạng, gửi sau khi máy kia chốt.
+  await T.save(A, v2); await wait(A, 3000); await reload(B); await expectList(B, [v1, v2], 'trước ca chờ gửi');
+  A.fail.write = 'abort'; await T.remove(A, v2); await wait(A, 2000);
+  await T.pressChot(B, v2); await wait(B, SYNC);
+  A.fail.write = null; await reload(A); await wait(A, SYNC);
+  await clean([v1], 'lần bỏ chờ gửi tới sau lần chốt của máy kia');
+  // Bỏ vendor khác không đụng tới khoản của vendor đang chốt.
+  await T.save(A, v0); await wait(A, 3000); await reload(B);
+  await T.pressChot(B, v1); await wait(B, SYNC); await T.remove(A, v0); await wait(A, SYNC);
+  await reload(A); await expectList(A, [v1], 'bỏ vendor khác'); await expectConfirmed(A, W, cid, [v1], 'bỏ vendor khác: khoản đang chốt còn nguyên');
+}
+
+// 11. Vendor sống lại không mang ghi chú đã bỏ; "Huỷ chốt" gặp vendor đã bỏ thì bỏ qua.
+async function t11(env, W, open) {
+  const [v0, v1] = W.vendors; const cid = await W.makeCouple('a'); const OLD = 'ghi chú cũ riêng tư 5521';
+  const kept = () => W.dump().some(([, v]) => v.includes(OLD));
+  const A = await open({ account: 'a' });
+  await T.save(A, v0); await T.setNote(A, v0, OLD); await T.save(A, v1); await wait(A, SYNC);
+  const B = await open({ account: 'a' });
+  if (!(await expectList(B, [v0, v1], 'máy B lúc đầu'))) return;
+  await T.remove(A, v0); await wait(A, SYNC);
+  if (kept()) bad('đã bỏ vendor mà máy chủ vẫn giữ ghi chú');
+  await T.pressChot(B, v0); await wait(B, SYNC); // B bản cũ: còn thấy v0 kèm ghi chú cũ
+  for (const [h, w] of [[A, 'A'], [B, 'B']]) {
+    await reload(h); await expectList(h, [v0, v1], `chốt vendor đã bỏ, máy ${w}`); await expectConfirmed(h, W, cid, [v0], `chốt vendor đã bỏ, máy ${w}`);
+    const n = await T.getNote(h, v0); if (n !== '') bad(`vendor sống lại phải không có ghi chú cũ, máy ${w} đo ${JSON.stringify(n)}`);
+  }
+  if (kept()) bad('vendor sống lại: ghi chú đã bỏ quay lại máy chủ');
+  // Cả hai máy đang thấy v0 "Đã chốt"; A bỏ, B bấm "Huỷ chốt".
+  await T.remove(A, v0); await wait(A, SYNC);
+  await T.pressChot(B, v0); await wait(B, SYNC);
+  for (const [h, w] of [[A, 'A'], [B, 'B']]) { await reload(h); await expectList(h, [v1], `huỷ chốt vendor đã bỏ, máy ${w}`); await expectConfirmed(h, W, cid, [], `huỷ chốt vendor đã bỏ, máy ${w}`); }
+  await T.save(B, v0); await wait(B, SYNC); await reload(A); await expectList(A, [v0, v1], 'lưu lại');
+  const n = await T.getNote(A, v0); if (n !== '') bad(`lưu lại vendor đã bỏ: ghi chú phải rỗng, đo ${JSON.stringify(n)}`);
+}
+
+// 12. Ghi chú không ra khỏi hồ sơ (AI, analytics, log, admin); trần độ dài ở máy chủ; ghi chú dài không bị cắt khi chỉ mở xem.
+async function t12(env, W, open) {
+  const [v0, v1, v2] = W.vendors; const cid = await W.makeCouple('a');
+  const MARK = 'GHIKIN7731', NAME = 'Studio Kin Dau 4471', gone = { id: 'pv_kin_dau', name: NAME };
+  const logs = []; const orig = {};
+  for (const k of ['log', 'info', 'warn', 'error', 'debug', 'trace']) { orig[k] = console[k]; console[k] = (...x) => logs.push(x.map((y) => { try { return typeof y === 'string' ? y : `${y && y.stack || ''} ${JSON.stringify(y)}`; } catch { return String(y); } }).join(' ')); }
+  try {
+    const seed = T.localList([T.localVendor(v0, 'M'.repeat(50000)), T.localVendor(v2, 'N'.repeat(4500)), T.localVendor(gone, `${MARK} cũ`)]);
+    const A = await open({ account: 'a', seed: { [`th_vendors_${cid}`]: seed } });
+    A.extra = [gone];
+    const seen = [];
+    A.page.on('console', (m) => seen.push(`console ${m.text()}`));
+    A.ctx.on('request', (r) => { if (!/\/api\/couples\/[^/]+\/shortlist/.test(r.url())) seen.push(`${r.url()} ${r.postData() || ''}`); });
+    await wait(A, SYNC);
+    await T.save(A, v1); await T.setNote(A, v1, `${MARK} tay`); await wait(A, SYNC);
+    const B = await open({ account: 'a' }); B.extra = [gone];
+    if (!(await expectList(B, [v0, v1, v2, gone], 'máy B'))) return;
+    const big = await T.getNote(B, v0); if (big !== 'M'.repeat(10000)) bad(`trần ghi chú ở tài khoản: phải giữ đúng 10.000 ký tự đầu, đo ${big.length}`);
+    await T.openDetail(B, v2); await T.noteBox(B).focus(); await T.noteBox(B).blur(); await wait(B, 500); await B.page.mouse.click(10, 10); await wait(B, SYNC);
+    await reload(B); const mid = await T.getNote(B, v2); if (mid !== 'N'.repeat(4500)) bad(`chỉ mở ô ghi chú dài hơn 2.000 rồi đóng mà ghi chú đổi (còn ${mid.length} ký tự)`);
+    // Lời ghi từ máy vượt trần: phát lại đúng lời gọi của app với ghi chú khổng lồ.
+    const call = A.apiLog.filter((c) => /shortlist/.test(c.path) && c.method !== 'GET' && (c.body || '').includes(`${MARK} tay`)).pop();
+    if (!call) bad('không thấy app gửi ghi chú lên máy chủ');
+    else { await W.call(call.method, call.path, call.body.split(`${MARK} tay`).join(`${MARK} tay${'Z'.repeat(50000)}`), W.auth('a')); }
+    if (W.dump().some(([, v]) => /M{10001}|Z{10001}/.test(v))) bad('máy chủ giữ ghi chú dài quá 10.000 ký tự');
+    // AI: một lượt chat thật của back, khoá giả, lời gọi ra ngoài bị chặn và bắt lại.
+    Object.assign(W.env, { CLAUDE_API_KEY: 'eval-khoa-gia', PROVIDER_ORDER: 'claude', PROVIDER_RETRIES: '0', POSTHOG_KEY: 'eval-khoa-gia' });
+    const before = W.outbound.length;
+    await W.call('POST', `/api/couples/${cid}/chat`, JSON.stringify({ message: 'Nhắc lại giúp mình các nhà chụp ảnh đã lưu và ghi chú' }), W.auth('a'));
+    await wait(B, 1500);
+    const sent = W.outbound.slice(before);
+    if (!sent.some((x) => x.includes('api.anthropic.com'))) bad('không đo được: lượt chat không gọi AI');
+    const admin = 'Bearer dev:user_admin:admin@example.com'; let ok = 0; const pages = [];
+    for (const [m, p] of [['GET', 'members-summary'], ['POST', 'members-list'], ['GET', 'audit'], ['GET', 'connect-requests'], ['GET', 'upgrade-requests'], ['GET', 'legacy-subscriptions']]) { const r = await W.call(m, `/api/admin/${p}`, m === 'POST' ? '{}' : null, admin); if (r.status === 200) ok++; pages.push(r.text); }
+    if (!ok) bad('không đo được: không mở được trang admin nào');
+    const leak = (x) => x.includes(MARK) || x.includes(NAME) || x.includes('M'.repeat(200)) || x.includes('N'.repeat(200));
+    for (const [where, list] of [['lời gọi ra ngoài của máy chủ (AI, analytics)', sent], ['log của máy chủ', logs], ['trang admin', pages], ['lời gọi khác, analytics, console của app', seen]]) {
+      const hit = list.find(leak); if (hit) bad(`ghi chú/danh sách đã lưu lọt vào ${where}: ${hit.slice(0, 100)}`);
+    }
+  } finally { Object.assign(console, orig); }
+}
+
+const CASES = { 1: [t1], 2: [t2, t2b, t2c], 3: [t3], 4: [t4], 5: [t5], 6: [t6], 7: [t7], 8: [t8], 9: [t9, t9b], 10: [t10], 11: [t11], 12: [t12] };
 (async () => {
-  if (!CASES[ONLY]) { console.log('FAIL thiếu --only 1..8'); process.exit(2); }
+  if (!CASES[ONLY]) { console.log('FAIL thiếu --only 1..12'); process.exit(2); }
   await T.L.run(REPO, async (env) => {
     for (const fn of CASES[ONLY]) {
       const W = await T.world(BACK); // mỗi ca một máy chủ sạch

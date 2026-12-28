@@ -3,6 +3,17 @@
 ## Ý định
 Người đã đăng nhập thấy cùng một danh sách vendor đã lưu trên mọi máy và trình duyệt. Lời hứa "không mất vendor đã lưu" trong sheet Đăng ký thành sự thật.
 
+## Sửa ở bản 2 (T-355-D1; ADR-240, ADR-241)
+- B1: H4 tách luật cho hai nguồn. Danh sách khách vừa lưu trở lại dù tài khoản đã bỏ; danh sách cũ trên máy thì không.
+- B2: H3 thêm luật "bỏ lưu thì khoản vendor cũng rời Ngân sách", kể cả máy bỏ chưa biết đã chốt.
+- B3: H3 bỏ lưu xoá ghi chú; vendor sống lại không mang ghi chú cũ. "Huỷ chốt" gặp vendor đã bỏ thì bỏ qua.
+- B4: eval chạy hai bản sao code back chung một kho.
+- m1, m3: ghi chú không ra khỏi hồ sơ; trần 10.000 ký tự ở máy chủ; mở xem không cắt ghi chú dài (H8, H1).
+- m2: nói rõ ca danh sách cũ mất "Đã chốt" (H4).
+- m4: bảng nối tiếp đã đối chiếu với spec T-354 bản 3.
+- ADR-240: bất biến `planner/front/auth`, `planner/front/budget` vào danh sách eval.
+- ADR-241: Capu đồng ý lưu ghi chú, dấu đã chốt, dấu đã bỏ và tự đưa danh sách trên máy lên.
+
 ## Bằng chứng
 - Front main e91f36b: danh sách chỉ nằm ở localStorage của máy (`th_vendors_<hồ sơ>`, `src/screens/VendorCtx.jsx`). Đăng xuất là xoá.
 - Back có `/api/couples/:id/shortlist` nhưng chỉ lưu mã vendor (không ghi chú, không dấu đã chốt), front chưa gọi.
@@ -25,7 +36,9 @@ Nếu danh sách đi theo tài khoản thì đổi máy không còn lượt "m�
 ### H1. Cái gì đi theo tài khoản
 - Với mỗi vendor: hạng mục, tên, chữ giá, ghi chú, dấu "Đã chốt". Máy khác hiện đúng như máy đã lưu.
 - Vendor bị gỡ khỏi Tơ Hồng vẫn hiện, với "Không còn nhận đặt" như hiện nay.
-- Ghi chú dài tới 2.000 ký tự phải đi theo đủ. Ô ghi chú không nhận quá 2.000 ký tự.
+- Ghi chú dài tới 2.000 ký tự phải đi theo đủ. Ô ghi chú không cho gõ thêm quá 2.000 ký tự.
+- Ghi chú đã dài hơn 2.000 (ghép ở H4, hoặc ghi từ trước) hiện đủ. Chỉ mở ô rồi đóng không đổi, không cắt nó.
+- Máy chủ giữ tối đa **10.000 ký tự** cho ghi chú một vendor, dù lời ghi từ đâu tới. Dài hơn thì giữ 10.000 ký tự đầu, hoặc từ chối lời ghi từ máy. Ghi chú có sẵn trên máy đưa lên (H4) mà dài hơn thì tài khoản giữ 10.000 ký tự đầu.
 - Mạng tốt thì thay đổi lên tài khoản trong 10 giây, tính từ lúc bấm (ghi chú: từ lúc rời ô).
 - Không đi theo: câu báo chốt lỗi (T-334), dấu lần bấm còn dở (T-336), thứ tự trong danh sách (không khoá).
 
@@ -41,22 +54,53 @@ Máy chủ áp **từng thay đổi** theo thứ tự nó nhận. Không máy n�
 - Cùng sửa ghi chú một vendor: bản máy chủ nhận sau thắng.
 - Mỗi hạng mục có tối đa một "Đã chốt": lần chốt nhận sau thắng. Bảng ngân sách có đúng một khoản vendor, của vendor đó. Vendor chốt trước vẫn ở danh sách.
 - Huỷ chốt X chỉ gỡ của X (như T-334).
-- A đã bỏ X, sau đó B bấm chốt X: X trở lại, đã chốt. B sửa ghi chú X: bỏ qua, X không trở lại.
-- A đã bỏ X, sau đó B bấm lưu X lại: X trở lại.
+**Bỏ lưu thắng cả dấu "Đã chốt" mà máy bỏ chưa biết.**
+- B chốt X. A (chưa tải lại, thấy X chưa chốt) bỏ X: X rời danh sách ở mọi máy, và khoản vendor của X rời bảng ngân sách. Tab Ngân sách không còn tính X vào "Đã chốt vendor".
+- Lần bỏ chờ gửi vì mất mạng, tới sau lần chốt của máy kia: cũng vậy.
+- Chỉ khoản của X bị gỡ. Khoản của vendor khác, khoản người dùng tự thêm không đổi.
+- Máy A không được hỏi thêm ngoài hộp xác nhận bỏ lưu đang có.
+
+**Năm thay đổi gặp một vendor X đã bị bỏ** (máy bản cũ còn thấy X):
+
+| Máy bản cũ làm | Kết quả |
+| --- | --- |
+| Bấm lưu X | X trở lại, chưa chốt |
+| Bấm chốt X | X trở lại, đã chốt, ngân sách có khoản của X |
+| Bấm huỷ chốt X | Bỏ qua: X không trở lại, không có khoản |
+| Sửa ghi chú X | Bỏ qua: X không trở lại |
+| Bỏ lưu X | Không đổi gì |
+
+**Ghi chú đi theo việc bỏ.**
+- Bỏ lưu X là xoá luôn ghi chú của X. Máy chủ không giữ ghi chú của vendor đã bỏ.
+- X trở lại (lưu, hoặc chốt từ máy bản cũ) thì ghi chú rỗng, ở mọi máy sau tải lại, kể cả máy còn giữ ghi chú cũ.
+- Ngoại lệ duy nhất: X trở lại từ danh sách khách (H4) thì mang ghi chú khách vừa viết.
 
 ### H4. Đưa danh sách trên máy lên tài khoản
-Áp khi app mở ở trạng thái đã đăng nhập, sau bước gộp dữ liệu khách (nếu có). Một luật cho cả hai nguồn: danh sách khách vừa lưu, và danh sách đã nằm trên máy từ trước bản này.
-- Nguồn: danh sách trên máy của **những hồ sơ thuộc tài khoản** (`/api/me`), kể cả hồ sơ khách vừa gộp.
+Áp khi app mở ở trạng thái đã đăng nhập, sau bước gộp dữ liệu khách (nếu có). Đích là hồ sơ app đang hiện.
+
+**Hai nguồn, hai luật.**
+
+| Nguồn | Là danh sách nào | Vendor tài khoản đã bỏ trước đó |
+| --- | --- | --- |
+| **Danh sách khách** | Danh sách của hồ sơ mà app **bản này** đã hiện ở trạng thái khách trên máy này, chưa đưa lên lần nào. Vendor trong đó lưu lúc nào cũng được | **Trở lại.** Khách lưu là ý muốn mới |
+| **Danh sách cũ** | Mọi danh sách khác trên máy của hồ sơ thuộc tài khoản (`/api/me`). Gồm cả hồ sơ khách đã gộp từ trước bản này | **Không trở lại** |
+
+Chung cho cả hai:
+- Chỉ đưa lên danh sách của hồ sơ thuộc tài khoản. Danh sách của hồ sơ khác (người khác dùng chung máy) không bao giờ lên, không hiện.
 - Gồm cả danh sách chỉ nằm trong bộ nhớ trang (trình duyệt chặn lưu trữ, đăng nhập email theo T-354).
-- Đích: hồ sơ app đang hiện. Nên tài khoản đã có hồ sơ cũng thấy vendor vừa lưu lúc làm khách.
-- Danh sách của hồ sơ **không** thuộc tài khoản (người khác dùng chung máy) không bao giờ lên, không hiện.
-- Mỗi danh sách trên máy đưa lên đúng một lần. Đăng nhập lại, tải lại không đưa lại.
+- Tài khoản đã có hồ sơ cũng thấy vendor vừa lưu lúc làm khách.
+- Mỗi danh sách đưa lên đúng một lần. Đăng nhập lại, tải lại không đưa lại.
 - Gộp theo (hạng mục, vendor): không trùng, không mất.
-- Vendor đã bị bỏ trên tài khoản thì lần đưa lên này không làm nó sống lại.
-- Trùng vendor mà hai ghi chú khác nhau: giữ cả hai trong một ghi chú, của tài khoản trước, xuống dòng. Ghi chú ghép được phép dài hơn 2.000 ký tự.
+- Trùng vendor đang có ở tài khoản mà hai ghi chú khác nhau: giữ cả hai trong một ghi chú, của tài khoản trước, xuống dòng.
+- Vendor trở lại từ danh sách khách mang ghi chú khách, không mang ghi chú đã bỏ.
 - "Đã chốt" từ máy chỉ được nhận khi hạng mục của tài khoản chưa có vendor đã chốt **và** bảng ngân sách hồ sơ đích có khoản của đúng vendor đó. Không thì vendor được lưu, không chốt, kể cả trên chính máy đó.
+- Vì luật trên, một vendor cũ còn "Đã chốt" mà khoản của nó đã bị bấm "Bỏ" ở Ngân sách (INV-017 cho phép) sẽ mất dấu "Đã chốt". Vendor và ghi chú vẫn còn.
 - Lần đưa lên này không thêm, bớt hay sửa khoản nào trong bảng ngân sách.
-- Gộp dữ liệu khách lỗi: chưa đưa danh sách khách lên; nó nằm yên trên máy cho lần gộp được sau. Cảnh báo và đăng xuất như hiện nay.
+
+Gộp dữ liệu khách lỗi:
+- Chưa đưa danh sách khách lên; nó nằm yên trên máy cho lần gộp được sau. Gộp được sau thì vẫn là danh sách khách.
+- Danh sách khách chưa lên tính là "thay đổi chưa lên" ở H6: hộp đăng xuất phải nói trước khi xoá.
+- Cảnh báo gộp lỗi giữ như hiện nay.
 
 ### H5. Mất mạng, máy chủ lỗi: không mất trong im lặng
 Khi thay đổi (kể cả lần đưa lên ở H4) bị lỗi (mã không phải 2xx, mất mạng) hoặc chưa có trả lời sau 10 giây:
@@ -77,7 +121,7 @@ Bảng ngân sách không lưu được (chốt, huỷ chốt, bỏ vendor đang
 - Huỷ chốt hay bỏ không lưu được, vendor hiện lại là "Đã chốt": máy khác cũng thấy vendor đó, đã chốt.
 
 ### H6. Đăng xuất
-- Bấm "Đăng xuất" khi còn thay đổi chưa lên: hộp xác nhận hiện ngay, có dòng "Còn thay đổi vendor chưa đưa lên tài khoản. Đăng xuất bây giờ sẽ mất thay đổi đó." App được thử gửi trong lúc hộp mở; gửi hết thì dòng này mất.
+- Bấm "Đăng xuất" khi còn thay đổi chưa lên (kể cả danh sách khách chưa đưa được, H4): hộp xác nhận hiện ngay, có dòng "Còn thay đổi vendor chưa đưa lên tài khoản. Đăng xuất bây giờ sẽ mất thay đổi đó." App được thử gửi trong lúc hộp mở; gửi hết thì dòng này mất.
 - Chữ chính của hộp đổi thành: "Danh sách nhà cung cấp đã lưu trên máy này sẽ bị xoá. Danh sách trong tài khoản và kế hoạch cưới vẫn còn, đăng nhập lại là thấy."
 - Sau đăng xuất, máy không còn tên vendor, ghi chú, thay đổi chờ gửi nào của tài khoản (inv-004), dù bằng lý do nào.
 - Đăng nhập lại: thấy lại danh sách. Đăng nhập tài khoản khác: không thấy gì của tài khoản trước, không gửi gì của nó.
@@ -87,25 +131,27 @@ Không đổi: danh sách chỉ ở máy, không gửi lên máy chủ, không c
 
 ### H8. Ai đọc, ghi được
 - Đọc: thành viên của hồ sơ. Ghi: thành viên có quyền sửa (như các dữ liệu khác của hồ sơ). Người khác, kể cả mã khách khác: bị từ chối, không lộ tên hay ghi chú.
-- Ghi chú và danh sách không vào AI, analytics, log, trang admin.
+- Ghi chú không đi đâu ngoài: kho dữ liệu của hồ sơ, và máy của thành viên. Không vào AI, analytics, log, console, trang admin.
+- Việc lưu danh sách theo tài khoản cũng không được thêm tên vendor đã lưu (chưa chốt) vào các chỗ đó. Khoản vendor đã chốt trong ngân sách giữ như hiện nay.
 - Thành viên được mời: **ngoài phạm vi**. Hôm nay lời mời chưa được nhận (`acceptInvitesForEmail` là khung rỗng) nên không ai vào được hồ sơ người khác. Khi làm tính năng mời phải quyết họ có thấy ghi chú không.
 
 ## Nối tiếp T-354 (câu phải đổi khi T-355 xong)
 | Chỗ (spec T-354) | Câu của T-354 | Sau T-355 |
 | --- | --- | --- |
 | Dải khách chặn lưu trữ | "... để chuyển hồ sơ, ngân sách, khách mời vào tài khoản. Vendor đã lưu thì không giữ được qua lần tải lại." | "Trình duyệt đang chặn lưu trữ nên dữ liệu sẽ mất khi tải lại trang. Đăng ký hoặc đăng nhập bằng email ngay tại đây để chuyển hồ sơ, ngân sách, khách mời, vendor đã lưu vào tài khoản." |
-| Đầu sheet Đăng ký khi bị chặn | "... chuyển ngân sách và khách mời vào tài khoản. Vendor đã lưu không giữ được qua lần tải lại trang." | "Đăng ký bằng email ngay tại đây để chuyển ngân sách, khách mời và vendor đã lưu vào tài khoản." |
+| Đầu sheet Đăng ký khi bị chặn | "... chuyển ngân sách và khách mời vào tài khoản. Vendor đã lưu không giữ được qua lần tải lại trang." | "Đăng ký bằng email ngay tại đây để chuyển ngân sách, khách mời và vendor đã lưu vào tài khoản." Tiêu đề giữ nguyên "Tạo tài khoản của bạn" |
 | Dải người đã đăng nhập bị chặn | "Trình duyệt đang chặn lưu trữ nên danh sách vendor đã lưu sẽ mất khi tải lại hoặc đóng trang." | Bỏ dải này. |
 | "Vendor khách đã lưu ... sẽ mất khi tải lại" | còn đến khi tải lại | còn cả sau tải lại |
 
 Khi trình duyệt bị chặn mà thay đổi vendor chưa lên được, câu báo ở H5 đổi vế sau: "Chưa đưa được thay đổi vendor lên tài khoản. Thay đổi sẽ mất khi tải lại hoặc đóng trang."
 
-Bảng theo spec T-354 bản 3. Giữ nguyên: dòng Google/Facebook, cảnh báo gộp lỗi, dải "Đăng ký miễn phí", tiêu đề "Tạo tài khoản của bạn" (inv-009), trình duyệt thường.
+Đã đối chiếu câu chữ với spec T-354 bản 3 ngày 28/12 (lúc đó T-354 đang ở Spec Gate). Nếu T-354 đổi chữ sau đó thì bảng này đổi theo. Giữ nguyên: dòng Google/Facebook, cảnh báo gộp lỗi, dải "Đăng ký miễn phí", tiêu đề "Tạo tài khoản của bạn" (inv-009), trình duyệt thường.
 
 **Eval T-354 thành lỗi thời khi T-355 merge:** `--only 6`, `--only 8`, và vế "cảnh báo cùng thấy với dải vendor" của `--only 4`. Bất biến T-354 đề xuất (`--only 1,2,4,8`) chỉ nên vào bể với `1`, `2`; xem "Bất biến đề xuất".
 
 ## Dữ liệu lưu thêm (vì sao bậc C)
 - Máy chủ lưu thêm theo hồ sơ: vendor đã lưu (đủ để hiện lại), ghi chú riêng của cặp đôi, dấu đã chốt, và việc đã bỏ vendor (để bản cũ không sống lại).
+- Đã được Capu đồng ý (ADR-241).
 - Phần thêm mới. Không đổi dạng `profile.yaml`, `budget.json` hay dữ liệu đang có.
 - Nằm dưới `data/couples/<id>/` (planner/back inv-001; lệnh xoá dữ liệu T-282 xoá luôn).
 - Không chạy script di trú trên kho thật. Dữ liệu cũ chỉ lên khi chính người dùng mở app (H4).
@@ -122,13 +168,17 @@ Ghi cho Engineering (bẫy đã gặp trên bản dựng thử):
 - Chốt ở máy cầm bản cũ chỉ gỡ khoản của vendor nó biết, nên ngân sách có hai khoản vendor (H3).
 - Máy chủ đọc rồi ghi cả tài liệu thì hai yêu cầu cùng lúc làm mất một (H3).
 - Bỏ vendor đang chốt mà ghi ngân sách lỗi: màn đưa vendor trở lại, tài khoản cũng phải vậy (bản thử đầu làm inv-028 của `planner/front/budget` đỏ).
-- Code Gate của vùng `planner/vendor` không chạy bất biến front. Trước khi bàn giao, chạy thêm `planner/front/auth/` và `planner/front/budget/` (nhất là 017, 026, 028).
+- Bất biến `planner/front/auth/` và `planner/front/budget/` nằm trong danh sách eval (ADR-240). Đỏ ở đó là bất biến đỏ (spec rework), không phải code rework.
+- Ô ghi chú lưu lúc rời ô: cắt về 2.000 ở bước đó thì mở xem một ghi chú ghép cũng làm mất phần sau.
+- Máy bản cũ không biết X đã chốt thì hôm nay không ghi gì vào ngân sách khi bỏ X (H3).
+- Bỏ vendor đang chốt: chỉ báo tài khoản sau khi biết ngân sách đã ghi được. Báo sớm rồi hoàn lại thì mất ghi chú.
+- Production chạy nhiều isolate: khoá bằng biến trong bộ nhớ không giữ được hai lần ghi cùng lúc (eval 3).
 - Claim thành công rồi mới đọc `/api/me`; danh sách khách nằm dưới mã hồ sơ khách, không phải hồ sơ đang hiện.
 - Bộ nhớ đệm trên máy không được là nguồn "thêm" sau khi đã đưa lên, nếu không vendor đã bỏ sống lại.
 
 ## Tiêu chí chấp nhận và eval
 Chạy từng cái, không song song. Lệnh: `node eval/T-355/check.cjs --repo "${TOHONG_FRONT_REPO:-/home/user/tohong-front}" --back "${TOHONG_BACK_REPO:-/home/user/tohong-back}" --only N`.
-Thế giới đo: front thật (vite), clerk-js thật với máy chủ Clerk giả, **code back thật** với R2 giả. Hai máy = hai trình duyệt riêng cùng một máy chủ.
+Thế giới đo: front thật (vite), clerk-js thật với máy chủ Clerk giả, **code back thật** với R2 giả. Hai máy = hai trình duyệt riêng; back chạy hai bản sao code chung một kho, mỗi máy gọi một bản.
 
 | # | Tiêu chí (có/không) | Eval |
 | --- | --- | --- |
@@ -140,19 +190,28 @@ Thế giới đo: front thật (vite), clerk-js thật với máy chủ Clerk gi
 | 6 | Danh sách có sẵn trên máy trước bản này được đưa lên một lần; máy cũ thứ hai không làm sống lại vendor đã bỏ (H4) | `--only 6` |
 | 7 | Đăng xuất: dòng cảnh báo khi còn chờ, máy sạch, đăng nhập lại thấy, tài khoản khác và mã khách khác không đọc được (H6, H8) | `--only 7` |
 | 8 | Khách không đổi; trình duyệt chặn lưu trữ: vendor còn sau tải lại, câu chữ theo bảng nối tiếp T-354, câu báo lỗi đúng vế (H7) | `--only 8` |
+| 9 | Khách lưu lại vendor tài khoản đã bỏ: trở lại, ghi chú khách; cả khi gộp lỗi rồi gộp được sau; hộp đăng xuất nói khi chưa lên (H4) | `--only 9` |
+| 10 | Máy bản cũ bỏ vendor vừa được chốt (ngay, hoặc gửi chậm): danh sách và tab Ngân sách cùng bỏ; vendor khác không bị đụng (H3) | `--only 10` |
+| 11 | Vendor sống lại không mang ghi chú đã bỏ; "Huỷ chốt" gặp vendor đã bỏ thì bỏ qua (H3) | `--only 11` |
+| 12 | Ghi chú không vào AI, log, admin, analytics; trần 10.000 ở máy chủ; mở xem không cắt ghi chú dài (H1, H8) | `--only 12` |
+
+### Bất biến front chạy như eval của việc này (ADR-240)
+Mỗi file trong `eval/invariants/planner/front/auth/` và `eval/invariants/planner/front/budget/` là một dòng eval trên board, chạy bằng đúng lệnh gate dùng (`bash <file>`). Đạt khi thoát 0. Đỏ thì phân loại `--kind spec`.
 
 ## Bất biến đề xuất (tầng 2)
 Chỉ vào bể sau khi merge (đang đỏ trên main).
 - Người đã đăng nhập: thay đổi vendor đã lưu hoặc có trên tài khoản, hoặc người dùng thấy câu báo chưa lên. Đo bằng `--only 4`, `5`.
-- Danh sách của hồ sơ không thuộc tài khoản không bao giờ lên tài khoản đó; người không thuộc hồ sơ không đọc, ghi được. Đo bằng `--only 2`, `7`.
+- Danh sách của hồ sơ không thuộc tài khoản không bao giờ lên tài khoản đó; người không thuộc hồ sơ không đọc, ghi được; ghi chú riêng không vào AI, log, admin. Đo bằng `--only 2`, `7`, `12`.
+- Khi mọi thay đổi đã lên, vendor đã bị bỏ lưu không còn khoản trong bảng ngân sách và không còn ghi chú ở máy chủ. Đo bằng `--only 10`, `11`.
 
 ## Không làm
 - Chia sẻ danh sách cho thành viên khác; đổi cách chọn, so sánh, xếp hạng vendor.
 - Tự cập nhật khi máy đang mở (không realtime).
 - Đồng bộ cho khách chưa đăng nhập.
 - Gộp ngân sách, hồ sơ khách vào hồ sơ cũ của tài khoản.
+- Bảng ngân sách đang mở sẵn ở máy khác (chưa tải lại) mà người dùng sửa và lưu: giữ cách ghi ngân sách hiện nay.
 - Giữ thay đổi chờ gửi qua đăng xuất cưỡng bức (hết phiên, đăng xuất từ tab khác): inv-004 bắt xoá; câu báo H5 đã nói thay đổi mới nằm trên máy.
 - Dựng lại lịch sử cho vendor đã bỏ trước bản này: máy cũ còn giữ thì lần đưa lên đầu tiên đưa nó trở lại.
 
 ## Câu hỏi mở
-Đồng ý để máy chủ lưu thêm ghi chú riêng và dấu đã chốt của cặp đôi, và tự đưa danh sách đang nằm trên máy người dùng lên tài khoản khi họ mở app? Khuyến nghị: đồng ý cả hai; thiếu vế đầu thì máy khác mất ghi chú, thiếu vế sau thì người dùng hiện tại đổi máy vẫn không thấy gì.
+không
