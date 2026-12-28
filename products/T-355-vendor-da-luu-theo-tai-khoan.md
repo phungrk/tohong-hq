@@ -3,6 +3,12 @@
 ## Ý định
 Người đã đăng nhập thấy cùng một danh sách vendor đã lưu trên mọi máy và trình duyệt. Lời hứa "không mất vendor đã lưu" trong sheet Đăng ký thành sự thật.
 
+## Sửa ở bản 3 (T-355-D2)
+Luật hành vi (H1–H8) giữ nguyên chữ. Chỉ sửa bảng tiêu chí, eval và một bất biến đề xuất.
+- G1: tiêu chí 6 đo hồ sơ khách đã gộp từ trước bản này.
+- G2: tiêu chí 10 đo khoản người dùng tự thêm và khoản khác còn nguyên; câu tiêu chí viết lại theo H3.
+- Tự rà thêm các câu đã hứa mà chưa đo: tiêu chí 13, 14, 15 mới; tiêu chí 1, 4, 5, 6, 7, 11 đo thêm.
+
 ## Sửa ở bản 2 (T-355-D1; ADR-240, ADR-241)
 - B1: H4 tách luật cho hai nguồn. Danh sách khách vừa lưu trở lại dù tài khoản đã bỏ; danh sách cũ trên máy thì không.
 - B2: H3 thêm luật "bỏ lưu thì khoản vendor cũng rời Ngân sách", kể cả máy bỏ chưa biết đã chốt.
@@ -185,15 +191,18 @@ Thế giới đo: front thật (vite), clerk-js thật với máy chủ Clerk gi
 | 1 | Máy A lưu, ghi chú, chốt; máy B cùng tài khoản thấy đúng tên, giá, ghi chú, "Đã chốt" (H1, H2) | `--only 1` |
 | 2 | Khách lưu rồi đăng nhập: vào tài khoản mới và tài khoản đã có hồ sơ; không trùng, không mất; chốt của tài khoản giữ nguyên; danh sách hồ sơ lạ không lên (H4) | `--only 2` |
 | 3 | Bỏ lưu đi theo; bản cũ không làm sống lại; hai máy cùng thêm, sửa ghi chú, chốt theo H3 | `--only 3` |
-| 4 | Ghi lỗi (500, mất mạng, treo): giữ trên máy qua tải lại, câu báo, "Thử lại", tự gửi khi tải lại (H5) | `--only 4` |
-| 5 | Đọc lỗi: câu báo, không coi là rỗng, không ghi đè (H5) | `--only 5` |
-| 6 | Danh sách có sẵn trên máy trước bản này được đưa lên một lần; máy cũ thứ hai không làm sống lại vendor đã bỏ (H4) | `--only 6` |
-| 7 | Đăng xuất: dòng cảnh báo khi còn chờ, máy sạch, đăng nhập lại thấy, tài khoản khác và mã khách khác không đọc được (H6, H8) | `--only 7` |
+| 4 | Ghi lỗi (500, mất mạng, treo): giữ trên máy qua tải lại, câu báo không ẩn được, "Thử lại", tự gửi khi tải lại (H5) | `--only 4` |
+| 5 | Đọc lỗi (500, mất mạng, treo): câu báo, không coi là rỗng, không ghi đè (H5) | `--only 5` |
+| 6 | Danh sách có sẵn trên máy trước bản này (kể cả của hồ sơ khách đã gộp từ trước) được đưa lên một lần, không làm sống lại vendor đã bỏ, không đổi bảng ngân sách; đưa lên bị lỗi thì có câu báo, hộp đăng xuất nói, gửi lại được (H4, H5) | `--only 6` |
+| 7 | Đăng xuất: hộp hiện ngay kèm dòng cảnh báo khi còn chờ, máy sạch, đăng nhập lại thấy, tài khoản khác và mã khách khác không đọc được (H6, H8) | `--only 7` |
 | 8 | Khách không đổi; trình duyệt chặn lưu trữ: vendor còn sau tải lại, câu chữ theo bảng nối tiếp T-354, câu báo lỗi đúng vế (H7) | `--only 8` |
 | 9 | Khách lưu lại vendor tài khoản đã bỏ: trở lại, ghi chú khách; cả khi gộp lỗi rồi gộp được sau; hộp đăng xuất nói khi chưa lên (H4) | `--only 9` |
-| 10 | Máy bản cũ bỏ vendor vừa được chốt (ngay, hoặc gửi chậm): danh sách và tab Ngân sách cùng bỏ; vendor khác không bị đụng (H3) | `--only 10` |
-| 11 | Vendor sống lại không mang ghi chú đã bỏ; "Huỷ chốt" gặp vendor đã bỏ thì bỏ qua (H3) | `--only 11` |
+| 10 | Máy bản cũ bỏ vendor vừa được chốt (ngay, hoặc gửi chậm): danh sách và tab Ngân sách cùng bỏ; mọi khoản khác (tự thêm, của vendor khác, ở mọi hạng mục) còn nguyên (H3) | `--only 10` |
+| 11 | Vendor sống lại không mang ghi chú đã bỏ, lưu lại thì chưa chốt; "Huỷ chốt" và "Bỏ lưu" gặp vendor đã bỏ không đổi gì (H3) | `--only 11` |
 | 12 | Ghi chú không vào AI, log, admin, analytics; trần 10.000 ở máy chủ; mở xem không cắt ghi chú dài (H1, H8) | `--only 12` |
+| 13 | Gửi lại sau lỗi chỉ gửi thay đổi còn thiếu: việc máy kia làm trong lúc đó (bỏ vendor, sửa ghi chú) không bị ghi đè (H5) | `--only 13` |
+| 14 | Chỉ bảng ngân sách lỗi (huỷ chốt, chốt, bỏ vendor đang chốt): máy khác thấy đúng như màn đã đưa về (H5) | `--only 14` |
+| 15 | Danh sách khách lưu từ trước bản này, và danh sách khách đưa lên bị lỗi rồi gửi lại: vẫn theo luật danh sách khách (H4) | `--only 15` |
 
 ### Bất biến front chạy như eval của việc này (ADR-240)
 Mỗi file trong `eval/invariants/planner/front/auth/` và `eval/invariants/planner/front/budget/` là một dòng eval trên board, chạy bằng đúng lệnh gate dùng (`bash <file>`). Đạt khi thoát 0. Đỏ thì phân loại `--kind spec`.
@@ -202,7 +211,7 @@ Mỗi file trong `eval/invariants/planner/front/auth/` và `eval/invariants/plan
 Chỉ vào bể sau khi merge (đang đỏ trên main).
 - Người đã đăng nhập: thay đổi vendor đã lưu hoặc có trên tài khoản, hoặc người dùng thấy câu báo chưa lên. Đo bằng `--only 4`, `5`.
 - Danh sách của hồ sơ không thuộc tài khoản không bao giờ lên tài khoản đó; người không thuộc hồ sơ không đọc, ghi được; ghi chú riêng không vào AI, log, admin. Đo bằng `--only 2`, `7`, `12`.
-- Khi mọi thay đổi đã lên, vendor đã bị bỏ lưu không còn khoản trong bảng ngân sách và không còn ghi chú ở máy chủ. Đo bằng `--only 10`, `11`.
+- Khi mọi thay đổi đã lên, vendor đã bị bỏ lưu không còn khoản trong bảng ngân sách và không còn ghi chú ở máy chủ; mọi khoản khác của bảng ngân sách không đổi. Đo bằng `--only 10`, `11`.
 
 ## Không làm
 - Chia sẻ danh sách cho thành viên khác; đổi cách chọn, so sánh, xếp hạng vendor.
