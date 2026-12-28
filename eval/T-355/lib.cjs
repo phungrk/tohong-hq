@@ -1,6 +1,7 @@
 // T-355 · thế giới đo: front thật (vite dev) + clerk-js THẬT với máy chủ Clerk giả (eval/T-345/lib.cjs, không sửa) + CODE THẬT của back
-// (worker.fetch + R2 giả trong bộ nhớ). "Máy" = một browser context riêng; mọi máy nói chuyện với cùng một back. Không dữ liệu thật, không mạng ngoài.
-const path = require('path'), fs = require('fs'), { pathToFileURL } = require('url');
+// (worker.fetch + R2 giả trong bộ nhớ). "Máy" = một browser context riêng. Back chạy HAI BẢN SAO code (như hai isolate trên production)
+// dùng chung MỘT kho; máy lẻ, máy chẵn gọi hai bản khác nhau, nên khoá/bộ nhớ đệm trong một tiến trình không giữ được dữ liệu. Không dữ liệu thật, không mạng ngoài.
+const path = require('path'), fs = require('fs'), os = require('os'), { pathToFileURL } = require('url');
 const L = require('../T-345/lib.cjs');
 
 const HOME = '#/trang-chu', TAB = '#/ngan-sach', PHOTO = '#/ngan-sach/photography';
@@ -10,15 +11,25 @@ const ACCOUNTS = { a: { uid: 'user_old', email: 'cu@example.com' }, b: { uid: 'u
 
 async function world(BACK) {
   if (!fs.existsSync(path.join(BACK, 'worker.js'))) { console.log('FAIL không thấy repo back ' + BACK); process.exit(2); }
-  const imp = (p) => import(pathToFileURL(path.join(BACK, p)).href);
-  const { default: worker } = await imp('worker.js'); const { MemoryBucket } = await imp('test/helpers/memoryBucket.js');
+  // Hai bản sao thư mục back ở thư mục tạm của hệ điều hành (xoá khi thoát): mỗi bản có đồ thị module riêng.
+  const copies = [0, 1].map((i) => {
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), `t355-back${i}-`));
+    process.on('exit', () => fs.rmSync(d, { recursive: true, force: true }));
+    fs.cpSync(BACK, d, { recursive: true, filter: (src) => !['node_modules', '.git'].includes(path.basename(src)) });
+    if (fs.existsSync(path.join(BACK, 'node_modules'))) fs.symlinkSync(path.join(BACK, 'node_modules'), path.join(d, 'node_modules'), 'dir');
+    return d;
+  });
+  const imp = (d, p) => import(pathToFileURL(path.join(d, p)).href);
+  const workers = [(await imp(copies[0], 'worker.js')).default, (await imp(copies[1], 'worker.js')).default];
+  const { MemoryBucket } = await imp(copies[0], 'test/helpers/memoryBucket.js');
   const bucket = new MemoryBucket();
   const env = { CHAT_DATA: bucket, DEV_AUTH_BYPASS: '1', ADMIN_USER_IDS: 'user_admin', CLERK_JWKS_URL: 'http://jwks.invalid/keys', CLERK_ISSUER: 'https://clerk.invalid' };
-  globalThis.fetch = async (u) => { throw new Error('mạng bị chặn trong eval: ' + u); };
+  const outbound = []; // mọi lời gọi ra ngoài của back (bị chặn), giữ thân để soi
+  globalThis.fetch = async (u, o) => { outbound.push(`${u} ${o && o.body != null ? String(o.body) : ''}`); throw new Error('mạng bị chặn trong eval: ' + u); };
   console.error = () => {}; console.warn = () => {}; // nhật ký của back (không có khoá AI), giữ đầu ra chỉ còn PASS/FAIL
-  const W = { bucket };
-  W.call = async (method, p, body, auth) => {
-    const res = await worker.fetch(new Request(`http://api.test${p}`, { method, headers: { authorization: auth, 'content-type': 'application/json' }, body: method === 'GET' || body == null ? undefined : body }), env, { waitUntil() {}, passThroughOnException() {} });
+  const W = { bucket, env, outbound, machines: 0 };
+  W.call = async (method, p, body, auth, iso = 0) => {
+    const res = await workers[iso].fetch(new Request(`http://api.test${p}`, { method, headers: { authorization: auth, 'content-type': 'application/json' }, body: method === 'GET' || body == null ? undefined : body }), env, { waitUntil() {}, passThroughOnException() {} });
     const text = await res.text();
     let json = null; try { json = JSON.parse(text); } catch { /* không phải JSON */ }
     return { status: res.status, text, json };
@@ -54,6 +65,7 @@ async function machine(env, W, { account = null, guest = null, guestAs = null, s
   const log = { api: [] };
   const hung = [];
   const items = Object.assign({}, seed, guest ? { th_guest_token: guest } : {});
+  const iso = W.machines++ % 2; // bản back mà máy này gọi
   const pre = `if (location.hostname === '127.0.0.1') { try { if (!sessionStorage.getItem('__seeded')) { sessionStorage.setItem('__seeded','1'); const s = ${JSON.stringify(items)}; for (const k in s) localStorage.setItem(k, s[k]); } } catch (e) {} }`;
   const block = `if (location.hostname === '127.0.0.1') { try { const no = () => { throw new DOMException('blocked','SecurityError'); }; for (const k of ['getItem','setItem','removeItem','clear','key']) Storage.prototype[k] = no; } catch (e) {} }`;
   const handler = async (route) => {
@@ -71,7 +83,7 @@ async function machine(env, W, { account = null, guest = null, guestAs = null, s
     if (mode === 'abort') return route.abort('internetdisconnected').catch(() => {});
     if (mode === 'hang') { hung.push(route); return undefined; }
     if (mode === '500') return route.fulfill({ status: 500, headers: { ...CORS, 'content-type': 'application/json' }, body: '{"error":"eval"}' }).catch(() => {});
-    const r = await W.call(m, p, body, auth);
+    const r = await W.call(m, p, body, auth, iso);
     return route.fulfill({ status: r.status, headers: { ...CORS, 'content-type': 'application/json' }, body: r.text || '{}' }).catch(() => {});
   };
   const env2 = { ...env, browser: { newContext: async (o) => {
