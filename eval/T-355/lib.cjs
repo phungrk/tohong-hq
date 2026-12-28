@@ -60,8 +60,8 @@ const localVendor = (v, note) => Object.assign({ id: v.id, name: v.name, priceTo
 const localList = (items, confirmed) => JSON.stringify({ photography: { shortlisted: items, confirmed: confirmed ? items.find((v) => v.id === confirmed) : null } });
 
 /* Mở một máy. opts: account 'a'|'b' (đã đăng nhập sẵn) | null (khách); guest (mã khách đặt sẵn); seed {khoá: chuỗi} ở localStorage; blocked (trình duyệt chặn lưu trữ). */
-async function machine(env, W, { account = null, guest = null, guestAs = null, seed = {}, blocked = false, hash = HOME, failRead = null } = {}) {
-  const fail = { write: null, read: failRead, claim: null }; // null | '500' | 'abort' | 'hang'
+async function machine(env, W, { account = null, guest = null, guestAs = null, seed = {}, blocked = false, hash = HOME, failRead = null, failWrite = null } = {}) {
+  const fail = { write: failWrite, read: failRead, claim: null, budget: null }; // null | '500' | 'abort' | 'hang'; budget: chỉ lời ghi bảng ngân sách lỗi
   const log = { api: [] };
   const hung = [];
   const items = Object.assign({}, seed, guest ? { th_guest_token: guest } : {});
@@ -79,7 +79,7 @@ async function machine(env, W, { account = null, guest = null, guestAs = null, s
     const p = u.pathname + u.search; let body = req.postData();
     if (guestAs && u.pathname === '/api/claim') body = JSON.stringify({ guestToken: guestAs });
     log.api.push({ method: m, path: p, body, auth });
-    const mode = u.pathname === '/api/claim' ? fail.claim : (m === 'GET' ? (/\/shortlist/.test(u.pathname) ? fail.read : null) : fail.write);
+    const mode = u.pathname === '/api/claim' ? fail.claim : (m === 'GET' ? (/\/shortlist/.test(u.pathname) ? fail.read : null) : (/\/budget$/.test(u.pathname) && fail.budget) || fail.write);
     if (mode === 'abort') return route.abort('internetdisconnected').catch(() => {});
     if (mode === 'hang') { hung.push(route); return undefined; }
     if (mode === '500') return route.fulfill({ status: 500, headers: { ...CORS, 'content-type': 'application/json' }, body: '{"error":"eval"}' }).catch(() => {});
