@@ -95,3 +95,52 @@ Ghi thật: tôi đọc `handoffs/T-354-v1.md` cùng lúc với spec, trước k
 
 ## Bất biến mới
 - Chưa rút, vì spec chưa qua. Hai ứng viên giữ nguyên (`--only 1, 2, 4, 8`), sẽ để ở `eval/T-354/bat-bien-cho-merge/` khi qua cổng.
+
+---
+
+# T-354 · Spec Gate vòng 3 (spec-critic) · 2026-12-28
+
+**Kết luận: QUA.** D2 và m6–m8 đóng thật. Không có cách hiểu thứ hai chặn; hai minor mới (m9, m10) ghi cho adversary, không chặn.
+Đã đọc: `board/T-354.md`; spec v3; `handoffs/T-354-v3.md`, D2, vòng 1–2 ở trên; `eval/T-354/check.cjs`, `checklist.md`; `planner/front/auth` inv-001..016; bảng "Nối tiếp T-354" trong spec T-355 (chỉ đọc); diff bản dựng thử v3 của product (`scratchpad/t354v3/proto`) so với front main e91f36b.
+
+## Gate máy (front main e91f36b, back m333)
+- Lệnh: `TOHONG_FRONT_REPO=/home/user/wt/main-front TOHONG_BACK_REPO=/home/user/wt/m333-back python3 scripts/gate.py T-354`. Kết quả: **RED, đúng lý do**.
+- Tầng 1: FAIL 8/8, không ERROR. Eval 7 chỉ đỏ ở ca đối chứng "bị chặn".
+- Checklist: 1 MANUAL, spec ghi vì sao.
+- Tầng 2: PASS 30/30.
+
+## Tầng 2 trên bản dựng thử (tự chạy, không dùng báo cáo của product)
+- Chạy từng file bất biến `_shared`, `planner`, `planner/front`, `planner/front/auth` với `TOHONG_FRONT_REPO=<proto>`: **PASS 30/30**, rc=0 hết.
+- inv-009: PASS ("T-345 tiêu chí 2"). D2 đóng.
+
+## Bản cài sai tự dựng (`scratchpad/crit354r3/`, chép từ proto, không commit)
+| Bản cài | Eval | Kết quả |
+| --- | --- | --- |
+| x4: tiêu đề khi bị chặn về "Tạo tài khoản" (bản v2) | inv-009, eval 6 | FAIL cả hai (đúng). D2 bắt được ở cả hai tầng |
+| x5: khi bị chặn, đuôi dải mời thành " để giữ kế hoạch." | 6 | FAIL ở cả K1–K3 (đúng). m8 đóng |
+| x2: dải người đã đăng nhập gỡ khỏi trang sau 30 giây (quá 25 giây thật) | 8 | FAIL ở "ở lại trang lâu" (đúng). Phần đẩy đồng hồ 10 phút có tác dụng. m6 đóng |
+| x1: dải người đã đăng nhập mờ hẳn (opacity 0) sau 20 giây, vẫn trong trang | 8 | **PASS**, thành m9 |
+| x3: thêm dòng thứ ba "Mọi thứ bạn đã lưu sẽ đi theo tài khoản." dưới dòng đầu sheet | 6 | **PASS**, thành m10 |
+- m7: x4 và hai bản của product (thêm đuôi, chữ cũ) đều đỏ eval 6. Đóng.
+
+## 1. Cách hiểu thứ hai
+- Câu tiêu đề "Tạo tài khoản của bạn (không thêm chữ trước hay sau)": nguyên chuỗi, đúng một heading thấy được. Không hỏng.
+- Câu dải "Đăng ký miễn phí" khi bị chặn: nguyên văn, eval so cả khối. Không hỏng.
+- "Không tự tắt": câu rõ. Eval bắt gỡ khỏi trang ở mọi mốc và co chiều cao, nhưng chưa bắt mờ hẳn (m9).
+- Minor, không chặn:
+  - **m9** (eval 8, có thể eval 4): `onTop` dùng `elementFromPoint`, mà phép này không xét độ mờ. Bản cài làm dải mờ về 0 vẫn PASS. Dòng chú thích "bắt cả hiệu ứng CSS" của eval chỉ đúng một phần. Adversary nên thêm tầng 3: kiểm `opacity` và `visibility` tính được của dải sau `longStay`.
+  - **m10** (eval 6): eval chỉ bắt dòng đầu sheet có câu đúng và không còn hai câu hứa cũ. Thêm một dòng hứa khác vẫn PASS. Câu spec không cấm thẳng dòng thứ ba, nên đây là khe nhỏ, không phải cách hiểu thứ hai có thật. Adversary có thể thêm ca cấm cụm "vendor đã lưu ... giữ / đi theo tài khoản" trong sheet khi bị chặn.
+  - **m11** (không cần eval): bản dựng thử hiện dòng Google/Facebook ở mọi bước, không chỉ bước đầu. Spec chỉ hứa "ở bước đầu", không cấm bước sau, nên không chặn.
+  - "Nằm đúng chỗ dải báo của khách": eval 8 đo là thấy được ở đầu trang, không đo đúng vị trí. Người dùng vẫn được báo, nên không chặn.
+
+## 2. Bất biến
+- Không có hành vi nào vi phạm inv-001..016. Có bằng chứng chạy được trên bản dựng thử, không phải chỉ đọc.
+- Không có bất biến nào lỗi thời.
+
+## Bất biến mới (chờ merge, ADR-028)
+- `eval/T-354/bat-bien-cho-merge/inv-chan-luu-tru-dang-nhap-email-van-gop.sh` và `lib/t354_inv.cjs`. Lib là bản chụp cố định của check.cjs v3, chỉ giữ ca 1 và 2.
+  - Nội dung: trình duyệt chặn lưu trữ (K1–K3), khách đăng nhập (mật khẩu, mã email, quên mật khẩu) hay đăng ký bằng email thì dữ liệu khách được gộp đúng một lần bằng đúng mã. Sau đó app đã đăng nhập, ở đúng màn, không màn xong, không rời app.
+  - Đo: proto PASS (rc=0). Main e91f36b FAIL (rc=1, gộp 0 lần).
+- Không rút ca 4 và 8. T-355 bỏ dải "vendor sẽ mất" mà hai ca này đo, nên chúng sẽ lỗi thời (bảng "Nối tiếp T-354" của spec T-355). Tôi đồng ý với product T-355.
+- Phần bền của ca 4 (gộp lỗi thì không nói "đã lưu") đã có inv-015.
+- Phần "có cảnh báo trung thực khi gộp lỗi" chưa thành bất biến. Nên rút lại khi T-355 xong, bằng một ca không đo dải vendor.
