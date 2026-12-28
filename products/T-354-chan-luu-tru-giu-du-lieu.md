@@ -10,6 +10,12 @@ Capu đồng ý mở việc: khách lên kế hoạch trên trình duyệt chặ
 - m1 đến m5: thêm eval modal bắt buộc, mã email, quên mật khẩu, đăng xuất; viết lại câu tự gộp; đo trình duyệt thường bằng số lần tải trang.
 - Không chọn đưa vendor lên máy chủ. API `/api/couples/:id/shortlist` có sẵn nhưng chỉ lưu mã vendor (không ghi chú, không dấu đã chốt) và front chưa dùng. Làm là thêm tính năng đồng bộ, cho mọi trình duyệt.
 
+## Sửa ở bản 3 (T-354-D2, minor m6 đến m8)
+- Tiêu đề tab Đăng ký khi bị chặn đổi từ "Tạo tài khoản" thành "Tạo tài khoản của bạn" (Chief phân xử lối (a)). Chữ cũ làm inv-009 đỏ. Không sửa bất biến.
+- m6: "không tự tắt" nay đo sau 25 giây thật và sau khi đẩy đồng hồ 10 phút.
+- m7: đầu sheet có đúng một tiêu đề, so nguyên chuỗi.
+- m8: viết và đo nguyên câu của dải "Đăng ký miễn phí" khi bị chặn.
+
 ## Bằng chứng
 - Main e91f36b, `eval/T-354/check.cjs --only 1`: đăng nhập email khi bị chặn thì trang tải lại, mã khách (chỉ nằm trong bộ nhớ) mất, `/api/claim` gọi 0 lần.
 - `--only 3`: vendor khách đã lưu cũng biến mất (chỉ nằm trong bộ nhớ trang).
@@ -17,7 +23,7 @@ Capu đồng ý mở việc: khách lên kế hoạch trên trình duyệt chặ
 - Vendor đã lưu chỉ ghi vào localStorage, không lên máy chủ (`src/screens/VendorCtx.jsx`), kể cả khi đã đăng nhập.
 - Đầu sheet Đăng ký hứa "không mất ... các vendor đã lưu" (`src/ui/AuthSheet.jsx`).
 - Google, Facebook phải rời trang nên bộ nhớ trang mất (đọc code `src/api.js`, chưa thử với Google thật).
-- Bản dựng thử bỏ đi (27/12, không commit): giữ được dữ liệu qua đăng nhập và đăng ký email khi không tải lại trang; 8/8 eval bản 2 xanh. Không cần đổi cấu hình Clerk.
+- Bản dựng thử bỏ đi (27/12, không commit): giữ được dữ liệu qua đăng nhập và đăng ký email khi không tải lại trang; 8/8 eval bản 2 xanh. Bản thử bản 3: 8 eval và mọi bất biến của vùng xanh (28/12). Không cần đổi cấu hình Clerk.
 - Bao nhiêu người dùng bị chặn lưu trữ: không có số. GIẢ ĐỊNH là rất ít, tự tin ~70%. Safari riêng tư và chặn cookie bên thứ ba hiện nay không chặn localStorage (GIẢ ĐỊNH, tự tin ~80%, chưa đo trên máy thật).
 
 ## Giả thuyết
@@ -47,7 +53,7 @@ Gồm mật khẩu, mã email, quên mật khẩu rồi đặt lại, đăng ký
 ### Đã đăng nhập mà vẫn bị chặn
 Áp dụng cho mọi người đã đăng nhập trên trình duyệt bị chặn: vừa đăng nhập xong, hoặc mở lại trang khi phiên còn (không qua lượt khách). Không phụ thuộc đã lưu vendor hay chưa.
 - Có dải báo (`role="alert"`), đúng chữ: "Trình duyệt đang chặn lưu trữ nên danh sách vendor đã lưu sẽ mất khi tải lại hoặc đóng trang."
-- Dải không có nút nào, không ẩn được, không tự tắt.
+- Dải không có nút nào, không ẩn được, không tự tắt: còn ở trang càng lâu vẫn thấy, chừng nào còn đăng nhập.
 - Nằm đúng chỗ dải báo của khách. Thấy được khi trang ở đầu, trên bốn màn tab và trang hạng mục vendor.
 - Không còn dải báo của khách, nút "Đăng nhập" của nó, hay lời mời "Đăng ký miễn phí".
 - Đăng xuất thì dải này mất.
@@ -70,8 +76,8 @@ Máy chủ trả mã không phải 2xx, hoặc mất mạng.
 
 ### Lời mời khách: không hứa quá
 - Dải báo chặn lưu trữ: "Trình duyệt đang chặn lưu trữ nên dữ liệu sẽ mất khi tải lại trang. Đăng ký hoặc đăng nhập bằng email ngay tại đây để chuyển hồ sơ, ngân sách, khách mời vào tài khoản. Vendor đã lưu thì không giữ được qua lần tải lại." Nút "Đăng nhập" giữ nguyên.
-- Dải "Dữ liệu chưa được lưu. Đăng ký miễn phí ...": bỏ đuôi "để không mất kế hoạch cưới". Nút giữ nguyên.
-- Đầu sheet, tab Đăng ký (trừ modal bắt buộc): tiêu đề "Tạo tài khoản", dòng dưới "Đăng ký bằng email ngay tại đây để chuyển ngân sách và khách mời vào tài khoản. Vendor đã lưu không giữ được qua lần tải lại trang."
+- Dải "Đăng ký miễn phí": cả dải đọc đúng nguyên văn "Dữ liệu chưa được lưu. Đăng ký miễn phí". Sau "Đăng ký miễn phí" không còn chữ hay dấu câu nào. Nút "Đăng ký miễn phí" và nút ẩn dải giữ nguyên.
+- Đầu sheet, tab Đăng ký, bước đầu (trừ modal bắt buộc): đúng một tiêu đề, nguyên văn "Tạo tài khoản của bạn" (không thêm chữ trước hay sau); dòng dưới, nguyên văn "Đăng ký bằng email ngay tại đây để chuyển ngân sách và khách mời vào tài khoản. Vendor đã lưu không giữ được qua lần tải lại trang."
 
 ### Đăng xuất
 - Như cũ: không còn thấy dữ liệu nào của tài khoản (kể cả vendor đã lưu), khách dùng mã mới, không gọi gộp khi không có mã khách chờ gộp.
@@ -100,7 +106,7 @@ Ghi cho Engineering (bẫy đã gặp trên bản dựng thử):
 | 3 | Vendor đã lưu còn ngay sau đăng nhập, không tải lại, Back không chết; đăng xuất vẫn sạch | `--only 3` |
 | 4 | Gộp lỗi: cảnh báo đúng chữ, thấy được cùng dải vendor và trên onboarding, không tự tắt, mất khi đăng xuất, không tự gộp lại khi còn đăng nhập | `--only 4` |
 | 5 | Dòng Google, Facebook đúng chữ, đúng chỗ, cả hai tab; modal bắt buộc không có | `--only 5` |
-| 6 | Khách không bị hứa quá: dải báo, dải "Đăng ký miễn phí", đầu sheet Đăng ký | `--only 6` |
+| 6 | Khách không bị hứa quá: dải báo, dải "Đăng ký miễn phí", đầu sheet Đăng ký (cả ba đúng nguyên văn) | `--only 6` |
 | 7 | Chỉ khi bị chặn mới đổi; trình duyệt thường không chữ mới, số lần tải trang và số lần gộp như cũ | `--only 7` |
 | 8 | Đã đăng nhập khi bị chặn: đúng dải vendor, không nút, không lời mời khách, cả sau khi mở lại trang; không gộp thừa | `--only 8` |
 | 9 | Trên trình duyệt thật bật "chặn mọi cookie" hoặc webview, và Google thật | `eval/T-354/checklist.md` (máy chủ giả không mô phỏng được cookie bị chặn) |

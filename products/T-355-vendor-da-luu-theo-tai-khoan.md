@@ -47,30 +47,34 @@ Máy chủ áp **từng thay đổi** theo thứ tự nó nhận. Không máy n�
 ### H4. Đưa danh sách trên máy lên tài khoản
 Áp khi app mở ở trạng thái đã đăng nhập, sau bước gộp dữ liệu khách (nếu có). Một luật cho cả hai nguồn: danh sách khách vừa lưu, và danh sách đã nằm trên máy từ trước bản này.
 - Nguồn: danh sách trên máy của **những hồ sơ thuộc tài khoản** (`/api/me`), kể cả hồ sơ khách vừa gộp.
+- Gồm cả danh sách chỉ nằm trong bộ nhớ trang (trình duyệt chặn lưu trữ, đăng nhập email theo T-354).
 - Đích: hồ sơ app đang hiện. Nên tài khoản đã có hồ sơ cũng thấy vendor vừa lưu lúc làm khách.
 - Danh sách của hồ sơ **không** thuộc tài khoản (người khác dùng chung máy) không bao giờ lên, không hiện.
 - Mỗi danh sách trên máy đưa lên đúng một lần. Đăng nhập lại, tải lại không đưa lại.
 - Gộp theo (hạng mục, vendor): không trùng, không mất.
 - Vendor đã bị bỏ trên tài khoản thì lần đưa lên này không làm nó sống lại.
 - Trùng vendor mà hai ghi chú khác nhau: giữ cả hai trong một ghi chú, của tài khoản trước, xuống dòng. Ghi chú ghép được phép dài hơn 2.000 ký tự.
-- "Đã chốt" từ máy chỉ được nhận khi hạng mục của tài khoản chưa có vendor đã chốt **và** bảng ngân sách hồ sơ đích có khoản của đúng vendor đó. Không thì vendor được lưu, không chốt.
+- "Đã chốt" từ máy chỉ được nhận khi hạng mục của tài khoản chưa có vendor đã chốt **và** bảng ngân sách hồ sơ đích có khoản của đúng vendor đó. Không thì vendor được lưu, không chốt, kể cả trên chính máy đó.
 - Lần đưa lên này không thêm, bớt hay sửa khoản nào trong bảng ngân sách.
 - Gộp dữ liệu khách lỗi: chưa đưa danh sách khách lên; nó nằm yên trên máy cho lần gộp được sau. Cảnh báo và đăng xuất như hiện nay.
 
 ### H5. Mất mạng, máy chủ lỗi: không mất trong im lặng
-Khi thay đổi (kể cả lần đưa lên ở H4) bị lỗi hoặc chưa có trả lời sau 10 giây:
+Khi thay đổi (kể cả lần đưa lên ở H4) bị lỗi (mã không phải 2xx, mất mạng) hoặc chưa có trả lời sau 10 giây:
 - Màn giữ đúng thay đổi đã bấm. Tải lại vẫn còn (trình duyệt không chặn lưu trữ).
 - Có câu báo (`role="alert"`): "Chưa đưa được thay đổi vendor lên tài khoản. Thay đổi đang nằm trên máy này." Nút "Thử lại".
 - Câu báo thấy được trên bốn màn tab khi trang ở đầu, và trên màn hạng mục. Không tự tắt, không ẩn được, còn sau tải lại.
-- App tự gửi lại khi tải lại; "Thử lại" gửi lại ngay. Gửi hết thì câu báo mất.
+- App tự gửi lại khi tải lại (được phép gửi lại sớm hơn); "Thử lại" gửi lại ngay. Gửi hết thì câu báo mất.
 - Gửi lại là gửi đúng các thay đổi còn thiếu, theo thứ tự bấm, theo luật H3. Không gửi cả danh sách.
 
-Khi đọc danh sách từ tài khoản bị lỗi:
+Khi đọc danh sách từ tài khoản bị lỗi (cùng định nghĩa):
 - Có câu báo (`role="alert"`): "Chưa tải được vendor đã lưu từ tài khoản. Danh sách đang hiện có thể thiếu." Nút "Thử lại". Cùng chỗ như trên.
 - Màn hiện bản trên máy (nếu có). Không xoá, không ghi đè gì trên tài khoản.
 - "Thử lại" hoặc tải lại đọc được thì câu báo mất, danh sách đúng.
 
-Chốt mà bảng ngân sách không lưu được: theo T-334. Máy khác không thấy vendor đó là "Đã chốt".
+Bảng ngân sách không lưu được (chốt, huỷ chốt, bỏ vendor đang chốt): màn theo T-334, T-336, và tài khoản theo đúng kết quả màn đưa về.
+- Kể cả khi kết quả chỉ biết ở lần mở lại (rời trang lúc đang chốt, T-336).
+- Lần chốt không lưu được: máy khác không thấy vendor đó là "Đã chốt".
+- Huỷ chốt hay bỏ không lưu được, vendor hiện lại là "Đã chốt": máy khác cũng thấy vendor đó, đã chốt.
 
 ### H6. Đăng xuất
 - Bấm "Đăng xuất" khi còn thay đổi chưa lên: hộp xác nhận hiện ngay, có dòng "Còn thay đổi vendor chưa đưa lên tài khoản. Đăng xuất bây giờ sẽ mất thay đổi đó." App được thử gửi trong lúc hộp mở; gửi hết thì dòng này mất.
@@ -96,7 +100,7 @@ Không đổi: danh sách chỉ ở máy, không gửi lên máy chủ, không c
 
 Khi trình duyệt bị chặn mà thay đổi vendor chưa lên được, câu báo ở H5 đổi vế sau: "Chưa đưa được thay đổi vendor lên tài khoản. Thay đổi sẽ mất khi tải lại hoặc đóng trang."
 
-Giữ nguyên: dòng Google/Facebook, cảnh báo gộp lỗi, dải "Đăng ký miễn phí", tiêu đề "Tạo tài khoản", trình duyệt thường.
+Bảng theo spec T-354 bản 3. Giữ nguyên: dòng Google/Facebook, cảnh báo gộp lỗi, dải "Đăng ký miễn phí", tiêu đề "Tạo tài khoản của bạn" (inv-009), trình duyệt thường.
 
 **Eval T-354 thành lỗi thời khi T-355 merge:** `--only 6`, `--only 8`, và vế "cảnh báo cùng thấy với dải vendor" của `--only 4`. Bất biến T-354 đề xuất (`--only 1,2,4,8`) chỉ nên vào bể với `1`, `2`; xem "Bất biến đề xuất".
 
@@ -117,6 +121,8 @@ Giữ nguyên: dòng Google/Facebook, cảnh báo gộp lỗi, dải "Đăng ký
 Ghi cho Engineering (bẫy đã gặp trên bản dựng thử):
 - Chốt ở máy cầm bản cũ chỉ gỡ khoản của vendor nó biết, nên ngân sách có hai khoản vendor (H3).
 - Máy chủ đọc rồi ghi cả tài liệu thì hai yêu cầu cùng lúc làm mất một (H3).
+- Bỏ vendor đang chốt mà ghi ngân sách lỗi: màn đưa vendor trở lại, tài khoản cũng phải vậy (bản thử đầu làm inv-028 của `planner/front/budget` đỏ).
+- Code Gate của vùng `planner/vendor` không chạy bất biến front. Trước khi bàn giao, chạy thêm `planner/front/auth/` và `planner/front/budget/` (nhất là 017, 026, 028).
 - Claim thành công rồi mới đọc `/api/me`; danh sách khách nằm dưới mã hồ sơ khách, không phải hồ sơ đang hiện.
 - Bộ nhớ đệm trên máy không được là nguồn "thêm" sau khi đã đưa lên, nếu không vendor đã bỏ sống lại.
 
