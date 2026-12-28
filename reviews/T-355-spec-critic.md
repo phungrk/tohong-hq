@@ -1,3 +1,53 @@
+# T-355 · Spec Gate vòng 3 (spec-critic) · 2026-12-28
+
+**Kết luận: QUA.** G1, G2 đóng thật; eval 13–15 và các ca phụ đo hành vi; không thấy lỗ mới có bản sai qua hết eval. Bất biến rút vào `eval/T-355/bat-bien-cho-merge/` (ADR-028).
+
+**Đã đọc:** board, spec v3 (mục "Sửa ở bản 3"), `eval/T-355/check.cjs` + `lib.cjs`, D2, review vòng 2, ADR-240/241, `handoffs/T-356-v1-adversary.md`, PR front#121 (worktree `wt/t356-front`, head 943e2eb), `eval/T-354/bat-bien-cho-merge/`, bản thử và các bản sai của product (`scratchpad/t355v3/`).
+**Ghi thật:** `handoffs/T-355-v3.md` có trong lệnh giao việc, tôi đọc cùng lượt với spec. Mọi số dưới đây tôi tự chạy lại; log ở `scratchpad/crit355v3/`.
+
+## 1. G1, G2
+- G1: dựng lại bản sai của tôi trên front v3 (`crit355v3/mut/front-oldguest`, một chữ ở `vendorSync.js`). `--only 6` FAIL đúng ca 6b (PEGASUS sống lại ở cả hai máy); `--only 2`, `9` PASS như trước. Log `mut-front-oldguest.log`.
+- G2: `crit355v2/mut/strip-manual` (back v3 giống hệt v2). `--only 10` FAIL: mất "Album thêm", đổi khoản khác. Log `mut-strip-manual.log`.
+
+## 2. Eval 13–15 và ca phụ: đo hành vi
+- 13: đo kết quả máy kia thấy (vendor đã bỏ không sống lại, ghi chú máy kia không bị đè), không đo lời gọi. Bản "gửi cả danh sách" đỏ (product, `m-M2.log`).
+- 14: đo máy B thấy "Đã chốt" và khoản trong `GET /budget`. 15: đo danh sách sau đăng nhập ở cả hai máy. Ca phụ 1, 4, 5, 6, 7, 11: đo màn, câu báo, nút, `GET /budget`, kho. Không chỗ nào nhắc tên hàm hay cách lưu.
+- Bản sai "báo huỷ chốt sớm rồi gửi lại cho khớp màn" (product `mut/M4`, PASS eval 14): **đồng ý là cài đúng spec.**
+  - H5 chỉ hứa tài khoản theo kết quả màn đưa về, "kể cả khi kết quả chỉ biết ở lần mở lại"; không hứa không có khoảng lệch.
+  - Kết quả cuối giống bản thử. Huỷ chốt không xoá ghi chú, nên không mất gì như ca "bỏ vendor đang chốt" (ghi cho Engineering).
+  - Ca rời trang lúc đang huỷ chốt: cả hai cách đều có khoảng lệch tới lần mở lại, chỉ khác chiều. Không phải lỗ spec.
+
+## 3. Bất biến trên bản thử v3 (front 5f6d548 + back m333, của product)
+- 44/44 bất biến front (ADR-240) PASS, từng cái, đúng lệnh gate (`inv-front.log`). Lâu nhất: budget inv-026 318 giây.
+- Tầng 2: 35/35 PASS (`inv-t2.log`).
+- Bất biến chờ merge của T-354 (`eval/T-354/bat-bien-cho-merge/`): PASS (`t354inv.log`).
+
+## 4. Gate trên main (front 5f6d548, back m333 99ffd7b)
+- RED đúng lý do: hành vi 15/15 FAIL (máy B đo 0 vendor, hộp đăng xuất chữ cũ, dải khách cũ, không câu báo). Không ERROR, không MANUAL.
+- 44 bất biến front PASS, tầng 2 35/35 PASS. Tổng 72 phút.
+- Eval lâu nhất trên main: budget inv-026 320 giây; eval T-355 lâu nhất 272 giây (`--only 5`). Giới hạn 600 giây.
+- Trên bản xanh: `--only 3` khoảng 350 giây (log của product), 58% giới hạn. Máy chậm hơn gần 2 lần thì đỏ oan.
+
+## 5. T-356 (front#121)
+- Spec ghi "Làm sau khi T-354 và front#120 đã merge". T-354 đã `done` ở board nhưng code của nó là T-356, PR #121, chưa merge. Chief nên giao Engineering kèm câu rõ: dựng trên main **sau khi #121 merge**.
+- Thử #121 merge trước: tôi ghép bản thử v3 lên head 943e2eb (giữ phần T-354 của #121, đổi đúng ba câu theo bảng nối tiếp, bỏ dải người đã đăng nhập). `--only 8, 2, 9, 15, 6, 7` PASS; bất biến chờ merge T-354 PASS. Eval vẫn đúng. Bản ghép: `crit355v3/on121/`, log `on121.log`.
+- Bảng nối tiếp khớp chữ trong #121: `SaveBanner.jsx` (dải khách, dải người đã đăng nhập), `AuthSheet.jsx` (đầu sheet Đăng ký khi bị chặn), dòng Google/Facebook, cảnh báo gộp lỗi `ClaimWarning.jsx`.
+
+## 6. Minor cho adversary (ứng viên tầng 3)
+- m1: bản thử gửi lại "chốt X" sau lần huỷ chốt lỗi. Nếu máy kia bỏ X trong lúc đó, lần gửi bù này làm X sống lại: bảng năm thay đổi chỉ nói về lần **bấm**. Đo bằng hai máy, ngân sách chậm.
+- m2: rời trang lúc đang huỷ chốt hay bỏ vendor đang chốt, rồi đăng xuất trước khi mở lại: tài khoản có thể lệch bảng ngân sách lâu dài.
+- m3: thời gian `--only 3` gần 6 phút; nên đo trên máy CI.
+
+## 7. Bất biến mới (chờ merge, ADR-028)
+`eval/T-355/bat-bien-cho-merge/`, kèm bản chụp `lib/t355/` (tự dò gốc HQ). Mỗi file một tính chất, chia nhỏ để dưới 600 giây:
+- `inv-thay-doi-vendor-len-tai-khoan-hoac-co-bao.sh` (`--only 4`), `inv-doc-danh-sach-loi-co-bao-khong-coi-la-rong.sh` (`--only 5`): đề xuất 1.
+- `inv-danh-sach-ho-so-la-khong-len-tai-khoan.sh` (`--only 2`), `inv-nguoi-ngoai-khong-doc-ghi-ghi-chu-khong-ra-ngoai.sh` (`--only 7, 12`): đề xuất 2.
+- `inv-vendor-da-bo-khong-con-ghi-chu-o-may-chu.sh` (`--only 11`): đề xuất 3.
+- `inv-bo-luu-go-khoan-vendor-khong-dung-khoan-khac.sh` (`--only 10`): đề xuất 3, vế G2.
+- Đã chạy từng file: 6/6 xanh trên bản thử v3, mỗi file dưới 275 giây. Trên main: chạy thử file `--only 5`, thoát 1 (đỏ); các file khác dùng cùng eval đã đỏ trong gate (`bbcm-run.log`). Vùng đích `planner/vendor/da-luu`. Khi #121 merge và bất biến T-354 vào `planner/front/auth`, danh sách eval của T-355 phải thêm dòng đó (ADR-240).
+
+---
+
 # T-355 · Spec Gate vòng 2 (spec-critic) · 2026-12-28
 
 **Kết luận: TRẢ (spec rework, chỉ sửa eval).** Defect: `handoffs/T-355-D2.md`.
