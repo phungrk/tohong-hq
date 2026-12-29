@@ -134,7 +134,10 @@ async function open(browser, base, REPO, { seed = { th_guest_token: G1, th_user:
 // Mở modal đăng nhập từ chế độ khách: bấm nút "Đăng ký miễn phí"/"Đăng nhập" của app (không biết tên hàm). Trả true nếu hộp Clerk (giả) hiện.
 async function openModal(h) {
   const { page } = h;
-  await page.waitForTimeout(800);
+  // ADR-244: chờ tới khi có lối vào hiện ra (tối đa 8 giây) thay vì chờ cứng 800 ms; đo cùng hành vi, chỉ bỏ chạy đua với lúc trang tải.
+  const entry = page.getByRole('button', { name: /Đăng ký|Đăng nhập|Mở menu/ });
+  for (let t = 0; t < 40; t++) { const n = await entry.count(); let vis = false; for (let i = 0; i < n && !vis; i++) vis = await entry.nth(i).isVisible().catch(() => false); if (vis) break; await page.waitForTimeout(200); }
+  await page.waitForTimeout(300);
   for (const name of [/Đăng ký miễn phí/, /^Đăng nhập$/, /Đăng nhập/, /Đăng ký/]) {
     const b = page.getByRole('button', { name }).first();
     if (await b.count() && await b.isVisible().catch(() => false)) { await b.click().catch(() => {}); await page.waitForTimeout(300); if (await page.locator('[data-testid=fake-signin]').count()) return true; }
