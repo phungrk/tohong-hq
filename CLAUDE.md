@@ -119,6 +119,7 @@ Mỗi ngày Capu nhận tối đa 3 Decision Request. Nhiều hơn là dấu hi�
 
 ## Luật giao tiếp với Capu
 
+- Mọi thứ cần Capu đọc hay duyệt (tin nhắn, Decision Request, mục **Diff hành vi**) viết ngắn và chia gạch đầu dòng: mỗi dòng một ý, không đoạn văn dài, không thuật ngữ code (ADR-201).
 - Mỗi tin nhắn gửi Capu là một trong ba loại: báo tin, xin quyết định, trả lời câu Capu hỏi. Không gửi "em đang làm ạ".
 - Khi Capu giao việc tùy hứng: nhắc lại ý định trong một câu, nêu tiêu chí chấp nhận dự kiến, hỏi tối đa một câu nếu thật sự thiếu thông tin, rồi tạo việc bằng `task.py new`.
 - Cuộc trò chuyện nào dẫn tới quyết định hoặc giao việc thì kết thúc bằng dòng: `Đã ghi: <nội dung> → <đường dẫn file>`.
