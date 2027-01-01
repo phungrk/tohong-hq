@@ -31,7 +31,7 @@ Mọi quy tắc áp dụng ở bề rộng màn 320px và 390px; quy tắc 5 áp
 
 ## Ràng buộc (vòi)
 - Repo: `phungrk/tohong-front` · Nhánh: `feat/t358-the-vendor` · Vùng: `planner/front/vendor-images`
-- Bất biến đã đọc: `_shared/`, `planner/`, `planner/front/`, `planner/front/vendor-images/` (INV-001 đến 007), `planner/front/layout` INV-003 (phủ nằm trong khung; quy tắc 5 giữ tính chất này). Spec này không vi phạm bất biến nào; INV-006 và INV-007 (ghi công) đã chạy PASS trên bản sửa thử.
+- Bất biến đã đọc: `_shared/`, `planner/`, `planner/front/`, `planner/front/vendor-images/` (INV-001 đến 007), `planner/front/layout` INV-003 (phủ nằm trong khung; quy tắc 5 giữ tính chất này). Tính chất của các bất biến giữ nguyên. Riêng cách INV-005 tìm cột bảng so sánh (theo chữ đầu của tên) đã lỗi thời vì Hành vi 1; Chief of Staff đã cập nhật theo ADR-247 (`decisions/2027-01-01-adr-247-inv-005-tim-cot-so-sanh-theo-du-ten.md`), nay nhận cả chữ đầu lẫn đủ tên. INV-006 và INV-007 (ghi công) đã chạy PASS trên bản sửa thử.
 - T-156 (`products/T-156-ghi-cong-anh-google-o-moi-be-mat.md`) vẫn hiệu lực: tên tác giả nguyên văn, nhìn thấy được, không cắt, cỡ từ 10px, cách ảnh không quá 32px.
 - Không đổi tên các export `VMatchChatCard`, `ChatActionsCtx`, `VendorProvider` (eval dựng bề mặt bằng chúng).
 - Không chạm: API, dữ liệu vendor, cách tính phù hợp, dữ liệu đã lưu, payment, auth, schema.
@@ -56,6 +56,7 @@ Giới hạn đo: "…" được nhận ra khi phần tử cắt theo 2 dòng ho
 
 ## Sửa sau Spec Gate
 - Vòng 1 (T-358-D1): Hành vi 5 đổi "bề ngang màn trừ 32px" thành "khung app trừ 32px" theo phân xử của Chief of Staff (giữ tính chất layout INV-003); eval 5 thêm ca 1024px; eval 3 nhận cả dấu ✓ dạng chữ.
+- Vòng 2 (T-358-D2): sửa câu về bất biến ở Ràng buộc, trỏ tới ADR-247. Hành vi và eval không đổi.
 
 ## Bất biến đề xuất (tầng 2)
 - "Bảng so sánh không bao giờ đánh dấu tốt nhất (xanh, ✓) cho ô không có dữ liệu đánh giá." Eval: `node eval/T-358/check.cjs 3`.
