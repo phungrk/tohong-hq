@@ -1,3 +1,21 @@
+# T-358 · Spec Gate vòng 3, kết luận (spec-critic) · 2027-01-01
+
+**Kết luận: QUA.**
+- ADR-247 phụ lục 1 đã sửa `lib/vendor_img_inv.cjs:291` theo cùng quy tắc. Tôi tự chạy lại:
+  - INV-001 và INV-002 PASS trên `scratchpad/g-main` (dc79e02, có git, commit T-066 có mặt).
+  - INV-001 và INV-002 PASS trên `scratchpad/g-fix` (cùng `VendorChatCards.jsx` với `fix358`, đã so `cmp`).
+- Cùng bản sửa đó, cả bể `vendor-images` đều xanh: INV-003 và INV-004 PASS (vòng 3, g-fix); INV-005, INV-006, INV-007 PASS (`fix358`); eval 1–7 PASS.
+- Trên main: eval 1–6 đỏ đúng lý do, eval 7 xanh.
+- Câu ràng buộc của spec chỉ nhắc INV-005. Phụ lục ADR-247 đã ghi đủ, nên tôi coi đây là minor.
+- Bất biến mới (chờ merge, ADR-028), nằm ở `eval/T-358/bat-bien-cho-merge/` kèm `lib/t358/`:
+  - `inv-so-sanh-khong-danh-dau-o-khong-co-danh-gia.sh` (eval 3);
+  - `inv-so-sanh-dau-cot-hien-du-ten.sh` (eval 1);
+  - `inv-tin-da-luu-trong-khung-app.sh` (eval 5).
+  - Cả ba xanh trên bản sửa, đỏ trên main. Vùng đích: `planner/front/vendor-images`.
+- Lưu ý cho Code Gate: chạy bất biến trên front có `.git`. Nếu không, INV-001 đến INV-004 sẽ in "chưa áp dụng" mà không đo gì.
+
+---
+
 # T-358 · Spec Gate vòng 3 (spec-critic) · 2027-01-01
 
 **Kết luận: CHƯA KẾT LUẬN.** Tôi không đổi trạng thái sổ cái, chờ Chief of Staff mở rộng ADR-247.
