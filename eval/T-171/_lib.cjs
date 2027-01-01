@@ -85,6 +85,8 @@ async function mount(br, S, { width = 360, ctx: c0 } = {}) {
         return j(S.budgetDoc());
       }
     }
+    // ADR-246: từ T-355 front đọc vendor đã lưu từ tài khoản; API giả trả danh sách rỗng (thiếu route thì 404 → câu báo "Thử lại" của T-355 chen vào ca đang đo).
+    if (p === '/api/couples/t171/shortlist' && m === 'GET') return j({ saved: { items: [] } });
     if (p === '/api/me') return j({ couples: [{ couple_id: 't171', role: 'owner' }] });
     if (p === '/api/couples/t171/conversations') return j({ conversations: [] });
     if (p === '/api/couples/t171/chat' && m === 'POST') { // SSE: chat action update_profile thành công, server ghi số khách 300 (như actionExecutor ở back)
