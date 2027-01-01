@@ -1,7 +1,7 @@
 'use strict';
 /* T-358: khung đo cho thẻ vendor trong chat. Front thật (vite dev), API giả, ảnh PNG giả, không mạng ngoài.
  * Tên vendor và tên tác giả lấy từ POOL THẬT của tohong-back. Thẻ được đặt trong khung RỘNG NHƯ CHAT THẬT
- * (AppChat: lề 16px hai bên, avatar 30px + khoảng cách 9px), nên ở 320px thẻ rộng 249px, ở 390px rộng 319px.
+ * (khung app .app-frame tối đa 768px; AppChat: lề 16px hai bên, avatar 30px + khoảng cách 9px), nên ở 320px thẻ rộng 249px, ở 390px rộng 319px.
  * Đo chữ và hình học trên màn hình; không đọc tên class hay tên hàm nội bộ. Cầu nối duy nhất: các export VendorProvider, ChatActionsCtx, VMatchChatCard.
  * Biến: TOHONG_FRONT_REPO, TOHONG_BACK_REPO, PLAYWRIGHT_PATH; T358_ALL=1 in đủ lỗi. */
 const path = require('path');
@@ -44,12 +44,12 @@ function App() {
   const [cards, setCards] = React.useState([{ k: 0, C: VMatchChatCard, p: { catId: cat } }]);
   const push = (C, p) => setCards(c => [...c, { k: c.length, C, p }]);
   return <VendorProvider coupleId="t358"><ChatActionsCtx.Provider value={{ pushUser: () => {}, pushAI: push }}>
-    <div style={{ padding: '16px 16px 120px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div className="app-page"><div className="app-frame"><div style={{ padding: '16px 16px 120px', display: 'flex', flexDirection: 'column', gap: 16 }}>
       {cards.map(c => <div key={c.k} style={{ display: 'flex', gap: 9, alignItems: 'flex-start' }}>
         <div style={{ width: 30, height: 30, flexShrink: 0 }} />
         <div data-card={c.k} style={{ flex: 1, minWidth: 0 }}><c.C {...c.p} /></div>
       </div>)}
-    </div>
+    </div></div></div>
   </ChatActionsCtx.Provider></VendorProvider>;
 }
 createRoot(document.getElementById('root')).render(<App />);
