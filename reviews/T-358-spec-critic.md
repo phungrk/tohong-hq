@@ -1,0 +1,75 @@
+# T-358 · Spec Gate vòng 1 (spec-critic) · 2027-01-01
+
+**Kết luận: TRẢ (spec rework, sửa một câu và thêm một ca eval).**
+- Defect: `handoffs/T-358-D1.md`.
+- Điểm 1, 2, 3, 5 qua.
+- Điểm 4: "bề ngang màn trừ 32px" có cách hiểu thứ hai, người dùng thấy khác nhau ở màn rộng hơn 768px. Eval 5 không phân biệt được hai cách.
+
+**Đã đọc:**
+- `board/T-358.md` (5 điểm nguyên văn của Capu), spec, `eval/T-358/check.cjs` và `lib.cjs`.
+- Bất biến: `_shared/`, `planner/`, `planner/front/` (001, 002), `planner/front/vendor-images/` (001–007). Đọc thêm `planner/front/layout/inv-001`, `inv-003`.
+- Front dc79e02 (`VendorChatCards.jsx`, `ui/PhotoCredit.jsx`, `index.css`).
+
+**Ghi thật:**
+- `handoffs/T-358-spec.md` có trong lệnh giao việc. Tôi đọc nó cùng lượt với spec, trước khi viết nhận xét.
+- Chief of Staff gợi ý sẵn bốn chỗ cần soi (điểm 1, 2, 4, 5). Tôi soi cả bốn và tự đưa ra kết luận.
+
+## 1. Cách hiểu thứ hai, từng điểm
+
+**Điểm 1, đầu cột so sánh: qua.**
+- Ba cách làm:
+  - (a) Đủ tên, không giới hạn số dòng. Đây là cách spec chọn.
+  - (b) Chỉ phần đủ để phân biệt, bỏ đoạn đầu trùng: "…Đại Hỷ Garden" và "…Đại Hỷ Palace".
+  - (c) Cắt còn N dòng.
+- Người dùng thấy ba cách khác nhau. Nhưng câu trong spec chỉ có một cách hiểu: "toàn bộ", "không giới hạn số dòng", "không '…'". Eval 1 chặn được (b) và (c).
+- Cách (a) khớp chữ "hiện đủ" của Capu. Ở điểm 3, Capu tự ghi giới hạn "tối đa 2 dòng". Ở điểm 1 thì Capu không ghi giới hạn nào.
+- Cái giá: với tên 118 ký tự, đầu cột cao khoảng 10 dòng. Việc ở bậc A nên Capu không đọc diff hành vi. **Đề nghị Chief of Staff báo Capu một dòng** để Capu biết sẽ thấy gì.
+
+**Điểm 2, đánh giá trống: qua.**
+- Khi chỉ một vendor có đánh giá, có hai cách: đánh dấu vendor đó, hoặc không đánh dấu vì chỉ có một.
+- Spec chọn đánh dấu, giống cách hàng Giá và Phù hợp đang làm. Spec ghi rõ, eval 3 có ca "chỉ một người có".
+- Khi không ai có đánh giá, hàng vẫn hiện và ghi "Chưa có". Cũng được ghi rõ.
+
+**Điểm 3, tên trên thẻ gợi ý: qua.** Các ca 1 dòng, 2 dòng đủ và quá 2 dòng phải có "…" đều được ghi rõ. Eval 4 đo đúng số dòng và dấu cắt.
+
+**Điểm 4, tin "Đã lưu": TRẢ.**
+- Ba cách làm đều thoả chữ "bề ngang màn trừ 32px":
+  - `100vw − 32px`: ở màn 1024px, tin rộng 992px, lòi ra ngoài khung app 768px.
+  - Khung app trừ 32px: tin rộng 736px, nằm trong khung.
+  - Khung chứa gần nhất trừ 32px: tin rộng 217px ở màn 320px.
+- Eval 5 chỉ đo ở 320 và 390px, nơi khung app bằng màn, nên hai cách đầu đều xanh.
+- Cách `100vw` làm hỏng hành vi hiện có: tin hiện nay nằm trong khung. Cách này cũng đi ngược tính chất của `planner/front/layout` INV-003 ("phủ nằm trong khung ở 390/768/1024/1280").
+- Cách hiểu "tên riêng một dòng, tin nhiều dòng" bị loại nhờ câu "Luôn đúng 1 dòng". Chỗ đó ổn.
+
+**Điểm 5, ghi công hết bề ngang: qua.**
+- Có ba cách hiểu: hết hàng (trong lề 14px), tràn sát mép thẻ, hoặc ở đáy thẻ dưới dải gợi ý.
+- Spec chốt rõ: dưới cả hàng, trên dải gợi ý, thẳng mép trái ô ảnh, không quá mép phải của hàng. Eval 6 đo từng ý đó.
+
+## 2. Bất biến
+- Ghi công ảnh (INV-006, INV-007, T-156): spec giữ nguyên văn, không cắt, cỡ chữ từ 10px, cách ảnh không quá 32px. Ô ảnh cao bằng cả hàng nên dòng ghi công nằm sát dưới ảnh.
+- Eval 7 (giữ nguyên) xanh trên main. INV-006, INV-007 PASS trên main (gate bên dưới).
+- Vi phạm duy nhất: cách `100vw` của điểm 4 với layout INV-003 (xem D1). Vùng đó không tự chạy cho việc này.
+
+## 3. Eval đo hành vi
+- Cả 7 eval đo chữ nhìn thấy, khung hình từng ký tự, màu và vị trí. Không đọc tên class hay tên hàm.
+- Chỗ nối duy nhất là ba export `VendorProvider`, `ChatActionsCtx`, `VMatchChatCard`, đã ghi trong Ràng buộc.
+- Minor m1 (eval 3): dấu ✓ chỉ được nhận khi là `svg` hoặc `img`.
+- Minor m2 (eval 1): tên tác giả ảnh trùng tên vendor nên trên main lý do đỏ bị lệch. Eval vẫn đỏ đúng chỗ.
+
+## 4. Máy trên main (front dc79e02, bản chép trong scratchpad; back c4a6626)
+- Chạy tay từ gốc HQ: 1–6 FAIL, 7 PASS. Lý do FAIL đúng với spec:
+  - 1: tên không đủ hoặc tràn cột.
+  - 2: "Trung 92% › Trung 85% › Trung 78%".
+  - 3: ô ghi "—".
+  - 4: 10 dòng.
+  - 5: tin 10 dòng, cao 178px.
+  - 6: ghi công nằm trên dòng giá.
+- `gate.py T-358` (từ gốc HQ, có `TOHONG_FRONT_REPO`): RED đúng lý do. Tầng 1: 1–6 FAIL, 7 PASS. Tầng 2: 21/21 PASS, gồm INV-006 và INV-007. Không ERROR, không MANUAL. Eval lâu nhất là 5, mất 45 giây.
+- Lưu ý: chạy với `--cwd <front>` làm 7 eval tầng 1 ERROR vì đường dẫn tương đối. Eval phải chạy từ gốc HQ, đúng như spec ghi.
+
+## 5. Câu hỏi mở (màn "Chọn vendor để so sánh")
+- Đề xuất **giữ ngoài phạm vi** T-358, vì Capu liệt kê đúng 5 điểm và mục "Không làm" đã chốt.
+- Nên mở việc riêng nhỏ, bậc A, cùng vùng. Ở 320px, "…Đại Hỷ Garden" và "…Đại Hỷ Palace" đều hiện "Trung Tâm Hội Nghị Y…" ở màn chọn. Người dùng khó chọn đúng vendor để đưa vào bảng, nên lỗi này đi ngược mục tiêu "phân biệt được" của Capu.
+
+## 6. Bất biến mới
+Chưa rút, vì spec chưa qua. Khi qua: hai đề xuất của product (ô không có đánh giá không bao giờ được đánh dấu tốt nhất; đầu cột hiện đủ tên), cộng thêm tính chất "tin Đã lưu nằm trong khung app" nếu bản sửa đo nó.
