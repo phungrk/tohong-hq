@@ -1,3 +1,45 @@
+# T-358 · Spec Gate vòng 2 (spec-critic) · 2027-01-01
+
+**Kết luận: TRẢ (spec rework, lần 2).** Defect: `handoffs/T-358-D2.md`.
+- Chữ spec v2 và eval v2 qua: D1 và m1 đã đóng thật, không thấy cách hiểu thứ hai mới.
+- Nhưng Hành vi 1 làm **INV-005** đỏ với mọi bản cài đúng spec. INV-005 tìm cột so sánh theo chữ đầu của tên, đúng cái Capu yêu cầu bỏ.
+- Tính chất của INV-005 vẫn đúng, chỉ cách đo lỗi thời. Chief of Staff phân xử, ghi ADR.
+
+**Đã đọc:** `handoffs/T-358-spec-v2.md` (đọc cùng lượt với spec), spec v2 toàn văn, `eval/T-358/check.cjs` và `lib.cjs` v2, `lib/no_visible_label.cjs` của INV-005.
+
+## 1. D1 và m1
+- Hành vi 5 nay định nghĩa "khung app" là `min(màn, 768px)`, không theo màn, không theo thẻ. Áp dụng ở mọi bề rộng từ 320px.
+- Eval 5 đo theo `.app-frame`. Đây là định nghĩa khung của layout INV-001/003, nên không phải đo cách cài đặt. Harness nay bọc thẻ trong khung app thật.
+- Bản sai "100vw − 32px" (`scratchpad/mut358vw/`, từ bản cài của tôi, đổi đúng một chỗ):
+  - Eval 5 FAIL ở 1024px: "tin rộng 992px > 736px", lệch khung −112px.
+  - Ở 320 và 390px không FAIL.
+  - Cách làm theo thẻ hay cột chat bị bắt ở 320px, vì ca tên dài phải rộng đúng khung − 32 = 288px.
+- m1: eval 3 nhận cả ✓ dạng chữ, bỏ dấu trước khi so chữ. Đóng.
+- Điểm 1–4 và 6–7 như vòng 1: qua.
+
+## 2. Máy
+- **Main dc79e02** (bản chép scratchpad, trùng hẳn worktree; back c4a6626): `gate.py T-358` từ gốc HQ RED đúng lý do.
+  - Tầng 1: 1–6 FAIL, 7 PASS. Eval 5 có 54 lỗi, gồm ca 1024px.
+  - Tầng 2: 21/21 PASS, INV-006 82 giây, INV-007 44 giây. Không ERROR, không MANUAL.
+- **Bản cài độc lập theo spec v2** (`scratchpad/fix358/`, của spec-critic, khoảng 30 dòng trong `VendorChatCards.jsx`):
+  - Eval 1–7 PASS: tiêu chí đạt được cùng lúc.
+  - INV-006 PASS, INV-007 PASS.
+  - **INV-005 FAIL** (N2: "không thấy cột Hong/Khong trong bảng so sánh").
+- INV-005 với cách tìm cột nhận cả đủ tên (`scratchpad/inv005try/`, một chỗ): PASS trên main và trên bản cài.
+
+## 3. Bất biến chờ merge (đã dựng sẵn, chưa dùng tới vì spec chưa qua)
+`eval/T-358/bat-bien-cho-merge/` cùng bản chụp `lib/t358/`. Lib dò ngược tới `scripts/gate.py`, không đếm cấp (INV-004 _shared).
+- `inv-so-sanh-khong-danh-dau-o-khong-co-danh-gia.sh` (eval 3)
+- `inv-so-sanh-dau-cot-hien-du-ten.sh` (eval 1)
+- `inv-tin-da-luu-trong-khung-app.sh` (eval 5)
+
+Chạy với cwd là repo front, không đặt `TOHONG_FRONT_REPO`: cả ba xanh trên bản cài, đỏ trên main. Khi D2 đóng mà chữ spec không đổi, vòng 3 chỉ cần kiểm INV-005 đã sửa rồi accept với ba file này.
+
+## 4. Câu hỏi mở
+Giữ đề xuất vòng 1: màn "Chọn vendor để so sánh" để ngoài phạm vi, mở việc riêng nhỏ.
+
+---
+
 # T-358 · Spec Gate vòng 1 (spec-critic) · 2027-01-01
 
 **Kết luận: TRẢ (spec rework, sửa một câu và thêm một ca eval).**

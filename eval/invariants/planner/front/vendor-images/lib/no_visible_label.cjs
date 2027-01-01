@@ -280,12 +280,12 @@ async function rowInfo(pg, scope, names, n) {
         await pg.locator('[data-card="2"]').getByText('Tot Studio', { exact: false }).first().click({ timeout: 5000 });
         await pg.locator('[data-card="2"]').getByText(/So sánh \d+ vendor/).first().click({ timeout: 5000 });
         await pg.waitForSelector('[data-card="3"]', { timeout: 5000 }); await pg.waitForTimeout(2500);
-        /* S4 bảng so sánh: cột theo tên đầu tiên của vendor */
+        /* S4 bảng so sánh: cột theo tên vendor — chữ đầu (trước T-358) hoặc đủ tên (T-358, ADR-247) */
         const cols = await pg.evaluate(() => {
           const card = document.querySelector('[data-card="3"]'); const out = {}; const L = window.__L;
           const boxes = [...card.querySelectorAll('*')].filter(e => { const R = e.getBoundingClientRect(); return Math.abs(R.height - 30) < 1.5 && Math.abs(R.width - 74) < 2.5; });
           for (const w of ['Hong', 'Khong', 'Tot']) {
-            const leaf = [...card.querySelectorAll('*')].find(e => e.children.length === 0 && (e.textContent || '').trim() === w); if (!leaf) { out[w] = null; continue; }
+            const leaf = [...card.querySelectorAll('*')].find(e => e.children.length === 0 && ((e.textContent || '').trim() === w || (e.textContent || '').trim().startsWith(w + ' '))); if (!leaf) { out[w] = null; continue; }
             const LR = leaf.getBoundingClientRect(), cx = LR.left + LR.width / 2;
             const cand = boxes.filter(e => e.getBoundingClientRect().bottom <= LR.top + 1).sort((x, y) => Math.abs(x.getBoundingClientRect().left + 37 - cx) - Math.abs(y.getBoundingClientRect().left + 37 - cx))[0];
             if (!cand) { out[w] = null; continue; }

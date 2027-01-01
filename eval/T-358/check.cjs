@@ -72,7 +72,8 @@ const ratingCells = (pg) => pg.evaluate(() => {
       .sort((a, b) => b.getBoundingClientRect().width * b.getBoundingClientRect().height - a.getBoundingClientRect().width * a.getBoundingClientRect().height)[0];
     if (!cell) return null;
     const els = [cell, ...cell.querySelectorAll('*')];
-    return { text: T.norm(cell.textContent), icon: cell.querySelectorAll('svg, img').length > 0,
+    const tick = /[✓✔]/g; // dấu ✓ có thể là biểu tượng hoặc ký tự
+    return { text: T.norm(cell.textContent.replace(tick, '')), icon: cell.querySelectorAll('svg, img').length > 0 || tick.test(cell.textContent),
       green: els.some((e) => { const c = getComputedStyle(e); return T.greenish(c.backgroundColor) || (T.norm(e.textContent) !== '' && T.greenish(c.color)) || (e instanceof SVGElement && T.greenish(c.stroke)); }) };
   });
 });
@@ -136,9 +137,13 @@ async function c4(A) {
 
 /* Đo tin nổi ngay sau khi bấm lưu (tin tắt sau khoảng 1,9 giây). */
 async function toast(pg, name) {
-  await pg.waitForFunction(() => [...document.querySelectorAll('body *')].some((e) => getComputedStyle(e).position === 'fixed' && e.textContent.includes('vào Vendors')), null, { timeout: 1500 });
+  await pg.waitForFunction(() => document.body.textContent.includes('vào Vendors'), null, { timeout: 1500 });
   return pg.evaluate((n) => {
-    const pill = [...document.querySelectorAll('body *')].find((e) => getComputedStyle(e).position === 'fixed' && e.textContent.includes('vào Vendors'));
+    /* tin = phần tử CÓ NỀN sâu nhất chứa trọn câu (không tính vỏ bọc trong suốt dùng để định vị) */
+    const painted = (e) => { const m = getComputedStyle(e).backgroundColor.match(/[\d.]+/g); return !!m && (m[3] === undefined || Number(m[3]) > 0.01); };
+    const has = [...document.querySelectorAll('body *')].filter((e) => painted(e) && e.textContent.includes('Đã lưu') && e.textContent.includes('vào Vendors'));
+    const pill = has.filter((e) => !has.some((o) => o !== e && e.contains(o))).pop();
+    const fr = document.querySelector('.app-frame').getBoundingClientRect();
     const r = pill.getBoundingClientRect(), gs = T.glyphs(pill);
     const text = T.norm(pill.textContent);
     const part = (s) => { const e = T.deepest(pill, s)[0]; return e ? T.glyphs(e) : []; };
@@ -152,23 +157,26 @@ async function toast(pg, name) {
     const a = joined.indexOf('Đã lưu'), b = joined.lastIndexOf('vào Vendors');
     const fixedWords = a >= 0 && b >= 0 ? [...rectsOf(a, 6), ...rectsOf(b, 11)] : [];
     const inside = fixedWords.length === 15 && fixedWords.every((g) => g.width > 0.5 && g.left >= r.left - 1 && g.right <= r.right + 1 && g.top >= r.top - 1 && g.bottom <= r.bottom + 1);
-    return { text, l: r.left, r: r.right, w: r.width, h: r.height, vw: innerWidth, lines: T.lineCount(gs.filter((g) => !g.clipped)), clipped: gs.filter((g) => g.clipped).length, ell, textCut, inside, hidden: T.hidden(pill) };
+    return { text, l: r.left, r: r.right, w: r.width, h: r.height, fl: fr.left, fr: fr.right, fw: fr.width, b: r.bottom, vh: innerHeight, lines: T.lineCount(gs.filter((g) => !g.clipped)), clipped: gs.filter((g) => g.clipped).length, ell, textCut, inside, hidden: T.hidden(pill) };
   }, name);
 }
 function judgeToast(t, name, long, n) {
   if (t.hidden) bad(`${n}: tin bị ẩn`);
-  if (t.w > t.vw - 32 + 1) bad(`${n}: tin rộng ${Math.round(t.w)}px > ${t.vw - 32}px`);
-  if (t.l < 15 || t.r > t.vw - 15 || Math.abs(t.l - (t.vw - t.r)) > 2) bad(`${n}: tin không nằm giữa với lề từ 16px (trái ${Math.round(t.l)}, phải ${Math.round(t.vw - t.r)})`);
+  const max = t.fw - 32, left = t.l - t.fl, right = t.fr - t.r; // khung app: bằng màn ở điện thoại, tối đa 768px
+  if (t.w > max + 1) bad(`${n}: tin rộng ${Math.round(t.w)}px > ${max}px (khung app trừ 32px)`);
+  if (left < 15 || right < 15 || Math.abs(left - right) > 2) bad(`${n}: tin không nằm giữa khung app với lề từ 16px (trái ${Math.round(left)}, phải ${Math.round(right)})`);
+  if (t.b > t.vh + 1) bad(`${n}: tin nằm ngoài vùng nhìn thấy`);
   if (t.lines !== 1 || t.h > 44) bad(`${n}: tin ${t.lines} dòng, cao ${Math.round(t.h)}px (phải 1 dòng, cao tối đa 44px)`);
   if (long) {
-    if (Math.abs(t.w - (t.vw - 32)) > 2) bad(`${n}: tên bị cắt thì tin phải rộng ${t.vw - 32}px, đang ${Math.round(t.w)}px`);
+    if (Math.abs(t.w - max) > 2) bad(`${n}: tên bị cắt thì tin phải rộng ${max}px, đang ${Math.round(t.w)}px`);
     if (!(t.ell || t.textCut)) bad(`${n}: tên không được cắt bằng "…"`);
     if (!t.inside) bad(`${n}: chữ "Đã lưu" / "vào Vendors" không còn nguyên trong tin`);
-  } else if (t.text !== `Đã lưu ${name} vào Vendors` || t.ell || t.clipped) bad(`${n}: tên ngắn phải hiện đủ "Đã lưu ${name} vào Vendors"`);
+  } else if (t.text !== `Đã lưu ${name} vào Vendors` || t.ell || t.clipped) bad(`${n}: câu vừa khung thì phải hiện đủ "Đã lưu ${name} vào Vendors"`);
 }
 /* 5. Tin nổi sau khi lưu, từ cả ba nơi bấm lưu. */
 async function c5(A) {
-  for (const w of WIDTHS) for (const [kind, v, long] of [['tên dài nhất', LONGEST, true], ['tên dài', LONG_VENUE, true], ['tên ngắn', SHORT, false]]) {
+  // 1024px: khung app 768px; câu với tên venue dài nhất vừa trong 736px nên phải hiện đủ, tên dài nhất pool thì vẫn bị cắt
+  for (const w of [...WIDTHS, 1024]) for (const [kind, v, long] of [['tên dài nhất', LONGEST, true], ['tên dài', LONG_VENUE, w < 768], ['tên ngắn', SHORT, false]]) {
     const vendors = [rec(v, 92), rec(TRIO[2], 85)];
     await inPage(A, `lưu từ thẻ gợi ý, ${kind}`, w, vendors, 'venue', async (pg) => { await pg.locator('[data-card="0"] a').nth(0).locator('button').first().click(); judgeToast(await toast(pg, v.name), v.name, long, `thẻ gợi ý, ${kind} @${w}`); });
     await inPage(A, `lưu từ thẻ chi tiết, ${kind}`, w, vendors, 'venue', async (pg) => { await openDetail(pg); await pg.locator('[data-card="1"] button').first().click(); judgeToast(await toast(pg, v.name), v.name, long, `thẻ chi tiết, ${kind} @${w}`); });
