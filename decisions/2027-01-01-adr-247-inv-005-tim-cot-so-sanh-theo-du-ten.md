@@ -27,3 +27,13 @@
 
 - `spec_returns` của T-358 là 2. Lần trả này do bất biến lỗi thời, không do ý định mơ hồ.
 - Product chỉ sửa câu "không vi phạm bất biến nào" trong spec, trỏ tới ADR này, rồi `respec`.
+
+## Phụ lục 1 (2027-01-01): mở rộng sang INV-001 và INV-002
+
+- Spec critic vòng 3 chạy trên front có git (commit T-066). INV-001 (`--only 1`) và INV-002 (`--only 3`) của `vendor-images` cùng tìm cột S4 theo chữ đầu, ở `lib/vendor_img_inv.cjs`. Bản sửa đúng T-358 làm hai bất biến này đỏ.
+- Ở vòng 1–2, hai bất biến này in "PASS chưa áp dụng" vì bản chép không có `.git`, nên không đo được gì.
+- Đã áp cùng quy tắc: nhận chữ đầu, hoặc chữ đầu kèm dấu cách.
+- Kết quả INV-001 và INV-002:
+  - PASS trên `scratchpad/g-main` (clone có git, dc79e02);
+  - PASS trên `scratchpad/g-fix` (cùng clone, mang `VendorChatCards.jsx` bản sửa).
+- Đã dò toàn bể: không còn chỗ nào khác tìm cột theo chữ đầu tên vendor.

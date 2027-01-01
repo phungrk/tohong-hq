@@ -1,3 +1,20 @@
+# T-358 · Spec Gate vòng 3 (spec-critic) · 2027-01-01
+
+**Kết luận: CHƯA KẾT LUẬN.** Tôi không đổi trạng thái sổ cái, chờ Chief of Staff mở rộng ADR-247.
+- INV-005 đã sửa theo ADR-247: PASS trên main và trên bản sửa. D2 đóng.
+- Lỗi của tôi ở vòng 1–2: tôi báo "vendor-images PASS trên main", nhưng INV-001–004 khi đó chưa thật sự chạy.
+  - Bản chép trong scratchpad không có `.git`, nên bốn bất biến này in "PASS chưa áp dụng: chưa có commit [T-066]" mà không đo gì.
+  - Front thật có commit [T-066] (a7e5807), nên ở Code Gate cả bốn sẽ chạy thật.
+- Chạy lại trên bản clone có git (`scratchpad/g-main`, `scratchpad/g-fix`, đều ở dc79e02; `g-fix` thêm `VendorChatCards.jsx` của `fix358`):
+  - g-main: INV-001–004 PASS.
+  - g-fix: **INV-001 FAIL, INV-002 FAIL** ("S4 …: không thấy cột Hong/Khong trong bảng so sánh"). INV-003, INV-004 PASS.
+  - g-fix: INV-005–007 PASS (chạy trên `fix358`, cùng code).
+- Nguyên nhân giống hệt D2: `lib/vendor_img_inv.cjs:291` (bước S4 của INV-001 và INV-002) tìm cột theo chữ đầu `'Hong'`.
+- Thử trên bản chép lib (`scratchpad/inv001try/`), áp đúng quy tắc của ADR-247 vào dòng 291: `--only 1` và `--only 3` (tức INV-001 và INV-002) PASS trên cả g-main lẫn g-fix; `--only 4` (INV-003) cũng PASS.
+- Chữ spec v3 qua. Câu ràng buộc chỉ nhắc INV-005, nên cần thêm INV-001 và INV-002.
+
+---
+
 # T-358 · Spec Gate vòng 2 (spec-critic) · 2027-01-01
 
 **Kết luận: TRẢ (spec rework, lần 2).** Defect: `handoffs/T-358-D2.md`.

@@ -288,7 +288,7 @@ async function rowInfo(pg, scope, names, n) {
           const card = document.querySelector('[data-card="3"]'); const out = {}; const L = window.__L;
           const boxes = [...card.querySelectorAll('*')].filter(e => { const R = e.getBoundingClientRect(); return Math.abs(R.height - 30) < 1.5 && Math.abs(R.width - 74) < 2.5; });
           for (const w of ['Hong', 'Khong', 'Tot']) {
-            const leaf = [...card.querySelectorAll('*')].find(e => e.children.length === 0 && (e.textContent || '').trim() === w); if (!leaf) { out[w] = null; continue; }
+            const leaf = [...card.querySelectorAll('*')].find(e => e.children.length === 0 && ((e.textContent || '').trim() === w || (e.textContent || '').trim().startsWith(w + ' '))); if (!leaf) { out[w] = null; continue; } /* ADR-247: chữ đầu hoặc đủ tên */
             const LR = leaf.getBoundingClientRect(), cx = LR.left + LR.width / 2;
             const cand = boxes.filter(e => e.getBoundingClientRect().bottom <= LR.top + 1).sort((x, y) => Math.abs(x.getBoundingClientRect().left + 37 - cx) - Math.abs(y.getBoundingClientRect().left + 37 - cx))[0];
             if (!cand) { out[w] = null; continue; }
